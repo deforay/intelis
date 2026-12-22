@@ -10,11 +10,11 @@ use App\Utilities\LoggerUtility;
 use App\Utilities\RateLimitUtility;
 
 /**
- * The database details typed on the web setup page: which ones to save, and
- * whether InteLIS can work with them.
+ * The database details typed on the web setup page or on the system
+ * configuration page: which ones to save, and whether InteLIS can work with them.
  *
- * The page is open to anyone on the network until the first administrator
- * exists. It never receives the saved password, and the saved password never
+ * The setup page is open to anyone on the network until the first administrator
+ * exists. Neither page receives the saved password, and the saved password never
  * goes to a database server other than the one it was saved for.
  */
 final class SetupDatabaseService
@@ -119,7 +119,7 @@ final class SetupDatabaseService
             $table = $connection->query("SHOW TABLES LIKE 'user_details'");
             return $table !== false && $table->num_rows > 0 ? self::OK : self::NO_TABLES;
         } catch (Throwable $e) {
-            LoggerUtility::logInfo('Web setup could not use the database details typed: error ' . $e->getCode());
+            LoggerUtility::logInfo('Could not use the database details typed: error ' . $e->getCode());
             return $this->reason((int) $e->getCode());
         } finally {
             try {

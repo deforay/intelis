@@ -3883,6 +3883,7 @@ return [
         '/system-admin/admin-header.php',
         '/system-admin/api-stats/api-stats.php',
         '/system-admin/edit-config/reset-password.php',
+        '/system-admin/edit-config/system-config-helper.php',
         '/system-admin/instance-overview/instance-index.php',
         '/system-admin/reset-password/reset-password.php',
         '/system-admin/user-login-history/user-login-index.php',

@@ -29,6 +29,14 @@ $globalConfig = $general->getGlobalConfig();
 ?>
 <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
+<style>
+  /* The stars stand for a saved password: as dark as a filled-in field. */
+  #dbPassword.saved::placeholder {
+    color: #555;
+    opacity: 1;
+  }
+</style>
+
 <div class="content-wrapper">
   <!-- Content Header (Page header) -->
   <section class="content-header">
@@ -77,7 +85,16 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Database Password"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="dbPassword" value="<?= SYSTEM_CONFIG['database']['password']; ?>" type="text" class="form-control" name="dbPassword" placeholder="<?= _htmlTranslate("Enter database password"); ?>" title="<?= _htmlTranslate("Enter database password"); ?>" />
+                        <?php
+                        // The page never holds the saved password. The stars stand for it.
+                        $passwordSaved = !empty(SYSTEM_CONFIG['database']['password']);
+                        ?>
+                        <div class="input-group">
+                          <input id="dbPassword" type="password" class="form-control<?= $passwordSaved ? ' saved' : ''; ?>" name="dbPassword" autocomplete="new-password" placeholder="<?= $passwordSaved ? '********' : _htmlTranslate("Enter database password"); ?>" title="<?= $passwordSaved ? _htmlTranslate("Password already saved. Leave empty to keep it.") : _htmlTranslate("Enter database password"); ?>" />
+                          <span class="input-group-btn">
+                            <button class="btn btn-default" type="button" id="showDbPassword" aria-pressed="false" disabled aria-label="<?= _htmlTranslate("Show the password typed"); ?>" title="<?= _htmlTranslate("Show the password typed"); ?>"><em class="fa-solid fa-eye"></em></button>
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -218,6 +235,16 @@ $globalConfig = $general->getGlobalConfig();
 
     $("#enabledModules").selectize({
       plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+    });
+
+    $('#dbPassword').on('input', function() {
+      $('#showDbPassword').prop('disabled', this.value === '');
+    });
+    $('#showDbPassword').on('click', function() {
+      var show = $('#dbPassword').attr('type') === 'password';
+      $('#dbPassword').attr('type', show ? 'text' : 'password').focus();
+      $(this).attr('aria-pressed', show ? 'true' : 'false')
+        .find('em').toggleClass('fa-eye', !show).toggleClass('fa-eye-slash', show);
     });
   });
 
