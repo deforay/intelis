@@ -819,7 +819,7 @@ abstract class PdfOutputTestCase extends TestCase
      * With $fromHtml, the default, every page must be the renderer's own: a
      * form not yet moved off TCPDF passes false.
      *
-     * @param 'cd4'|'hepatitis'|'tb' $module
+     * @param 'cd4'|'hepatitis'|'tb'|'eid' $module
      * @param array<string, string> $config global_config values to set first
      * @param ?string $labLogo an image to set as the testing lab's own logo
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
@@ -859,6 +859,33 @@ abstract class PdfOutputTestCase extends TestCase
                 unlink(UPLOAD_PATH . '/facility-logo/' . self::LAB . '/lab-logo.png');
             }
         }
+    }
+
+    /**
+     * What a QR reader finds on each page, read at print resolution.
+     *
+     * @return array<int, string> by page
+     */
+    protected static function qrCodes(string $pdf): array
+    {
+        if (trim((string) shell_exec('command -v zbarimg')) === '') {
+            self::markTestSkipped('Install zbar (zbarimg) to read the QR codes.');
+        }
+        $file = tempnam(sys_get_temp_dir(), 'result-qr');
+        file_put_contents($file, $pdf);
+        $codes = [];
+        try {
+            for ($page = 1; $page <= PdfFingerprint::of($pdf)['pages']; $page++) {
+                $render = "pdftoppm -f $page -l $page -r 300 -png ";
+                shell_exec($render . escapeshellarg($file) . ' ' . escapeshellarg("$file-p"));
+                $images = glob("$file-p*.png") ?: [];
+                $codes[$page] = trim((string) shell_exec('zbarimg --raw -q ' . escapeshellarg((string) end($images))));
+                array_map('unlink', $images);
+            }
+        } finally {
+            unlink($file);
+        }
+        return $codes;
     }
 
     /**
@@ -927,7 +954,7 @@ abstract class PdfOutputTestCase extends TestCase
      * the page answers: a download token. Nothing is checked, so a test may
      * change the samples or the container first and look at what was saved after.
      *
-     * @param 'cd4'|'hepatitis'|'tb' $module
+     * @param 'cd4'|'hepatitis'|'tb'|'eid' $module
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
      * @param ?string $ids the samples to ask for, instead of the module's test samples
      */
@@ -981,13 +1008,14 @@ abstract class PdfOutputTestCase extends TestCase
         'cd4' => ['form_cd4', 'cd4_id', '1,2'],
         'hepatitis' => ['form_hepatitis', 'hepatitis_id', '1,2,3'],
         'tb' => ['form_tb', 'tb_id', '1,2,3'],
+        'eid' => ['form_eid', 'eid_id', '1,2'],
     ];
 
     /**
      * Boots the app for a module's print on the Rwanda form, with $config and
      * $sampleChanges made.
      *
-     * @param 'cd4'|'hepatitis'|'tb' $module
+     * @param 'cd4'|'hepatitis'|'tb'|'eid' $module
      * @param array<string, string> $config
      * @param array<int, array<string, ?string>> $sampleChanges
      */

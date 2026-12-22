@@ -393,20 +393,9 @@ if (!empty($result)) {
         }
         $pages[] = $filename;
         $page++;
-    }
-    if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-        //Add event log
-        $eventType = 'print-result';
-        $action = $_SESSION['userName'] . ' print the EID test result with patient code ' . $result['child_id'];
-        $resource = 'print-test-result';
-        $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => DateUtility::getCurrentDateTime()];
-        $db->insert($tableName1, $data);
-        //Update print datetime in VL tbl.
-        $vlQuery = "SELECT result_printed_datetime FROM form_eid as vl WHERE vl.eid_id ='" . $result['eid_id'] . "'";
-        $vlResult = $db->query($vlQuery);
-        if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-            $db->whereEq('eid_id', $result['eid_id']);
-            $db->update($tableName2, ['result_printed_datetime' => DateUtility::getCurrentDateTime()]);
-        }
+        $printRecorder->printed(
+            $result,
+            ($_SESSION['userName'] ?? '') . ' printed the EID test result with patient code ' . $result['child_id']
+        );
     }
 }

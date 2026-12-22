@@ -10,7 +10,6 @@ use App\Helpers\ResultPDFHelpers\EIDResultPDFHelper;
 
 
 if (!empty($result)) {
-    $currentTime = DateUtility::getCurrentDateTime();
     $_SESSION['aliasPage'] = $page;
     if (!isset($result['labName'])) {
         $result['labName'] = '';
@@ -457,20 +456,9 @@ if (!empty($result)) {
         }
         $pages[] = $filename;
         $page++;
-    }
-    if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-        //Add event log
-        $eventType = 'print-result';
-        $action = $_SESSION['userName'] . ' print the test result with child code ' . $result['child_id'];
-        $resource = 'print-test-result';
-        $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentTime];
-        $db->insert($tableName1, $data);
-        //Update print datetime in VL tbl.
-        $vlQuery = "SELECT result_printed_datetime FROM form_eid as vl WHERE vl.eid_id ='" . $result['eid_id'] . "'";
-        $eidResult = $db->query($vlQuery);
-        if ($eidResult[0]['result_printed_datetime'] == null || trim((string) $eidResult[0]['result_printed_datetime']) === '' || $eidResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-            $db->whereEq('eid_id', $result['eid_id']);
-            $db->update($tableName2, ['result_printed_datetime' => $currentTime, 'result_dispatched_datetime' => $currentTime]);
-        }
+        $printRecorder->printed(
+            $result,
+            ($_SESSION['userName'] ?? '') . ' printed the test result with child code ' . $result['child_id']
+        );
     }
 }
