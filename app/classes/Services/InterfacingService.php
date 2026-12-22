@@ -1323,7 +1323,9 @@ final class InterfacingService
 
         $sampleId = (int) $sample['row']['sample_id'];
         $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
-        $platform = $instrument['machine_name'] ?? $row['machine_used'] ?? null;
+        // An analyzer InteLIS does not know is named as it names itself, as plain text.
+        $platform = $instrument['machine_name']
+            ?? mb_substr(trim(strip_tags((string) ($row['machine_used'] ?? ''))), 0, 255);
         $testedBy = $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
         $reason = $this->customTests()->record(
             $sampleId,
@@ -1333,13 +1335,13 @@ final class InterfacingService
             $this->testedAt($row),
             [
                 'tested_by' => $testedBy === null ? null : (string) $testedBy,
-                'testing_platform' => $platform,
+                'testing_platform' => $platform === '' ? null : $platform,
                 'kit_lot_no' => $details['lot_number'] ?? null,
                 'kit_expiry_date' => $details['lot_expiration_date'] ?? null,
             ],
             [
                 'instrument_id' => isset($instrument['instrument_id']) ? (string) $instrument['instrument_id'] : null,
-                'test_platform' => $platform,
+                'test_platform' => $platform === '' ? null : $platform,
                 'manual_result_entry' => 'no',
                 'import_machine_file_name' => 'interface',
             ],
@@ -1350,8 +1352,9 @@ final class InterfacingService
     }
 
     /**
-     * A result left for the lab is logged with what the analyzer sent, which is what
-     * the lab has to add to the Custom Test for the next one to be read.
+     * A result left for the lab is logged with the analyzer's name for the test and
+     * its unit, which is what the lab has to add to the Custom Test. A value the test
+     * does not list is logged too, but then without the sample it belongs to.
      *
      * @param array<string, mixed> $row
      * @return array{synced: bool, updated: bool, table: ?string, reason: string}
@@ -1361,12 +1364,12 @@ final class InterfacingService
         $synced = in_array($reason, ['updated', 'already_up_to_date', 'newer_result_on_record'], true);
         if (!$synced) {
             LoggerUtility::log('info', 'Analyzer result not recorded on a Custom Test', [
-                'sampleId' => $sampleId,
                 'reason' => $reason,
                 'analyzerTest' => $row['test_type'] ?? null,
-                'analyzerResult' => $row['results'] ?? null,
                 'analyzerUnit' => $row['test_unit'] ?? null,
-            ]);
+            ] + ($reason === CustomTestAnalyzerSetup::UNKNOWN_RESULT
+                ? ['analyzerResult' => mb_substr((string) ($row['results'] ?? ''), 0, 60)]
+                : ['sampleId' => $sampleId]));
         }
         return $this->outcome($synced, $reason === 'updated', 'form_generic', $reason);
     }

@@ -806,10 +806,10 @@ if (!empty($requestResult)) {
 							$lastLineBorder = 'border-bottom-color:black';
 						}
 						$innerHtml .= '<tr>';
-						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . $rows['test_name'] . '</td>';
-						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['result'])
+						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . _escapeRequestValue($rows['test_name']) . '</td>';
+						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . _escapeRequestValue(ucwords((string) $rows['result']))
 							. (trim((string) $rows['result']) !== '' && !empty($criticalRows[$indexKey]) ? $criticalMark : '') . '</td>';
-						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['testing_platform']) . '</td>';
+						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . _escapeRequestValue(ucwords((string) $rows['testing_platform'])) . '</td>';
 						$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ($testUnits[$rows['result_unit'] ?? ''] ?? '') . '</td>';
 						$innerHtml .= '</tr>';
 					}
