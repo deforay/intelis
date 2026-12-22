@@ -45,7 +45,8 @@ nouvelle machine.
         copié dans un seul fichier chiffré sur la clé, puis le fichier est
         vérifié.
 
-    3. Quand le code (**Move code**) apparaît, le noter sur papier.
+    3. Quand le code (**Move code**) apparaît, le noter sur papier. Il a
+       12 chiffres.
 
         !!! warning "Ne pas enregistrer le code sur la clé USB"
 
@@ -81,8 +82,8 @@ nouvelle machine.
 
     9. Le programme d'installation trouve le laboratoire sur la clé. Appuyer sur
        Entrée pour le restaurer.
-    10. Saisir le code noté sur le papier. Les majuscules et les tirets n'ont pas
-        d'importance. Si le code est faux, il est demandé à nouveau.
+    10. Saisir les 12 chiffres du code noté sur le papier, avec ou sans les
+        tirets. Si le code est faux, il est demandé à nouveau.
     11. Vérifier le récapitulatif, puis appuyer sur Entrée (Yes).
     12. Attendre 10 à 20 minutes. Le programme d'installation affiche
         `Every record arrived`, puis se termine par `Setup is complete.`

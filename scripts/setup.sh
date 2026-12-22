@@ -210,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 49
+intelis_require_shared_fn_version 50
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1516,12 +1516,12 @@ open_move_file() {
         }
     fi
     while [[ -z "$code" ]]; do
-        ask_text typed "" "Move code from the old machine" "" "XXXX-XXXX-XXXX-XXXX"
+        ask_text typed "" "Move code from the old machine" "" "XXXX-XXXX-XXXX"
         if [[ -z "$typed" ]]; then
             ask_yes_no "No code was typed. Stop setup?" "no" && { print info "Stopped. Nothing is installed."; exit 0; }
         elif ! code="$(move_code_clean "$typed")"; then
             code=""
-            print error "A move code has 16 letters and digits. Check the paper and type it again."
+            print error "This is not a whole move code. Type all 12 digits from the paper."
         elif ! move_code_opens "$intelis_move_file" "$code"; then
             code=""
             print error "This code does not open the file. Check the paper and type it again."
