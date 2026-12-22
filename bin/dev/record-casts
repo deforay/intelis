@@ -341,7 +341,10 @@ record() {
     remove_started
     local stretch
     stretch="$(scenario_option "$scenario" fast-forward)"
-    [ -z "$stretch" ] || python3 "$CASTS_DIR/fast-forward.py" "$tmp" "$stretch"
+    if [ -n "$stretch" ]; then
+        python3 "$CASTS_DIR/fast-forward.py" "$stretch" <"$tmp" >"$tmp.short"
+        mv "$tmp.short" "$tmp"
+    fi
     if ! check_for_leaks "$tmp"; then
         mv "$tmp" "$CASTS_DIR/.$scenario.rejected.cast"
         log "record-casts: kept as $CASTS_DIR/.$scenario.rejected.cast for inspection"
@@ -370,7 +373,7 @@ take_pictures() {
     rm -f "$sts_ca"
     sts_ca=""
     docker exec "$lab" bash /casts/scenarios/sts-setup.prepare.sh >&2
-    if ! PICTURES_OUT="$tmp" LAB_CONTAINER="$lab" \
+    if ! PICTURES_OUT="$tmp" LAB_CONTAINER="$lab" DOCKER="$(command -v docker)" \
             STS_PORT="$(docker port "$STS_CONTAINER" 443/tcp | sed 's/.*://')" \
             LAB_PORT="$(docker port "$lab" 80/tcp | sed 's/.*://')" \
             node "$CASTS_DIR/pictures/connect-lab.cjs" >&2; then

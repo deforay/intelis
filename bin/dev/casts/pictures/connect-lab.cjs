@@ -8,7 +8,8 @@
 // frame around what to click, and the example key the guide's text uses in
 // place of the one just made.
 
-const path = require('path');
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
 const puppeteer = require(path.resolve(__dirname, '../../../../tests/Smoke/node_modules/puppeteer-core'));
 
 const OUT = process.env.PICTURES_OUT;
@@ -218,7 +219,7 @@ async function run() {
     await finishWizard(page);
 
     // --- The STS again: the lab has synced -----------------------------------
-    const sync = require('child_process').spawnSync('docker',
+    const sync = spawnSync(process.env.DOCKER,
       ['exec', process.env.LAB_CONTAINER, 'intelis', 'sync-sts'], { encoding: 'utf8' });
     const said = sync.stdout + sync.stderr;
     if (sync.status !== 0 || said.includes('[ERROR]')) throw new Error('the lab did not sync:\n' + said);
