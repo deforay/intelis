@@ -25,6 +25,8 @@ final class BasePdfTest extends TestCase
 
     protected function setUp(): void
     {
+        // TCPDF adds a slash to DOCUMENT_ROOT when it loads: load it before a test sets one
+        class_exists(BasePdf::class);
         $this->documentRoot = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
 
         $folder = WEB_ROOT . '/uploads/base-pdf-test';
