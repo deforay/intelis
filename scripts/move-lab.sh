@@ -645,12 +645,14 @@ is_up_to_date() {
   case "${_track_given:-latest}" in
     latest|stable) ref=refs/heads/stable ;;
     master)        ref=refs/heads/master ;;
+    v[0-9]*)       ref="refs/tags/${_track_given}" ;;
     *)             return 1 ;;
   esac
   installed="$(head -c 40 "${LIS_PATH}/VERSION.txt" 2>/dev/null || true)"
   [[ "$installed" =~ ^[0-9a-f]{40}$ ]] || return 1
+  # The last line: a tag with a message lists itself first, then its commit (^{}).
   newest="$(GIT_TERMINAL_PROMPT=0 timeout -k 2 20 git -c credential.helper= \
-    ls-remote "$MASTER_GIT_URL" "$ref" 2>/dev/null | cut -c1-40 || true)"
+    ls-remote "$MASTER_GIT_URL" "$ref" "${ref}^{}" 2>/dev/null | tail -n 1 | cut -c1-40 || true)"
   [ "$installed" = "$newest" ] || return 1
   migration="$(find "${LIS_PATH}/sys/migrations" -name '*.sql' -exec basename {} .sql \; 2>/dev/null | sort -V | tail -n 1 || true)"
   [ -n "$migration" ] &&
@@ -658,10 +660,12 @@ is_up_to_date() {
 }
 
 # The updater keeps the old code to go back to when an update fails. That takes
-# seconds, unless /var is on another disk than InteLIS: then every file is
+# seconds, unless its folder is on another disk than InteLIS: then every file is
 # copied, so it is left out.
 keeps_old_code_quickly() {
-  [ "$(stat -c %d /var)" = "$(stat -c %d "$LIS_PATH")" ]
+  local folder=/var/intelis-rollback
+  [ -d "$folder" ] || folder=/var
+  [ "$(stat -c %d "$folder")" = "$(stat -c %d "$LIS_PATH")" ]
 }
 
 if ! $SKIP_UPDATE && ! $ALREADY_CLOSED && is_up_to_date; then
