@@ -159,8 +159,16 @@ final class LabRequestSyncTest extends TestCase
     public function testTheStsCannotOverwriteTheLabsXpertAndLamResults(): void
     {
         $db = $this->boot();
-        $sts = ['unique_id' => 'u-1', 'remote_sample_code' => 'R-1', 'patient_name' => 'Ada'];
+        $sts = [
+            'unique_id' => 'u-1', 'remote_sample_code' => 'R-1', 'patient_name' => 'Ada',
+            'xpert_mtb_result' => '6', 'xpert_result_date' => '2026-08-01',
+            'tb_lam_result' => '3', 'tblam_result_date' => '2026-08-01',
+        ];
         self::sync()->saveModule('tb', [self::stsRow($db, 'form_tb', $sts)], 'tx-1');
+        $added = $this->committed('form_tb')['u-1'];
+        foreach (['xpert_mtb_result', 'xpert_result_date', 'tb_lam_result', 'tblam_result_date'] as $column) {
+            self::assertNull($added[$column], "$column is the lab's to enter");
+        }
         $entered = [
             'xpert_mtb_result' => '7', 'xpert_result_date' => '2026-09-03',
             'tb_lam_result' => '4', 'tblam_result_date' => '2026-09-04',
@@ -168,8 +176,8 @@ final class LabRequestSyncTest extends TestCase
         $db->whereEq('unique_id', 'u-1');
         $db->update('form_tb', $entered);
 
-        $older = ['tb_lam_result' => '3', 'tblam_result_date' => '2026-08-01'];
-        foreach ([['patient_name' => 'Grace'], ['patient_name' => 'Hope'] + $older] as $n => $change) {
+        $none = array_fill_keys(array_keys($entered), null);
+        foreach ([['patient_name' => 'Grace'], ['patient_name' => 'Hope'] + $none] as $n => $change) {
             $db->whereEq('unique_id', 'u-1');
             $db->update('sts_form_tb', $change + ['last_modified_datetime' => '2026-09-0' . (5 + $n) . ' 10:00:00']);
             $request = $db->rawQueryOne("SELECT * FROM sts_form_tb WHERE unique_id = 'u-1'");
