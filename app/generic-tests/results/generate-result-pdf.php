@@ -2,6 +2,7 @@
 
 use App\Utilities\ListingFilterClauseBuilder;
 
+use App\Services\ResultPrintRecorder;
 use App\Services\UsersService;
 
 ini_set('memory_limit', -1);
@@ -1111,7 +1112,7 @@ if (!empty($requestResult)) {
 		if ($pagePrinted && isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
 			//Add event log
 			$eventType = 'print-result';
-			$action = $_SESSION['userName'] . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id'];
+			$action = ResultPrintRecorder::event('Custom Test', $result);
 			$resource = 'print-test-result';
 			$data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentTime];
 			$db->insert($tableName1, $data);

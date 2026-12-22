@@ -526,12 +526,11 @@ try {
      // The form may not show the funding source or the partner: keep the saved ones
      $vlData = PostedFieldUtility::keepUnpostedFunding($vlData, $_POST);
      $id = $db->update($tableName, $vlData);
-     $patientId = $_POST['artNo'] ?? '';
      if ($id === true) {
           $_SESSION['alertMsg'] = _translate("VL request updated successfully");
 
           $eventType = 'update-vl-request';
-          $action = $_SESSION['userName'] . ' updated VL request with the sample id ' . $_POST['sampleCode'] . ' and patient id ' . $patientId;
+          $action = $_SESSION['userName'] . ' updated VL request with the sample id ' . $_POST['sampleCode'];
           $resource = 'vl-request';
 
           $general->activityLog($eventType, $action, $resource);

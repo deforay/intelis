@@ -4,6 +4,7 @@
 use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
+use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Helpers\PdfWatermarkHelper;
 use App\Helpers\ResultPDFHelpers\Covid19ResultPDFHelper;
@@ -466,7 +467,7 @@ if (($result['result'] != '') || ($result['result'] == '' && $result['result_sta
 if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
     //Add event log
     $eventType = 'print-result';
-    $action = ($_SESSION['userName'] ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id'];
+    $action = ResultPrintRecorder::event('COVID-19', $result);
     $resource = 'print-test-result';
     $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentDateTime];
     $db->insert($tableName1, $data);

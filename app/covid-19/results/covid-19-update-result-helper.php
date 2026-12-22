@@ -286,7 +286,7 @@ if ($id === true) {
 }
 //Add event log
 $eventType = 'update-covid-19-result';
-$action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'] . ' and patientId ' . $_POST['patientId'];
+$action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'];
 $resource = 'covid-19-result';
 
 $general->activityLog($eventType, $action, $resource);

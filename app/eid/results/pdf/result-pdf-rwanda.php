@@ -6,6 +6,7 @@ use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\Pdf\QrCodeImage;
 use App\Helpers\PdfImagePolicy;
 use App\Registries\ContainerRegistry;
+use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Services\EidService;
 use App\Utilities\DateUtility;
@@ -230,9 +231,4 @@ if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
 }
 $pages[] = $filename;
 $page++;
-$printRecorder->printed(
-    $result,
-    // The activity log names the sample, and never the child.
-    (($_SESSION['userName'] ?? '') ?: 'System') . ' printed the EID result of sample '
-        . ($result['sample_code'] ?: $result['remote_sample_code'])
-);
+$printRecorder->printed($result, ResultPrintRecorder::event('EID', $result));

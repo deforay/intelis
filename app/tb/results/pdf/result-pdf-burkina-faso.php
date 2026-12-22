@@ -1,6 +1,7 @@
 <?php
 
 // This file is included in /tb/results/generate-result-pdf.php, once per sample.
+use App\Services\ResultPrintRecorder;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
@@ -234,12 +235,4 @@ if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
 }
 $pages[] = $filename;
 $page++;
-// The log names a sample the STS registered by its STS code.
-$loggedCode = $general->isSTSInstance() && ($result['remote_sample'] ?? '') === 'yes'
-    ? ($result['remote_sample_code'] ?: $sampleCode)
-    : $sampleCode;
-$printRecorder->printed(
-    $result,
-    (($_SESSION['userName'] ?? '') ?: 'System') . ' ' . _translate('generated the test result PDF with') . ' '
-        . _translate('Sample ID') . ' ' . $loggedCode . ', ' . _translate('Patient ID') . ' ' . $patientId
-);
+$printRecorder->printed($result, ResultPrintRecorder::event('TB', $result));

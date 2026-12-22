@@ -151,7 +151,10 @@ final class PdfEidResultTest extends PdfOutputTestCase
         ]);
 
         self::assertMatchesRegularExpression('/Hidden\s+INF-9\s/', self::pageText($this->eidPdf(), 1));
-        self::assertSame('Test User printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
+        self::assertSame(
+            'Test User printed the EID result of sample EID-TEST-0001 / R-EID-TEST-0001',
+            self::printEvents()[0]
+        );
     }
 
     /**
@@ -297,7 +300,10 @@ final class PdfEidResultTest extends PdfOutputTestCase
 
         self::assertSame([1 => true, 2 => false], self::printed());
         self::assertCount(1, self::printEvents());
-        self::assertSame('Test User printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
+        self::assertSame(
+            'Test User printed the EID result of sample EID-TEST-0001 / R-EID-TEST-0001',
+            self::printEvents()[0]
+        );
     }
 
     /**

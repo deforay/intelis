@@ -253,7 +253,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
   $_SESSION['alertMsg'] = _translate("EID result updated successfully");
   //Add event log
   $eventType = 'update-eid-result';
-  $action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'] . ' and child id ' . $_POST['childId'];
+  $action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'];
   $resource = 'eid-result';
 
   $general->activityLog($eventType, $action, $resource);

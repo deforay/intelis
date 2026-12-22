@@ -1,6 +1,7 @@
 <?php
 
 // This file is included in /tb/results/generate-result-pdf.php, once per sample.
+use App\Services\ResultPrintRecorder;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
@@ -261,7 +262,4 @@ if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
 }
 $pages[] = $filename;
 $page++;
-$printRecorder->printed(
-    $result,
-    (($_SESSION['userName'] ?? '') ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $patientId
-);
+$printRecorder->printed($result, ResultPrintRecorder::event('TB', $result));

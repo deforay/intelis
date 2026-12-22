@@ -199,7 +199,7 @@ final class PdfTbCountryFormsTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Telephone', $text);
     }
 
-    /** On the STS, the print log names a sample by the code the STS gave it. */
+    /** On the STS, the print log names a sample by the code the STS gave it, too. */
     #[RunInSeparateProcess]
     public function testThePrintLogNamesTheSampleByItsStsCode(): void
     {
@@ -210,8 +210,8 @@ final class PdfTbCountryFormsTest extends PdfOutputTestCase
         $events = array_column(LegacyAppHarness::db()->rawQuery(
             "SELECT action FROM activity_log WHERE event_type = 'print-result' ORDER BY log_id"
         ), 'action');
-        self::assertStringContainsString('Sample ID R-TB-TEST-0001, Patient ID TBP-0001', $events[0]);
-        self::assertStringContainsString('Sample ID TB-TEST-0002, Patient ID TBP-0002', $events[1]);
+        self::assertSame('Test User printed the TB result of sample TB-TEST-0001 / R-TB-TEST-0001', $events[0]);
+        self::assertSame('Test User printed the TB result of sample TB-TEST-0002 / R-TB-TEST-0002', $events[1]);
     }
 
     /** In one print, each sample is a draft or not by its own fields. */

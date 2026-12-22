@@ -361,8 +361,8 @@ final class PdfTbResultTest extends PdfOutputTestCase
             "SELECT action FROM activity_log WHERE event_type = 'print-result' ORDER BY log_id"
         ), 'action');
         self::assertCount(2, $events);
-        self::assertStringContainsString('TBP-0001', $events[0]);
-        self::assertStringContainsString('TBP-0003', $events[1], 'an encrypted patient ID is logged as printed');
+        self::assertSame('Test User printed the TB result of sample TB-TEST-0001 / R-TB-TEST-0001', $events[0]);
+        self::assertStringNotContainsString('TBP-0003', $events[1], 'the log names no patient');
     }
 
     /** A result, or one of its tests, changed while the print ran is not the one printed. */

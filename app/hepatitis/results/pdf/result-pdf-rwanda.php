@@ -6,6 +6,7 @@ use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\Pdf\QrCodeImage;
 use App\Helpers\PdfImagePolicy;
 use App\Registries\ContainerRegistry;
+use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
@@ -244,7 +245,4 @@ if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
 }
 $pages[] = $filename;
 $page++;
-$printRecorder->printed(
-    $result,
-    (($_SESSION['userName'] ?? '') ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $patientId
-);
+$printRecorder->printed($result, ResultPrintRecorder::event('Hepatitis', $result));

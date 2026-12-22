@@ -320,7 +320,7 @@ try {
         $genericData['sample_code_format'] = (isset($_POST['sampleCodeFormat']) && $_POST['sampleCodeFormat'] != '') ? $_POST['sampleCodeFormat'] : null;
         $id = $db->insert($tableName, $genericData);
     }
-    $patientId = (isset($_POST['artNo']) && $_POST['artNo'] != '') ? ' and patient id ' . $_POST['artNo'] : '';
+    $patientId = $_POST['artNo'] ?? '';
     if ($id > 0) {
         // Multi-test result cards entered at registration (LIS / cloud-LIS add form,
         // opt-in via the section's toggle). Saved AFTER the request write so the shared
@@ -337,7 +337,7 @@ try {
         //Add event log
 
         $eventType = 'add-lab-test-request';
-        $action = $_SESSION['userName'] . " added a new request for Patient $patientId with the Sample ID : " . $_POST['sampleCode'];
+        $action = $_SESSION['userName'] . " added a new request with the Sample ID : " . $_POST['sampleCode'];
         $resource = 'lab-test-request';
 
         $general->activityLog($eventType, $action, $resource);

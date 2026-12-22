@@ -357,13 +357,11 @@ try {
     $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
     $id = $db->update($tableName, $dataToUpdate);
     $db->commitTransaction();
-
-    $patientId = (isset($_POST['artNo']) && $_POST['artNo'] != '') ? ' and patient id ' . $_POST['artNo'] : '';
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("Lab Tests results updated successfully");
 
         $eventType = 'update-lab-test-result';
-        $action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'] . $patientId;
+        $action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'];
         $resource = 'lab-test-result';
 
         $general->activityLog($eventType, $action, $resource);

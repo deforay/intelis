@@ -676,20 +676,19 @@ abstract class PdfOutputTestCase extends TestCase
         ]);
         $db->rawQuery("INSERT INTO $table SELECT * FROM pdf_copy");
         // Sample 1 has a result and is printed in the same request: the control.
-        $control = "CONTROL-PATIENT-$newId";
-        $db->rawQuery("UPDATE $table SET patient_id = ? WHERE $idColumn = 1", [$control]);
+        $control = $db->rawQueryOne("SELECT sample_code FROM $table WHERE $idColumn = 1")['sample_code'];
         $pdf = $this->resultPdf($module, RWANDA, null, ['source' => 'print']);
         $stamps = $db->rawQueryOne(
             "SELECT result_printed_on_lis_datetime, result_printed_datetime, result_dispatched_datetime
                FROM $table WHERE $idColumn = ?",
             [$newId]
         );
-        // The print event names the patient, so a false one is in the patient's history.
+        // The print event names the sample.
         $events = static fn(string $who): int => (int) $db->rawQueryOne(
             "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'print-result' AND action LIKE ?",
-            ["%$who"]
+            ["% of sample $who%"]
         )['n'];
-        $stamps['print_events'] = $events($patient);
+        $stamps['print_events'] = $events("COPY-000$newId");
         $stamps['control_print_events'] = $events($control);
         $stamps['in_pdf'] = str_contains(PdfFingerprint::plainText($pdf), "COPY-000$newId");
         return $stamps;
