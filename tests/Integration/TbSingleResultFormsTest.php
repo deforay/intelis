@@ -894,6 +894,11 @@ final class TbSingleResultFormsTest extends TestCase
             'the interpretation' => [['finalResult' => 'MTB not detected']],
             'the culture result' => [['cultureResult' => '2']],
             'a microscopy result' => [['testResult' => ['2+', '']]],
+            'who approved it' => [['approvedBy' => 'u3']],
+            'when it was approved' => [['approvedOn' => '18-Sep-2026 10:00']],
+            'who tested it' => [['testedBy' => 'u3']],
+            'when it was tested' => [['sampleTestedDateTime' => '16-Sep-2026 08:00']],
+            'the comments' => [['labComments' => 'Repeat in a month']],
         ];
     }
 

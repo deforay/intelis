@@ -122,22 +122,38 @@ final class TbTestsService
     }
 
     /**
-     * Whether a save leaves every result value as it is stored, and does not reject the sample.
+     * Whether a save leaves the results as they are stored: the values, and who tested,
+     * reviewed and approved them and when. An approval covers all of these.
      *
      * @param array<string, mixed> $update The form_tb columns about to be written.
      * @param array<string, mixed> $stored The form_tb row as saved.
      */
-    public static function keepsResultValues(array $update, array $stored): bool
+    public static function keepsResults(array $update, array $stored): bool
     {
-        foreach (self::RESULT_VALUES as $column) {
+        // The status is what the caller decides on, and the form does not ask whether a result is final
+        $columns = array_diff(
+            [...self::RESULT_VALUES, ...self::RESULT_DETAILS],
+            ['result_status', 'is_result_finalized']
+        );
+        foreach ($columns as $column) {
             if (
                 array_key_exists($column, $update)
-                && trim((string) $update[$column]) !== trim((string) ($stored[$column] ?? ''))
+                && self::asShown($column, $update[$column]) !== self::asShown($column, $stored[$column] ?? null)
             ) {
                 return false;
             }
         }
-        return ($update['is_sample_rejected'] ?? null) !== 'yes';
+        return true;
+    }
+
+    /** A saved value as the form shows it: times without seconds, and an unanswered rejection as "no". */
+    private static function asShown(string $column, mixed $value): string
+    {
+        $value = trim((string) $value);
+        if ($column === 'is_sample_rejected') {
+            return $value === 'yes' ? 'yes' : 'no';
+        }
+        return (string) preg_replace('/^(\d{4}-\d\d-\d\d \d\d:\d\d):\d\d$/', '$1', $value);
     }
 
     /**
