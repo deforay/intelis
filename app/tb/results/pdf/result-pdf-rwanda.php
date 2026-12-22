@@ -115,7 +115,7 @@ $html .= '<table>';
 $html .= $section(_translate('HEALTH FACILITY INFORMATION'));
 $html .= $fields([
     _translate('Health Facility Name:') => $result['facility_name'] ?? '',
-    _translate('Source of Funding:') => 'CDC',
+    _translate('Source of Funding:') => $result['funding_source_name'] ?? '',
 ]);
 $html .= $fields([
     _translate('Facility Type:') => $result['facilityType'] ?? '',

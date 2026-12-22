@@ -453,6 +453,13 @@ try {
         );
     }
 
+    // A form without these fields keeps what is stored: the API sets them too
+    foreach (['implementing_partner' => 'implementingPartner', 'funding_source' => 'fundingSource'] as $column => $field) {
+        if (!isset($_POST[$field])) {
+            unset($tbData[$column]);
+        }
+    }
+
     $tbData['is_encrypted'] = 'no';
     if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
         $key = (string) $general->getGlobalConfig('key');
