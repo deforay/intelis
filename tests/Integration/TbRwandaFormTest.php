@@ -9,6 +9,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
 use App\Services\TbTestsService;
+use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -463,7 +464,13 @@ final class TbRwandaFormTest extends TestCase
     public function testSavingACardKeepsTheSpecimenTypeOfItsTest(): void
     {
         [$tbId, $testId, $post] = $this->approvedSample();
-        LegacyAppHarness::db()->rawQuery("UPDATE tb_tests SET specimen_type = '3'");
+        // Last saved in this same minute: the time of this save still replaces it
+        $now = DateUtility::getCurrentDateTime();
+        $savedAt = substr($now, 0, 17) . sprintf('%02d', ((int) substr($now, 17, 2) + 30) % 60);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE tb_tests SET specimen_type = '3', updated_datetime = ?",
+            [$savedAt]
+        );
         $post['testResult']['testResult'] = ['2+'];
 
         $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
@@ -472,6 +479,7 @@ final class TbRwandaFormTest extends TestCase
         self::assertSame([$testId, '2+', '3'], [
             (int) $test['tb_test_id'], $test['test_result'], $test['specimen_type'],
         ]);
+        self::assertNotSame($savedAt, $test['updated_datetime']);
     }
 
     /** An analyzer's new test, with the details it leaves on the sample, does not make the page old. */

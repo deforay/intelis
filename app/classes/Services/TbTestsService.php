@@ -340,7 +340,8 @@ final class TbTestsService
                 'updated_datetime' => DateUtility::getCurrentDateTime(),
             ];
             // The card shows times without seconds: one it posts back as shown keeps its own
-            foreach (array_intersect_key($isSaved ? $existing[$testId] : [], $row) as $column => $stored) {
+            foreach ($isSaved ? array_intersect(self::CARD, array_keys($row)) : [] as $column) {
+                $stored = $existing[$testId][$column];
                 if (self::asShown($column, $row[$column]) === self::asShown($column, $stored)) {
                     $row[$column] = $stored;
                 }
