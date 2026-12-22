@@ -125,7 +125,7 @@ if ($rejected) {
 }
 $html .= '<p class="result">' . $e(_translate('Result')) . '&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;'
     . $e($resultText) . '</p>';
-if (trim((string) ($result['reason_for_sample_rejection'] ?? '')) !== '') {
+if ($rejected && trim((string) ($result['reason_for_sample_rejection'] ?? '')) !== '') {
     $html .= '<p class="reason">' . $e(_translate('Rejection Reason'))
         . '&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' . $e($result['rejection_reason_name'] ?? '') . '</p>';
 }

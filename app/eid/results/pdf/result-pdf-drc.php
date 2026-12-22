@@ -118,7 +118,7 @@ if ($rejected) {
 $html .= '<table class="result"><tr><td>Résultat&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;'
     . $e($resultText) . '</td></tr></table>';
 $rejectionReason = trim((string) ($result['rejection_reason_name'] ?? ''));
-if ($rejectionReason !== '') {
+if ($rejected && $rejectionReason !== '') {
     $html .= $line('Motif du rejet', _translate($rejectionReason));
 }
 
@@ -133,7 +133,7 @@ if (empty($approvedBy)) {
 $signatories = $db->rawQuery(
     "SELECT designation, name_of_signatory, signature FROM lab_report_signatories
         WHERE lab_id = ? AND test_types LIKE '%eid%' AND signatory_status = 'active'
-        ORDER BY display_order",
+        ORDER BY display_order + 0, signatory_id",
     [$result['lab_id']]
 );
 if ($signatories === []) {
@@ -150,7 +150,7 @@ if (trim((string) $result['lab_tech_comments']) !== '') {
     $html .= $line('Commentaires du laboratoire', $result['lab_tech_comments']);
 }
 if ($signatories !== []) {
-    $approvedOn = $dateAndTime($result['result_approved_datetime'] ?: $result['sample_tested_datetime']);
+    $approvedOn = $dateAndTime($result['result_approved_datetime']);
     $html .= '<table class="signers"><tr><td class="label">AUTORISÉ PAR</td><td class="label">NOM</td>'
         . '<td class="label">SIGNATURE</td><td class="label">DATE &amp; HEURE</td></tr>';
     foreach ($signatories as $signatory) {
