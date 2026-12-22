@@ -927,13 +927,6 @@ if ($formId == COUNTRY\CAMEROON) {
 			}
 		});
 
-		<?php
-		if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-			echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
-			    . _jsEscape($_GET['f'] ?? '') . ', '
-			    . _jsEscape($_GET['p'] ?? '') . ');';
-		}
-		?>
 		$("#facilityName").select2({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});

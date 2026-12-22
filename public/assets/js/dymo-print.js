@@ -328,6 +328,18 @@ function validateDymoLabelXml(xml) {
     }
 }
 
+/**
+ * Print the label of the sample that was just saved, once the page and the
+ * DYMO framework have loaded.
+ */
+function printSavedLabel(barcode, facility, patientART) {
+    $(window).on('load', function() {
+        setTimeout(function() {
+            printBarcodeLabel(barcode, facility, patientART);
+        }, 1000);
+    });
+}
+
 // Initialize function to check system on page load
 function initializeDymoSystem() {
     $(document).ready(function() {

@@ -900,15 +900,6 @@ $sFormat = '';
           $('#artRegimen').select2({
                placeholder: "<?= _jsTranslate("Select ART Regimen"); ?>"
           });
-          // BARCODESTUFF START
-          <?php
-          if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-               echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
-                   . _jsEscape($_GET['f'] ?? '') . ', '
-                   . _jsEscape($_GET['p'] ?? '') . ');';
-          }
-          ?>
-          // BARCODESTUFF END
 
           $("#reqClinician").select2({
                placeholder: "<?= _jsTranslate("Enter Requesting Clinician Name"); ?>",

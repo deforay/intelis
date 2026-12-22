@@ -437,7 +437,6 @@ try {
     if ($id === true) {
         ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
     }
-    $patientId = $_POST['artNo'] ?? '';
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("VL request added successfully");
         $eventType = 'add-vl-request';
@@ -446,13 +445,8 @@ try {
 
         $general->activityLog($eventType, $action, $resource);
 
-        $barcode = "";
-        if (!empty($_POST['printBarCode']) && $_POST['printBarCode'] == 'on') {
-            $s = $_POST['sampleCode'];
-            $facQuery = "SELECT facility_name FROM facility_details where facility_id= ?";
-            $facResult = $db->rawQueryOne($facQuery, [$_POST['facilityId']]);
-            $f = ($facResult['facility_name']) . " | " . $_POST['sampleCollectionDate'];
-            $barcode = "?barcode=true&s=$s&f=$f&p=$patientId";
+        if (($_POST['printBarCode'] ?? '') === 'on') {
+            $general->printLabelOnNextPage('form_vl', 'vl_sample_id', (int) $_POST['vlSampleId'], $_POST['artNo'] ?? '');
         }
 
         if (isset($_POST['saveNext']) && $_POST['saveNext'] == 'next') {

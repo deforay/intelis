@@ -343,7 +343,34 @@ final class CommonService
     }
 
     /**
+     * Keep the barcode label of a sample that was just saved, for the next page to print.
+     * It stays in the session: the label names the patient, and a page address is logged.
+     */
+    public function printLabelOnNextPage(string $table, string $idColumn, int $sampleId, ?string $patientId): void
+    {
+        unset($_SESSION['barcodeLabel']);
+        if (in_array($this->getGlobalConfig('bar_code_printing'), [null, '', 'off'], true)) {
+            return;
+        }
+        $sample = $this->db->rawQueryOne(
+            "SELECT s.sample_code, s.remote_sample_code, s.sample_collection_date, f.facility_name
+                FROM $table AS s
+                LEFT JOIN facility_details AS f ON f.facility_id = s.facility_id
+                WHERE s.$idColumn = ?",
+            [$sampleId]
+        );
+        // The same code as the request list shows.
+        $code = $sample[$this->isSTSInstance() ? 'remote_sample_code' : 'sample_code'] ?? '';
+        if ($code === '') {
+            return;
+        }
+        $collected = DateUtility::humanReadableDateFormat($sample['sample_collection_date'] ?? '', true);
+        $_SESSION['barcodeLabel'] = [$code, ($sample['facility_name'] ?? '') . " | $collected", (string) $patientId];
+    }
+
+    /**
      * Emit the barcode-printing script tags based on global configuration.
+     * A label kept by printLabelOnNextPage() is printed once.
      * Usage: <?= CommonService::barcodeScripts(); ?>
      */
     public static function barcodeScripts(): string
@@ -384,6 +411,12 @@ final class CommonService
                 '<script src="/assets/js/zebra-print.js?v=%s"></script>',
                 self::getAssetVersion('/assets/js/zebra-print.js')
             );
+        }
+
+        $label = $_SESSION['barcodeLabel'] ?? null;
+        unset($_SESSION['barcodeLabel']);
+        if ($scripts !== [] && is_array($label)) {
+            $scripts[] = '<script>printSavedLabel(' . implode(', ', array_map(_jsEscape(...), $label)) . ');</script>';
         }
 
         return implode(PHP_EOL, $scripts) . PHP_EOL;

@@ -320,7 +320,6 @@ try {
         $genericData['sample_code_format'] = (isset($_POST['sampleCodeFormat']) && $_POST['sampleCodeFormat'] != '') ? $_POST['sampleCodeFormat'] : null;
         $id = $db->insert($tableName, $genericData);
     }
-    $patientId = $_POST['artNo'] ?? '';
     if ($id > 0) {
         // Multi-test result cards entered at registration (LIS / cloud-LIS add form,
         // opt-in via the section's toggle). Saved AFTER the request write so the shared
@@ -342,13 +341,8 @@ try {
 
         $general->activityLog($eventType, $action, $resource);
 
-        $barcode = "";
-        if (isset($_POST['printBarCode']) && $_POST['printBarCode'] == 'on') {
-            $s = $_POST['sampleCode'];
-            $facQuery = "SELECT * FROM facility_details where facility_id=" . (int) $_POST['facilityId'];
-            $facResult = $db->rawQuery($facQuery);
-            $f = ($facResult[0]['facility_name']) . " | " . $_POST['sampleCollectionDate'];
-            $barcode = "?barcode=true&s=$s&f=$f&p=$patientId";
+        if (($_POST['printBarCode'] ?? '') === 'on') {
+            $general->printLabelOnNextPage('form_generic', 'sample_id', $gtSampleId, $_POST['artNo'] ?? '');
         }
 
         // "Save and Next" reopens a fresh Add form pre-loaded with the same test type, so the

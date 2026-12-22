@@ -793,15 +793,6 @@ foreach ($testReasonsResultDetails as $row) {
           $('#artRegimen').select2({
                placeholder: "<?= _jsTranslate('Select Current ARV Protocol'); ?>"
           });
-          // BARCODESTUFF START
-          <?php
-          if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-               echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
-                   . _jsEscape($_GET['f'] ?? '') . ', '
-                   . _jsEscape($_GET['p'] ?? '') . ');';
-          }
-          ?>
-          // BARCODESTUFF END
           <?php if (isset($cpyReq) && !empty($cpyReq) && $cpyReq == 'yes') {
                unset($_SESSION['vlData']); ?>
                fillFacilityDetails();

@@ -281,13 +281,6 @@ $state = $geolocationService->getProvinces("yes");
         $("#facilityName").selectize({
             plugins: ["restore_on_backspace", "remove_button", "clear_button"],
         });
-        <?php
-        if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-            echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
-                . _jsEscape($_GET['f'] ?? '') . ', '
-                . _jsEscape($_GET['p'] ?? '') . ');';
-        }
-        ?>
 
         loadVlRequestData();
         $('#sampleCollectionDate').daterangepicker({
