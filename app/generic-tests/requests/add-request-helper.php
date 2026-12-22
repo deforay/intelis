@@ -5,6 +5,7 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
+use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -341,18 +342,22 @@ try {
 
         $general->activityLog($eventType, $action, $resource);
 
+        $label = '';
         if (($_POST['printBarCode'] ?? '') === 'on') {
-            $general->printLabelOnNextPage('form_generic', 'sample_id', $gtSampleId, $_POST['artNo'] ?? '');
+            $label = $general->keepBarcodeLabel('form_generic', 'sample_id', $gtSampleId, $_POST['artNo'] ?? '');
         }
 
         // "Save and Next" reopens a fresh Add form pre-loaded with the same test type, so the
         // user can register the next sample for that test without re-selecting it. (This also
         // covers the retired "Save and Clone" -- clone-request.php has been removed.)
         if (!empty($_POST['saveNext'])) {
-            header("Location:add-request.php?testType=" . urlencode((string) ($_POST['testType'] ?? '')));
+            MiscUtility::redirect(
+                '/generic-tests/requests/add-request.php?testType=' . urlencode((string) ($_POST['testType'] ?? ''))
+                . ($label === '' ? '' : "&label=$label")
+            );
         }
         if (empty($_POST['saveNext'])) {
-            header("Location:view-requests.php");
+            MiscUtility::redirect('/generic-tests/requests/view-requests.php' . ($label === '' ? '' : "?label=$label"));
         }
     } else {
         $_SESSION['alertMsg'] = _translate("Please try again later");

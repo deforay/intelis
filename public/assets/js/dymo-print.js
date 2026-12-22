@@ -4,17 +4,6 @@
  * Compatible with DYMO Label Framework
  */
 
-// Enhanced URL decode function with better error handling
-function urldecode(str) {
-    if (typeof str !== "string") return str;
-    try {
-        return decodeURIComponent(str.replace(/\+/g, ' '));
-    } catch (error) {
-        console.warn('URL decode error:', error);
-        return str; // Return original string if decode fails
-    }
-}
-
 // Enhanced barcode printing with comprehensive error handling and validation
 function printBarcodeLabel(barcode, facility = '', patientART = '') {
     // Input validation
@@ -51,8 +40,7 @@ function printBarcodeLabel(barcode, facility = '', patientART = '') {
     // Enable tracing for debugging
     dymo.label.framework.trace = 1;
 
-    // URL decode facility parameter
-    facility = urldecode(facility || '');
+    facility = facility || '';
     patientART = patientART || '';
 
     try {

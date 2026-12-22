@@ -774,6 +774,7 @@ return [
         '/cd4/reference/cd4-test-reasons.php',
     ],
     '/cd4/requests/cd4-add-request.php' => [
+        '/cd4/requests/cd4-add-request-helper.php',
         '/cd4/requests/cd4-requests.php',
     ],
     '/cd4/requests/cd4-edit-request.php' => [
@@ -784,6 +785,7 @@ return [
     ],
     '/cd4/requests/cd4-requests.php' => [
         '/admin/monitoring/get-sync-status-details.php',
+        '/cd4/requests/cd4-add-request-helper.php',
         '/cd4/requests/forms/add-rwanda.php',
         '/cd4/requests/forms/edit-rwanda.php',
         '/cd4/results/forms/update-rwanda-result.php',
@@ -2605,6 +2607,7 @@ return [
         '/generic-tests/requests/add-request.php',
     ],
     '/generic-tests/requests/add-request.php' => [
+        '/generic-tests/requests/add-request-helper.php',
         '/generic-tests/requests/view-requests.php',
     ],
     '/generic-tests/requests/edit-request-helper.php' => [
@@ -2656,6 +2659,7 @@ return [
         '/admin/monitoring/get-sync-status-details.php',
         '/generic-tests/program-management/get-rejection-result.php',
         '/generic-tests/requests/_request-form-body.php',
+        '/generic-tests/requests/add-request-helper.php',
         '/generic-tests/results/get-generic-results-for-approval.php',
     ],
     '/generic-tests/results/add-generic-referral.php' => [
