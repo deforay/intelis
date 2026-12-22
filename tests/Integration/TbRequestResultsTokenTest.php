@@ -96,4 +96,36 @@ final class TbRequestResultsTokenTest extends TestCase
             $token[1]
         );
     }
+
+    /** @return array<string, array{string}> */
+    public static function pages(): array
+    {
+        return [
+            'request' => ['/tb/requests/tb-edit-request.php'],
+            'result' => ['/tb/results/tb-update-result.php'],
+        ];
+    }
+
+    /** The page saves the date it shows, so it shows the saved one, not when the request was created. */
+    #[DataProvider('pages')]
+    public function testTheReceptionDateShownIsTheOneSaved(string $page): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [(string) \COUNTRY\BURKINA_FASO]);
+        $db->insert('form_tb', [
+            'unique_id' => 'U-1', 'vlsm_instance_id' => 'test', 'sample_code' => 'TB-1', 'result_status' => 6,
+            'sample_collection_date' => '2026-09-25 09:00:00', 'request_created_datetime' => '2026-09-25 11:00:00',
+            'sample_received_at_lab_datetime' => '2026-09-26 08:30:00',
+        ]);
+
+        $reply = LegacyAppHarness::runPageInProcess($page, [], [
+            'userId' => 'u1', 'userName' => 'Test User', 'roleId' => 1, 'roleCode' => 'AD', 'privileges' => [],
+            'menuItems' => [], 'landingPage' => '/dashboard/index.php', 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'vluser'], 'instanceId' => 'test',
+        ], ['id' => ContainerRegistry::get(SampleAccessService::class)->encode((int) $db->getInsertId())]);
+
+        self::assertSame(200, $reply['status'], substr($reply['body'], -2000));
+        self::assertSame(1, preg_match('~<input[^>]*name="sampleReceivedDate"[^>]*>~', $reply['body'], $input));
+        self::assertStringContainsString('value="26-Sep-2026 08:30"', $input[0]);
+    }
 }
