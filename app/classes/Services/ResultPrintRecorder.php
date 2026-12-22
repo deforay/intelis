@@ -77,6 +77,25 @@ final class ResultPrintRecorder
         $this->printed[] = ['sample' => $sample, 'event' => $event];
     }
 
+    /**
+     * The print event's text, such as "Ada printed the VL result of sample
+     * VL001 / R001". It names the sample, by the lab's code and the STS's, and never the patient: patient details may be
+     * encrypted, and the activity log is not.
+     *
+     * @param array<string, mixed> $sample the sample's row
+     */
+    public static function event(string $test, array $sample): string
+    {
+        $codes = array_filter([$sample['sample_code'] ?? '', $sample['remote_sample_code'] ?? '']);
+        $code = implode(' / ', array_unique($codes));
+        return sprintf(
+            _translate('%1$s printed the %2$s result of sample %3$s'),
+            ($_SESSION['userName'] ?? '') ?: _translate('System'),
+            _translate($test),
+            $code
+        );
+    }
+
     /** Saves everything printed() recorded, or nothing. */
     public function save(): void
     {

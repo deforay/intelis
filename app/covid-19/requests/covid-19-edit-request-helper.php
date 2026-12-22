@@ -538,7 +538,7 @@ try {
 		$_SESSION['alertMsg'] = _translate("Covid-19 request updated successfully");
 		//Add event log
 		$eventType = 'update-covid-19-request';
-		$action = $_SESSION['userName'] . ' updated Covid-19 request with the sample id  ' . $_POST['sampleCode'] . ' and patientId ' . $_POST['patientId'];
+		$action = $_SESSION['userName'] . ' updated Covid-19 request with the sample id  ' . $_POST['sampleCode'];
 		$resource = 'covid-19-edit-request';
 
 		$general->activityLog($eventType, $action, $resource);

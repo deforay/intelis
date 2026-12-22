@@ -8,6 +8,7 @@ use App\Helpers\PdfImagePolicy;
 use App\Helpers\ResultPDFHelpers\Cd4ReportHeader;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
+use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 
@@ -286,9 +287,6 @@ if (!empty($result)) {
           }
           $pages[] = $filename;
           $page++;
-          $printRecorder->printed(
-               $result,
-               ($_SESSION['userName'] ?? '') . ' printed the test result with Patient ID/Code ' . $result['patient_art_no']
-          );
+          $printRecorder->printed($result, ResultPrintRecorder::event('CD4', $result));
      }
 }

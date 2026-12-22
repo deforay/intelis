@@ -338,14 +338,12 @@ try {
      if (!empty($gtCardLabs) || !empty($_POST['deletedTestIds'])) {
           $genericTestsService->saveMultiTestResults((int) $_POST['requestSampleId'], $_POST, (string) ($_SESSION['userId'] ?? ''));
      }
-
-     $patientId = (isset($_POST['artNo']) && $_POST['artNo'] != '') ? ' and patient id ' . $_POST['artNo'] : '';
      if ($id === true) {
           $_SESSION['alertMsg'] = _translate("Request updated successfully");
           //Add event log
 
           $eventType = 'update-lab-test-request';
-          $action = $_SESSION['userName'] . ' updated request with the sample id ' . $_POST['sampleCode'] . $patientId;
+          $action = $_SESSION['userName'] . ' updated request with the sample id ' . $_POST['sampleCode'];
           $resource = 'lab-test-request';
 
           $general->activityLog($eventType, $action, $resource);

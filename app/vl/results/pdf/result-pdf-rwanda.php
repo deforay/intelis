@@ -5,6 +5,7 @@ use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
+use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Helpers\PdfWatermarkHelper;
 use App\Helpers\ResultPDFHelpers\VLResultPDFHelper;
@@ -409,21 +410,9 @@ if (!empty($result)) {
           $page++;
      }
      if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-          $sampleCode = 'sample_code';
-          if ($general->isSTSInstance()) {
-               $sampleCode = 'remote_sample_code';
-               if (!empty($result['remote_sample']) && $result['remote_sample'] == 'yes') {
-                    $sampleCode = 'remote_sample_code';
-               } else {
-                    $sampleCode = 'sample_code';
-               }
-          }
-          $sampleId = (isset($result[$sampleCode]) && !empty($result[$sampleCode])) ? " " . _translate("Sample ID") . " " . $result[$sampleCode] : '';
-          $patientId = (isset($result['patient_art_no']) && !empty($result['patient_art_no'])) ? " " . _translate("Patient ID") . " " . $result['patient_art_no'] : '';
-          $concat = ($sampleId !== '' && $sampleId !== '0' && ($patientId !== '' && $patientId !== '0')) ? ' and' : '';
           //Add event log
           $eventType = 'print-result';
-          $action = $_SESSION['userName'] . ' printed the test result with ' . $sampleId . $concat . $patientId;
+          $action = ResultPrintRecorder::event('VL', $result);
           $resource = 'print-test-result';
           $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => DateUtility::getCurrentDateTime()];
           $db->insert($tableName1, $data);

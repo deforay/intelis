@@ -2,6 +2,7 @@
 
 // this file is included in covid-19/results/generate-result-pdf.php
 use const SAMPLE_STATUS\REJECTED;
+use App\Services\ResultPrintRecorder;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -547,7 +548,7 @@ if (!empty($requestResult)) {
     if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
         //Add event log
         $eventType = 'print-result';
-        $action = ($_SESSION['userName'] ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id'];
+        $action = ResultPrintRecorder::event('COVID-19', $result);
         $resource = 'print-test-result';
         $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentTime];
         $db->insert($tableName1, $data);

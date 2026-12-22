@@ -441,7 +441,7 @@ try {
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("VL request added successfully");
         $eventType = 'add-vl-request';
-        $action = $_SESSION['userName'] . ' added a new VL request with the sample id ' . $_POST['sampleCode'] . ' and patient id ' . $patientId;
+        $action = $_SESSION['userName'] . ' added a new VL request with the sample id ' . $_POST['sampleCode'];
         $resource = 'vl-request';
 
         $general->activityLog($eventType, $action, $resource);

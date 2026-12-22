@@ -2,6 +2,7 @@
 
 // this file is included in eid/results/generate-result-pdf.php
 use const SAMPLE_STATUS\REJECTED;
+use App\Services\ResultPrintRecorder;
 use App\Services\EidService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
@@ -512,10 +513,6 @@ if (!empty($result)) {
         }
         $pages[] = $filename;
         $page++;
-        $printRecorder->printed(
-            $result,
-            (($_SESSION['userName'] ?? '') ?: 'System') . ' printed the EID result of sample '
-                . ($result['sample_code'] ?: $result['remote_sample_code'])
-        );
+        $printRecorder->printed($result, ResultPrintRecorder::event('EID', $result));
     }
 }

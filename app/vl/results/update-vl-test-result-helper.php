@@ -388,8 +388,6 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
         $db->rollbackTransaction();
         throw $e;
     }
-
-    $patientId = $_POST['artNo'] ?? '';
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("VL result updated successfully");
         //Log result updates
@@ -397,7 +395,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
         $db->insert($tableName2, $data);
 
         $eventType = 'update-vl-result';
-        $action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'] . ' and patient id ' . $patientId;
+        $action = $_SESSION['userName'] . ' updated result for the sample id ' . $_POST['sampleCode'];
         $resource = 'vl-result';
         $general->activityLog($eventType, $action, $resource);
     } else {

@@ -136,11 +136,9 @@ try {
         }
 
         $sampleId = (isset($vlRow[$sampleCode]) && !empty($vlRow[$sampleCode])) ? " " . _translate("Sample ID") . " " . $vlRow[$sampleCode] : '';
-        $patientId = (isset($vlRow['patient_art_no']) && !empty($vlRow['patient_art_no'])) ? " " . _translate("Patient ID") . " " . $vlRow['patient_art_no'] : '';
-        $concat = ($sampleId !== '' && $sampleId !== '0' && ($patientId !== '' && $patientId !== '0')) ? ' and' : '';
         //Add event logs
         $eventType = 'update-sample-status';
-        $action = $_SESSION['userName'] . ' updated VL samples status for the ' . $sampleId . $concat . $patientId;
+        $action = $_SESSION['userName'] . ' updated VL samples status for the ' . $sampleId;
         $resource = 'vl-results';
         $general->activityLog($eventType, $action, $resource);
     }

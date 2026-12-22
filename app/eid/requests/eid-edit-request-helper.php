@@ -550,7 +550,7 @@ try {
 		$_SESSION['alertMsg'] = _translate("EID request updated successfully");
 		//Add event log
 		$eventType = 'update-eid-request';
-		$action = $_SESSION['userName'] . ' updated EID request with the sample id ' . $_POST['sampleCode'] . ' and Child id ' . $_POST['childId'];
+		$action = $_SESSION['userName'] . ' updated EID request with the sample id ' . $_POST['sampleCode'];
 		$resource = 'eid-request';
 
 		$general->activityLog($eventType, $action, $resource);
