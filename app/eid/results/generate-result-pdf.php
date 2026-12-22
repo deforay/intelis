@@ -147,12 +147,7 @@ $resultFile = TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename;
 // A print that fails, at any step, leaves no report and no pages behind.
 try {
     foreach ($requestResult as $result) {
-        // How many times this instance has printed the sample, this print included
-        $instance = $general->isSTSInstance() ? 'sts' : 'lis';
-        $attributes = json_decode((string) $result['form_attributes'], true) ?: [];
-        $pdfPrintCount = DateUtility::isDateValid($result["result_printed_on_{$instance}_datetime"])
-            ? (int) ($attributes["result_printed_{$instance}_count"] ?? 0) + 1
-            : 1;
+        $pdfPrintCount = $printRecorder->printNumber($result);
 
         // The lab's own choice of form, or else the country's. A country with no form
         // of its own prints the South Sudan one. A lab's setting may hold its

@@ -4,7 +4,6 @@
 use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
-use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Services\Covid19Service;
 use App\Helpers\PdfWatermarkHelper;
@@ -80,14 +79,9 @@ $covid19Service = ContainerRegistry::get(Covid19Service::class);
 $covid19Results = $covid19Service->getCovid19Results();
 
 $countryFormId = (int) $general->getGlobalConfig('vl_form');
-$resultFilename = '';
 $key = (string) $general->getGlobalConfig('key');
 
 if (!empty($requestResult)) {
-    $_SESSION['rVal'] = MiscUtility::generateRandomString(6);
-    $pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . $_SESSION['rVal'];
-    MiscUtility::makeDirectory($pathFront);
-
     //foreach ($requestResult as $result) {
 
     $covid19TestQuery = "SELECT * from covid19_tests where covid19_id= " . $result['covid19_id'] . " ORDER BY test_id ASC";
@@ -543,21 +537,6 @@ if (!empty($requestResult)) {
         }
         $pages[] = $filename;
         $page++;
-    }
-    if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-        //Add event log
-        $eventType = 'print-result';
-        $action = ResultPrintRecorder::event('COVID-19', $result);
-        $resource = 'print-test-result';
-        $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentTime];
-        $db->insert($tableName1, $data);
-        //Update print datetime in VL tbl.
-        $vlQuery = "SELECT result_printed_datetime FROM form_covid19 as vl WHERE vl.covid19_id ='" . $result['covid19_id'] . "'";
-        $vlResult = $db->query($vlQuery);
-        if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-            $db->whereEq('covid19_id', $result['covid19_id']);
-            $db->update($tableName2, ['result_printed_datetime' => $currentTime, 'result_dispatched_datetime' => $currentTime]);
-        }
     }
     //}
 }

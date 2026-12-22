@@ -388,6 +388,7 @@ final class PdfTbResultTest extends PdfOutputTestCase
     {
         $this->tbReady();
         $_SESSION['instance']['type'] = 'remoteuser';
+        $_SESSION['accessType'] = 'collection-site';
         $this->whileJoining("UPDATE form_tb SET result_printed_on_sts_datetime = '2026-10-01 11:59:59',
             last_modified_datetime = '2026-10-01 11:59:59', form_attributes = '{\"result_printed_sts_count\": 1}'
             WHERE tb_id = 1");

@@ -678,6 +678,7 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
             ],
         ]);
         $_SESSION['instance']['type'] = 'remoteuser';
+        $_SESSION['accessType'] = 'collection-site';
         $this->cd4Print();
 
         [$reprint, $first] = self::cd4Stamps('sts');
@@ -692,6 +693,7 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     {
         $this->cd4Ready();
         $_SESSION['instance']['type'] = 'remoteuser';
+        $_SESSION['accessType'] = 'collection-site';
         $this->whileJoining("UPDATE form_cd4 SET last_modified_datetime = '2026-10-01 12:05:00' WHERE cd4_id = 2");
         $this->cd4Print();
 
