@@ -106,6 +106,9 @@ final class PdfEidResultTest extends PdfOutputTestCase
             'born days before' => [['child_dob' => '2026-09-08'], '12 Days'],
             'an age and no birth date' => [['child_dob' => null, 'child_age' => '4'], '4 Months'],
             'a birth date after the collection' => [['child_dob' => '2026-09-25', 'child_age' => '3'], '3 Months'],
+            'no collection date' => [
+                ['child_dob' => '2026-03-25', 'child_age' => '2', 'sample_collection_date' => null], '2 Months',
+            ],
             'neither' => [['child_dob' => null, 'child_age' => null], 'Unknown'],
         ];
     }
