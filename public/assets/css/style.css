@@ -1279,8 +1279,24 @@ input.date-entry-invalid:focus {
    It takes the place of the main menu, so it must not look like it: a light
    panel with its own heading. #lis-body outranks the colours of each skin. */
 #lis-body .ts-sidebar {
+    --ts-accent: #3c8dbc;
+    --ts-accent-text: #2a6d96;
+    --ts-accent-soft: #eaf3fa;
     background-color: #fff;
     border-right: 1px solid #d2d9de;
+}
+
+/* The accents follow the colour of the system: red on STS, purple on Cloud LIS. */
+#lis-body.skin-red .ts-sidebar {
+    --ts-accent: #dd4b39;
+    --ts-accent-text: #b03524;
+    --ts-accent-soft: #fdf0ee;
+}
+
+#lis-body.skin-purple .ts-sidebar {
+    --ts-accent: #605ca8;
+    --ts-accent-text: #4d4a8a;
+    --ts-accent-soft: #f0effa;
 }
 
 #lis-body .ts-sidebar .vlsm-sidebar-toolbar {
@@ -1313,15 +1329,15 @@ input.date-entry-invalid:focus {
 #lis-body .ts-sidebar .sidebar-menu>li.ts-main-menu>a {
     margin: 4px 8px 10px;
     padding: 9px 12px;
-    border: 1px solid #3c8dbc;
+    border: 1px solid var(--ts-accent);
     border-radius: 4px;
-    color: #2a6d96;
+    color: var(--ts-accent-text);
     font-weight: 600;
 }
 
 #lis-body .ts-sidebar .sidebar-menu>li.ts-main-menu>a:hover,
 #lis-body .ts-sidebar .sidebar-menu>li.ts-main-menu>a:focus {
-    background: #3c8dbc;
+    background: var(--ts-accent);
     color: #fff;
 }
 
@@ -1332,17 +1348,17 @@ input.date-entry-invalid:focus {
 }
 
 #lis-body .ts-sidebar .sidebar-menu>li.ts-title:hover>a {
-    color: #2a6d96;
+    color: var(--ts-accent-text);
 }
 
 #lis-body .ts-sidebar .sidebar-menu>li.ts-test:hover>a,
 #lis-body .ts-sidebar .sidebar-menu>li.ts-test.active>a {
-    background: #eaf3fa;
-    color: #2a6d96;
+    background: var(--ts-accent-soft);
+    color: var(--ts-accent-text);
 }
 
 #lis-body .ts-sidebar .sidebar-menu>li.ts-test.active>a {
-    border-left-color: #3c8dbc;
+    border-left-color: var(--ts-accent);
     font-weight: 600;
 }
 
@@ -1359,11 +1375,11 @@ input.date-entry-invalid:focus {
 
 #lis-body .ts-sidebar .treeview-menu>li>a:hover,
 #lis-body .ts-sidebar .treeview-menu>li.active>a {
-    color: #2a6d96;
+    color: var(--ts-accent-text);
 }
 
 #lis-body .ts-sidebar .treeview-menu>li.active>a {
-    background: #eaf3fa;
+    background: var(--ts-accent-soft);
     font-weight: 600;
 }
 
