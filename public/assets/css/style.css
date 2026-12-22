@@ -104,6 +104,15 @@ select[readonly] {
     z-index: 1001;
 }
 
+/* The Test Settings menu, shown in place of the main one. */
+.sidebar-menu>li.ts-main-menu {
+    border-bottom: 1px solid rgba(0, 0, 0, .12);
+}
+
+.sidebar-menu>li.ts-title>a {
+    font-weight: 600;
+}
+
 /* Module labels read as section dividers, not as menu items: darker than
    the items, with a rule above. The old light band looked like an opened
    submenu, so a module seemed to belong to the item above it. */

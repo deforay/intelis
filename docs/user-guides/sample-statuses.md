@@ -52,8 +52,8 @@ sets each one, and how each one counts in reports.
 
 | Status | Reason recorded |
 | --- | --- |
-| Rejected | A rejection reason from the list under **ADMIN → Test Settings**, **HIV Viral Load** tab, **Rejection Reasons** |
-| Failed/Invalid | A failure reason from the list under **ADMIN → Test Settings**, **HIV Viral Load** tab, **Test Failure Reasons**, on result forms that include a failure reason field |
+| Rejected | A rejection reason from the list under **ADMIN → Test Settings**, **HIV Viral Load**, **Rejection Reasons** |
+| Failed/Invalid | A failure reason from the list under **ADMIN → Test Settings**, **HIV Viral Load**, **Test Failure Reasons**, on result forms that include a failure reason field |
 
 ## How statuses count in reports
 

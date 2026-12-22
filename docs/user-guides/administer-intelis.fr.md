@@ -25,14 +25,14 @@ d'[installation](../guides/installing-intelis-on-ubuntu.md) et de
 | Structures sanitaires → Chargement groupé | Plusieurs structures ajoutées ou mises à jour depuis un seul fichier Excel | [Ajouter ou mettre à jour plusieurs structures](admin-facilities-bulk-upload.md) |
 | Structures sanitaires → un laboratoire d'analyse → Connexions des outils d'interface | Les codes de connexion de l'outil d'interface | [Connexions de l'outil d'interface](admin-interface-tool-connections.md) |
 | Paramètres → Instruments | Les automates et la lecture de leurs fichiers de résultats | [Instruments](admin-instruments.md) |
-| Paramètres des tests, un onglet par test | Les listes déroulantes du formulaire de demande de chaque module | [Listes du formulaire de demande](admin-module-configuration.md) |
+| Paramètres des tests | Les listes déroulantes du formulaire de demande de chaque module | [Listes du formulaire de demande](admin-module-configuration.md) |
 | Listes de référence → Divisions géographiques, Partenaires, Sources de financement | Les listes partagées par tous les modules | [Listes du formulaire de demande](admin-module-configuration.md) |
 | Paramètres → Stockage en laboratoire | Les congélateurs et autres lieux de stockage des échantillons du laboratoire | [Listes du formulaire de demande](admin-module-configuration.md) |
 | Paramètres → Configuration générale | Les paramètres qui s'appliquent à toute l'installation | [Configuration générale](admin-general-configuration.md) |
 | Surveillance | Piste d'audit, activité, utilisation des pages, synchronisation, fichiers journaux | [Surveillance et audit](admin-monitoring.md) |
 | Rapports | Indicateurs de performance du laboratoire, Activité des instruments, Réseau de référence des échantillons | [Surveillance et audit](admin-monitoring.md) |
 
-**Paramètres des tests** ne montre un onglet que pour les tests actifs sur
+**Paramètres des tests** ne montre que les tests actifs sur
 l'installation.
 
 Un second espace d'administration, **System Admin**, se trouve hors de ce menu, à
@@ -100,7 +100,7 @@ créées.
 | Pays d'installation | Configuration générale → Paramètres globaux | Change le formulaire de demande vu par tous |
 | Mode de formation | Configuration générale → Paramètres globaux | Marque l'installation comme un entraînement |
 | Privilèges d'un rôle | Utilisateurs et rôles → Les rôles | S'appliquent aussitôt à tous les utilisateurs de ce rôle |
-| Suppression d'une entrée de liste | Tout onglet de Paramètres des tests ou toute page de Listes de référence | Les fiches qui utilisaient l'entrée deviennent illisibles. La passer en inactif à la place |
+| Suppression d'une entrée de liste | Toute liste de Paramètres des tests ou toute page de Listes de référence | Les fiches qui utilisaient l'entrée deviennent illisibles. La passer en inactif à la place |
 | Renommage ou suppression d'une province ou d'un district | Listes de référence → Divisions géographiques | Les structures rattachées perdent leur lien, et les filtres des rapports cessent de correspondre |
 
 ## Règles valables partout

@@ -3,6 +3,7 @@
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\AppMenuService;
+use App\Services\TestSettingsMenu;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
@@ -69,6 +70,13 @@ $countryCode = $arr['default_phone_prefix'] ?? '';
 $maxPhoneLength = $_SESSION['maxPhoneLength'] ??= strlen((string) $countryCode) + (_castVariable($arr['max_phone_length'] ?? null, 'int') ?? 15);
 
 $_SESSION['menuItems'] ??= (ContainerRegistry::get(AppMenuService::class))->getMenu();
+
+// Test Settings and its pages show their own menu in place of the main one.
+$testSettingsMenu = TestSettingsMenu::fromMenu($_SESSION['menuItems']);
+$testSettingsPlace = $testSettingsMenu?->locate(
+	(string) parse_url((string) (AppRegistry::get('currentRequestURI') ?? ''), PHP_URL_PATH),
+	is_string($_GET['testType'] ?? null) ? $_GET['testType'] : ''
+);
 
 $locale = $_SESSION['APP_LOCALE'] ?? 'en_US';
 $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
@@ -326,7 +334,10 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 				<?php } ?>
 				<ul class="sidebar-menu" data-widget="tree">
 					<?php
-					foreach ($_SESSION['menuItems'] as $menu) {
+					if ($testSettingsPlace !== null) {
+						require APPLICATION_PATH . '/_test-settings-menu.php';
+					}
+					foreach ($testSettingsPlace === null ? $_SESSION['menuItems'] : [] as $menu) {
 						if ($menu['has_children'] == 'yes' && empty($menu['children'])) {
 							// Supposed to have children but does not have?
 							// Continue to next menu. We dont need this one

@@ -22,10 +22,11 @@ was added under a different module.
 
 ## Where each list is
 
-Each test the installation runs has its own tab on **ADMIN → Test Settings**.
-Each tab lists that test's pages.
+**ADMIN → Test Settings** has its own menu on the left. It shows each test the
+installation runs, with that test's lists. The menu stays on every list page.
+To leave it, select **Main menu** at the top.
 
-| Test Settings tab | Lists |
+| Test | Lists |
 | --- | --- |
 | HIV Viral Load | Sample Types, Test Reasons, Results, Rejection Reasons, Test Failure Reasons, Recommended Corrective Actions, ART Regimen |
 | EID | Sample Types, Test Reasons, Results, Rejection Reasons, Recommended Corrective Actions |
@@ -40,8 +41,8 @@ Geographical Divisions, Implementation Partners and Funding Sources. On a
 LIS, Lab Storage sits under **ADMIN → Settings**. A standalone installation
 shows no Lab Storage menu item.
 
-A sample type added on the HIV Viral Load tab does not reach the EID form. Add
-it on the tab of each test that needs it.
+A sample type added under HIV Viral Load does not reach the EID form. Add
+it under each test that needs it.
 
 ## Add an entry
 
@@ -49,8 +50,8 @@ it on the tab of each test that needs it.
 
 === "STS or standalone"
 
-    1. Go to **ADMIN → Test Settings**, select the test's tab, then select the
-       list. For example, **ADMIN → Test Settings**, the **HIV Viral Load** tab,
+    1. Go to **ADMIN → Test Settings**, select the test on the left, then
+       select **Open** next to the list. For example, select **HIV Viral Load**,
        then **Sample Types**. For a shared list, go to **ADMIN → Reference
        Lists** and select the list.
     2. Select the add button at the top right of the list. It is named after
@@ -60,13 +61,13 @@ it on the tab of each test that needs it.
 
             | List | Button |
             | --- | --- |
-            | HIV Viral Load tab | **Add VL Sample Type**, **Add VL Sample Rejection Reason**, **Add VL Test Reason**, **Add VL Result**, **Add VL ART Regimen**, **Add VL Test Failure Reason** (on Test Failure Reasons), **Add Recommended Corrective Actions** |
-            | EID tab | **Add EID Sample Type**, **Add EID Sample Rejection Reason**, **Add EID Test Reason**, **Add EID Result** |
-            | COVID-19 tab | **Add Covid-19 Sample Type**, **Add COVID-19 Sample Rejection Reason**, **Add COVID-19 Test Reason**, **Add COVID-19 Result**, **Add COVID-19 Symptom**, **Add COVID-19 Comorbidity**, **Add COVID-19 QC Test Kit** |
-            | Hepatitis tab | **Add Hepatitis Sample Type**, **Add Hepatitis Sample Rejection Reason**, **Add Hepatitis Test Reason**, **Add Hepatitis Result**, **Add Hepatitis Comorbidity**, **Add Hepatitis Risk Factor** |
-            | TB tab | **Add TB Sample Type**, **Add TB Sample Rejection Reason**, **Add TB Test Reason**, **Add TB Result** |
-            | CD4 tab | **Add CD4 Sample Type**, **Add CD4 Sample Rejection Reason**, **Add CD4 Test Reason** |
-            | Custom Tests tab | **Add Sample Type**, **Add Testing Reason**, **Add Test Failure Reason**, **Add Symptom**, **Add Sample Rejection Reason**, **Add Test Result Units**, **Add Test Method**, **Add Test Category**, **Add Test Type** |
+            | HIV Viral Load | **Add VL Sample Type**, **Add VL Sample Rejection Reason**, **Add VL Test Reason**, **Add VL Result**, **Add VL ART Regimen**, **Add VL Test Failure Reason** (on Test Failure Reasons), **Add Recommended Corrective Actions** |
+            | EID | **Add EID Sample Type**, **Add EID Sample Rejection Reason**, **Add EID Test Reason**, **Add EID Result** |
+            | COVID-19 | **Add Covid-19 Sample Type**, **Add COVID-19 Sample Rejection Reason**, **Add COVID-19 Test Reason**, **Add COVID-19 Result**, **Add COVID-19 Symptom**, **Add COVID-19 Comorbidity**, **Add COVID-19 QC Test Kit** |
+            | Hepatitis | **Add Hepatitis Sample Type**, **Add Hepatitis Sample Rejection Reason**, **Add Hepatitis Test Reason**, **Add Hepatitis Result**, **Add Hepatitis Comorbidity**, **Add Hepatitis Risk Factor** |
+            | TB | **Add TB Sample Type**, **Add TB Sample Rejection Reason**, **Add TB Test Reason**, **Add TB Result** |
+            | CD4 | **Add CD4 Sample Type**, **Add CD4 Sample Rejection Reason**, **Add CD4 Test Reason** |
+            | Custom Tests | **Add Sample Type**, **Add Testing Reason**, **Add Test Failure Reason**, **Add Symptom**, **Add Sample Rejection Reason**, **Add Test Result Units**, **Add Test Method**, **Add Test Category**, **Add Test Type** |
             | Reference Lists | **Add Geographical Division**, **Add Implementation Partner**, **Add Funding Source** |
 
     3. Enter the name of the entry, and its code where the form asks for one.
@@ -84,7 +85,7 @@ it on the tab of each test that needs it.
     ??? info "On a standalone installation"
 
         On a standalone installation, Geographical Divisions and the lists on
-        the Custom Tests tab (except Test Type Configuration) show no add button.
+        Custom Tests (except Test Type Configuration) show no add button.
         They are maintained on the STS only.
 
 === "LIS"
@@ -118,7 +119,7 @@ form, and stays readable on the records that already use it.
 
     Select **Edit** on the row, set the status to **Inactive**, and select
     **Submit**. On a LIS, the status cannot be changed. Retire the entry on the
-    STS. On a standalone installation, retire entries on the Custom Tests tab
+    STS. On a standalone installation, retire entries under Custom Tests
     on the STS.
 
 ??? warning "Renaming or removing a province or district"
@@ -133,14 +134,14 @@ form, and stays readable on the records that already use it.
 ## Set up a Custom Test
 
 A Custom Test is a test type that is not one of the built-in modules. It is
-defined under **ADMIN → Test Settings**, on the **Custom Tests** tab, under
+defined under **ADMIN → Test Settings**, **Custom Tests**, under
 **Test Type Configuration**.
 
 1. Add at least one entry under **Test Methods**. Every result group needs
    one. Add units under **Test Result Units** if results carry a unit.
 2. Add the sample types, test reasons and rejection reasons it needs, under
-   the matching lists on the Custom Tests tab.
-3. Go to **ADMIN → Test Settings**, select the **Custom Tests** tab, then
+   the matching lists of Custom Tests.
+3. Go to **ADMIN → Test Settings**, select **Custom Tests**, then
    select **Test Type Configuration**.
 4. Select **Add Test Type** and define the test, or select **Import Test
    Type** to load one exported from another installation.
