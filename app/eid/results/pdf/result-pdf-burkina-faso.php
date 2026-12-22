@@ -102,12 +102,12 @@ if (($result['is_encrypted'] ?? '') === 'yes') {
     $motherId = (string) $general->crypto('decrypt', $motherId, $key);
 }
 
-$sex = match (trim((string) ($result['child_gender'] ?? ''))) {
+$sex = match (strtolower(trim((string) ($result['child_gender'] ?? '')))) {
     'male' => _translate('Male'),
     'female' => _translate('Female'),
     'other' => _translate('Other'),
     '', 'unreported' => _translate('Unreported'),
-    default => ucwords(str_replace('_', ' ', (string) $result['child_gender'])),
+    default => _translate(ucwords(str_replace('_', ' ', (string) $result['child_gender']))),
 };
 
 $html = $fields([

@@ -141,6 +141,16 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/\s5 Months\s+Male/', self::pageText($this->eidPdf(), 1));
     }
 
+    /** The sex prints translated, however it was typed or sent. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testSexPrintsTranslated(int $form): void
+    {
+        $this->formReady($form, ['child_gender' => 'FEMALE']);
+
+        self::assertMatchesRegularExpression('/Months\s+Female\s/', self::pageText($this->eidPdf(), 1));
+    }
+
     /** An ID of 0 is an ID. */
     #[RunInSeparateProcess]
     #[DataProvider('forms')]
@@ -318,6 +328,31 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
                 . '\sREVIEWED BY.*Second Reviewer\s+30-Sep-2026\s.*'
                 . '\sAPPROVED BY.*Third Approver\s+Printed on/s',
             self::pageText($pdf, 1)
+        );
+    }
+
+    /** One person who did both prints once, unless the dates differ. A date nobody recorded is never made up. */
+    #[RunInSeparateProcess]
+    public function testCameroonNeverPrintsADateNobodyRecorded(): void
+    {
+        $this->formReady(CAMEROON, [
+            'sample_tested_datetime' => '2026-09-28 11:00:00', 'result_approved_datetime' => null,
+        ]);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_eid SET sample_tested_datetime = '2026-09-28 11:00:00', result_reviewed_datetime = NULL
+                WHERE eid_id = 2"
+        );
+        $pdf = $this->eidPdf();
+
+        self::assertMatchesRegularExpression(
+            '/\sREVIEWED BY\s+SIGNATURE\s+DATE\s+Test User\s+30-Sep-2026\s+'
+                . 'APPROVED BY\s+SIGNATURE\s+DATE\s+Test User\s+Printed on/',
+            self::pageText($pdf, 1)
+        );
+        self::assertMatchesRegularExpression(
+            '/\sREVIEWED BY\s+SIGNATURE\s+DATE\s+Test User\s+'
+                . 'APPROVED BY\s+SIGNATURE\s+DATE\s+Test User\s+30-Sep-2026\s+Printed on/',
+            self::pageText($pdf, 2)
         );
     }
 
