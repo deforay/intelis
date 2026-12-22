@@ -62,7 +62,7 @@ $resultColumnsOwnedByTheForm = [
     'reason_for_failure'         => 'reasonForFailure',
     // The rest of the lab section, which a clinic user does not see
     // An answer can switch a field off. The section is there when the rejection question is
-    'result_modified' => ['vlResult', 'isSampleRejected'],
+    'result_modified' => [...VlService::RESULT_FORM_KEYS, 'isSampleRejected'],
     'sample_received_at_lab_datetime' => 'sampleReceivedDate',
     'vl_test_platform' => ['testingPlatform', 'isSampleRejected'],
     'instrument_id' => ['testingPlatform', 'isSampleRejected'],
