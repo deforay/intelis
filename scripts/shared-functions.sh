@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=42
+SHARED_FN_VERSION=49
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1094,6 +1094,7 @@ install_root_commands() {
     install_root_command "${scripts}/mysql-doctor.sh" intelis-fix-database "$bin" "$uid"
     install_root_command "${scripts}/intelis-doctor.sh" intelis-doctor "$bin" "$uid"
     install_root_command "${scripts}/default-host-setup.sh" intelis-host-setup "$bin" "$uid"
+    install_root_command "${scripts}/move-lab.sh" intelis-move "$bin" "$uid"
     return 0
 }
 
@@ -2248,6 +2249,10 @@ restore_from_config_backup() { # restore_from_config_backup <config-backup-folde
     local archive tmp_dir db_password_line
     local config_file="${lis_path}/configs/config.production.php"
 
+    # For the caller: whether the lab's settings were taken over, and whether
+    # reading the files in the backup failed.
+    CONFIG_SETTINGS_RESTORED=false
+    CONFIG_RESTORE_INCOMPLETE=false
     archive="$(ls -1t "${config_dir}"/config-*.tgz 2>/dev/null | head -1 || true)"
     [[ -n "$archive" && -f "$archive" ]] || return 1
     print info "Restoring settings, signatures, report templates and logos from $(basename "$archive")"
@@ -2279,6 +2284,7 @@ restore_from_config_backup() { # restore_from_config_backup <config-backup-folde
             chmod 600 "${config_file}.pre-restore"
             # cat, not mv: the config keeps its owner and permissions.
             cat "${tmp_dir}/merged.php" >"$config_file"
+            CONFIG_SETTINGS_RESTORED=true
             print success "Settings restored. The previous settings are in ${config_file}.pre-restore"
         else
             print warning "The settings backup does not merge cleanly. This machine keeps its own settings."
@@ -2288,13 +2294,14 @@ restore_from_config_backup() { # restore_from_config_backup <config-backup-folde
     fi
     # Listed to a file, not piped into grep -q: under pipefail, tar killed by
     # SIGPIPE when grep stops early would read as "no uploads".
-    tar -tzf "$archive" 2>/dev/null >"${tmp_dir}/contents.txt" || true
+    tar -tzf "$archive" 2>/dev/null >"${tmp_dir}/contents.txt" || CONFIG_RESTORE_INCOMPLETE=true
     grep '^uploads/' "${tmp_dir}/contents.txt" >"${tmp_dir}/uploads.txt" || true
     if [[ -s "${tmp_dir}/uploads.txt" ]]; then
         if tar -xzf "$archive" -C "${lis_path}/public" --wildcards 'uploads/*'; then
             (cd "${lis_path}/public" && xargs -d '\n' chown www-data:www-data <"${tmp_dir}/uploads.txt") 2>/dev/null || true
             print success "Signatures, report templates and logos restored"
         else
+            CONFIG_RESTORE_INCOMPLETE=true
             print warning "Restoring the signatures, report templates and logos from the settings backup failed."
         fi
     elif grep -qx './uploads-included.txt' "${tmp_dir}/contents.txt"; then
@@ -2435,6 +2442,27 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
     [[ -z "$lock_fd" ]] || exec {lock_fd}>&-
     print success "Audit trail restored"
     return 0
+}
+
+# Adds to <target> each sample's history that only <source> holds, loose or
+# bundled, under any extension. What <target> holds is never replaced, and
+# <source> is left as it is. The web server account owns both folders and does
+# the work, so a link it left there never gets root's rights.
+audit_trail_add() { # audit_trail_add <source> <target>
+    local source="$1" target="$2" need_kb free_kb
+    local -a as_web=()
+    [[ $EUID -ne 0 ]] || as_web=(runuser -u www-data --)
+    need_kb="$(du -sk "$source" 2>/dev/null | awk 'NR == 1 && $1 ~ /^[0-9]+$/ {print $1}')"
+    free_kb="$(df -Pk "$target" 2>/dev/null | awk 'NR == 2 && $4 ~ /^[0-9]+$/ {print $4}')"
+    [[ -n "$need_kb" && -n "$free_kb" ]] && ((need_kb + 1048576 <= free_kb)) || return 1
+    ${as_web[@]+"${as_web[@]}"} bash -c "$(declare -f audit_trail_plan)"'
+        cd / && work="$(mktemp -d)" || exit 1
+        audit_trail_plan plan "$1" "$2" "${work}/plan" &&
+            rsync -rt --ignore-existing --from0 --files-from="${work}/plan" "$1/" "$2/" &&
+            audit_trail_plan merge "$1" "$2" "${work}/plan"
+        rc=$?
+        rm -rf "$work"
+        exit "$rc"' _ "$source" "$target"
 }
 
 # audit_trail_plan plan|merge <source> <target> <plan-file>
@@ -4781,4 +4809,192 @@ hosts_file_add_local() {
     print info "Added ${name} to /etc/hosts"
     log_action "Added ${name} to hosts file"
     return 0
+}
+
+# ===========================================================================
+# External drives, for the scripts that let an operator pick one from a list.
+# The caller sets LIS_PATH first.
+# ===========================================================================
+
+# The whole disks holding this machine's own system or installation, one per
+# line. Nothing on them is offered: a backup on the disk it protects is not a
+# backup.
+system_disks() {
+  local m src
+  for m in / /boot /boot/efi "$LIS_PATH"; do
+    src="$(findmnt -no SOURCE -T "$m" 2>/dev/null)" || continue
+    src="${src%%\[*}" # btrfs subvolumes read /dev/sda2[/@]
+    [[ "$src" == /dev/* ]] || continue
+    lsblk -lspno NAME,TYPE "$src" 2>/dev/null | awk '$2=="disk"{print $1}'
+  done | sort -u
+}
+
+# lsblk -P prints KEY="value" pairs and escapes anything unusual in a value as
+# \xNN, so a label with a space or a quote in it cannot break the parsing.
+lsblk_field() {
+  local re="(^|[[:space:]])${2}=\"([^\"]*)\""
+  [[ "$1" =~ $re ]] || return 0
+  printf '%b' "${BASH_REMATCH[2]}"
+}
+
+# ':' separates the fields of a menu row.
+menu_safe() { printf '%s' "$1" | tr ':' '-'; }
+
+# Fills DRIVE_KEYS (UUIDs, in lsblk order) and the per-UUID maps.
+declare -a DRIVE_KEYS=()
+declare -A DRIVE_DEV=() DRIVE_FS=() DRIVE_LABEL=() DRIVE_DESC=()
+# shellcheck disable=SC2034  # the scripts that call it read these
+list_drives() {
+  DRIVE_KEYS=(); DRIVE_DEV=(); DRIVE_FS=(); DRIVE_LABEL=(); DRIVE_DESC=()
+  local sys line dev type fs size uuid label mnt disk model
+  sys="$(system_disks)"
+  while IFS= read -r line; do
+    dev="$(lsblk_field "$line" NAME)";  type="$(lsblk_field "$line" TYPE)"
+    fs="$(lsblk_field "$line" FSTYPE)"; size="$(lsblk_field "$line" SIZE)"
+    uuid="$(lsblk_field "$line" UUID)"; label="$(lsblk_field "$line" LABEL)"
+    mnt="$(lsblk_field "$line" MOUNTPOINT)"
+    case "$type" in part|disk) ;; *) continue ;; esac
+    # lsblk reads these from udev's database. Where udev has not probed the
+    # drive (a minimal system, or a drive that has just been plugged in), ask
+    # the drive itself.
+    if [ -z "$uuid" ] && command -v blkid >/dev/null 2>&1; then
+      fs="$(blkid -s TYPE -o value "$dev" 2>/dev/null || true)"
+      uuid="$(blkid -s UUID -o value "$dev" 2>/dev/null || true)"
+      label="$(blkid -s LABEL -o value "$dev" 2>/dev/null || true)"
+    fi
+    [ -n "$uuid" ] && [ -n "$fs" ] || continue
+    case "$fs" in swap|LVM2_member|crypto_LUKS|linux_raid_member|zfs_member|squashfs|erofs|iso9660|udf) continue ;; esac
+    case "$mnt" in /|/boot|/boot/*|/snap/*|"[SWAP]") continue ;; esac
+    [ -z "${DRIVE_DEV[$uuid]:-}" ] || continue # a cloned drive repeats a UUID
+    disk="$(lsblk -lspno NAME,TYPE "$dev" 2>/dev/null | awk '$2=="disk"{print $1; exit}')"
+    if [ -n "$disk" ] && [ -n "$sys" ] && grep -qxF "$disk" <<<"$sys"; then continue; fi
+    model="$(lsblk -dno VENDOR,MODEL "${disk:-$dev}" 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')"
+    DRIVE_KEYS+=("$uuid")
+    DRIVE_DEV[$uuid]="$dev"
+    DRIVE_FS[$uuid]="$fs"
+    DRIVE_LABEL[$uuid]="$(menu_safe "${label:-Unnamed drive} (${size})")"
+    DRIVE_DESC[$uuid]="$(menu_safe "${model:+${model} · }${fs} · ${dev}")"
+  done < <(lsblk -Ppno NAME,TYPE,FSTYPE,SIZE,UUID,LABEL,MOUNTPOINT 2>/dev/null)
+}
+
+# ===========================================================================
+# Moving a lab to another machine
+#
+# scripts/move-lab.sh closes the lab on the old machine and writes everything
+# it holds into one encrypted file. setup.sh --move-file opens that file on the
+# new machine. Both sides, and the scripts that must leave a moving lab alone,
+# use the functions below.
+# ===========================================================================
+
+# The file that says an installation is closed for a move. Kept in /etc, which
+# root owns, so a restart keeps the lab closed and the web server's account
+# cannot reopen it.
+move_lock_file() { # move_lock_file <lis_path>
+    local path
+    path="$(readlink -f "$1" 2>/dev/null || printf '%s' "$1")"
+    printf '%s/%s' "${INTELIS_MOVE_STATE_DIR:-/etc/intelis/moving}" "$(printf '%s' "${path#/}" | tr '/' '_')"
+}
+
+lab_is_moving() { # lab_is_moving <lis_path>
+    [ -f "$(move_lock_file "$1")" ]
+}
+
+# A new move code: 16 characters, 80 bits, from an alphabet without I, L, O
+# and U, so nothing in it can be misread on paper. 32 characters divide 256
+# evenly, so every character is equally likely.
+move_code_new() {
+    local alphabet=0123456789ABCDEFGHJKMNPQRSTVWXYZ code="" byte
+    for byte in $(od -An -N16 -tu1 /dev/urandom); do
+        code+="${alphabet:$((byte % 32)):1}"
+    done
+    [ "${#code}" -eq 16 ] || return 1
+    printf '%s-%s-%s-%s' "${code:0:4}" "${code:4:4}" "${code:8:4}" "${code:12:4}"
+}
+
+# A typed code as it was made: no dashes or spaces, capitals, and the letters
+# the alphabet leaves out read as the digits they look like. Prints nothing and
+# returns 1 when it cannot be a code.
+move_code_clean() { # move_code_clean <typed code>
+    local code
+    code="$(printf '%s' "$1" | tr -d '[:space:]-' | tr '[:lower:]' '[:upper:]' | tr 'OIL' '011')"
+    [[ "$code" =~ ^[0-9A-HJKMNP-TV-Z]{16}$ ]] || return 1
+    printf '%s' "$code"
+}
+
+# gpg with a home of its own, removed afterwards, and the code passed on a file
+# descriptor, so it is never in a process list or in root's keyring.
+#
+# Never give it --output /dev/null: a newer gpg writes to a .part file and
+# renames that, which as root replaces the device itself. Redirect instead.
+_move_gpg() { # _move_gpg <clean code> <gpg arguments...>
+    local code="$1" home rc=0
+    shift
+    home="$(mktemp -d)" || return 1
+    GNUPGHOME="$home" gpg --batch --yes --quiet --no-tty --pinentry-mode loopback \
+        --passphrase-fd 3 "$@" 3< <(printf '%s' "$code") || rc=$?
+    GNUPGHOME="$home" gpgconf --kill gpg-agent >/dev/null 2>&1 || true
+    rm -rf "$home"
+    return "$rc"
+}
+
+# Encrypts stdin to stdout. The databases inside are compressed already.
+move_encrypt() { # move_encrypt <clean code>
+    _move_gpg "$1" --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 \
+        --s2k-count 65011712 --compress-algo none --output -
+}
+
+# Whether the code opens the file. Reads only its start, so a typing mistake is
+# known at once however large the file is.
+move_code_opens() { # move_code_opens <file> <clean code>
+    local status
+    status="$(head -c 262144 "$1" 2>/dev/null | _move_gpg "$2" --status-fd 4 --output - --decrypt 4>&1 >/dev/null 2>&1 || true)"
+    [[ "$status" == *"[GNUPG:] PLAINTEXT "* ]]
+}
+
+# Reads the whole file. gpg checks its integrity code at the end, so a file cut
+# short or damaged on the drive fails here.
+move_file_verify() { # move_file_verify <file> <clean code>
+    _move_gpg "$2" --output - --decrypt "$1" >/dev/null 2>&1
+}
+
+# Unpacks the file into an empty folder only root can read. Fails, leaving
+# nothing there, unless all of it arrived whole.
+move_file_unpack() { # move_file_unpack <file> <clean code> <folder>
+    local file="$1" code="$2" dest="$3"
+    rm -rf "$dest"
+    mkdir -p "$dest" && chmod 700 "$dest" || return 1
+    if {
+        _move_gpg "$code" --output - --decrypt "$file" 2>/dev/null |
+            tar -xf - -C "$dest" --no-same-owner --no-same-permissions 2>/dev/null
+        [ "${PIPESTATUS[*]}" = "0 0" ]
+    } && [ -s "${dest}/move.txt" ] && [ -z "$(find "$dest" ! -type f ! -type d -print -quit)" ]; then
+        return 0
+    fi
+    rm -rf "$dest"
+    return 1
+}
+
+# One value from the move's own notes. Read as text, never run.
+move_note() { # move_note <folder> <name>
+    sed -n "s/^${2}=//p" "${1}/move.txt" 2>/dev/null | head -n 1
+}
+
+# Whether a value read from a move file is a web address and nothing more.
+move_url_is_plain() { # move_url_is_plain <address>
+    [[ "$1" =~ ^https?://[A-Za-z0-9._-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$ ]]
+}
+
+# How many rows the tables that matter hold, one "table=rows" per line. Taken
+# on both machines and compared, so a restore that lost records is caught.
+# Returns 1 when the database cannot answer.
+move_table_counts() { # move_table_counts <database> [mysql arguments...]
+    local db="$1" table have rows
+    shift
+    have="$(mysql "$@" -Nse "SELECT table_name FROM information_schema.tables WHERE table_schema = '${db}'")" || return 1
+    for table in form_vl form_eid form_covid19 form_hepatitis form_tb form_cd4 form_generic \
+        covid19_tests tb_tests generic_test_results batch_details facility_details user_details; do
+        grep -qxF "$table" <<<"$have" || continue
+        rows="$(mysql "$@" -Nse "SELECT COUNT(*) FROM \`${db}\`.\`${table}\`")" || return 1
+        printf '%s=%s\n' "$table" "$rows"
+    done
 }

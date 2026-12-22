@@ -198,6 +198,7 @@ install_command scripts/remote-backup.sh intelis-backup-setup || true
 install_command scripts/mysql-doctor.sh intelis-fix-database || true
 install_command scripts/intelis-doctor.sh intelis-doctor || true
 install_command scripts/default-host-setup.sh intelis-host-setup || true
+install_command scripts/move-lab.sh intelis-move || true
 
 echo
 print success "Done. This machine's commands are current."

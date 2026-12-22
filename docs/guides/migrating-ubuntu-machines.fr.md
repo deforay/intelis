@@ -1,16 +1,16 @@
 ---
-description: Déplacer un laboratoire InteLIS vers une nouvelle machine Ubuntu, ou reconstruire une machine hors service, en restaurant ses sauvegardes.
+description: Déplacer un laboratoire InteLIS vers une nouvelle machine Ubuntu, ou reconstruire une machine hors service à partir de ses sauvegardes.
 audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
+reviewed: 2026-12-22
 reviewed_against: 5.8.10
 ---
 # Migrer d'une machine Ubuntu à une autre
 
 Déplacer un laboratoire vers une nouvelle machine Ubuntu, ou reconstruire une
-machine hors service, à partir des sauvegardes de l'ancienne machine.
+machine hors service.
 
 La nouvelle machine doit exécuter **Ubuntu 24.04 LTS ou une version plus
 récente** et être connectée à Internet. Utiliser Ubuntu 26.04 LTS pour la
@@ -20,197 +20,113 @@ nouvelle machine.
 
 === "L'ancienne machine fonctionne encore"
 
+    Prévoir une clé USB. Le laboratoire ne peut pas utiliser InteLIS pendant le
+    déplacement. Choisir un moment où personne n'a de résultats à saisir.
+
     ### Sur l'ancienne machine
 
-    !!! warning "Arrêter d'abord la saisie"
-
-        Demander à chacun d'arrêter la saisie sur l'ancienne machine jusqu'à ce
-        que la nouvelle soit prête. Ce qui est saisi après la sauvegarde de
-        l'étape 1 n'est pas transféré.
-
-    1. Ouvrir un terminal et faire une nouvelle sauvegarde, pour ne rien perdre
-       de ce qui a été saisi depuis la dernière sauvegarde automatique :
+    1. Ouvrir un terminal, coller ceci et appuyer sur Entrée :
 
         ```bash
-        intelis backup
+        cd ~ && wget -O move-lab.sh https://raw.githubusercontent.com/deforay/intelis/master/scripts/move-lab.sh && sudo bash move-lab.sh
         ```
 
-        S'il demande `Set up off-machine backups now?`, appuyer sur Entrée (No).
-
-        ??? info "Si `intelis` n'est pas reconnu"
-
-            L'installation est plus ancienne. Exporter la base de données avec
-            ceci à la place :
-
-            ```bash
-            cd ~ && wget -O db-backup.sh https://raw.githubusercontent.com/deforay/intelis/master/scripts/db-backup.sh
-            sudo bash db-backup.sh
-            ```
-
-            - Saisir le nom d'utilisateur et le mot de passe MySQL.
-            - Choisir la base de données `vlsm`, et `interfacing` si le
-              laboratoire utilise l'outil d'interface.
-            - Quand l'emplacement est demandé, saisir
-              `/var/www/intelis/backups/db`. Sur les installations plus
-              anciennes, saisir `/var/www/vlsm/backups/db`.
-            - Attendre `Backup complete.` S'il affiche
-              `These databases were NOT backed up`, s'arrêter.
-
-        ??? failure "Si MySQL ne démarre pas"
-
-            Rien ne peut être sauvegardé tant que MySQL ne fonctionne pas.
-            Suivre [MySQL ne démarre pas](mysql-will-not-start.md), puis revenir
-            à l'étape 1.
-
-    2. Brancher une clé USB sur l'ancienne machine.
-    3. Dans le terminal, taper ceci, suivi d'un espace. Ne pas encore appuyer
-       sur Entrée :
-
-        ```bash
-        sudo cp -r /var/www/intelis/backups
-        ```
-
-        Sur les installations plus anciennes, taper `/var/www/vlsm/backups` à la
-        place de `/var/www/intelis/backups`.
-
-    4. Ouvrir l'application **Files** (**Fichiers** sur un poste en français).
-       Faire glisser la clé USB depuis la barre latérale gauche sur la fenêtre
-       du terminal. Son chemin apparaît après la commande.
-    5. Appuyer sur Entrée. Le dossier `backups` est copié sur la clé USB.
-    6. Débrancher la clé USB.
-    7. Éteindre l'ancienne machine :
-
-        ```bash
-        sudo poweroff
-        ```
-
-        Une ancienne machine allumée continue d'envoyer au STS et de recevoir
-        les résultats des automates, pour le même laboratoire que la nouvelle.
-        La garder telle quelle jusqu'à ce que la nouvelle machine réussisse les
-        vérifications à la fin de ce guide. Si la nouvelle machine échoue,
-        rallumer l'ancienne et continuer avec elle.
-
-    ### Sur la nouvelle machine
-
-    8. Brancher la clé USB.
-    9. Ouvrir un terminal et télécharger le programme d'installation :
-
-        ```bash
-        cd ~ && wget -O setup.sh "https://raw.githubusercontent.com/deforay/intelis/master/scripts/setup.sh?v=$(date +%s)"
-        ```
-
-    10. Taper ceci, suivi d'un espace. Ne pas encore appuyer sur Entrée :
-
-        ```bash
-        sudo bash setup.sh --restore-from-backup-folder
-        ```
-
-    11. Ouvrir la clé USB dans l'application **Files**. Faire glisser le dossier
-        `backups` sur la fenêtre du terminal. Son chemin apparaît après la
-        commande.
-
-        Au lieu de faire glisser, cliquer une fois sur le dossier et appuyer sur
-        **Ctrl+C**. Cliquer ensuite dans le terminal et appuyer sur
-        **Ctrl+Shift+V**. Si le chemin contient des espaces et n'est pas entre
-        guillemets, ajouter `'` aux deux extrémités.
-
-    12. Appuyer sur Entrée, puis répondre aux questions du programme
-        d'installation :
+    2. Répondre aux questions. Appuyer sur Entrée donne la réponse habituelle.
 
         | Question | Réponse |
         | --- | --- |
-        | Installation folder | Appuyer sur Entrée. |
-        | Which backup should be restored? | Appuyer sur Entrée. La sauvegarde la plus récente est en haut et déjà sélectionnée. |
-        | What is this machine? | **Lab machine (LIS)**. |
-        | STS address | L'adresse du STS utilisée par l'ancienne machine. Laisser vide si le laboratoire n'a pas de STS. |
-        | New MySQL root password | Un nouveau mot de passe pour cette machine, saisi deux fois. Le noter. |
-        | Is this correct? | Vérifier le récapitulatif, puis appuyer sur Entrée (Yes). |
+        | Start now? | Appuyer sur Entrée (Yes). |
+        | Update InteLIS now? | Appuyer sur Entrée (Yes). Si la mise à jour échoue, le laboratoire reste ouvert. |
+        | Which drive should the lab be copied to? | Brancher la clé USB et la choisir. Si elle n'est pas dans la liste, choisir **Look again**. Rien n'est effacé sur la clé. |
+        | Is the Interface Tool closed everywhere? | Fermer l'outil d'interface sur chaque ordinateur où il fonctionne, puis appuyer sur Entrée (Yes). Seuls les laboratoires qui l'utilisent voient cette question. |
 
-    13. Attendre 10 à 20 minutes. Le programme d'installation se termine par
-        la ligne `Setup is complete.`
+        InteLIS se ferme alors sur cette machine. Toute personne qui l'ouvre lit
+        que le laboratoire est en cours de déplacement. Tout le laboratoire est
+        copié dans un seul fichier chiffré sur la clé, puis le fichier est
+        vérifié.
 
-        Vers la fin, il affiche `Signatures, report templates and logos restored`.
-        Les paramètres du laboratoire, comme l'adresse du STS et les modules
-        activés, ainsi que les signatures, les modèles de rapport et les logos
-        sont alors revenus depuis la sauvegarde des paramètres dans
-        `backups/config`.
+    3. Quand le code (**Move code**) apparaît, le noter sur papier.
 
-        ??? warning "S'il indique `Setup did not restore the settings, signatures, report templates or logos`"
+        !!! warning "Ne pas enregistrer le code sur la clé USB"
 
-            Le dossier `backups/config` est absent, ou a été créé par une
-            version plus ancienne d'InteLIS. La base de données revient quand
-            même. Après l'installation, vérifier l'adresse du STS et les modules
-            activés dans **Configuration du système**. Voir
-            [Utiliser l'espace System Admin](../user-guides/admin-system-administration.md).
-            Pour recopier les fichiers téléversés depuis une sauvegarde hors de
-            la machine, suivre l'onglet **Base de données et fichiers
-            téléversés** de [Restaurer depuis une sauvegarde](restoring-from-backup.md).
+            Toute personne qui a la clé et le code peut lire les données des
+            patients.
 
-        ??? warning "S'il indique `This machine keeps its own settings`"
+    4. Saisir le code noté sur le papier pour le vérifier.
+    5. Débrancher la clé USB.
+    6. Éteindre l'ancienne machine.
 
-            La sauvegarde des paramètres n'a pas pu être utilisée. Après
-            l'installation, vérifier l'adresse du STS et les modules activés
-            dans **Configuration du système**. Voir
-            [Utiliser l'espace System Admin](../user-guides/admin-system-administration.md).
+        Ne pas effacer l'ancienne machine. Elle contient encore tout. InteLIS y
+        reste fermé, même si quelqu'un la rallume.
 
-        ??? failure "S'il s'arrête avec `Failed to decrypt`"
+    ??? failure "S'il indique `The move did not finish`"
 
-            Le programme d'installation n'a pas pu ouvrir la sauvegarde avec les
-            paramètres de l'ancienne machine dans `backups/config`. Demander à
-            l'administrateur du STS un jeton de récupération à usage unique. Il
-            exécute ceci sur le STS :
+        InteLIS est de nouveau ouvert sur l'ancienne machine, et rien n'est
+        perdu. Lire le message au-dessus de cette ligne, corriger le problème,
+        puis répéter l'étape 1.
 
-            ```bash
-            cd /var/www/intelis && sudo -u www-data php bin/backup-key-admin.php approve --lab <lab-id>
-            ```
+    ??? failure "Si MySQL ne démarre pas"
 
-            Répéter ensuite les étapes 10 à 12, en ajoutant l'adresse du STS et le
-            jeton après le chemin du dossier :
+        Suivre [MySQL ne démarre pas](mysql-will-not-start.md), puis revenir à
+        l'étape 1.
 
-            ```bash
-            sudo bash setup.sh --restore-from-backup-folder '<folder>' --sts-url https://sts.example.org --recovery-token ABCD-EFGH-JKMN-PQRS
-            ```
+    ### Sur la nouvelle machine
 
-            La deuxième exécution demande `Use the same answers as last time and skip the questions?`.
-            Appuyer sur Entrée (Yes) pour réutiliser les réponses. S'il indique
-            `An existing database was found`, choisir **Keep a copy, then start
-            fresh** (garder une copie, puis repartir de zéro).
+    7. Brancher la clé USB.
+    8. Ouvrir un terminal, coller ceci et appuyer sur Entrée :
+
+        ```bash
+        cd ~ && wget -O setup.sh "https://raw.githubusercontent.com/deforay/intelis/master/scripts/setup.sh?v=$(date +%s)" && sudo bash setup.sh
+        ```
+
+    9. Le programme d'installation trouve le laboratoire sur la clé. Appuyer sur
+       Entrée pour le restaurer.
+    10. Saisir le code noté sur le papier. Les majuscules et les tirets n'ont pas
+        d'importance. Si le code est faux, il est demandé à nouveau.
+    11. Vérifier le récapitulatif, puis appuyer sur Entrée (Yes).
+    12. Attendre 10 à 20 minutes. Le programme d'installation affiche
+        `Every record arrived`, puis se termine par `Setup is complete.`
+
+    ??? failure "Si le laboratoire n'est pas trouvé sur la clé"
+
+        Le programme demande alors où installer InteLIS. Appuyer sur **Ctrl+C**
+        pour l'arrêter. Exécuter ensuite ceci. Il continue de chercher jusqu'à ce
+        que la clé soit branchée :
+
+        ```bash
+        sudo bash setup.sh --move-file
+        ```
+
+    ??? failure "Si le code est perdu, ou si le fichier est signalé comme endommagé"
+
+        Rallumer l'ancienne machine et répéter les étapes 1 à 6. Choisir **Make a
+        new move file**. Le nouveau fichier a un nouveau code.
 
     ### Vérifier le laboratoire
 
-    14. Ouvrir InteLIS dans le navigateur.
-    15. Se connecter avec un compte administrateur de l'ancienne machine. Ne pas
-        en créer un nouveau. La base de données restaurée contient déjà les
-        utilisateurs, les paramètres du laboratoire et toutes les données.
-    16. Vérifier les paramètres du laboratoire sous **ADMIN → Paramètres →
-        Configuration générale**.
-    17. Ouvrir le PDF de résultats d'une demande récente, et vérifier que ses
+    13. Ouvrir InteLIS dans le navigateur.
+    14. Se connecter avec le même nom d'utilisateur et le même mot de passe que
+        sur l'ancienne machine.
+    15. Ouvrir le PDF de résultats d'une demande récente. Vérifier que ses
         signatures et son logo apparaissent.
-    18. Si le laboratoire utilise l'outil d'interface, restaurer aussi sa base
-        de données.
+    16. Si le laboratoire utilise l'outil d'interface, le connecter à la nouvelle
+        machine avec [Connecter un automate à InteLIS](setting-up-interfacing-tool.md).
+        Ses données sont déjà restaurées.
 
-        1. Dans un terminal, taper `sudo cp` suivi d'un espace. Ne pas encore
-           appuyer sur Entrée.
-        2. Faire glisser sur le terminal le fichier le plus récent commençant
-           par `interfacing-`, depuis le dossier `db`. Taper ensuite ` /tmp/` et
-           appuyer sur Entrée.
-        3. Le restaurer dans la base de données de l'outil d'interface :
+    ### Si le laboratoire doit revenir à l'ancienne machine
 
-            ```bash
-            cd /var/www/intelis && sudo -u www-data php vendor/bin/db-tools restore --profile=interfacing /tmp/interfacing-*
-            ```
+    !!! warning "Ne jamais utiliser les deux machines"
 
-        4. Supprimer la copie :
+        Éteindre d'abord la nouvelle machine. Les résultats saisis sur la nouvelle
+        machine ne reviennent pas sur l'ancienne.
 
-            ```bash
-            sudo rm /tmp/interfacing-*
-            ```
+    Allumer l'ancienne machine, ouvrir un terminal et exécuter :
 
-        Si l'étape 3 signale que le profil `interfacing` n'existe pas,
-        configurer d'abord l'outil d'interface avec
-        [Connecter un automate à InteLIS](setting-up-interfacing-tool.md), puis
-        répéter l'étape 3. Si elle signale qu'elle ne peut pas ouvrir un fichier
-        chiffré, contacter le support avec le nom du fichier.
+    ```bash
+    cd ~ && sudo bash move-lab.sh --cancel
+    ```
+
+    InteLIS s'y ouvre à nouveau, tel qu'il était à la fermeture du laboratoire.
 
 === "L'ancienne machine est hors service"
 

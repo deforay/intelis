@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 42
+intelis_require_shared_fn_version 49
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -660,8 +660,22 @@ move_dir_fully() {
 
     if [ "$renamed" = false ]; then
         mkdir -p "$dst"
-        # Copy everything safely (preserve perms/ownerships)
-        rsync -a "$src"/ "$dst"/ >/dev/null 2>&1
+        if [ "$(basename "$dst")" = audit-trail ]; then
+            # History is never overwritten or dropped. What the new folder lacks
+            # is added to it, and the old folder is kept beside it.
+            if [ -n "$(find "$src" -type f ! -name .gitkeep ! -name .hgkeep -print -quit)" ]; then
+                chown -h www-data:www-data "$dst" 2>/dev/null || true
+                if ! audit_trail_add "$src" "$dst" >/dev/null 2>&1 ||
+                    ! mv -T "$src" "${dst}-older-copy-$(date +%Y%m%d-%H%M%S)"; then
+                    print warning "Part of the audit trail is still in ${src}. Nothing was lost. The next update tries again."
+                    log_action "Audit trail left in ${src}: it could not be moved to ${dst}"
+                    return 0
+                fi
+            fi
+        else
+            # Copy everything safely (preserve perms/ownerships)
+            rsync -a "$src"/ "$dst"/ >/dev/null 2>&1
+        fi
         # Remove the original directory entirely
         rm -rf "$src"
     fi
@@ -777,6 +791,21 @@ else
     print info "Updating InteLIS in ${lis_path}"
     log_action "LIS path is set to ${lis_path}"
 fi
+
+# A lab closed by "intelis move" now lives on another machine. An update would
+# start its scheduled jobs again, and the same lab would sync from two places.
+declare -a open_paths=()
+for p in "${lis_paths[@]}"; do
+    if lab_is_moving "$p"; then
+        print warning "${p} is closed because the lab moved to another machine, so it is not updated."
+        print info "To use it on this machine again, run: sudo intelis move --cancel"
+        log_action "Skipped ${p}: closed for a move"
+    else
+        open_paths+=("$p")
+    fi
+done
+[ ${#open_paths[@]} -gt 0 ] || exit 1
+lis_paths=("${open_paths[@]}")
 
 # For single-instance mode, set lis_path for backward compatibility with existing code
 if [ ${#lis_paths[@]} -eq 1 ]; then

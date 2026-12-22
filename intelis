@@ -24,6 +24,7 @@
 #   intelis backup enable    start or stop the scheduled backups
 #   intelis backup disable
 #   intelis restore          bring a backup back from where it was sent
+#   intelis move             move this lab to a new machine
 #   intelis check            can this machine run and serve InteLIS?
 #   intelis primary          which installation this acts on, and choosing it
 #   intelis health           disk, database, backups: is it well right now?
@@ -583,6 +584,16 @@ cmd_restore() {
     as_root bash "$script" "$@"
 }
 
+# Closes the lab here and puts all of it into one encrypted file for a new
+# machine. The current script first: the new machine downloads the current
+# setup.sh, and the two have to agree on the file.
+cmd_move() {
+    local script
+    intelis_resolve_scripts_ref
+    script="$(locate_current_script move-lab.sh intelis-move 'move script')" || return 1
+    as_root bash "$script" -p "$APP_DIR" "$@"
+}
+
 # The database is what breaks on these machines, and the person in front of the
 # screen is rarely a Linux user. So this is one word, it explains itself, and it
 # offers to repair what it finds rather than printing commands to copy.
@@ -1093,6 +1104,7 @@ cmd_help() {
     say "  intelis backup disable   Stop the scheduled backups"
     say "  intelis backup enable    Start the scheduled backups again"
     say "  intelis restore          Bring a backup back from where it was sent"
+    say "  intelis move             Move this lab to a new computer"
     say ""
     say "  intelis interface        Import whatever the Interfacing Tool is holding"
     say "  intelis interface setup  Connect this machine to the Interfacing Tool"
@@ -1114,7 +1126,8 @@ menu() {
     say "  5) Update InteLIS"
     say "  6) Restore from a backup"
     say "  7) Change where backups are sent"
-    say "  8) Quit"
+    say "  8) Move this lab to a new computer"
+    say "  9) Quit"
     say ""
 
     local choice
@@ -1129,10 +1142,11 @@ menu() {
         5) cmd_update ;;
         6) cmd_restore ;;
         7) backup_setup ;;
-        8|q|Q|"") return 0 ;;
+        8) cmd_move ;;
+        9|q|Q|"") return 0 ;;
         *)
             warning "That was not one of the numbers. Nothing has been done."
-            say "Run 'intelis' again and type a number between 1 and 8."
+            say "Run 'intelis' again and type a number between 1 and 9."
             return 2
             ;;
     esac
@@ -1159,6 +1173,7 @@ case "$command" in
     update)             cmd_update "$@" ;;
     backup)             cmd_backup "$@" ;;
     restore)            cmd_restore "$@" ;;
+    move)               cmd_move "$@" ;;
     check|preflight)    cmd_check "$@" ;;
     health)             cmd_health "$@" ;;
 
