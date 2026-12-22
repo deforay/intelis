@@ -745,6 +745,7 @@ abstract class PdfOutputTestCase extends TestCase
     ): array {
         $this->boot();
         $_SESSION['instance']['type'] = 'remoteuser';
+        $_SESSION['accessType'] = 'collection-site';
         $db = LegacyAppHarness::db();
         // Strict mode refuses a zero date, so relax it for this one write.
         $mode = $db->rawQueryOne('SELECT @@SESSION.sql_mode AS m')['m'];
@@ -1003,7 +1004,7 @@ abstract class PdfOutputTestCase extends TestCase
     }
 
     /** Each module a test prints: its form table, its key and the samples a print asks for. */
-    private const PRINTED_MODULES = [
+    protected const PRINTED_MODULES = [
         'cd4' => ['form_cd4', 'cd4_id', '1,2'],
         'hepatitis' => ['form_hepatitis', 'hepatitis_id', '1,2,3'],
         'tb' => ['form_tb', 'tb_id', '1,2,3'],

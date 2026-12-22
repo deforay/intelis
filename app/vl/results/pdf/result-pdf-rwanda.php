@@ -5,7 +5,6 @@ use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
-use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
 use App\Helpers\PdfWatermarkHelper;
 use App\Helpers\ResultPDFHelpers\VLResultPDFHelper;
@@ -408,20 +407,5 @@ if (!empty($result)) {
           }
           $pages[] = $filename;
           $page++;
-     }
-     if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-          //Add event log
-          $eventType = 'print-result';
-          $action = ResultPrintRecorder::event('VL', $result);
-          $resource = 'print-test-result';
-          $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => DateUtility::getCurrentDateTime()];
-          $db->insert($tableName1, $data);
-          //Update print datetime in VL tbl.
-          $vlQuery = "SELECT result_printed_datetime FROM form_vl as vl WHERE vl.vl_sample_id ='" . $result['vl_sample_id'] . "'";
-          $vlResult = $db->query($vlQuery);
-          if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-               $db->whereEq('vl_sample_id', $result['vl_sample_id']);
-               $db->update($tableName2, ['result_printed_datetime' => DateUtility::getCurrentDateTime()]);
-          }
      }
 }

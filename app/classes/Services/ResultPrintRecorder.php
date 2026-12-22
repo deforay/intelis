@@ -21,6 +21,8 @@ use Throwable;
  *   row to send, so the STS receives the date.
  * - On the STS: the STS print date and count. A first print also moves
  *   last_modified_datetime, so the lab hears of it.
+ * - On the STS by a user of a testing lab (cloud LIS): the LIS print date and
+ *   count. The lab printed the result, and has no other install to tell.
  * - On a standalone install, from the print page only: the first print date,
  *   and the date columns the module names in $firstPrintColumns, when empty.
  * - From the print page only: one print event per sample.
@@ -119,6 +121,22 @@ final class ResultPrintRecorder
         }
     }
 
+    /**
+     * How many times this place has printed the sample, this print included.
+     * A form prints it to mark a duplicate.
+     *
+     * @param array<string, mixed> $sample the sample's row, as the page read it
+     */
+    public function printNumber(array $sample): int
+    {
+        $place = $this->general->treatAsLIS() || !$this->general->isSTSInstance() ? 'lis' : 'sts';
+        if (!DateUtility::isDateValid($sample["result_printed_on_{$place}_datetime"] ?? null)) {
+            return 1;
+        }
+        $attributes = json_decode((string) ($sample['form_attributes'] ?? ''), true) ?: [];
+        return (int) ($attributes["result_printed_{$place}_count"] ?? 0) + 1;
+    }
+
     /** @param array<string, mixed> $sample */
     private function stamp(array $sample): void
     {
@@ -128,6 +146,8 @@ final class ResultPrintRecorder
             $this->update($sample, $this->stamps('lis', [
                 'data_sync' => $this->db->func('IF(' . self::date('result_printed_on_lis_datetime') . ' IS NULL, 0, data_sync)'),
             ]));
+        } elseif ($this->general->isCloudLISMode()) {
+            $this->update($sample, $this->stamps('lis', []));
         } elseif ($this->general->isSTSInstance()) {
             // The lab learns of an STS print only while the row is inside the
             // request sync window, measured on last_modified_datetime. A reprint

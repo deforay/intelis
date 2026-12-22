@@ -10,11 +10,11 @@ use const COUNTRY\PNG;
 use const COUNTRY\RWANDA;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
-use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\Covid19Service;
+use App\Services\ResultPrintRecorder;
 use App\Services\DatabaseService;
 use App\Helpers\PdfConcatenateHelper;
 use App\Registries\ContainerRegistry;
@@ -22,9 +22,6 @@ use App\Registries\ContainerRegistry;
 ini_set('memory_limit', -1);
 set_time_limit(0);
 ini_set('max_execution_time', 300000);
-
-$tableName1 = "activity_log";
-$tableName2 = "form_covid19";
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -121,7 +118,6 @@ if (isset($_POST['type']) && $_POST['type'] == "qr") {
 	}
 }
 
-//print_r($requestResult);die;
 //header and footer
 
 
@@ -131,122 +127,106 @@ $countryFormId = (int) $general->getGlobalConfig('vl_form');
 $fileArray = [SOUTH_SUDAN => 'pdf/result-pdf-ssudan.php', SIERRA_LEONE => 'pdf/result-pdf-sierraleone.php', DRC => 'pdf/result-pdf-drc-1.php', CAMEROON => 'pdf/result-pdf-cameroon.php', PNG => 'pdf/result-pdf-png.php', RWANDA => 'pdf/result-pdf-rwanda.php'];
 
 
-$resultFilename = '';
 if (!empty($requestResult)) {
 
 	$pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . time() . '-' . MiscUtility::generateRandomString(6);
 	MiscUtility::makeDirectory($pathFront);
 	$pages = [];
 	$page = 1;
-	$pdfPrintCount = 0;
-	foreach ($requestResult as $result) {
-		$existingAttributes = !empty($result['form_attributes']) ? json_decode($result['form_attributes'], true) : [];
-		$pData = [
-			'result_printed_datetime' => $currentDateTime,
-		];
-		//set print time
-		if (isset($result['result_printed_datetime']) && $result['result_printed_datetime'] != "") {
-			$printedTime = date('Y-m-d H:i:s', strtotime((string) $result['result_printed_datetime']));
-		} else {
-			$printedTime = DateUtility::getCurrentDateTime();
-		}
-		$expStr = explode(" ", (string) $printedTime);
-		$printDate = DateUtility::humanReadableDateFormat($expStr[0]);
-		$printDateTime = $expStr[1];
+	$printDate = DateUtility::humanReadableDateFormat($currentDateTime);
+	$printDateTime = explode(' ', $currentDateTime)[1];
+	// Saves the print once the PDF is written: see ResultPrintRecorder. A standalone
+	// install's first print also sets the dispatch date. Each test's result is in
+	// covid19_tests.
+	$printRecorder = new ResultPrintRecorder(
+		$db,
+		$general,
+		'form_covid19',
+		'covid19_id',
+		['result', 'result_status', 'is_sample_rejected', 'reason_for_sample_rejection', 'lab_tech_comments'],
+		isset($_POST['source']) && trim((string) $_POST['source']) === 'print',
+		['result_dispatched_datetime'],
+		resultsInOtherRows: true
+	);
+	$resultFilename = 'COVID-19-Test-result-' . date('d-M-Y-H-i-s') . "-" . MiscUtility::generateRandomString(6) . '.pdf';
+	$resultFile = TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename;
+	// A print that fails, at any step, leaves no report and no pages behind.
+	try {
+		foreach ($requestResult as $result) {
+			// The form changes $result as it prints it.
+			$savedSample = $result;
+			$printedBefore = count($pages);
 
-		if ($general->isLISInstance()) {
-			$currentCount = (int)($existingAttributes['result_printed_lis_count'] ?? 0);
-			$pdfPrintCount = $currentCount + 1;
-			if(empty($result['result_printed_on_lis_datetime'])){
-				$currentCount = 0;
-				$pData['result_printed_on_lis_datetime'] = $currentDateTime;
-				// First print only. results-sender.php sends rows with data_sync = 0, so
-				// without this the STS never receives the date its turnaround report
-				// needs. A reprint is not a change the STS has to hear about again.
-				$pData['data_sync'] = 0;
-				
+			$pdfPrintCount = $printRecorder->printNumber($result);
+
+			/** @var Covid19Service $covid19Service */
+			$covid19Service = ContainerRegistry::get(Covid19Service::class);
+			$covid19Results = $covid19Service->getCovid19Results();
+
+			$covid19TestQuery = "SELECT * FROM covid19_tests where covid19_id= ? ORDER BY test_id ASC";
+			$covid19TestInfo = $db->rawQuery($covid19TestQuery, [$result['covid19_id']]);
+			// Lab Details
+			$labQuery = "SELECT * FROM facility_details WHERE facility_id= ?";
+			$labInfo = $db->rawQueryOne($labQuery, [$result['lab_id']]);
+
+			$facilityQuery = "SELECT * FROM form_covid19 as c19
+								INNER JOIN facility_details as fd ON c19.facility_id=fd.facility_id
+								WHERE covid19_id= ?";
+			$facilityInfo = $db->rawQueryOne($facilityQuery, [$result['covid19_id']]);
+
+			$patientFname = $result['patient_name'] ?? null;
+			$patientLname = $result['patient_surname'] ?? null;
+
+			$signQuery = "SELECT * FROM lab_report_signatories
+							WHERE lab_id=? AND
+							test_types LIKE '%covid19%' AND
+							signatory_status LIKE 'active'
+							ORDER BY display_order ASC";
+			$signResults = $db->rawQuery($signQuery, [$result['lab_id']]);
+			$_SESSION['aliasPage'] = $page;
+			if (!isset($result['labName'])) {
+				$result['labName'] = '';
 			}
-			$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_lis_count' => $currentCount + 1]), 'form_attributes');
-			$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
-
-			$db->whereEq('covid19_id', $result['covid19_id']);
-			$id = $db->update('form_covid19', $pData);
-		} elseif ($general->isSTSInstance()) {
-			$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
-			$pdfPrintCount = $currentCount + 1;
-			if(empty($result['result_printed_on_sts_datetime'])){
-				$currentCount = 0;
-				$pData['result_printed_on_sts_datetime'] = $currentDateTime;
-				// First print only. The lab learns of an STS print only while the row is
-				// still inside the request sync window, and that window is measured on
-				// last_modified_datetime. A reprint carries nothing the lab has not
-				// already had, and must not move a turnaround milestone.
-				$pData['last_modified_datetime'] = $currentDateTime;
+			$draftTextShow = false;
+			//Set watermark text
+			$counter = count($mFieldArray);
+			//Set watermark text
+			for ($m = 0; $m < $counter; $m++) {
+				if (!isset($result[$mFieldArray[$m]]) || trim((string) $result[$mFieldArray[$m]]) === '' || $result[$mFieldArray[$m]] == null || $result[$mFieldArray[$m]] == '0000-00-00 00:00:00') {
+					$draftTextShow = true;
+					break;
+				}
 			}
-			$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_sts_count' => $currentCount + 1]), 'form_attributes');
-			$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
-			
-			$db->whereEq('covid19_id', $result['covid19_id']);
-			$id = $db->update('form_covid19', $pData);
-		}
 
-		/** @var Covid19Service $covid19Service */
-		$covid19Service = ContainerRegistry::get(Covid19Service::class);
-		$covid19Results = $covid19Service->getCovid19Results();
+			$selectedReportFormats = [];
+			if (isset($result['reportFormat']) && $result['reportFormat'] != "") {
+				$selectedReportFormats = json_decode((string) $result['reportFormat'], true);
+			}
+			if (!empty($selectedReportFormats) && !empty($selectedReportFormats['covid19']) && file_exists(__DIR__ . DIRECTORY_SEPARATOR . $selectedReportFormats['covid19'])) {
+				require($selectedReportFormats['covid19']);
+			} else {
+				require($fileArray[$countryFormId]);
+			}
 
-		$covid19TestQuery = "SELECT * FROM covid19_tests where covid19_id= ? ORDER BY test_id ASC";
-		$covid19TestInfo = $db->rawQuery($covid19TestQuery, [$result['covid19_id']]);
-		// Lab Details
-		$labQuery = "SELECT * FROM facility_details WHERE facility_id= ?";
-		$labInfo = $db->rawQueryOne($labQuery, [$result['lab_id']]);
-
-		$facilityQuery = "SELECT * FROM form_covid19 as c19
-							INNER JOIN facility_details as fd ON c19.facility_id=fd.facility_id
-							WHERE covid19_id= ?";
-		$facilityInfo = $db->rawQueryOne($facilityQuery, [$result['covid19_id']]);
-		// echo "<pre>";print_r($covid19TestInfo);die;
-
-		$patientFname = $result['patient_name'] ?? null;
-		$patientLname = $result['patient_surname'] ?? null;
-
-		$signQuery = "SELECT * FROM lab_report_signatories
-						WHERE lab_id=? AND
-						test_types LIKE '%covid19%' AND
-						signatory_status LIKE 'active'
-						ORDER BY display_order ASC";
-		$signResults = $db->rawQuery($signQuery, [$result['lab_id']]);
-		$currentDateTime = DateUtility::getCurrentDateTime();
-		$_SESSION['aliasPage'] = $page;
-		if (!isset($result['labName'])) {
-			$result['labName'] = '';
-		}
-		$draftTextShow = false;
-		//Set watermark text
-		$counter = count($mFieldArray);
-		//Set watermark text
-		for ($m = 0; $m < $counter; $m++) {
-			if (!isset($result[$mFieldArray[$m]]) || trim((string) $result[$mFieldArray[$m]]) === '' || $result[$mFieldArray[$m]] == null || $result[$mFieldArray[$m]] == '0000-00-00 00:00:00') {
-				$draftTextShow = true;
-				break;
+			// A sample that got no page was not printed.
+			if (count($pages) > $printedBefore) {
+				$printRecorder->printed($savedSample, ResultPrintRecorder::event('COVID-19', $savedSample));
 			}
 		}
-
-		$selectedReportFormats = [];
-		if (isset($result['reportFormat']) && $result['reportFormat'] != "") {
-			$selectedReportFormats = json_decode((string) $result['reportFormat'], true);
+		if ($pages !== []) {
+			(new PdfConcatenateHelper())->mergeFiles($pages, $resultFile, 50);
 		}
-		if (!empty($selectedReportFormats) && !empty($selectedReportFormats['covid19']) && file_exists(__DIR__ . DIRECTORY_SEPARATOR . $selectedReportFormats['covid19'])) {
-			require($selectedReportFormats['covid19']);
-		} else {
-			require($fileArray[$countryFormId]);
+		$printRecorder->save();
+	} catch (Throwable $e) {
+		if (is_file($resultFile)) {
+			unlink($resultFile);
 		}
+		throw $e;
+	} finally {
+		MiscUtility::removeDirectory($pathFront);
 	}
 	if ($pages !== []) {
-		$resultFilename = 'COVID-19-Test-result-' . date('d-M-Y-H-i-s') . "-" . MiscUtility::generateRandomString(6) . '.pdf';
-		$resultPdf = new PdfConcatenateHelper();
-		$resultPdf->mergeFiles($pages, TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename, 50);
-
+		// The print page expects this endpoint to return the generated PDF path for download.php.
+		echo _downloadToken($resultFile);
 	}
-	MiscUtility::removeDirectory($pathFront);
 }
-echo _downloadToken(TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename);

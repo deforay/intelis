@@ -18,11 +18,11 @@ use const COUNTRY\RWANDA;
 use const COUNTRY\BURKINA_FASO;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
-use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\ResultPrintRecorder;
 use App\Services\VlService;
 use App\Helpers\PdfConcatenateHelper;
 use App\Registries\ContainerRegistry;
@@ -143,9 +143,6 @@ $currentDateTime = DateUtility::getCurrentDateTime();
 //set print time
 $printDate = DateUtility::humanReadableDateFormat($currentDateTime, true);
 
-$tableName1 = "activity_log";
-$tableName2 = "form_vl";
-
 $fileArray = [
 	SOUTH_SUDAN => 'pdf/result-pdf-ssudan.php',
 	SIERRA_LEONE => 'pdf/result-pdf-sierraleone.php',
@@ -159,81 +156,69 @@ $fileArray = [
 $pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . time() . '-' . MiscUtility::generateRandomString(6);
 MiscUtility::makeDirectory($pathFront);
 
-$resultFilename = '';
-
 $pages = [];
 $page = 1;
 $_SESSION['aliasPage'] = 1;
-$pdfPrintCount = 0;
-foreach ($requestResult as $result) {
-	
-	$existingAttributes = !empty($result['form_attributes']) ? json_decode($result['form_attributes'], true) : [];
-	$pData = [
-			'result_printed_datetime' => $currentDateTime
-		];
-	if ($general->isLISInstance()) {
-		$currentCount = (int)($existingAttributes['result_printed_lis_count'] ?? 0);
-		$pdfPrintCount = $currentCount + 1;
-		if(empty($result['result_printed_on_lis_datetime'])){
-			$currentCount = 0;
-			$pData['result_printed_on_lis_datetime'] = $currentDateTime;
-			// First print only. results-sender.php sends rows with data_sync = 0, so
-			// without this the STS never receives the date its turnaround report
-			// needs. A reprint is not a change the STS has to hear about again.
-			$pData['data_sync'] = 0;
-			
+// Saves the print once the PDF is written: see ResultPrintRecorder. A standalone
+// install's first print also sets the dispatch date.
+$printRecorder = new ResultPrintRecorder(
+	$db,
+	$general,
+	'form_vl',
+	'vl_sample_id',
+	['result', 'result_status', 'is_sample_rejected', 'reason_for_sample_rejection', 'lab_tech_comments'],
+	isset($_POST['source']) && trim((string) $_POST['source']) === 'print',
+	['result_dispatched_datetime']
+);
+$resultFilename = 'HIV-VL-Test-Result-' . date('d-M-Y-H-i-s') . "-" . MiscUtility::generateRandomString(6) . '.pdf';
+$resultFile = TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename;
+// A print that fails, at any step, leaves no report and no pages behind.
+try {
+	foreach ($requestResult as $result) {
+		// The form changes $result as it prints it.
+		$savedSample = $result;
+		$printedBefore = count($pages);
+
+		$pdfPrintCount = $printRecorder->printNumber($result);
+
+		// Re-check vl_result_category at print time to fix any stale/incorrect values
+		$vlService = ContainerRegistry::get(VlService::class);
+		$result['vl_result_category'] = $vlService->getVLResultCategory($result['result_status'], $result['result']);
+
+		$selectedReportFormats = [];
+		if (!empty($result['reportFormat'])) {
+			$selectedReportFormats = json_decode((string) $result['reportFormat'], true);
 		}
-		$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_lis_count' => $currentCount + 1]), 'form_attributes');
-	    $pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
-
-		$db->whereEq('vl_sample_id', $result['vl_sample_id']);
-		$id = $db->update('form_vl', $pData);
-	} elseif ($general->isSTSInstance()) {
-		$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
-		$pdfPrintCount = $currentCount + 1;
-		if(empty($result['result_printed_on_sts_datetime'])){
-			$currentCount = 0;
-			$pData['result_printed_on_sts_datetime'] = $currentDateTime;
-			// First print only. The lab learns of an STS print only while the row is
-			// still inside the request sync window, and that window is measured on
-			// last_modified_datetime. A reprint carries nothing the lab has not
-			// already had, and must not move a turnaround milestone.
-			$pData['last_modified_datetime'] = $currentDateTime;
-		}
-		$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_sts_count' => $currentCount + 1]), 'form_attributes');
-    	$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
-		
-		$db->whereEq('vl_sample_id', $result['vl_sample_id']);
-		$id = $db->update('form_vl', $pData);
-	}
-
-	// Re-check vl_result_category at print time to fix any stale/incorrect values
-	$vlService = ContainerRegistry::get(VlService::class);
-	$result['vl_result_category'] = $vlService->getVLResultCategory($result['result_status'], $result['result']);
-
-	$selectedReportFormats = [];
-	if (!empty($result['reportFormat'])) {
-		$selectedReportFormats = json_decode((string) $result['reportFormat'], true);
-	}
-	$fileToInclude = $fileArray[$arr['vl_form']];
-	if (!empty($selectedReportFormats) && !empty($selectedReportFormats['vl'])) {
-		$reportFilePath = realpath(__DIR__ . DIRECTORY_SEPARATOR . $selectedReportFormats['vl']);
-		if ($reportFilePath !== false && is_file($reportFilePath)) {
-			$fileExtension = pathinfo($reportFilePath, PATHINFO_EXTENSION);
-			if ($fileExtension === 'php' || $fileExtension === 'phtml') {
-				$fileToInclude = $reportFilePath;
+		$fileToInclude = $fileArray[$arr['vl_form']];
+		if (!empty($selectedReportFormats) && !empty($selectedReportFormats['vl'])) {
+			$reportFilePath = realpath(__DIR__ . DIRECTORY_SEPARATOR . $selectedReportFormats['vl']);
+			if ($reportFilePath !== false && is_file($reportFilePath)) {
+				$fileExtension = pathinfo($reportFilePath, PATHINFO_EXTENSION);
+				if ($fileExtension === 'php' || $fileExtension === 'phtml') {
+					$fileToInclude = $reportFilePath;
+				}
 			}
 		}
+		require $fileToInclude;
+
+		// A sample that got no page was not printed.
+		if (count($pages) > $printedBefore) {
+			$printRecorder->printed($savedSample, ResultPrintRecorder::event('VL', $savedSample));
+		}
 	}
-	require $fileToInclude;
+	if ($pages !== []) {
+		(new PdfConcatenateHelper())->mergeFiles($pages, $resultFile, 50);
+	}
+	$printRecorder->save();
+} catch (Throwable $e) {
+	if (is_file($resultFile)) {
+		unlink($resultFile);
+	}
+	throw $e;
+} finally {
+	MiscUtility::removeDirectory($pathFront);
 }
-
-$resultFilename = 'HIV-VL-Test-Result-' . date('d-M-Y-H-i-s') . "-" . MiscUtility::generateRandomString(6) . '.pdf';
-
 if ($pages !== []) {
-	$finalMerger = new PdfConcatenateHelper();
-	$finalMerger->mergeFiles($pages, TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename, 50);
+	// The print page expects this endpoint to return the generated PDF path for download.php.
+	echo _downloadToken($resultFile);
 }
-
-MiscUtility::removeDirectory($pathFront);
-echo _downloadToken(TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename);

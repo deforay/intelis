@@ -205,6 +205,7 @@ final class PdfTbCountryFormsTest extends PdfOutputTestCase
     {
         $this->formReady(BURKINA_FASO, ['remote_sample' => 'yes']);
         $_SESSION['instance']['type'] = 'remoteuser';
+        $_SESSION['accessType'] = 'collection-site';
         $this->tbPdf();
 
         $events = array_column(LegacyAppHarness::db()->rawQuery(

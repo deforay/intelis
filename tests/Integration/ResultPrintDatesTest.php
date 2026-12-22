@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Exceptions\SystemException;
+use App\Utilities\DownloadTokenUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\PdfOutputTestCase;
+
+/**
+ * Every test records its result prints the same way, through
+ * App\Services\ResultPrintRecorder. A test type that saves its own print dates
+ * fails here.
+ *
+ * Sample 1 was printed before and sample 2 was not, unless a test says otherwise.
+ */
+final class ResultPrintDatesTest extends PdfOutputTestCase
+{
+    /** The harness's frozen clock. */
+    private const NOW = '2026-10-01 12:00:00';
+    private const BEFORE = '2026-09-30 16:00:00';
+    private const EDITED = '2026-09-30 17:00:00';
+
+    /** @return array<string, array{string}> */
+    public static function pdfProvider(): array
+    {
+        return ['Custom Test result' => ['generic-tests-result']];
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function modules(): iterable
+    {
+        foreach (array_keys(self::PRINTED_MODULES) as $module) {
+            yield $module => [$module];
+        }
+    }
+
+    /** @return iterable<string, array{string, string}> each module by who prints it */
+    public static function modulesByInstance(): iterable
+    {
+        foreach (array_keys(self::PRINTED_MODULES) as $module) {
+            yield "$module on a LIS" => [$module, 'lis'];
+            yield "$module on an STS" => [$module, 'sts'];
+            yield "$module by a lab that works on the STS" => [$module, 'cloud'];
+        }
+    }
+
+    /** @param array<int, array<string, ?string>> $changes */
+    private function ready(string $module, string $instanceType, array $changes = []): void
+    {
+        $never = [
+            'result_printed_datetime' => null, 'result_printed_on_lis_datetime' => null,
+            'result_printed_on_sts_datetime' => null, 'result_dispatched_datetime' => null,
+            'last_modified_datetime' => self::EDITED, 'data_sync' => '1', 'form_attributes' => '{"kept": "yes"}',
+        ];
+        $this->resultReady($module, [], [1 => ($changes[1] ?? []) + $never, 2 => ($changes[2] ?? []) + $never]);
+        $_SESSION['instance']['type'] = $instanceType;
+        $_SESSION['userName'] = 'Test User';
+    }
+
+    /** @return array<string, mixed> */
+    private static function saved(string $module, int $id): array
+    {
+        [$table, $key] = self::PRINTED_MODULES[$module];
+        $row = LegacyAppHarness::db()->rawQueryOne("SELECT * FROM $table WHERE $key = ?", [$id]);
+        $attributes = json_decode((string) $row['form_attributes'], true) ?: [];
+        return [
+            'printed' => $row['result_printed_datetime'],
+            'lis' => $row['result_printed_on_lis_datetime'],
+            'sts' => $row['result_printed_on_sts_datetime'],
+            'modified' => $row['last_modified_datetime'],
+            'sync' => (int) $row['data_sync'],
+            'lis_count' => $attributes['result_printed_lis_count'] ?? null,
+            'sts_count' => $attributes['result_printed_sts_count'] ?? null,
+            'kept' => $attributes['kept'] ?? null,
+        ];
+    }
+
+    private static function events(): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'print-result'"
+        )['n'];
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('modulesByInstance')]
+    public function testAPrintSavesItsDates(string $module, string $by): void
+    {
+        // A lab that works on the STS prints as a lab. No other install has to hear of it.
+        $place = $by === 'sts' ? 'sts' : 'lis';
+        $on = "result_printed_on_{$place}_datetime";
+        $this->ready($module, $by === 'lis' ? 'vluser' : 'remoteuser', [1 => [
+            $on => self::BEFORE, 'result_printed_datetime' => self::BEFORE,
+            'form_attributes' => json_encode(['kept' => 'yes', "result_printed_{$place}_count" => 3]),
+        ]]);
+        $_SESSION['accessType'] = $by === 'sts' ? 'collection-site' : 'testing-lab';
+        $_SESSION['labId'] = 5;
+        $file = DownloadTokenUtility::resolve($this->resultPrint($module, ids: '1,2'), $reason);
+        self::assertNotNull($file, (string) $reason);
+
+        $none = ['lis' => null, 'sts' => null, 'lis_count' => null, 'sts_count' => null];
+        // A reprint: the first date stays, and nothing is sent or moved.
+        self::assertEquals(
+            [$place => self::BEFORE, "{$place}_count" => 4] + $none
+                + ['printed' => self::NOW, 'modified' => self::EDITED, 'sync' => 1, 'kept' => 'yes'],
+            self::saved($module, 1)
+        );
+        // A first print: the LIS queues the row for the STS, and the STS moves it into the lab's sync window.
+        self::assertEquals(
+            [$place => self::NOW, "{$place}_count" => 1] + $none + [
+                'printed' => self::NOW,
+                'modified' => $place === 'sts' ? self::NOW : self::EDITED,
+                'sync' => $by === 'lis' ? 0 : 1,
+                'kept' => 'yes',
+            ],
+            self::saved($module, 2)
+        );
+        self::assertSame(2, self::events());
+    }
+
+    /** The first sample's save goes through and the second one's fails. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAPrintThatFailsSavesNoDates(string $module): void
+    {
+        $this->ready($module, 'vluser');
+        $table = self::PRINTED_MODULES[$module][0];
+        $mysqli = LegacyAppHarness::db()->mysqli();
+        $mysqli->query("CREATE TRIGGER print_dates_fail BEFORE UPDATE ON $table FOR EACH ROW BEGIN
+            SET @print_saves = COALESCE(@print_saves, 0) + 1;
+            IF @print_saves = 2 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'save failed'; END IF;
+            END");
+        $files = static fn(): array => glob(TEMP_PATH . '/*') ?: [];
+        $before = $files();
+        try {
+            $this->resultPrint($module, ids: '1,2');
+            self::fail('the print reports the failed save');
+        } catch (SystemException $e) {
+            self::assertStringContainsString('save failed', $e->getMessage());
+        } finally {
+            $mysqli->query('DROP TRIGGER IF EXISTS print_dates_fail');
+        }
+
+        foreach ([1, 2] as $id) {
+            self::assertNull(self::saved($module, $id)['printed'], "sample $id is not printed");
+            self::assertNull(self::saved($module, $id)['lis'], "sample $id is not printed");
+        }
+        self::assertSame(0, self::events());
+        self::assertSame([], array_values(array_diff($files(), $before)), 'no report and no pages are left behind');
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testASampleWithNoPageIsNotPrinted(string $module): void
+    {
+        $none = match ($module) {
+            'cd4' => ['cd4_result' => null, 'crag_test_results' => null],
+            'hepatitis' => ['hcv_vl_count' => null, 'hbv_vl_count' => null],
+            default => ['result' => null],
+        };
+        $this->ready($module, 'vluser', [2 => $none]);
+        $this->resultPrint($module, ids: '1,2');
+
+        self::assertSame(self::NOW, self::saved($module, 1)['printed']);
+        if ($module === 'tb') {
+            return; // A TB sample prints its tests, also with no final result.
+        }
+        self::assertNull(self::saved($module, 2)['printed']);
+        self::assertNull(self::saved($module, 2)['lis']);
+        self::assertSame(1, self::events());
+    }
+
+    /** A standalone install keeps the first print date, and saves only what its print page printed. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAStandaloneInstallKeepsTheFirstPrintDate(string $module): void
+    {
+        $this->ready($module, 'standalone', [1 => ['result_printed_datetime' => self::BEFORE]]);
+        $this->resultPrint($module, ids: '1,2');
+
+        self::assertSame(self::BEFORE, self::saved($module, 1)['printed']);
+        self::assertSame(self::NOW, self::saved($module, 2)['printed']);
+        self::assertSame(2, self::events());
+    }
+}
