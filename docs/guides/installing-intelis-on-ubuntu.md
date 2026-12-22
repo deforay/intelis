@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-12-17
-reviewed_against: 5.9.22
+reviewed: 2026-12-22
+reviewed_against: 5.9.29
 ---
 # Install InteLIS on Ubuntu 24.04 or later (LTS only)
 
@@ -14,9 +14,6 @@ Install InteLIS on a new Ubuntu machine, as a lab machine or as a central server
 The machine must run **Ubuntu 24.04 LTS or a later LTS release** and be
 connected to the internet. Use Ubuntu 26.04 LTS for a new machine. The account
 used needs `sudo` rights.
-
-A lab machine that sends results to an STS also needs a setup key from the
-STS administrator. See [Connect a lab to the STS](connect-lab-to-sts.md).
 
 InteLIS requires **PHP 8.4 (8.4.27 or newer) or PHP 8.5 (8.5.12 or newer)**. PHP 8.2, 8.3, and older
 versions are not supported. The installer selects PHP 8.5. To install PHP 8.4
@@ -32,7 +29,29 @@ instead.
 
 === "Lab machine (LIS)"
 
+    ### Before starting: get the setup key from the STS
+
+    If the lab has no STS, go straight to **Install**.
+
+    A lab connects to its STS with a one-time setup key. Get the key and the
+    STS address **before** installing.
+
+    - **The STS administrator** creates the key: log in to the STS, go to
+      **ADMIN → Facilities**, select **Edit** on the lab, then select **Create
+      Setup Key**. [Connect a lab to the STS](connect-lab-to-sts.md#new-lab-machine)
+      shows each screen.
+    - **Anyone else** asks the STS administrator for both.
+
+    ![The new setup key on the lab's page on the STS.](../assets/images/setup/sts-setup-key-shown.png)
+
+    The key works once, for 7 days.
+
     ### Install
+
+    This recording shows the installation from the first command to the end.
+    The long waits are shortened.
+
+    [Installing a lab machine, from downloading `setup.sh` to `Setup is complete.` The STS in the recording is a test server at `https://sts.example.org`.](../assets/casts/setup-lab.cast){ .asciicast }
 
     1. Open a terminal and download the installer:
 
@@ -117,6 +136,9 @@ instead.
        computer on the network, use this machine's IP address instead. The
        **Database Setup** page opens.
     7. The database details are already filled in. Select **Next**.
+
+        ![The Database Setup page. The Next button is framed.](../assets/images/setup/lab-database-setup.png)
+
     8. On **Instance Setup**, fill in:
 
         | Field | Answer |
@@ -128,6 +150,12 @@ instead.
         | Country of installation | The country's request form. |
         | Timezone | The lab's time zone. |
         | System language | The language for the screens. |
+
+        ![The Instance Setup page with the STS address and the setup key typed in. The key and the Connect button are framed.](../assets/images/setup/lab-instance-setup.png)
+
+        After **Connect**, check that the page shows the right lab:
+
+        ![The page shows Connected to the STS as lab: Central Reference Laboratory.](../assets/images/setup/lab-connected.png)
 
         ??? failure "If it says `This setup key is wrong, used or expired`"
 
@@ -143,6 +171,9 @@ instead.
     10. On **Admin Setup**, enter the email ID, full name, login ID and
         password of the first administrator. The password needs at least 8
         characters, with at least one letter and one number.
+
+        ![The Admin Setup page. The Finish button is framed.](../assets/images/setup/lab-admin-setup.png)
+
     11. Select **Finish**. The login page opens.
 
     ### Set up backups
