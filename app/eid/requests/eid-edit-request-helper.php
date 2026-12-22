@@ -369,6 +369,11 @@ try {
 
 	$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 	$getPrevResult = $db->getOne('form_eid');
+	// The form shows an old 0 as no protocol. Left blank, it stays 0, so the STS does
+	// not take it for a protocol the lab cleared: see ResultsService::keepWhatAWholeNumberLost().
+	if ($eidData['mother_arv_protocol'] === null && ($getPrevResult['mother_arv_protocol'] ?? null) === '0') {
+		unset($eidData['mother_arv_protocol']);
+	}
 	// A form without the lab field leaves the sample's lab as it is. The lab
 	// rules gave no lab for it, so the save would otherwise erase it.
 	if (!$labSent && $_POST['labId'] === null) {
