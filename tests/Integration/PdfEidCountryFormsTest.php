@@ -22,6 +22,7 @@ use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
 use const COUNTRY\RWANDA;
 use const COUNTRY\SIERRA_LEONE;
+use const COUNTRY\SOUTH_SUDAN;
 use const SAMPLE_STATUS\REJECTED;
 
 /**
@@ -45,6 +46,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             'EID result, DRC form' => ['eid-result-drc'],
             'EID result, Cameroon form' => ['eid-result-cameroon'],
             'EID result, Sierra Leone form' => ['eid-result-sierra-leone'],
+            'EID result, South Sudan form' => ['eid-result-south-sudan'],
         ];
     }
 
@@ -53,7 +55,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     {
         return [
             'Burkina Faso' => [BURKINA_FASO], 'DRC' => [DRC], 'Cameroon' => [CAMEROON],
-            'Sierra Leone' => [SIERRA_LEONE],
+            'Sierra Leone' => [SIERRA_LEONE], 'South Sudan' => [SOUTH_SUDAN],
         ];
     }
 
@@ -67,6 +69,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     {
         $name = [
             BURKINA_FASO => 'burkina-faso', DRC => 'drc', CAMEROON => 'cameroon', SIERRA_LEONE => 'sierra-leone',
+            SOUTH_SUDAN => 'south-sudan',
         ][$form];
         $this->formReady($form);
         $this->assertKeepsTcpdfLayout(
@@ -214,7 +217,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         ));
 
         $printed = match ($form) {
-            BURKINA_FASO, SIERRA_LEONE => '/Hidden\s+ART-9\s+INF-9\s/',
+            BURKINA_FASO, SIERRA_LEONE, SOUTH_SUDAN => '/Hidden\s+ART-9\s+INF-9\s/',
             DRC => '/2026 10:00\s+INF-9\s/',
             CAMEROON => '/Hidden\s+INF-9\s/',
         };
@@ -487,6 +490,76 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Corrective Action', self::pageText($pdf, 2));
     }
 
+    /** Four signers and the approved stamp fit on the page. A date nobody recorded prints blank. */
+    #[RunInSeparateProcess]
+    public function testSouthSudanSignersSignWithTheirOwnSignatures(): void
+    {
+        $this->approvedStampReady();
+        $this->formReady(SOUTH_SUDAN, [
+            'eid_test_platform' => 'Gene-Xpert', 'tested_by' => '5', 'lab_tech_comments' => 'Seen <twice>',
+            'result_reviewed_by' => '2', 'result_reviewed_datetime' => null,
+            'result_approved_by' => '4', 'result_approved_datetime' => '2026-09-30 15:00:00',
+            'revised_by' => '3', 'revised_on' => '2026-10-01 09:00:00',
+        ]);
+        $signatures = [];
+        $signers = ['5' => 'A Tester', '2' => 'First Reviewer', '4' => 'An Approver', '3' => 'A Reviser'];
+        foreach ($signers as $id => $name) {
+            $signatures[] = $this->addSigner((string) $id, $name);
+        }
+        $pdf = $this->eidPdf();
+
+        self::assertSame(2, PdfFingerprint::of($pdf)['pages']);
+        self::assertSame($signatures, array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
+        $text = self::pageText($pdf, 1);
+        self::assertMatchesRegularExpression(
+            '/\sTESTED BY\s+SIGNATURE\s+DATE\s+A Tester\s+30-Sep-2026 11:00\s+'
+                . 'REVIEWED BY\s+SIGNATURE\s+DATE\s+First Reviewer\s+APPROVED BY\s+SIGNATURE\s+DATE\s+An Approver\s+'
+                . '30-Sep-2026\s+REPORT REVISED BY\s+SIGNATURE\s+DATE\s+A Reviser\s+01-Oct-2026/',
+            $text
+        );
+        self::assertSame(1, substr_count($text, 'Seen <twice>'), 'the comments print once');
+    }
+
+    /** @return array<string, array{string, ?string, int}> the platform, the approval date, the stamps printed */
+    public static function approvals(): array
+    {
+        return [
+            'GeneXpert, approved' => ['GeneXpert', '2026-09-30 15:00:00', 1],
+            'GeneXpert, no approval date' => ['GeneXpert', null, 0],
+            'another platform' => ['Platform A', '2026-09-30 15:00:00', 0],
+        ];
+    }
+
+    /** The approved stamp needs a recorded approval. The date of the test does not stand in for it. */
+    #[RunInSeparateProcess]
+    #[DataProvider('approvals')]
+    public function testSouthSudanStampsAnApprovedResult(string $platform, ?string $approved, int $stamps): void
+    {
+        $this->approvedStampReady();
+        $this->formReady(SOUTH_SUDAN, ['eid_test_platform' => $platform, 'result_approved_datetime' => $approved]);
+        // The harness copies the stamp's picture for the logo and the three signatures.
+        $copies = max(array_count_values($this->imageHashes($this->eidPdf(), 1)));
+
+        self::assertSame(4 + $stamps, $copies);
+    }
+
+    /** The laboratory's own stamp prints on each page, and moves nothing. */
+    #[RunInSeparateProcess]
+    public function testSouthSudanPrintsTheLaboratorysStamp(): void
+    {
+        $this->formReady(SOUTH_SUDAN);
+        $stamp = $this->addSigner('9', 'Nobody');
+        $file = UPLOAD_PATH . '/stamps/hrl-stamp.png';
+        MiscUtility::makeDirectory(dirname($file), 0777);
+        rename(array_pop($this->files), $file);
+        $this->files[] = $file;
+        $pdf = $this->eidPdf();
+
+        self::assertContains($stamp, $this->imageHashes($pdf, 1));
+        self::assertContains($stamp, $this->imageHashes($pdf, 2));
+        $this->assertKeepsTcpdfLayout($pdf, __DIR__ . '/../Fixtures/pdf-layout/eid-result-south-sudan-tcpdf.json');
+    }
+
     /** The mother's protocol prints as it was typed. A 0, once kept of any text, prints blank. */
     #[RunInSeparateProcess]
     public function testCameroonPrintsTheMothersProtocol(): void
@@ -597,6 +670,15 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         return array_map(static fn(string $image): string => explode(' ', $image)[5], array_values($images));
     }
 
+    /** The test web folder starts without the application's images. */
+    private function approvedStampReady(): void
+    {
+        $file = WEB_ROOT . '/assets/img/approved.png';
+        MiscUtility::makeDirectory(dirname($file), 0777);
+        copy(ROOT_PATH . '/public/assets/img/approved.png', $file);
+        $this->files[] = $file;
+    }
+
     /** Adds a user with a signature of their own, and returns its pixel hash. */
     private function addSigner(string $id, string $name): string
     {
@@ -604,7 +686,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         MiscUtility::makeDirectory(dirname($file), 0777, true);
         $picture = imagecreatetruecolor(40, 40);
         for ($i = 0; $i < 1600; $i++) {
-            $colour = (int) imagecolorallocate($picture, ($i * 3) % 256, intdiv($i, 7), (int) $id * 60);
+            $colour = (int) imagecolorallocate($picture, ($i * 3) % 256, intdiv($i, 7), (int) $id * 25);
             imagesetpixel($picture, $i % 40, intdiv($i, 40), $colour);
         }
         imagepng($picture, $file);
@@ -629,7 +711,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             'mother_id' => 'ART-77', 'sample_requestor_name' => 'Dr Deng', 'eid_test_platform' => 'Platform A',
             'child_age' => '6', 'eid_number' => 'EID-55',
         ]]);
-        if (in_array($form, [CAMEROON, SIERRA_LEONE], true)) {
+        if (in_array($form, [CAMEROON, SIERRA_LEONE, SOUTH_SUDAN], true)) {
             $db = LegacyAppHarness::db();
             $db->whereEq('facility_name', 'Hillside Clinic');
             $db->update('facility_details', [
