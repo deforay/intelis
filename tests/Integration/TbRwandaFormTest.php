@@ -344,6 +344,7 @@ final class TbRwandaFormTest extends TestCase
         $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
 
         $sample = $this->formTb($tbId);
+        self::assertSame('2026-09-17 08:00:42', $this->tbTests($tbId)[0]['sample_tested_datetime']);
         self::assertSame('0788000000', $sample['patient_phone']);
         self::assertSame([7, 'MTB Detected', 'approver', '2026-09-18 09:00:30', 'sent'], [
             (int) $sample['result_status'], $sample['result'], $sample['result_approved_by'],
