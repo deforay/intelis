@@ -764,12 +764,14 @@ function fillChildAge() {
     $("#childAgeInDays").val(on.diff(born, 'day'));
 }
 
-// The date of birth changed: it limits the collection date, and gives the age.
+// The date of birth changed: it gives the age, then limits the collection date.
 // Only here, because a new limit closes the calendar the user is picking from.
+// A refused one never becomes the limit: the calendar would move the collection
+// date to it for a moment, and other fields copy that date.
 function calculateAgeInMonths() {
+    fillChildAge();
     var born = parseDate($("#childDob").val());
     setPickerOption($("#sampleCollectionDate"), 'minDate', born.isValid() ? born.toDate() : null);
-    fillChildAge();
 }
 
 // Keeps the age in step with the collection date. Some forms fire that field's

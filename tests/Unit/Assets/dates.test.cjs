@@ -127,6 +127,8 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
     // Other handlers pages and dates.js bind with .on(), by field id and event.
     const handlers = {};
     const options = {};
+    // Every value an option was set to, in order.
+    const limits = [];
     const document = {};
     // Range pickers set up by initDateRangeFilter, and each field's data.
     const pickers = {};
@@ -180,6 +182,7 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
                 if (command === 'option') {
                     ids.forEach((id) => {
                         options[id] = { ...options[id], [name]: value };
+                        limits.push(value);
                         // jQuery UI writes its own reading of the field back,
                         // and the timepicker reads 14:30:15 as 00:00.
                         if (fields[id]) {
@@ -317,7 +320,7 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
     };
     return {
         context, fields, alerts, ready, change, options, changeHandlers, pickers, element, typeRange, apply,
-        clearHandlers, $,
+        clearHandlers, $, limits,
     };
 }
 
@@ -454,6 +457,7 @@ test('the calendar takes a collection date from the date of birth on, and forget
     env.fields.childDob = '21-Sep-2020';
     env.context.calculateAgeInMonths();
     assert.equal(earliest(), null, 'a refused date of birth');
+    assert.ok(!env.limits.some((limit) => limit > new Date(2020, 8, 20)), 'it was never the limit');
 
     env.context.followCollectionDate();
     delete env.options.sampleCollectionDate;
@@ -515,9 +519,11 @@ for (const [name, picker] of pickers) {
         env.context.setPatientDetails(JSON.stringify(first));
         assert.deepEqual(ages(env), ['8', '37', '263'], 'not the age of the earlier request');
         assert.equal(env.fields.childName, 'First');
-        const filled = names.filter((id) => picker.includes(`$("#${id}")`));
+        const filled = {
+            cameroon: names,
+            drc: ['childName', 'mothersName', 'mothersDob'],
+        }[name.match(/cameroon|drc/)?.[0]] ?? ['childName', 'caretakerAddress', 'caretakerPhoneNumber'];
         assert.deepEqual(filled.map((id) => env.fields[id]), filled.map((id) => details[id]));
-        assert.ok(filled.length >= 3, `${name} fills ${filled}`);
 
         const blank = Object.fromEntries(Object.keys(first).map((key) => [key, null]));
         env.context.setPatientDetails(JSON.stringify({ ...blank, child_id: 'B', name: 'Second', age: 0 }));
