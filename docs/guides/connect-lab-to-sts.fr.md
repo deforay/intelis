@@ -88,7 +88,9 @@ Les images montrent les écrans en anglais.
        d'installation demande **STS address**, saisir l'adresse de l'étape 5.
     7. Sur la machine du laboratoire, ouvrir <http://intelis/> dans un
        navigateur. La page **Database Setup** (configuration de la base de
-       données) s'ouvre, déjà remplie. Sélectionner **Next** (suivant).
+       données) s'ouvre, déjà remplie. Le champ du mot de passe est vide, car
+       le mot de passe est déjà enregistré. Le laisser vide. Sélectionner
+       **Next** (suivant).
 
         ![La page Database Setup. Le bouton Next est encadré.](../assets/images/setup/lab-database-setup.png)
 

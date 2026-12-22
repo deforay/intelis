@@ -85,8 +85,6 @@ async function next(page, step) {
 async function openWizard(page, base) {
   await page.goto(base + '/setup/index.php', { waitUntil: 'networkidle2', timeout: WAIT });
   await visible(page, '#step-1');
-  // The page fills in this machine's MySQL password. Never in a picture.
-  await page.evaluate(() => { document.querySelector('#dbPassword').type = 'password'; });
 }
 
 async function fillAdmin(page) {
