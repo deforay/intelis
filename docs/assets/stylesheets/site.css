@@ -385,3 +385,12 @@
 .md-typeset .grid.cards .twemoji.lg {
   color: var(--brand);
 }
+
+/* Pictures of InteLIS screens in the guides. Many are white to the edge, so
+   without a border they run into the page. */
+.md-typeset img[src*="images/setup/"] {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 6px;
+  display: block;
+  margin: 1em 0;
+}

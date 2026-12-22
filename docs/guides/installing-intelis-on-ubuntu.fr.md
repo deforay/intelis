@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-12-17
-reviewed_against: 5.9.22
+reviewed: 2026-12-22
+reviewed_against: 5.9.29
 ---
 # Installer InteLIS sur Ubuntu 24.04 ou ultérieur (Ubuntu LTS uniquement)
 
@@ -15,10 +15,6 @@ laboratoire ou comme serveur central.
 La machine doit exécuter **Ubuntu 24.04 LTS ou une version LTS ultérieure** et
 être connectée à internet. Utiliser Ubuntu 26.04 LTS pour une nouvelle
 machine. Le compte utilisé a besoin des droits `sudo`.
-
-Une machine de laboratoire qui envoie ses résultats à un STS a aussi besoin
-d'une clé de configuration fournie par l'administrateur du STS. Voir
-[Connecter un laboratoire au STS](connect-lab-to-sts.md).
 
 InteLIS exige **PHP 8.4 (8.4.27 ou plus récent) ou PHP 8.5 (8.5.12 ou plus récent)**. PHP 8.2, 8.3 et les versions plus
 anciennes ne sont pas pris en charge. Le programme d'installation choisit
@@ -35,7 +31,31 @@ données, suivre plutôt
 
 === "Machine du laboratoire (LIS)"
 
+    ### Avant de commencer : obtenir la clé de configuration sur le STS
+
+    Si le laboratoire n'a pas de STS, passer directement à **Installer**.
+
+    Un laboratoire se connecte à son STS avec une clé de configuration à usage
+    unique. Obtenir la clé et l'adresse du STS **avant** l'installation.
+
+    - **L'administrateur du STS** crée la clé : se connecter au STS, aller à
+      **ADMIN → Structures sanitaires**, sélectionner **Modifier** sur le
+      laboratoire, puis sélectionner **Create Setup Key** (créer une clé de
+      configuration).
+      [Connecter un laboratoire au STS](connect-lab-to-sts.md#nouvelle-machine-du-laboratoire)
+      montre chaque écran.
+    - **Toute autre personne** demande les deux à l'administrateur du STS.
+
+    ![La nouvelle clé de configuration sur la page du laboratoire, sur le STS.](../assets/images/setup/sts-setup-key-shown.png)
+
+    La clé fonctionne une seule fois, pendant 7 jours.
+
     ### Installer
+
+    Cet enregistrement montre l'installation, de la première commande à la
+    fin. Les longues attentes sont raccourcies.
+
+    [Installation d'une machine du laboratoire, du téléchargement de `setup.sh` à `Setup is complete.` Le STS de l'enregistrement est un serveur de test à `https://sts.example.org`.](../assets/casts/setup-lab.cast){ .asciicast }
 
     1. Ouvrir un terminal et télécharger le programme d'installation :
 
@@ -130,6 +150,9 @@ données, suivre plutôt
        machine. La page **Database Setup** (configuration de la base de données) s'ouvre.
     7. Les informations de la base de données sont déjà renseignées.
        Sélectionner **Next** (suivant).
+
+        ![La page Database Setup. Le bouton Next est encadré.](../assets/images/setup/lab-database-setup.png)
+
     8. Sur **Instance Setup** (configuration de l'instance), renseigner :
 
         | Champ | Réponse |
@@ -141,6 +164,12 @@ données, suivre plutôt
         | Country of installation | Le formulaire de demande du pays. |
         | Timezone | Le fuseau horaire du laboratoire. |
         | System language | La langue des écrans. |
+
+        ![La page Instance Setup avec l'adresse du STS et la clé de configuration saisies. La clé et le bouton Connect sont encadrés.](../assets/images/setup/lab-instance-setup.png)
+
+        Après **Connect**, vérifier que la page affiche le bon laboratoire :
+
+        ![La page affiche Connected to the STS as lab: Central Reference Laboratory.](../assets/images/setup/lab-connected.png)
 
         ??? failure "S'il indique `This setup key is wrong, used or expired`"
 
@@ -159,6 +188,9 @@ données, suivre plutôt
         connexion et le mot de passe du premier administrateur. Le mot de
         passe doit compter au moins 8 caractères, dont au moins une lettre et
         un chiffre.
+
+        ![La page Admin Setup. Le bouton Finish est encadré.](../assets/images/setup/lab-admin-setup.png)
+
     11. Sélectionner **Finish** (terminer). La page de connexion s'ouvre.
 
     ### Configurer les sauvegardes
