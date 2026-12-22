@@ -285,6 +285,18 @@ function showBrowserPrintNotFound() {
 	showErrorMessage(message);
 }
 
+/**
+ * Print the label of the sample that was just saved. The page is still looking
+ * for its printer when it opens, so wait for one before printing.
+ */
+async function printSavedLabel(barcode, facility, patientART, maxWait = 15000, interval = 250) {
+	const start = Date.now();
+	while (!selected_printer && Date.now() - start < maxWait) {
+		await new Promise(r => setTimeout(r, interval));
+	}
+	return printBarcodeLabel(barcode, facility, patientART);
+}
+
 async function printBarcodeLabel(barcode, facility, patientART) {
 	if (!selected_printer) {
 		showErrorMessage("No printer selected. Please select a printer first.");

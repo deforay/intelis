@@ -788,15 +788,6 @@ $sFormat = '';
           $('#artRegimen').select2({
                placeholder: "ART Code"
           });
-          // BARCODESTUFF START
-          <?php
-          if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-               echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
-                   . _jsEscape($_GET['f'] ?? '') . ', '
-                   . _jsEscape($_GET['p'] ?? '') . ');';
-          }
-          ?>
-          // BARCODESTUFF END
      });
 
      function hivDetectionChange() {

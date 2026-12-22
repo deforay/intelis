@@ -317,13 +317,6 @@ $sampleStatusData = $general->getSampleStatus();
 	var selectedTestsId = [];
 	var oTable = null;
 	$(document).ready(function () {
-		<?php
-		if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-			echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
-			    . _jsEscape($_GET['f'] ?? '') . ', '
-			    . _jsEscape($_GET['p'] ?? '') . ');';
-		}
-		?>
 		$("#testType").select2({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
