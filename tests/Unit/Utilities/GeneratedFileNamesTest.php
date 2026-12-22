@@ -14,9 +14,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class GeneratedFileNamesTest extends TestCase
 {
-    private const string DATED = '/\$\w+\s*=\s*[^;]*?date\(\s*[\'"][^\'"]*[\'"]\s*\)[^;]*;/';
+    private const string DATED = '/\$\w+\s*=\s*[^;]*?(?:\bdate\(\s*[\'"]|getCurrentDateTime\()[^;]*;/';
     private const string A_FILE = '/TEMP_PATH|\.(xlsx|csv|pdf|zip|json)\b|InteLIS-/';
-    private const string RANDOM = '/generateRandomString|random_bytes|uniqid|generateULID|generateUUID|tempnam/';
+    private const string RANDOM = '/generateRandom(String|Number)|random_bytes|uniqid'
+        . '|generateULID|generateUUID|tempnam/';
 
     /** @return list<string> */
     private static function sharedNames(string $code): array
@@ -60,6 +61,7 @@ final class GeneratedFileNamesTest extends TestCase
     {
         yield 'time only' => ["\$f = TEMP_PATH . 'InteLIS-A' . date('d-M-Y-H-i-s') . '.xlsx';", 1];
         yield 'over two lines' => ["\$f = 'InteLIS-A-'\n    . date('d-M-Y-H-i-s') . '.csv';", 1];
+        yield 'time from the helper' => ["\$f = 'data-' . DateUtility::getCurrentDateTime() . '.json';", 1];
         yield 'random part' => ["\$f = 'A-' . date('H-i-s') . '-' . bin2hex(random_bytes(4)) . '.csv';", 0];
         yield 'not a file' => ["\$today = date('Y-m-d');", 0];
     }
