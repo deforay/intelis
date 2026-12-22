@@ -69,7 +69,7 @@ $id = $res[$qrView['primaryKey']];
             },
             function(data) {
                 if (data == "" || data == null || data == undefined) {
-                    alert('Unable to generate result PDF');
+                    alert("<?= _jsTranslate('Unable to generate result PDF'); ?>");
                 } else {
                     var url = '/download.php?f=' + data;
                     // Loaded via <script> tag, create shortcut to access PDF.js exports.
@@ -111,7 +111,7 @@ $id = $res[$qrView['primaryKey']];
                     });
                 }
             }).fail(function() {
-            alert('Unable to generate result PDF');
+            alert("<?= _jsTranslate('Unable to generate result PDF'); ?>");
         });
     }
 </script>
