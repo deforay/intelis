@@ -20,6 +20,7 @@ use Tests\Support\PdfOutputTestCase;
 use const COUNTRY\BURKINA_FASO;
 use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
+use const COUNTRY\RWANDA;
 use const SAMPLE_STATUS\REJECTED;
 
 /**
@@ -141,14 +142,24 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/\s5 Months\s+Male/', self::pageText($this->eidPdf(), 1));
     }
 
+    /** @return array<string, array{int}> every form printed from HTML */
+    public static function htmlForms(): array
+    {
+        return self::forms() + ['Rwanda' => [RWANDA]];
+    }
+
     /** The sex prints translated, however it was typed or sent. */
     #[RunInSeparateProcess]
-    #[DataProvider('forms')]
+    #[DataProvider('htmlForms')]
     public function testSexPrintsTranslated(int $form): void
     {
         $this->formReady($form, ['child_gender' => 'FEMALE']);
+        // Read by the tests' _translate(). This test has a process of its own, so it does not leak.
+        $GLOBALS['testTranslations'] = ['Female' => 'Femme'];
 
-        self::assertMatchesRegularExpression('/Months\s+Female\s/', self::pageText($this->eidPdf(), 1));
+        $text = self::pageText($this->eidPdf(), 1);
+        self::assertStringContainsString('Femme', $text);
+        self::assertStringNotContainsStringIgnoringCase('female', $text);
     }
 
     /** An ID of 0 is an ID. */
