@@ -332,4 +332,14 @@ final class InterfacingCustomTestImportTest extends TestCase
         );
         self::assertCount(2, $this->tests($sampleId));
     }
+
+    #[RunInSeparateProcess]
+    public function testAnUnknownAnalyzersNameIsKeptAsPlainText(): void
+    {
+        $sampleId = $this->seedSample();
+        $this->import(['machine_used' => '<img src="http://example.org/x">Example <b>One</b>']);
+
+        self::assertSame('Example One', $this->tests($sampleId)[0]['testing_platform']);
+        self::assertSame('Example One', $this->sample($sampleId)['test_platform']);
+    }
 }

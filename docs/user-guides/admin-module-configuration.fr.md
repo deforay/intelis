@@ -190,9 +190,9 @@ finale.
       finale
     - deux échantillons du test ont le même code
 
-    Le journal système montre ce que l'analyseur a envoyé. L'ajouter au test,
-    et le résultat suivant est enregistré. Les résultats arrivés plus tôt ne
-    sont pas relus d'eux-mêmes. Les saisir à la main.
+    Le journal système montre le nom, l'unité ou la valeur à ajouter.
+    L'ajouter au test, et le résultat suivant est enregistré. Les résultats
+    arrivés plus tôt ne sont pas relus d'eux-mêmes. Les saisir à la main.
 
 ## Vérifier que tout fonctionne
 

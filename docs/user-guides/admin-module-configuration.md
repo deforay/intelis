@@ -176,9 +176,9 @@ reviews it and enters the final interpretation.
     - the sample is rejected or locked, or already has a final interpretation
     - two samples of the test have the same code
 
-    The system log shows what the analyzer sent. Add it to the test, and the
-    next result is recorded. Results that arrived earlier are not read again
-    by themselves. Enter them by hand.
+    The system log shows the name, unit or value to add. Add it to the
+    test, and the next result is recorded. Results that arrived earlier are
+    not read again by themselves. Enter them by hand.
 
 ## Confirm it worked
 
