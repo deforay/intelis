@@ -7,6 +7,7 @@ namespace Tests\Unit\Helpers;
 use App\Helpers\BasePdf;
 use App\Helpers\PdfConcatenateHelper;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use setasign\Fpdi\Tcpdf\Fpdi;
 
 /**
@@ -56,5 +57,48 @@ final class PdfConcatenateHelperTest extends TestCase
         }
 
         $this->assertSame([['P', 210.0, 297.0], ['L', 297.0, 210.0], ['P', 148.0, 210.0]], $sizes);
+    }
+
+    /**
+     * A large print is merged in parts. Prints that run at the same time share
+     * the folder, and their parts had the same names, so one print could hold
+     * the other's patients.
+     */
+    public function testALargeMergeLeavesTheFilesOfAnotherPrintAlone(): void
+    {
+        $folder = sys_get_temp_dir() . '/concat-' . bin2hex(random_bytes(6));
+        mkdir($folder);
+        $others = ["$folder/merged-part-1.pdf", "$folder/other.pdf.part-0"];
+        foreach ($others as $other) {
+            file_put_contents($other, 'another print');
+        }
+        $merged = "$folder/merged.pdf";
+        array_push($this->files, $merged, ...$others);
+
+        $pages = [$this->pdf('P', 'A4'), $this->pdf('L', 'A4'), $this->pdf('P', 'A5')];
+        (new PdfConcatenateHelper())->mergeFiles($pages, $merged, 1);
+
+        $this->assertSame(3, (new Fpdi())->setSourceFile($merged));
+        foreach ($others as $other) {
+            $this->assertFileExists($other);
+            $this->assertSame('another print', file_get_contents($other));
+        }
+        $this->assertCount(3, glob("$folder/*") ?: [], 'no part is left behind');
+        array_map(unlink(...), [$merged, ...$others]);
+        rmdir($folder);
+    }
+
+    /** A PDF with a result left out must not reach the lab, nor count as printed. */
+    public function testAMissingPageStopsTheMerge(): void
+    {
+        $merged = sys_get_temp_dir() . '/concat-' . bin2hex(random_bytes(6)) . '.pdf';
+        $this->files[] = $merged;
+        try {
+            (new PdfConcatenateHelper())->mergeFiles([$this->pdf('P', 'A4'), '/no/such/page.pdf'], $merged);
+            $this->fail('the merge reports the missing page');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('missing', $e->getMessage());
+        }
+        $this->assertFileDoesNotExist($merged);
     }
 }
