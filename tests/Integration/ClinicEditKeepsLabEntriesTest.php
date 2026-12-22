@@ -126,6 +126,24 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
         }
     }
 
+    /** One country's VL form names its result field differently, and its rejection question can stay unanswered. */
+    #[RunInSeparateProcess]
+    public function testAChangedResultIsMarkedWhenTheRejectionIsNotAnswered(): void
+    {
+        [, $path, $idKey] = iterator_to_array(FundingSourceKeptOnEditTest::editHandlers())['vl'];
+        $id = self::seed('vl', self::LAB, [
+            'result' => '1250', 'result_modified' => 'no', 'result_status' => self::AWAITING_APPROVAL,
+        ]);
+        self::signIn();
+        $form = self::addPost('vl', $idKey, $id);
+        unset($form['isSampleRejected']);
+        self::assertNull(self::drive($path, $form + [
+            'facilityCode' => '', 'oldStatus' => (string) self::AWAITING_APPROVAL, 'status' => '',
+            'specimenType' => '', 'patientFirstName' => 'Amina', 'finalViralLoadResult' => '900',
+        ]));
+        self::assertSame('yes', self::row('vl', $id)['result_modified']);
+    }
+
     /** @return array<string, array{string}> */
     public static function requestDates(): array
     {
