@@ -4,6 +4,7 @@ namespace App\Services\STS;
 
 use Throwable;
 use RuntimeException;
+use App\Services\EidService;
 use App\Services\TestsService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
@@ -22,6 +23,8 @@ use App\Abstracts\AbstractTestService;
 use App\Exceptions\SystemException;
 use App\Utilities\ResultSyncPayload;
 use App\Utilities\TestedSampleRule;
+
+use const COUNTRY\DRC;
 
 final class ResultsService
 {
@@ -335,6 +338,12 @@ final class ResultsService
 
                     $resultFromLab = $this->keepTestingLab($resultFromLab, $localRecord, $labId);
                     $resultFromLab = self::keepWhatAWholeNumberLost($resultFromLab, $localRecord ?: []);
+                    // This country's labs counted the infant's age to the day of typing before
+                    // 5.9.30, and a lab can send such an age long after. See
+                    // run-once/recalculate-infant-ages-at-collection.php.
+                    if ($testType === 'eid' && (int) $this->commonService->getGlobalConfig('vl_form') === DRC) {
+                        $resultFromLab = [...$resultFromLab, ...EidService::recordedAgeAtCollection($resultFromLab)];
+                    }
 
                     // Recorded only when the lab held the STS's latest version: a row
                     // new here, or one it has (data_sync 1). A change made on the STS

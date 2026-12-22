@@ -195,6 +195,32 @@ final class StsResultsReceiveTest extends TestCase
         self::assertSame($kept[1], $row['child_weight'] === null ? null : (float) $row['child_weight']);
     }
 
+    /** @return array<string, array{int, int}> the country form, and the age the STS stores */
+    public static function lateAges(): array
+    {
+        return ['the corrected country form' => [3, 2], 'another one' => [7, 9]];
+    }
+
+    /** A lab can send an age counted to the day of typing long after the STS corrected its own. */
+    #[RunInSeparateProcess]
+    #[DataProvider('lateAges')]
+    public function testALateAgeIsCountedToTheCollection(int $form, int $stored): void
+    {
+        $db = $this->boot();
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => (string) $form]);
+        self::stsRequest($db, 'form_eid', 'u-1', ['eid_id' => 1, 'child_age' => 2]);
+        $dates = ['child_dob' => '2026-01-15', 'sample_collection_date' => '2026-03-15 10:00:00', 'child_age' => 9];
+
+        self::sts()->receiveResults('eid', self::payload([
+            self::vlResult('u-1', ['result' => 'negative'] + $dates),
+            self::vlResult('u-2', ['result' => 'negative'] + $dates),
+        ]));
+
+        $rows = $this->committed('form_eid');
+        self::assertSame(['negative', 'negative'], [$rows['u-1']['result'], $rows['u-2']['result']]);
+        self::assertSame([$stored, $stored], [(int) $rows['u-1']['child_age'], (int) $rows['u-2']['child_age']]);
+    }
+
     #[RunInSeparateProcess]
     public function testAMoveIsNotUndoneByTheLabsOldCopy(): void
     {
