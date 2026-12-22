@@ -188,13 +188,14 @@ fi
 log_file="/tmp/intelis-move-$(date +'%Y%m%d-%H%M%S').log"
 SELF="intelis move"
 
-# Somebody is at the keyboard, but what this prints goes elsewhere: a > or a |
-# after the command does that. The questions and the move code would never be
-# seen, so stop before anything is changed.
+# Somebody is at the keyboard, but what this prints goes elsewhere. Backticks
+# copied with the command do that, and so does a > or a | after it. The
+# questions and the move code would never be seen, so stop before anything is
+# changed.
 if [ -t 0 ] && ! [ -t 1 ] && ! ui_unattended; then
   {
     print error "The questions and the move code cannot be shown on this screen. Nothing was changed."
-    print info "Open a new terminal and run the command again, with nothing after it such as > or |"
+    print info "Type the command again without the \` mark before and after it, and with nothing after it such as > or |"
   } >&2
   exit 1
 fi
@@ -931,7 +932,9 @@ part "Write down the move code"
 print success "Move file: ${FILE_NAME} (${FILE_SIZE})"
 if [ "$(ui_renderer)" = gum ]; then
   echo
-  gum style --border double --border-foreground 226 --padding "1 4" --margin "0 2" --bold "Move code:  ${CODE}"
+  # On stdin: an argument would show the code in the process list.
+  printf 'Move code:  %s' "$CODE" |
+    gum style --border double --border-foreground 226 --padding "1 4" --margin "0 2" --bold
   echo
 else
   printf '\n   \033[1mMove code:\033[0m   \033[1;93m%s\033[0m\n\n' "$CODE"

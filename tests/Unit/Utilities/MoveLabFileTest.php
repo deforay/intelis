@@ -364,14 +364,34 @@ final class MoveLabFileTest extends TestCase
         };
         $guard = 'bash ' . escapeshellarg($this->dir . '/guard.sh');
 
-        [$status, $out] = $run($guard . ' > /dev/null');
-        $this->assertSame(1, $status, $out);
-        $this->assertStringContainsString('cannot be shown on this screen', $out);
-        $this->assertStringNotContainsString('went-on', $out);
+        foreach ([$guard . ' > /dev/null', '`' . $guard . '`'] as $command) {
+            [$status, $out] = $run($command);
+            $this->assertSame(1, $status, $out);
+            $this->assertStringContainsString('cannot be shown on this screen', $out);
+            $this->assertStringNotContainsString('went-on', $out);
+        }
 
         $this->assertStringContainsString('went-on', $run($guard)[1]);
         $this->assertStringContainsString('went-on', $run('INTELIS_UNATTENDED=1 ' . $guard . ' > /dev/null')[1]);
         $this->assertStringContainsString('went-on', $run($guard . ' < /dev/null > /dev/null')[1]);
+    }
+
+    /** Every account on the machine can read the arguments of a running command. */
+    public function testTheCodeIsNeverAnArgumentOfAnotherProgram(): void
+    {
+        $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
+        $start = strpos($move, 'part "Write down the move code"');
+        $this->assertIsInt($start);
+        $box = '/^if \[ "\$\(ui_renderer\)" = gum \]; then$.*?^fi$/ms';
+        $this->assertSame(1, preg_match($box, $move, $m, 0, $start));
+        $script = 'ui_renderer() { echo gum; }; gum() { echo "arguments: $*"; echo "input: $(cat)"; };'
+            . 'CODE="$1"' . "\n";
+
+        [$status, $out] = $this->bash($script . $m[0], '7392-0461-8857-5310');
+
+        $this->assertSame(0, $status, $out);
+        $this->assertStringContainsString('input: Move code:  7392-0461-8857-5310', $out);
+        $this->assertDoesNotMatchRegularExpression('/^arguments:.*7392/m', $out);
     }
 
     /** The update is offered unless the installed commit is the one GitHub has. */
