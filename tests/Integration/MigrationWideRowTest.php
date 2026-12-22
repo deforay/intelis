@@ -43,6 +43,12 @@ final class MigrationWideRowTest extends TestCase
         self::$db->rawQuery('SET SESSION innodb_strict_mode = ON');
     }
 
+    /** The suites after this one share the connection, and form_vl needs the server's own setting. */
+    protected function tearDown(): void
+    {
+        self::$db?->rawQuery('SET SESSION innodb_strict_mode = DEFAULT');
+    }
+
     /** A table one CHAR(60) short of the limit: 134 of them fit, 135 do not. */
     private function tableAtTheLimit(string $name): string
     {
