@@ -101,6 +101,8 @@ $resultsToken = TbTestsService::resultsToken(
 );
 $testQuery = "SELECT * from tb_tests where tb_id=? ORDER BY tb_test_id ASC";
 $tbTestInfo = $db->rawQuery($testQuery, [$id]);
+// The same for the form with one card per test.
+$cardsToken = TbTestsService::cardsToken($tbInfo, $tbTestInfo);
 
 // A saved signer may now be outside the lab scope; keep them selectable so the
 // dropdown does not render blank and a re-save does not clear the value.

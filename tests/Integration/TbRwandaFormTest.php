@@ -379,6 +379,7 @@ final class TbRwandaFormTest extends TestCase
     {
         return [
             'a test result' => ["UPDATE tb_tests SET test_result = '3+'"],
+            'the second a test was run' => ["UPDATE tb_tests SET sample_tested_datetime = '2026-09-17 08:00:43'"],
             'who approved a test' => ["UPDATE tb_tests SET result_approved_by = 'user-c'"],
             'the comments of a test' => ["UPDATE tb_tests SET comments = 'Checked twice'"],
             'the final interpretation' => ["UPDATE form_tb SET result = 'MTB Not Detected'"],
@@ -423,6 +424,37 @@ final class TbRwandaFormTest extends TestCase
         );
 
         self::assertSame(['3+'], array_column($this->tbTests($tbId), 'test_result'));
+    }
+
+    /** A card without a received date shows the sample's, so a correction of that one counts. */
+    #[RunInSeparateProcess]
+    public function testAnOldRequestPageKeepsACorrectedReceivedDate(): void
+    {
+        [$tbId, , $post] = $this->approvedSample();
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_tb SET sample_received_at_lab_datetime = '2026-09-16 14:00:00'"
+        );
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
+
+        self::assertSame('2026-09-16 14:00:00', $this->formTb($tbId)['sample_received_at_lab_datetime']);
+        self::assertNull($this->tbTests($tbId)[0]['sample_received_at_lab_datetime']);
+    }
+
+    /** On a page that is still current, a removed card deletes its test. */
+    #[RunInSeparateProcess]
+    public function testRemovingTheCardOfAnUnchangedTestDeletesIt(): void
+    {
+        [$tbId, $testId, $post] = $this->approvedSample();
+        unset($post['testResult']);
+
+        $this->drive(
+            '/tb/requests/tb-edit-request-helper.php',
+            ['deletedTestIds' => [(string) $testId]] + $post
+        );
+
+        self::assertSame([], $this->tbTests($tbId));
+        self::assertSame(8, (int) $this->formTb($tbId)['result_status']);
     }
 
     /** An analyzer's new test, with the details it leaves on the sample, does not make the page old. */
