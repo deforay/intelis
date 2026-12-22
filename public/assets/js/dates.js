@@ -762,6 +762,30 @@ function calculateAgeInMonths() {
     $("#childAgeInDays").val(on.diff(born, 'day'));
 }
 
+// Keeps the age in step with the collection date. Some forms fire that field's
+// change event as they open. A date that is still the same changes no age, so
+// opening an old request leaves it as recorded.
+function followCollectionDate() {
+    var known = $("#sampleCollectionDate").val();
+    $("#sampleCollectionDate").on('change', function () {
+        var now = $("#sampleCollectionDate").val();
+        if (now !== known) {
+            known = now;
+            calculateAgeInMonths();
+        }
+    });
+}
+
+// A child picked from the patient list. The age listed is the one on their earlier
+// request, so it stays only when there is no date of birth to work it out from.
+function setPickedChildAge(dob, age) {
+    $("#childDob").val(dob || "");
+    $("#childAge").val(age ?? "");
+    $("#childAgeInWeeks").val("");
+    $("#childAgeInDays").val("");
+    calculateAgeInMonths();
+}
+
 function checkSampleReceivedDate() {
     var date1 = parseDate($("#sampleCollectionDate").val());
     var date2 = parseDate($("#sampleReceivedDate").val());

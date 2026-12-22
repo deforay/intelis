@@ -241,6 +241,10 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
                 });
                 return set;
             },
+            // A textarea's text is what it holds.
+            text(value) {
+                return set.val(value);
+            },
             val(value) {
                 if (value === undefined) {
                     return fields[ids[0]] ?? '';
@@ -253,6 +257,7 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
     };
     $.extend = (...objects) => Object.assign(...objects);
     $.valHooks = {};
+    $.trim = (text) => String(text ?? '').trim();
     const window = {
         // What settings.js.php prints, cut to what dates.js reads.
         intelisSettings: {
@@ -419,34 +424,81 @@ test('a birth after collection is refused, and leaves no age', () => {
     assert.deepEqual(ages(env), ['', '', '']);
 });
 
-test('EID forms work the age out again for a new collection date, and for a child picked from the list', () => {
-    const script = fs.readFileSync(path.join(root, 'public/assets/js/test-specific/eid.js.php'), 'utf8');
-    assert.match(script, /\$\('#sampleCollectionDate'\)\.on\('change', calculateAgeInMonths\)/);
+test('the infant\'s age follows a new collection date, not one that was already there', () => {
+    const env = eidForm({ childDob: '01-Jan-2020', childAge: '5', sampleCollectionDate: '20-Sep-2020 10:00' });
+    env.context.followCollectionDate();
 
-    let pickers = 0;
-    let dobFields = 0;
-    for (const folder of ['app/eid/requests/forms', 'app/eid/results/forms']) {
-        for (const name of fs.readdirSync(path.join(root, folder))) {
-            const form = fs.readFileSync(path.join(root, folder, name), 'utf8');
-            if (folder.includes('requests')) {
-                const dob = form.slice(form.indexOf('id="childDob"')).split('/>', 1)[0];
-                assert.match(dob, /onchange="calculateAgeInMonths\(\);"/, `${name}: the date of birth`);
-                dobFields++;
-            }
-            // The list holds the age of the child's earlier request.
-            const copied = form.indexOf("$(\"#childAge\").val(patientArray['age'])");
-            if (copied !== -1) {
-                pickers++;
-                assert.match(form.slice(copied, copied + 200), /calculateAgeInMonths\(\);/, name);
-                // Set for every child, so the last one's date of birth never stays.
-                assert.match(form, /^\s*\$\("#childDob"\)\.val\(patientArray\['dob'\][^\n]*\n(?!\s*getAge)/m, name);
-                assert.doesNotMatch(form, /if \([^\n]*patientArray\['dob'\]/, name);
-            }
-        }
-    }
-    assert.ok(pickers > 0);
-    assert.ok(dobFields > 0);
+    env.change('sampleCollectionDate', '20-Sep-2020 10:00');
+    assert.equal(env.fields.childAge, '5', 'opening the form changes nothing');
+
+    env.change('sampleCollectionDate', '20-Jun-2020 10:00');
+    assert.deepEqual(ages(env), ['5', '24', '171']);
+
+    env.change('sampleCollectionDate', '20-Apr-2020 10:00');
+    assert.deepEqual(ages(env), ['3', '15', '110']);
+
+    env.change('sampleCollectionDate', '20-Sep-2020 10:00');
+    assert.deepEqual(ages(env), ['8', '37', '263'], 'back to the first date');
 });
+
+test('EID forms work the age out for a new date of birth or collection date', () => {
+    const script = fs.readFileSync(path.join(root, 'public/assets/js/test-specific/eid.js.php'), 'utf8');
+    assert.match(script, /^\s*followCollectionDate\(\);/m);
+
+    const folder = path.join(root, 'app/eid/requests/forms');
+    const forms = fs.readdirSync(folder);
+    assert.ok(forms.length > 0);
+    for (const name of forms) {
+        const form = fs.readFileSync(path.join(folder, name), 'utf8');
+        const dob = form.slice(form.indexOf('id="childDob"')).split('/>', 1)[0];
+        assert.match(dob, /onchange="calculateAgeInMonths\(\);"/, name);
+    }
+});
+
+// Each EID form's own setPatientDetails(), which fills the form with a child from the patient list.
+const pickers = ['requests', 'results'].flatMap((kind) => {
+    const folder = path.join(root, `app/eid/${kind}/forms`);
+    return fs.readdirSync(folder).flatMap((name) => {
+        const form = fs.readFileSync(path.join(folder, name), 'utf8');
+        const found = form.match(/^([ \t]*)function setPatientDetails\([\s\S]*?\n\1\}/m);
+        return found ? [[name, found[0]]] : [];
+    });
+});
+
+test('the EID forms with a patient list are found', () => {
+    assert.ok(pickers.length >= 10, String(pickers.length));
+});
+
+for (const [name, picker] of pickers) {
+    test(`${name}: a picked child brings their own age, and nothing of the child picked before`, () => {
+        const names = ['childName', 'mothersName', 'mothersDob', 'caretakerAddress', 'caretakerPhoneNumber'];
+        const env = eidForm({
+            sampleCollectionDate: '20-Sep-2020 10:00', ...Object.fromEntries(names.map((id) => [id, ''])),
+        });
+        env.context.setTimeout = () => {};
+        vm.runInContext(picker, env.context);
+        const first = {
+            child_id: 'A', name: 'First', dob: '01-Jan-2020', age: 2, gender: 'male', mother_id: 'M', mother_name: 'Mum',
+            mother_dob: '01-Jan-1990', caretaker_no: '123', caretaker_address: 'Road',
+        };
+
+        env.context.setPatientDetails(JSON.stringify(first));
+        assert.deepEqual(ages(env), ['8', '37', '263'], 'not the age of the earlier request');
+        assert.equal(env.fields.childName, 'First');
+        if (/cameroon|drc/.test(name)) {
+            assert.equal(env.fields.mothersDob, '01-Jan-1990');
+        }
+
+        const blank = Object.fromEntries(Object.keys(first).map((key) => [key, null]));
+        env.context.setPatientDetails(JSON.stringify({ ...blank, child_id: 'B', name: 'Second', age: 0 }));
+        assert.equal(env.fields.childName, 'Second');
+        assert.equal(env.fields.childDob, '');
+        assert.deepEqual(ages(env), ['0', '', '']);
+        for (const id of names.slice(1)) {
+            assert.equal(env.fields[id] || '', '', id);
+        }
+    });
+}
 
 test('the checks read the session\'s DD-MM-YYYY format', () => {
     // Read as DD-MMM-YYYY, "05-12-2026" is not a date, so nothing would be refused.
@@ -463,7 +515,7 @@ test('the checks read the session\'s DD-MM-YYYY format', () => {
 test('the checks stay global functions that pages can call', () => {
     const env = load({});
     for (const name of ['checkSampleReceivedDate', 'checkSampleReceivedAtHubDate', 'checkSampleTestingDate',
-        'checkSampleDispatchDate', 'calculateAgeInMonths', 'initDatePicker', 'initDateTimePicker', 'parseDate']) {
+        'checkSampleDispatchDate', 'calculateAgeInMonths', 'setPickedChildAge', 'initDatePicker', 'initDateTimePicker', 'parseDate']) {
         assert.equal(typeof env.context[name], 'function', name);
     }
     // _add-samples-from-manifest-body.php reads it.
