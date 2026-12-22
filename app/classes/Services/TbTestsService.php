@@ -269,6 +269,9 @@ final class TbTestsService
         if (in_array($column, self::DATE_ONLY, true)) {
             return substr($value, 0, 10);
         }
+        if (preg_match('/_(datetime|date|on)$/', $column) !== 1) {
+            return $value;
+        }
         return (string) preg_replace('/^(\d{4}-\d\d-\d\d \d\d:\d\d):\d\d$/', '$1', $value);
     }
 
@@ -336,6 +339,12 @@ final class TbTestsService
                 'comments' => $cards['comments'][$key] ?? null,
                 'updated_datetime' => DateUtility::getCurrentDateTime(),
             ];
+            // The card shows times without seconds: one it posts back as shown keeps its own
+            foreach (array_intersect_key($isSaved ? $existing[$testId] : [], $row) as $column => $stored) {
+                if (self::asShown($column, $row[$column]) === self::asShown($column, $stored)) {
+                    $row[$column] = $stored;
+                }
+            }
             // A signer this session's lab may not name is not saved: see withSignersInScope().
             $row = ContainerRegistry::get(UsersService::class)
                 ->withSignersInScope($row, 'tb_tests', 'tb_test_id', $isSaved ? (int) $testId : null);
