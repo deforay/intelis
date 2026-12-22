@@ -475,7 +475,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <tr>
                                                 <th style=" width:15%;">Is Result Authorized ?</th>
                                             <td style="width:35%;">
-                                                <select name=" isResultAuthorized" id="isResultAuthorized"
+                                                <select name="isResultAuthorized" id="isResultAuthorized"
                                                     class="labSecInput disabled-field form-control rejected-input"
                                                     title="Is Result authorized ?" style="width:100%">
                                                     <option value="">-- Select --</option>

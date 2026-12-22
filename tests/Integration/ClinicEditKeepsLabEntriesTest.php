@@ -23,7 +23,7 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
         return 'intelis_clinic_edit_test';
     }
 
-    /** @return iterable<string, array{string, string, string, array<string, mixed>}> what the lab, or the API, entered */
+    /** @return iterable<string, array{string, string, string, array<string, mixed>, string}> what the lab, or the API, entered */
     public static function labEntries(): iterable
     {
         $received = ['sample_received_at_lab_datetime' => '2026-09-26 08:00:00'];
@@ -31,17 +31,21 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
             'vl' => ['result' => '1250', 'vl_test_platform' => 'Abbott', 'instrument_id' => 'I-1',
                 'vl_focal_person' => 'Focal', 'external_sample_code' => 'EMR-1'],
             'eid' => ['result' => 'positive', 'eid_test_platform' => 'Abbott', 'instrument_id' => 'I-1'],
-            'covid19' => ['result' => 'positive', 'authorized_by' => 'u2', 'authorized_on' => '2026-09-27',
+            'covid19' => ['result' => 'positive', 'is_result_authorised' => 'yes', 'authorized_by' => 'u2',
+                'authorized_on' => '2026-09-27',
                 'lab_technician' => 'u2', 'external_sample_code' => 'EMR-1'],
             'tb' => ['result' => 'positive', 'lab_technician' => 'u2', 'source_of_request' => 'api'],
             'cd4' => ['cd4_result' => '350', 'cd4_result_percentage' => '21', 'crag_test_results' => 'negative',
                 'cd4_test_platform' => 'Pima', 'instrument_id' => 'I-1', 'external_sample_code' => 'EMR-1'],
-            'hepatitis' => ['result' => 'positive', 'hcv_vl_count' => '310', 'hepatitis_test_platform' => 'Abbott',
+            'hepatitis' => ['result' => 'positive', 'is_result_authorised' => 'yes', 'hcv_vl_count' => '310',
+                'hepatitis_test_platform' => 'Abbott',
                 'authorized_by' => 'u2', 'lab_technician' => 'u2', 'external_sample_code' => 'EMR-1'],
             'generic-tests' => ['result' => 'positive', 'external_sample_code' => 'EMR-1'],
         ];
         foreach (FundingSourceKeptOnEditTest::editHandlers() as $name => $handler) {
-            yield $name => [...$handler, $entries[$name] + ($name === 'generic-tests' ? [] : $received)];
+            $entered = $entries[$name] + ($name === 'generic-tests' ? [] : $received);
+            yield $name => [...$handler, $entered, 'no'];
+            yield "$name, with a result changed before" => [...$handler, $entered, 'yes'];
         }
     }
 
@@ -52,9 +56,10 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
         string $testType,
         string $path,
         string $idKey,
-        array $entered
+        array $entered,
+        string $wasModified
     ): void {
-        $modified = $testType === 'generic-tests' ? [] : ['result_modified' => 'no'];
+        $modified = $testType === 'generic-tests' ? [] : ['result_modified' => $wasModified];
         $id = self::seed($testType, self::LAB, $entered + $modified + [
             'result_status' => self::AWAITING_APPROVAL, 'last_modified_datetime' => '2026-01-01 00:00:00',
         ]);
@@ -83,8 +88,13 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
         yield 'Hepatitis, no longer authorized' => [
             'hepatitis', ['isResultAuthorized' => 'no'], $authorized, array_keys($authorized),
         ];
-        $result = ['cd4_result' => '350', 'cd4_result_percentage' => '21'];
+        $result = ['cd4_result' => '350', 'cd4_result_percentage' => '21', 'crag_test_results' => 'negative'];
         yield 'CD4, rejected' => ['cd4', ['isSampleRejected' => 'yes'], $result, array_keys($result)];
+        // The form hides these fields on a rejection, so the browser still posts their values.
+        yield 'CD4, rejected with the hidden result posted' => ['cd4', [
+            'isSampleRejected' => 'yes', 'cd4Result' => '350', 'cd4ResultPercentage' => '21',
+            'crAgResults' => 'negative',
+        ], $result, array_keys($result)];
     }
 
     /**

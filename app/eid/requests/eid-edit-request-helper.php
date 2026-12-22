@@ -58,6 +58,7 @@ $resultColumnsOwnedByTheForm = [
     'result_approved_by'         => 'approvedBy',
     'result_approved_datetime'   => 'approvedOnDateTime',
     // The rest of the lab section, which a clinic user does not see
+    'result_modified' => ['result', 'isSampleRejected'],
     'sample_received_at_lab_datetime' => 'sampleReceivedDate',
     'eid_test_platform' => 'eidPlatform',
     'instrument_id' => 'eidPlatform',
@@ -66,7 +67,7 @@ $resultColumnsOwnedByTheForm = [
 ];
 $resultColumnsPosted = [];
 foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
-    if (array_key_exists($postKey, (array) $_POST)) {
+    if (array_intersect((array) $postKey, array_keys((array) $_POST)) !== []) {
         $resultColumnsPosted[] = $column;
     }
 }
