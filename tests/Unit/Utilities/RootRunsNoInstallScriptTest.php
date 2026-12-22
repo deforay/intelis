@@ -22,6 +22,7 @@ final class RootRunsNoInstallScriptTest extends TestCase
     private const SCRIPTS = [
         'intelis', 'scripts/upgrade.sh', 'scripts/intelis-doctor.sh', 'scripts/setup.sh',
         'scripts/shared-functions.sh', 'scripts/refresh.sh', 'scripts/intelis-runner.sh',
+        'scripts/move-lab.sh',
     ];
 
     private string $dir;
@@ -379,7 +380,7 @@ final class RootRunsNoInstallScriptTest extends TestCase
         $names = [
             'restore-backup.sh' => 'intelis-restore', 'remote-backup.sh' => 'intelis-backup-setup',
             'mysql-doctor.sh' => 'intelis-fix-database', 'intelis-doctor.sh' => 'intelis-doctor',
-            'default-host-setup.sh' => 'intelis-host-setup',
+            'default-host-setup.sh' => 'intelis-host-setup', 'move-lab.sh' => 'intelis-move',
         ];
         foreach (array_keys($names) as $src) {
             file_put_contents($this->dir . "/release/$src", "#!/bin/bash\necho $src\n");
@@ -838,7 +839,7 @@ final class RootRunsNoInstallScriptTest extends TestCase
         );
         $pairs = static fn(array $m): array => array_map(static fn(array $x): string => "$x[1] $x[2]", $m);
 
-        $this->assertCount(5, $installed);
+        $this->assertCount(6, $installed);
         $this->assertSame($pairs($installed), $pairs($bootstrap));
 
         // With the library they load, from the same commit, ahead of them

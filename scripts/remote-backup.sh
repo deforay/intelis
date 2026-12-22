@@ -204,7 +204,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # shellcheck disable=SC1090
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 42
+intelis_require_shared_fn_version 49
 
 # Present is not the same as usable — a truncated copy sources without error and
 # defines nothing.
@@ -2235,66 +2235,6 @@ configure_smb() {
 # logged in and has opened the drive, so after an unattended restart every
 # backup failed with "drive not there" until somebody did. Mounted from fstab,
 # the drive is there at boot, and the runner remounts it after a replug.
-
-# The whole disks holding this machine's own system or installation, one per
-# line. Nothing on them is offered: a backup on the disk it protects is not a
-# backup.
-system_disks() {
-  local m src
-  for m in / /boot /boot/efi "$LIS_PATH"; do
-    src="$(findmnt -no SOURCE -T "$m" 2>/dev/null)" || continue
-    src="${src%%\[*}" # btrfs subvolumes read /dev/sda2[/@]
-    [[ "$src" == /dev/* ]] || continue
-    lsblk -lspno NAME,TYPE "$src" 2>/dev/null | awk '$2=="disk"{print $1}'
-  done | sort -u
-}
-
-# lsblk -P prints KEY="value" pairs and escapes anything unusual in a value as
-# \xNN, so a label with a space or a quote in it cannot break the parsing.
-lsblk_field() {
-  local re="(^|[[:space:]])${2}=\"([^\"]*)\""
-  [[ "$1" =~ $re ]] || return 0
-  printf '%b' "${BASH_REMATCH[2]}"
-}
-
-# ':' separates the fields of a menu row.
-menu_safe() { printf '%s' "$1" | tr ':' '-'; }
-
-# Fills DRIVE_KEYS (UUIDs, in lsblk order) and the per-UUID maps.
-declare -a DRIVE_KEYS=()
-declare -A DRIVE_DEV=() DRIVE_FS=() DRIVE_LABEL=() DRIVE_DESC=()
-list_drives() {
-  DRIVE_KEYS=(); DRIVE_DEV=(); DRIVE_FS=(); DRIVE_LABEL=(); DRIVE_DESC=()
-  local sys line dev type fs size uuid label mnt disk model
-  sys="$(system_disks)"
-  while IFS= read -r line; do
-    dev="$(lsblk_field "$line" NAME)";  type="$(lsblk_field "$line" TYPE)"
-    fs="$(lsblk_field "$line" FSTYPE)"; size="$(lsblk_field "$line" SIZE)"
-    uuid="$(lsblk_field "$line" UUID)"; label="$(lsblk_field "$line" LABEL)"
-    mnt="$(lsblk_field "$line" MOUNTPOINT)"
-    case "$type" in part|disk) ;; *) continue ;; esac
-    # lsblk reads these from udev's database. Where udev has not probed the
-    # drive (a minimal system, or a drive that has just been plugged in), ask
-    # the drive itself.
-    if [ -z "$uuid" ] && command -v blkid >/dev/null 2>&1; then
-      fs="$(blkid -s TYPE -o value "$dev" 2>/dev/null || true)"
-      uuid="$(blkid -s UUID -o value "$dev" 2>/dev/null || true)"
-      label="$(blkid -s LABEL -o value "$dev" 2>/dev/null || true)"
-    fi
-    [ -n "$uuid" ] && [ -n "$fs" ] || continue
-    case "$fs" in swap|LVM2_member|crypto_LUKS|linux_raid_member|zfs_member|squashfs|erofs|iso9660|udf) continue ;; esac
-    case "$mnt" in /|/boot|/boot/*|/snap/*|"[SWAP]") continue ;; esac
-    [ -z "${DRIVE_DEV[$uuid]:-}" ] || continue # a cloned drive repeats a UUID
-    disk="$(lsblk -lspno NAME,TYPE "$dev" 2>/dev/null | awk '$2=="disk"{print $1; exit}')"
-    if [ -n "$disk" ] && [ -n "$sys" ] && grep -qxF "$disk" <<<"$sys"; then continue; fi
-    model="$(lsblk -dno VENDOR,MODEL "${disk:-$dev}" 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')"
-    DRIVE_KEYS+=("$uuid")
-    DRIVE_DEV[$uuid]="$dev"
-    DRIVE_FS[$uuid]="$fs"
-    DRIVE_LABEL[$uuid]="$(menu_safe "${label:-Unnamed drive} (${size})")"
-    DRIVE_DESC[$uuid]="$(menu_safe "${model:+${model} · }${fs} · ${dev}")"
-  done < <(lsblk -Ppno NAME,TYPE,FSTYPE,SIZE,UUID,LABEL,MOUNTPOINT 2>/dev/null)
-}
 
 apt_install_quiet() {
   apt-get update -y >/dev/null 2>&1 || true

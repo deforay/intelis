@@ -1,16 +1,15 @@
 ---
-description: Move an InteLIS lab to a new Ubuntu machine, or rebuild a dead one, by restoring from its backups.
+description: Move an InteLIS lab to a new Ubuntu machine, or rebuild a dead one from its backups.
 audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
+reviewed: 2026-12-22
 reviewed_against: 5.8.10
 ---
 # Migrate from one Ubuntu machine to another
 
-Move a lab to a new Ubuntu machine, or rebuild a machine that has died, from the
-old machine's backups.
+Move a lab to a new Ubuntu machine, or rebuild a machine that has died.
 
 The new machine must run **Ubuntu 24.04 LTS or later** and be connected to the
 internet. Use Ubuntu 26.04 LTS for the new machine.
@@ -19,180 +18,108 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
 
 === "Old machine still works"
 
+    Have a USB drive ready. The lab cannot use InteLIS during the move, so choose
+    a time when nobody needs to enter results.
+
     ### On the old machine
 
-    !!! warning "Stop data entry first"
-
-        Ask everyone to stop entering data on the old machine until the new one
-        is ready. The new machine does not get anything entered after the
-        backup in step 1.
-
-    1. Open a terminal and take a fresh backup, so nothing entered since the last
-       automatic backup is lost:
+    1. Open a terminal, paste this and press Enter:
 
         ```bash
-        intelis backup
+        cd ~ && wget -O move-lab.sh https://raw.githubusercontent.com/deforay/intelis/master/scripts/move-lab.sh && sudo bash move-lab.sh
         ```
 
-        If it asks `Set up off-machine backups now?`, press Enter (No).
-
-        ??? info "If `intelis` is not recognised"
-
-            The install is older. Export the database with this instead:
-
-            ```bash
-            cd ~ && wget -O db-backup.sh https://raw.githubusercontent.com/deforay/intelis/master/scripts/db-backup.sh
-            sudo bash db-backup.sh
-            ```
-
-            - Enter the MySQL username and password.
-            - Choose the `vlsm` database, and `interfacing` if the lab uses the
-              Interface Tool.
-            - When asked for the location, enter `/var/www/intelis/backups/db`.
-              On older installs, enter `/var/www/vlsm/backups/db`.
-            - Wait for `Backup complete.` If it prints
-              `These databases were NOT backed up`, stop.
-
-        ??? failure "If MySQL will not start"
-
-            Nothing can be backed up until MySQL runs. Follow
-            [MySQL will not start](mysql-will-not-start.md), then come back to
-            step 1.
-
-    2. Plug a USB drive into the old machine.
-    3. In the terminal, type this, followed by a space. Do not press Enter yet:
-
-        ```bash
-        sudo cp -r /var/www/intelis/backups
-        ```
-
-        On older installs, type `/var/www/vlsm/backups` in place of
-        `/var/www/intelis/backups`.
-
-    4. Open the **Files** app. Drag the USB drive from the left sidebar onto the
-       terminal window. Its path appears after the command.
-    5. Press Enter. The `backups` folder is copied onto the USB drive.
-    6. Unplug the USB drive.
-    7. Shut down the old machine:
-
-        ```bash
-        sudo poweroff
-        ```
-
-        A running old machine keeps sending to the STS and taking analyzer
-        results, for the same lab as the new one. Keep it unchanged until the
-        new machine passes the checks at the end of this guide. If the new
-        machine fails, turn the old one back on and carry on with it.
-
-    ### On the new machine
-
-    8. Plug in the USB drive.
-    9. Open a terminal and download the installer:
-
-        ```bash
-        cd ~ && wget -O setup.sh "https://raw.githubusercontent.com/deforay/intelis/master/scripts/setup.sh?v=$(date +%s)"
-        ```
-
-    10. Type this, followed by a space. Do not press Enter yet:
-
-        ```bash
-        sudo bash setup.sh --restore-from-backup-folder
-        ```
-
-    11. Open the USB drive in the **Files** app. Drag the `backups` folder onto
-        the terminal window. Its path appears after the command.
-
-        Instead of dragging, click the folder once and press **Ctrl+C**. Then
-        click in the terminal and press **Ctrl+Shift+V**. If the path has spaces
-        and no quotes around it, add `'` at both ends.
-
-    12. Press Enter, then answer the installer's questions:
+    2. Answer the questions. Pressing Enter gives the usual answer.
 
         | Question | Answer |
         | --- | --- |
-        | Installation folder | Press Enter. |
-        | Which backup should be restored? | Press Enter. The newest backup is on top and already selected. |
-        | What is this machine? | **Lab machine (LIS)**. |
-        | STS address | The STS address the old machine used. Leave it empty if the lab has no STS. |
-        | New MySQL root password | A new password for this machine, typed twice. Write it down. |
-        | Is this correct? | Check the summary, then press Enter (Yes). |
+        | Start now? | Press Enter (Yes). |
+        | Update InteLIS now? | Press Enter (Yes). If the update fails, the lab stays open. |
+        | Which drive should the lab be copied to? | Plug in the USB drive and choose it. If it is not listed, choose **Look again**. Nothing on the drive is erased. |
+        | Is the Interface Tool closed everywhere? | Close it on every computer it runs on, then press Enter (Yes). Only labs that use the Interface Tool see this. |
 
-    13. Wait 10 to 20 minutes. The installer ends with the line `Setup is complete.`
+        InteLIS then closes on this machine. Anyone who opens it reads that the
+        lab is moving. The whole lab is copied into one encrypted file on the
+        drive, and the file is checked.
 
-        Near the end it prints `Signatures, report templates and logos restored`.
-        The lab settings, such as the STS address and the enabled modules, and
-        the signatures, report templates and logos are then back from the
-        settings backup in `backups/config`.
+    3. When the **Move code** appears, write it on paper.
 
-        ??? warning "If it says `Setup did not restore the settings, signatures, report templates or logos`"
+        !!! warning "Do not save the code on the USB drive"
 
-            The `backups/config` folder is missing, or was made by an older
-            InteLIS. The database still comes back. After the install, check the
-            STS address and the enabled modules in **System Configuration**. See
-            [System administration](../user-guides/admin-system-administration.md).
-            To copy the uploaded files back from an off-machine backup, follow
-            the **Database and uploaded files** tab of
-            [Restore from a backup](restoring-from-backup.md).
+            Anyone who has both the drive and the code can read the patients'
+            data.
 
-        ??? warning "If it says `This machine keeps its own settings`"
+    4. Type the code from your paper to check it.
+    5. Unplug the USB drive.
+    6. Switch off the old machine.
 
-            The settings backup could not be used. After the install, check the
-            STS address and the enabled modules in **System Configuration**. See
-            [System administration](../user-guides/admin-system-administration.md).
+        Do not erase the old machine. It still holds everything. InteLIS stays
+        closed on it, even if somebody switches it on again.
 
-        ??? failure "If it stops with `Failed to decrypt`"
+    ??? failure "If it says `The move did not finish`"
 
-            Setup could not open the backup with the old machine's settings in
-            `backups/config`. Ask the STS administrator for a one-time recovery
-            token. They run this on the STS:
+        InteLIS is open on the old machine again, and nothing is lost. Read the
+        message above that line, correct the problem, then repeat step 1.
 
-            ```bash
-            cd /var/www/intelis && sudo -u www-data php bin/backup-key-admin.php approve --lab <lab-id>
-            ```
+    ??? failure "If MySQL will not start"
 
-            Then repeat steps 10 to 12, adding the STS address and the token after
-            the folder path:
+        Follow [MySQL will not start](mysql-will-not-start.md), then come back to
+        step 1.
 
-            ```bash
-            sudo bash setup.sh --restore-from-backup-folder '<folder>' --sts-url https://sts.example.org --recovery-token ABCD-EFGH-JKMN-PQRS
-            ```
+    ### On the new machine
 
-            The second run asks `Use the same answers as last time and skip the questions?`.
-            Press Enter (Yes) to reuse the answers. If it says
-            `An existing database was found`, choose **Keep a copy, then start fresh**.
+    7. Plug in the USB drive.
+    8. Open a terminal, paste this and press Enter:
+
+        ```bash
+        cd ~ && wget -O setup.sh "https://raw.githubusercontent.com/deforay/intelis/master/scripts/setup.sh?v=$(date +%s)" && sudo bash setup.sh
+        ```
+
+    9. Setup finds the lab on the drive. Press Enter to restore it.
+    10. Type the move code from your paper. Capitals and dashes do not matter. If
+        the code is wrong, setup asks again.
+    11. Check the summary, then press Enter (Yes).
+    12. Wait 10 to 20 minutes. Setup prints `Every record arrived`, then ends with
+        `Setup is complete.`
+
+    ??? failure "If setup does not find the lab on the drive"
+
+        Setup asks where to install InteLIS instead. Press **Ctrl+C** to stop it.
+        Then run this. It keeps looking until the drive is plugged in:
+
+        ```bash
+        sudo bash setup.sh --move-file
+        ```
+
+    ??? failure "If the code is lost, or setup says the move file is damaged"
+
+        Switch the old machine on and repeat steps 1 to 6. Choose **Make a new
+        move file**. The new file has a new code.
 
     ### Check the lab
 
-    14. Open InteLIS in the browser.
-    15. Log in with an administrator account from the old machine. Do not create
-        a new one. The restored database already holds the users, the lab
-        settings and all the data.
-    16. Check the lab settings under **Admin → Settings → General Configuration**.
-    17. Open the result PDF of a recent request, and check its signatures and
+    13. Open InteLIS in the browser.
+    14. Log in with the same user name and password as on the old machine.
+    15. Open the result PDF of a recent request. Check that its signatures and
         logo appear.
-    18. If the lab uses the Interface Tool, restore its database too.
+    16. If the lab uses the Interface Tool, connect it to the new machine with
+        [Setting up the Interface Tool](setting-up-interfacing-tool.md). Its data
+        is already restored.
 
-        1. In a terminal, type `sudo cp` followed by a space. Do not press Enter
-           yet.
-        2. Drag the newest file starting with `interfacing-` from the `db`
-           folder onto the terminal. Then type ` /tmp/` and press Enter.
-        3. Restore it into the interfacing database:
+    ### If the lab has to go back to the old machine
 
-            ```bash
-            cd /var/www/intelis && sudo -u www-data php vendor/bin/db-tools restore --profile=interfacing /tmp/interfacing-*
-            ```
+    !!! warning "Never use both machines"
 
-        4. Delete the copy:
+        Switch the new machine off first. Results entered on the new machine do
+        not go back to the old one.
 
-            ```bash
-            sudo rm /tmp/interfacing-*
-            ```
+    Switch the old machine on, open a terminal and run:
 
-        If step 3 reports that the profile `interfacing` does not exist, set up
-        the Interface Tool first with
-        [Setting up the Interface Tool](setting-up-interfacing-tool.md), then
-        repeat step 3. If it reports that it cannot open an encrypted file,
-        contact support with the file name.
+    ```bash
+    cd ~ && sudo bash move-lab.sh --cancel
+    ```
+
+    InteLIS opens there again, as it was when the lab closed.
 
 === "Old machine is dead"
 

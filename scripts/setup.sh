@@ -21,6 +21,13 @@
 #       the config backups in that folder, so no key has to be typed.
 #       --db <folder> and --db latest:<folder> do the same.
 #
+#   --move-file[=<file or folder>]
+#       Restore a lab from the file "intelis move" wrote on its old machine.
+#       Asks for the move code shown there, then restores everything and checks
+#       that every record arrived. Without a path, setup looks for the file on
+#       the drives plugged into this machine. Setup also looks there by itself
+#       when no backup is named, and offers the file it finds.
+#
 #   --db-strategy=<drop|rename|use>
 #       What to do if a 'vlsm' database already exists:
 #         drop   - delete the existing database and create a fresh one
@@ -203,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 42
+intelis_require_shared_fn_version 49
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -232,11 +239,21 @@ cleanup_on_exit() {
     [ -n "${lis_path:-}" ] && rm -f "${lis_path}/vendor.tar.gz" "${lis_path}/vendor.tar.gz.sha256" 2>/dev/null || true
     # Plaintext decrypted from an encrypted backup must never be left on disk.
     [ -n "${_GPG_DECRYPT_TMP:-}" ] && rm -rf "${_GPG_DECRYPT_TMP}" 2>/dev/null || true
+    [ -n "${intelis_move_dir:-}" ] && rm -rf "${intelis_move_dir}" 2>/dev/null || true
+    release_move_drive
     # Setup stopped while the site was offline for the database step. It stays
     # offline: the database may be empty or half-restored.
     if [ "${intelis_site_offline:-false}" = true ]; then
         echo "The InteLIS site is offline because setup did not finish. Fix the error above, then run setup again." >&2
     fi
+}
+# The drive find_move_file opened itself. One the desktop opened is left alone.
+MOVE_WORK="${INTELIS_MOVE_WORK_DIR:-/var/lib/intelis-move}"
+MOVE_DRIVE_MOUNT="${MOVE_WORK}/drive"
+move_drive_mounted=false
+release_move_drive() {
+    if $move_drive_mounted; then umount "$MOVE_DRIVE_MOUNT" 2>/dev/null || true; fi
+    move_drive_mounted=false
 }
 trap cleanup_on_exit EXIT
 
@@ -352,7 +369,29 @@ handle_database_setup_and_import() {
                 rename_sql+="${sep}vlsm.\`${t}\` TO ${new_db_name}.\`${t}\`"
                 sep=", "
             done
-            mysql_exec "SET FOREIGN_KEY_CHECKS=0; ${rename_sql}; SET FOREIGN_KEY_CHECKS=1;"
+            # MySQL refuses to rename a table with triggers into another schema.
+            # The application makes its audit triggers again when it starts.
+            # They are saved first, to be put back if the copy fails.
+            _triggers_file="$(mktemp)"
+            if ! mysqldump --no-create-info --no-data --triggers --skip-add-locks vlsm >"$_triggers_file"; then
+                print error "The existing database could not be read, so setup stopped. It was not changed."
+                exit 1
+            fi
+            while read -r _trigger; do
+                [[ -z "$_trigger" ]] || mysql -e "DROP TRIGGER vlsm.\`${_trigger}\`"
+            done < <(mysql -Nse "SELECT TRIGGER_NAME FROM information_schema.triggers WHERE trigger_schema='vlsm';")
+            # The old database is dropped below, so nothing may be left in it.
+            if ! mysql -e "SET FOREIGN_KEY_CHECKS=0; ${rename_sql}; SET FOREIGN_KEY_CHECKS=1;"; then
+                mysql vlsm <"$_triggers_file" || print warning "Its audit triggers are saved in ${_triggers_file}."
+                print error "The existing database could not be kept as a copy, so setup stopped. It was not deleted."
+                log_action "Renaming the vlsm database to ${new_db_name} failed"
+                exit 1
+            fi
+            rm -f "$_triggers_file"
+        fi
+        if [[ "$(mysql -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='vlsm' AND TABLE_TYPE='BASE TABLE';")" != 0 ]]; then
+            print error "The existing database could not be kept as a copy, so setup stopped. It was not deleted."
+            exit 1
         fi
 
         # Recreate views in backup (strip DEFINER)
@@ -740,6 +779,8 @@ handle_database_setup_and_import() {
     log_action "Database setup/import completed (strategy: ${strategy:-create})."
 
     mkdir -p "$(dirname "${db_setup_checkpoint_file}")"
+    # A move is complete only after its records are checked, and says so itself.
+    [[ -z "$intelis_move_dir" ]] || return 0
     # The second line names the backup that was restored, empty for a new
     # database, so a re-run with another backup imports it.
     if [[ "$is_user_supplied_dump" == true ]]; then
@@ -899,6 +940,8 @@ collect_user_inputs() {
     if [ -n "$intelis_sts_url_flag" ] && [ -n "$intelis_server_name_flag" ]; then
         _total=2
     fi
+    # A moved lab brings its own answers. Only a MySQL already here asks.
+    [[ -z "$intelis_move_dir" ]] || _total=0
     [ -f ~/.my.cnf ] || _total=$((_total + 1))
     if ! $resume_setup && [ -z "$DB_STRATEGY_FLAG" ] && [ "$vlsm_db_state" != "no" ]; then
         _total=$((_total + 1))
@@ -909,7 +952,10 @@ collect_user_inputs() {
     # The old prompt timed out after 60 seconds and chose the default silently,
     # so an operator who stopped to check something came back to a decision
     # already made for them. Nothing here is on a clock.
-    if ! $reuse_saved_answers; then
+    if [[ -n "$intelis_move_dir" ]] && ! $reuse_saved_answers; then
+        lis_path="/var/www/intelis"
+        print info "Installing into ${lis_path}"
+    elif ! $reuse_saved_answers; then
         ui_step_next "Where to install"
         ui_note "InteLIS is installed in this folder on this machine." \
             "To keep the suggested folder, press enter." \
@@ -1060,7 +1106,11 @@ collect_user_inputs() {
     # Asked before the addresses because it decides which address question gets
     # asked at all: a lab machine is asked where its STS is, a central server is
     # asked what its own web address should be, and neither is ever asked both.
-    if ! $reuse_saved_answers; then
+    if [[ -n "$intelis_move_dir" ]]; then
+        # Only a lab moves this way.
+        is_lis=true
+        is_sts=false
+    elif ! $reuse_saved_answers; then
         ui_step_next "What this machine is"
         local _role=""
         ask_choice _role "lis" "What is this machine?" \
@@ -1087,8 +1137,11 @@ collect_user_inputs() {
     # checked against it rather than silently accepted.
     if [ -n "$intelis_sts_url_flag" ]; then
         remote_sts_url="${intelis_sts_url_flag%/}"
-        print info "Using STS URL from --sts-url: ${remote_sts_url}"
+        print info "Using STS URL: ${remote_sts_url}"
         log_action "STS URL from --sts-url flag: ${remote_sts_url}"
+    elif [[ -n "$intelis_move_dir" ]]; then
+        remote_sts_url=""
+        print info "The old machine used no STS, so none is set up here."
     elif $reuse_saved_answers; then
         [ -n "${remote_sts_url:-}" ] && print info "Reusing saved Remote STS URL: ${remote_sts_url}"
     elif $is_lis; then
@@ -1199,6 +1252,13 @@ collect_user_inputs() {
     if [ -f ~/.my.cnf ]; then
         mysql_root_password=$(mysql_cnf_password ~/.my.cnf)
         echo "MySQL root password extracted from ~/.my.cnf"
+    elif [[ -n "$intelis_move_dir" && -n "$(move_note "$intelis_move_dir" mysql_root_password)" ]] &&
+        ! command -v mysqld >/dev/null 2>&1 && ! command -v mariadbd >/dev/null 2>&1; then
+        # The one the lab already has on record. The Interface Tool and the
+        # lab's older backups use it too, so both keep working.
+        mysql_root_password="$(move_note "$intelis_move_dir" mysql_root_password)"
+        mysql_password_needs_persisting=true
+        print info "The MySQL root password stays the one of the old machine."
     else
         ui_step_next "MySQL root password"
         if command -v mysqld >/dev/null 2>&1 || command -v mariadbd >/dev/null 2>&1; then
@@ -1309,7 +1369,7 @@ hostname='${hostname}'
 is_lis=${is_lis}
 is_sts=${is_sts}
 DB_STRATEGY_FLAG='${DB_STRATEGY_FLAG}'
-remote_sts_url='${remote_sts_url}'
+remote_sts_url=$(printf '%q' "$remote_sts_url")
 EOF
     chmod 600 "$answers_file"
     log_action "Saved setup answers to ${answers_file}"
@@ -1322,11 +1382,233 @@ EOF
 }
 
 
+# Present while a move file is being imported, and only then. A run that was cut
+# short left part of that lab behind, not a lab of this machine's own.
+MOVE_UNFINISHED="${MOVE_WORK}/unfinished"
+
+# Whether this machine already holds a lab's samples. A move file never replaces
+# those: a drive left plugged in would put the lab back to the day it moved. An
+# install with no samples is an empty one, and can be replaced.
+lab_already_here() {
+    local counts
+    [[ ! -e "$MOVE_UNFINISHED" ]] || return 1
+    if [[ ! -f /var/www/intelis/configs/config.production.php && ! -f /var/www/vlsm/configs/config.production.php ]] &&
+        ! command -v mysql >/dev/null 2>&1; then
+        return 1
+    fi
+    # A database that cannot be asked may hold anything.
+    counts="$(move_table_counts vlsm 2>/dev/null)" || return 0
+    [[ "$(awk -F= '/^form_/ {n += $2} END {print n + 0}' <<<"$counts")" -gt 0 ]]
+}
+
+# Move files in the places a plugged-in drive or a copied file can be, newest
+# first by the date in the name: copying a file can change its own date.
+list_move_files() { # list_move_files <folder...>
+    find "$@" -maxdepth 3 -type f -name 'lab-move-*.intelis' -printf '%f\t%p\n' 2>/dev/null |
+        sed -E 's/^(.*-([0-9]{8}-[0-9]{6})\.intelis)\t/\2\t/' | sort -r | cut -f2- | awk '!seen[$0]++'
+}
+
+# Sets intelis_move_file. With --move-file it keeps asking for the drive until
+# the file is there. Without, it looks once, and returns 1 when there is none
+# or the operator does not want it.
+find_move_file() {
+    local -a files=() options=()
+    local i key pick name
+
+    if lab_already_here; then
+        $move_file_given || return 1
+        print error "This machine already holds a lab's samples, or its database could not be read. A move file is only for a new machine, so nothing was changed."
+        print info "To finish a setup that stopped, run it without --move-file: sudo bash setup.sh"
+        exit 1
+    fi
+
+    if [[ -n "$intelis_move_file" && -f "$intelis_move_file" ]]; then return 0; fi
+    if [[ -n "$intelis_move_file" && ! -d "$intelis_move_file" ]]; then
+        print error "There is no file at ${intelis_move_file}."
+        intelis_move_file=""
+        ui_interactive || exit 1
+        print info "Setup looks for it on the drives plugged into this machine instead."
+    fi
+
+    while true; do
+        if [[ -n "$intelis_move_file" ]]; then
+            mapfile -t files < <(list_move_files "$intelis_move_file")
+        else
+            mapfile -t files < <(list_move_files /media /run/media /mnt /root /home)
+        fi
+        # A drive no desktop has opened: open each, read-only, until one has it.
+        if [[ ${#files[@]} -eq 0 && -z "$intelis_move_file" ]] && command -v lsblk >/dev/null 2>&1; then
+            # shellcheck disable=SC2034  # list_drives leaves out the disk it is on
+            LIS_PATH=/
+            list_drives
+            mkdir -p "$MOVE_DRIVE_MOUNT"
+            chmod 700 "$(dirname "$MOVE_DRIVE_MOUNT")"
+            for key in "${DRIVE_KEYS[@]}"; do
+                findmnt -rno TARGET -S "UUID=${key}" >/dev/null 2>&1 && continue
+                mount -o ro,nosuid,nodev,noexec "UUID=${key}" "$MOVE_DRIVE_MOUNT" 2>/dev/null || continue
+                move_drive_mounted=true
+                mapfile -t files < <(list_move_files "$MOVE_DRIVE_MOUNT")
+                [[ ${#files[@]} -gt 0 ]] && break
+                release_move_drive
+            done
+        fi
+        [[ ${#files[@]} -gt 0 ]] && break
+        $move_file_given || return 1
+        print warning "No move file was found on this machine or on a drive plugged into it."
+        if ! ui_interactive || ! ask_yes_no "Plug in the USB drive from the old machine, then look again?" "yes"; then
+            print info "Stopped. Nothing is installed."
+            exit 1
+        fi
+    done
+
+    if ! ui_interactive; then
+        # Unattended, a file nobody named is left alone.
+        $move_file_given || { release_move_drive; return 1; }
+        intelis_move_file="${files[0]}"
+        return 0
+    fi
+    [[ ${#files[@]} -le 9 ]] || print info "${#files[@]} move files were found. The newest 9 are listed. For an older one, stop and run: sudo bash setup.sh --move-file <file>"
+    for i in "${!files[@]}"; do
+        name="$(basename "${files[$i]}" .intelis)"
+        [[ $i -ge 9 ]] && break
+        if [[ "$name" =~ ^lab-move-(.*)-([0-9]{4})([0-9]{2})([0-9]{2})-([0-9]{2})([0-9]{2})([0-9]{2})$ ]]; then
+            options+=("${i}:Restore the lab from ${BASH_REMATCH[1]}:Closed for the move on ${BASH_REMATCH[2]}-${BASH_REMATCH[3]}-${BASH_REMATCH[4]} at ${BASH_REMATCH[5]}.${BASH_REMATCH[6]}.${BASH_REMATCH[7]}$([[ $i -gt 0 || ${#files[@]} -eq 1 ]] || echo ' (newest)')")
+        else
+            options+=("${i}:Restore the lab in ${name//:/-}:A move file.")
+        fi
+    done
+    options+=("none:Install a new, empty InteLIS:Do not restore a lab from the old machine.")
+    ask_choice pick 0 "A lab moved from another machine was found. What should setup do?" "${options[@]}"
+    if [[ "$pick" == none ]]; then
+        release_move_drive
+        return 1
+    fi
+    intelis_move_file="${files[$pick]}"
+}
+
+# Opens the file "intelis move" wrote: asks for the code until one fits, unpacks
+# it into a folder only root can read, and points the restore at the database
+# in it. The folder has the layout of a lab's backups, so the settings and the
+# audit trail are found beside it. It is removed when setup ends.
+open_move_file() {
+    local size_kb free_kb typed="" code=""
+    if ! command -v gpg >/dev/null 2>&1; then
+        apt-get install -y gnupg >/dev/null 2>&1 || true
+        command -v gpg >/dev/null 2>&1 || { print error "gpg could not be installed. Check the internet connection, then run setup again."; exit 1; }
+    fi
+
+    print header "Opening the move file"
+    print info "File: $(basename "$intelis_move_file")"
+    mkdir -p "$MOVE_WORK"
+    chmod 700 "$MOVE_WORK"
+    size_kb="$(du -k --apparent-size "$intelis_move_file" | cut -f1)"
+    free_kb="$(df -Pk "$MOVE_WORK" | awk 'NR == 2 {print $4}')"
+    if ((free_kb < size_kb + 1048576)); then
+        print error "This machine has $((free_kb / 1048576)) GB free, and needs $(((size_kb + 2097151) / 1048576)) GB to open the move file."
+        exit 1
+    fi
+
+    if ! ui_interactive; then
+        # Unattended, from the environment, so the code is in no process list.
+        code="$(move_code_clean "${INTELIS_MOVE_CODE:-}")" && move_code_opens "$intelis_move_file" "$code" || {
+            print error "The move code is missing or does not open this file."
+            exit 1
+        }
+    fi
+    while [[ -z "$code" ]]; do
+        ask_text typed "" "Move code from the old machine" "" "XXXX-XXXX-XXXX-XXXX"
+        if [[ -z "$typed" ]]; then
+            ask_yes_no "No code was typed. Stop setup?" "no" && { print info "Stopped. Nothing is installed."; exit 0; }
+        elif ! code="$(move_code_clean "$typed")"; then
+            code=""
+            print error "A move code has 16 letters and digits. Check the paper and type it again."
+        elif ! move_code_opens "$intelis_move_file" "$code"; then
+            code=""
+            print error "This code does not open the file. Check the paper and type it again."
+            print info "If the code is lost, run 'intelis move' on the old machine again. It makes a new file and code."
+        fi
+    done
+
+    # Named after the file, so running setup again with it is recognised.
+    intelis_move_dir="${MOVE_WORK}/$(basename "$intelis_move_file" .intelis | tr -cd 'A-Za-z0-9-')-open"
+    print info "The code is right. Unpacking the file. A large lab takes a few minutes."
+    if ! move_file_unpack "$intelis_move_file" "$code" "$intelis_move_dir"; then
+        print error "The move file is damaged, or its copy is incomplete. Nothing is installed."
+        print info "Copy it from the USB drive again, or run 'intelis move' on the old machine again."
+        exit 1
+    fi
+    if [[ "$(move_note "$intelis_move_dir" format)" != 1 ]]; then
+        print error "This move file was made by a newer InteLIS than this setup knows. Download setup.sh again."
+        exit 1
+    fi
+    intelis_sql_file="$(find "${intelis_move_dir}/backups/db" -maxdepth 1 -type f -name 'vlsm-*.sql.zst' -print -quit)"
+    if [[ -z "$intelis_sql_file" ]]; then
+        print error "The move file holds no database."
+        exit 1
+    fi
+    # The old machine's web server account could write this value, and here it
+    # goes into files root reads. Only a plain web address gets through.
+    if [[ -z "$intelis_sts_url_flag" ]]; then
+        intelis_sts_url_flag="$(move_note "$intelis_move_dir" sts_url)"
+        if [[ -n "$intelis_sts_url_flag" ]] && ! move_url_is_plain "$intelis_sts_url_flag"; then
+            print error "The STS address in the move file is not a web address setup can use. Run setup again and add --sts-url https://<the STS address>"
+            exit 1
+        fi
+    fi
+    # Only an empty or half-imported database can be here. It is kept as a copy.
+    DB_STRATEGY_FLAG=rename
+    release_move_drive
+    print success "Lab from $(move_note "$intelis_move_dir" machine), closed for the move on $(move_note "$intelis_move_dir" created)"
+    log_action "Move file opened: ${intelis_move_file}"
+}
+
+# After the import, before migrations change anything: every table that matters
+# must hold as many records as it did on the old machine.
+check_moved_records() {
+    local expected found
+    expected="$(sed -n 's/^rows\.//p' "${intelis_move_dir}/move.txt")"
+    found="$(move_table_counts vlsm)" || found="the database could not be read"
+    if [[ -z "$expected" || "$expected" != "$found" ]]; then
+        print error "The restored database does not hold the same records as the old machine, so setup stopped."
+        diff <(printf '%s\n' "$expected") <(printf '%s\n' "$found") | sed -n 's/^</  old machine:  /p; s/^>/  this machine: /p' || true
+        print info "The old machine still holds everything. Run this setup again, or make a new move file there."
+        log_action "Moved records do not match the old machine"
+        exit 1
+    fi
+    print success "Every record arrived: $(awk -F= '/^form_/ {n += $2} END {print n + 0}' <<<"$expected") samples, as on the old machine"
+    log_action "Moved records match the old machine"
+}
+
+restore_moved_interfacing() {
+    local dump
+    dump="$(find "${intelis_move_dir}/backups/db" -maxdepth 1 -type f -name 'interfacing-*.sql.zst' -print -quit)"
+    [[ -n "$dump" ]] || return 0
+    # Results can wait there too, so what this machine had is kept in a file.
+    if ! grep -qx interfacing "$MOVE_UNFINISHED" && [[ "$(mysql -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'interfacing'")" != 0 ]]; then
+        if ! (umask 077; set -o pipefail; mysqldump --single-transaction interfacing | zstd -q >"${MOVE_WORK}/interfacing-before-move-$(date +%Y%m%d-%H%M%S).sql.zst"); then
+            print error "The Interface Tool database on this machine could not be copied first, so setup stopped."
+            exit 1
+        fi
+    fi
+    echo interfacing >>"$MOVE_UNFINISHED"
+    if (set -o pipefail; zstd -dc "$dump" | mysql interfacing); then
+        print success "Interface Tool database restored"
+        return 0
+    fi
+    print error "The Interface Tool database could not be restored, so setup stopped. The old machine still holds everything. Run this setup again."
+    log_action "Restoring the moved interfacing database failed"
+    exit 1
+}
+
 # --- Parse CLI flags before any prompts so collect_user_inputs sees them ---
 intelis_sql_file=""
 # Set by --restore-from-backup-folder (or --db <folder>): offer a menu of the
 # dumps in the folder instead of taking the newest unasked.
 intelis_pick_backup=false
+# Set by --move-file, and the folder open_move_file unpacks it into.
+intelis_move_file=""
+move_file_given=false
+intelis_move_dir=""
 DB_STRATEGY_FLAG=""
 resume_setup=false
 reuse_saved_answers=false
@@ -1390,6 +1672,19 @@ while [[ $# -gt 0 ]]; do
         intelis_pick_backup=true
         shift 2
         ;;
+        --move-file=*)
+        intelis_move_file="${1#*=}"
+        move_file_given=true
+        shift
+        ;;
+        --move-file)
+        move_file_given=true
+        shift
+        if [[ $# -gt 0 && "$1" != --* ]]; then
+            intelis_move_file="$1"
+            shift
+        fi
+        ;;
         --encryption-password=*)
         intelis_enc_password="${1#*=}"
         shift
@@ -1452,7 +1747,25 @@ fi
 # must never be blocked by a cosmetic dependency.
 ensure_gum || true
 
+if ! $resume_setup && { $move_file_given || [[ -z "$intelis_sql_file" ]]; } && find_move_file; then
+    open_move_file
+fi
+
 collect_user_inputs
+
+# From here the import replaces what is in the database. The file also notes what was
+# set aside already, so a second attempt does not set the first one's work aside.
+# This machine holds no samples, so whatever an earlier run
+# marked as imported is not here any more: a move always imports.
+if [[ -n "$intelis_move_dir" ]]; then
+    touch "$MOVE_UNFINISHED"
+    # With another file, the history here can be another lab's.
+    if [[ "$(sed -n 's/^file=//p' "$MOVE_UNFINISHED")" != "$(basename "$intelis_move_file")" ]]; then
+        sed -i -e '/^file=/d' -e '/^audit$/d' "$MOVE_UNFINISHED"
+        printf 'file=%s\n' "$(basename "$intelis_move_file")" >>"$MOVE_UNFINISHED"
+    fi
+    rm -f "$db_setup_checkpoint_file"
+fi
 
 # Download and install lamp-setup script
 download_file  "lamp-setup.sh" "https://raw.githubusercontent.com/deforay/utility-scripts/master/lamp/lamp-setup.sh" "Downloading lamp-setup.sh..." || {
@@ -1842,6 +2155,13 @@ if ! $resume_setup && [[ -n "$intelis_sql_file" && -f "$intelis_sql_file" ]] &&
         print warning "shared-functions.sh is out of date. Setup did not restore the settings, signatures, report templates or logos."
     elif restore_from_config_backup "$restore_config_dir" "${lis_path}"; then
         log_action "Restored settings, signatures, report templates and logos from ${restore_config_dir}"
+        if [[ -n "$intelis_move_dir" ]] && ${CONFIG_RESTORE_INCOMPLETE:-true}; then
+            print error "The lab's signatures, report templates and logos were not all restored, so setup stopped. The old machine still holds everything."
+            exit 1
+        fi
+    elif [[ -n "$intelis_move_dir" ]]; then
+        print error "The move file holds no settings, so setup stopped. Make a new move file on the old machine."
+        exit 1
     elif $intelis_pick_backup; then
         print warning "${restore_config_dir} holds no settings backup (config-*.tgz). Setup did not restore the settings, signatures, report templates or logos."
     fi
@@ -1849,7 +2169,44 @@ if ! $resume_setup && [[ -n "$intelis_sql_file" && -f "$intelis_sql_file" ]] &&
         print warning "shared-functions.sh is out of date. Setup did not restore the audit trail."
     else
         audit_rc=0
+        # The keys to what the database holds encrypted. In place before the
+        # application first starts, or it makes new ones.
+        if [[ -n "$intelis_move_dir" ]]; then
+            mkdir -p "${lis_path}/var"
+            while read -r moved_key; do
+                [[ "$moved_key" =~ ^[A-Za-z0-9._-]+\.storage$ ]] || continue
+                if ! install -o www-data -g www-data -m 0600 "${intelis_move_dir}/var/${moved_key}" "${lis_path}/var/${moved_key}"; then
+                    print error "The lab's encryption key ${moved_key} could not be restored, so setup stopped. The old machine still holds everything."
+                    exit 1
+                fi
+            done < <(sed -n 's/^key=//p' "${intelis_move_dir}/move.txt")
+            # Another history here belongs to the empty install being replaced.
+            if ! grep -qx audit "$MOVE_UNFINISHED" && [[ -n "$(find "${lis_path}/var/audit-trail" -type f ! -name .gitkeep -print -quit 2>/dev/null)" ]]; then
+                mv -T "${lis_path}/var/audit-trail" "${lis_path}/var/audit-trail-before-move-$(date +%Y%m%d-%H%M%S)"
+            fi
+            echo audit >>"$MOVE_UNFINISHED"
+        fi
         restore_audit_trail "$(dirname "$intelis_sql_file")" "${lis_path}" || audit_rc=$?
+        # History from a second folder on the old machine, newest first. What the
+        # main one lacks is added to it, and the folder itself is kept beside it.
+        # The web server account writes it: root writes nothing by name in var/.
+        if [[ -n "$intelis_move_dir" && $audit_rc -le 1 ]]; then
+            older_copies=("${intelis_move_dir}"/var/audit-trail-older-copy*)
+            for ((n = ${#older_copies[@]} - 1; n >= 0; n--)); do
+                [[ -d "${older_copies[n]}" ]] || continue
+                older_copy="${lis_path}/var/$(basename "${older_copies[n]}")"
+                if ! runuser -u www-data -- mkdir -p "$older_copy" "${lis_path}/var/audit-trail" ||
+                    ! (set -o pipefail; tar -cf - -C "${older_copies[n]}" . | runuser -u www-data -- tar -xf - -C "$older_copy" --no-same-permissions) ||
+                    ! audit_trail_add "$older_copy" "${lis_path}/var/audit-trail"; then
+                    audit_rc=2
+                    break
+                fi
+            done
+        fi
+        if [[ $audit_rc -gt 1 && -n "$intelis_move_dir" ]]; then
+            print error "The audit trail was not restored, so setup stopped. The old machine still holds everything. Correct the problem above, then run this setup again."
+            exit 1
+        fi
         if [[ $audit_rc -eq 1 ]] && $intelis_pick_backup; then
             print warning "This backup folder holds no audit trail. It is in the off-machine backup, in var/audit-trail. Copy that folder into ${lis_path}/var/audit-trail."
         fi
@@ -1909,12 +2266,19 @@ elif [ -f "${db_setup_checkpoint_file}" ] && \
     log_action "Auto-skipped DB import: checkpoint present at ${db_setup_checkpoint_file}."
 elif [[ -n "$intelis_sql_file" && -f "$intelis_sql_file" ]]; then
     handle_database_setup_and_import "$intelis_sql_file"
+    if [[ -n "$intelis_move_dir" ]]; then
+        # Done only when all of it is: until then the next run imports again.
+        check_moved_records
+        restore_moved_interfacing
+        printf 'completed\n%s\n' "$intelis_sql_file" >"${db_setup_checkpoint_file}"
+    fi
 elif [[ -n "$intelis_sql_file" ]]; then
     print error "Database file not found: $intelis_sql_file. Check the path and run setup again."
     exit 1
 else
     handle_database_setup_and_import # Default to init.sql
 fi
+rm -f "$MOVE_UNFINISHED"
 
 
 mysql_cnf="/etc/mysql/mysql.conf.d/mysqld.cnf"
@@ -2068,7 +2432,7 @@ restart_service mysql
 
 # Remote STS URL was collected (and validated) upfront for LIS nodes.
 if $is_lis && [ -n "$remote_sts_url" ]; then
-    desired_sts_url="\$systemConfig['remoteURL'] = '$remote_sts_url';"
+    desired_sts_url="\$systemConfig['remoteURL'] = '$(escape_php_string_for_sed "$remote_sts_url")';"
     config_file="${lis_path}/configs/config.production.php"
 
     if ! grep -qF "$desired_sts_url" "${config_file}"; then
@@ -2237,6 +2601,14 @@ if [ ! -x /usr/local/bin/intelis-backup.sh ] && [ -x /usr/local/bin/intelis ]; t
 fi
 
 print success "Setup is complete."
+if [[ -n "$intelis_move_dir" ]]; then
+    ${CONFIG_SETTINGS_RESTORED:-false} ||
+        print warning "The old machine's settings could not be taken over. Check the modules and the STS address under System Configuration."
+    print info "Log in with the same user name and password as on the old machine."
+    print info "Keep the old machine switched off. Do not erase it until the lab has worked here for a while."
+    [[ -z "$(find "${intelis_move_dir}/backups/db" -name 'interfacing-*' -print -quit)" ]] ||
+        print info "This lab uses the Interface Tool. Connect it to this machine with: sudo intelis interface setup"
+fi
 # InteLIS is served over plain HTTP on the lab network.
 if [ "${hostname:-intelis}" = "intelis" ]; then
     print info "To finish, open http://intelis/ in a web browser on this machine." # NOSONAR
@@ -2245,7 +2617,8 @@ else
     print info "To finish, open http://${hostname}/ in a web browser." # NOSONAR
 fi
 # The web setup connects the lab with a setup key: have it ready.
-if ${is_lis:-false} && [ -n "${remote_sts_url:-}" ]; then
+# A restored lab has its connection already and is not asked.
+if ${is_lis:-false} && [ -n "${remote_sts_url:-}" ] && [ -z "$intelis_sql_file" ]; then
     print info "The web setup asks for the lab's setup key. Get it from the STS administrator."
 fi
 log_action "Setup complete."

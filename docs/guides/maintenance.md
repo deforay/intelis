@@ -34,6 +34,7 @@ asks for the password.
 | `intelis backup disable` | Stops the scheduled off-machine backups. | Before taking the destination offline. |
 | `intelis backup enable` | Starts the scheduled off-machine backups again. | After `backup disable`. |
 | `intelis restore` | Connects to the backup destination, lists the labs stored there, and copies the chosen backup back. On a working install it restores the database in place. `--list` only lists the labs. | To recover from a failed machine or lost data. See [Restore from a backup](restoring-from-backup.md). |
+| `intelis move` | Closes InteLIS on this machine and copies the whole lab into one encrypted file on a USB drive. `--cancel` opens InteLIS here again. | To move a lab to a new machine. See [Migrate from one Ubuntu machine to another](migrating-ubuntu-machines.md). |
 | `intelis check` | Checks PHP, the web server's PHP settings, `vendor/`, the configuration file, writable paths and the database. Prints the command that fixes each failure. `--quiet` prints only warnings and failures. Also runs as `intelis preflight`. | When InteLIS will not start, and after any change to the server. |
 | `intelis health` | Checks disk usage, MySQL response time, writable paths, off-machine backups, the scheduled tasks and the mail server. The mail server check logs in and sends no email. | To see whether a running server is well right now. |
 | `intelis doctor` | Finds out why InteLIS will not open in the browser and offers each safe repair. Runs `fix-database` itself when the database is at fault. `--check` only reports. `--yes` applies every safe repair without asking. `--quiet` prints only the verdict and the report path. | When the site will not open. See [Browser shows PHP code instead of InteLIS](browser-shows-php-code.md). |
@@ -351,6 +352,7 @@ Run each script from the installation directory with `sudo`.
 | `scripts/mysql-doctor.sh` | Runs behind `intelis fix-database`. | `sudo intelis fix-database` |
 | `scripts/remote-backup.sh` | Runs behind `intelis backup setup`. | `intelis backup setup` |
 | `scripts/restore-backup.sh` | Runs behind `intelis restore`. | `intelis restore` |
+| `scripts/move-lab.sh` | Runs behind `intelis move`. | `intelis move` |
 | `scripts/upgrade.sh` | Runs behind `intelis update`. | `intelis update` |
 | `scripts/bootstrap.sh` | Installs the current `intelis` command and updater from GitHub. Run once on a machine where `intelis update` does not work. | `sudo bash scripts/bootstrap.sh` |
 | `scripts/default-host-setup.sh` | Points Apache's default site at the installation. `-p PATH` sets the installation, `-n NAME` the server name. | `sudo bash scripts/default-host-setup.sh -p /var/www/intelis` |

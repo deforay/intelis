@@ -1466,6 +1466,16 @@ check_database() {
 # that finding leaves nothing to list under the repairs.
 only_database_finding() { [ ${#FINDING_KEYS[@]} -eq 1 ] && has_finding database; }
 
+# A lab closed by "intelis move" is meant to turn everyone away and run no
+# jobs. Every check below would call that broken, and a repair would open it.
+MOVE_LOCK="/etc/intelis/moving/$(printf '%s' "${INSTALL_PATH#/}" | tr '/' '_')"
+if [ -n "$INSTALL_PATH" ] && [ -f "$MOVE_LOCK" ]; then
+  print warning "InteLIS is closed on this machine because the lab is moving to another one. Nothing is broken."
+  print info "Use InteLIS on the new machine. To stop the move and open it here again, run: sudo intelis move --cancel"
+  report "closed for a move: ${MOVE_LOCK}"
+  exit 0
+fi
+
 check_config_valid
 check_foreign_server
 check_vhost
