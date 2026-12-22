@@ -106,7 +106,9 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/R[eé]sult(at)?\s+:\s+(Rejected|Rejeté)\s/u', $text);
         self::assertMatchesRegularExpression('/(Rejection Reason|Motif du rejet)\s+:\s+Volume <1ml/', $text);
         self::assertStringNotContainsString('TESTED BY', $text, 'a rejected sample was not tested');
-        self::assertMatchesRegularExpression('/:\s+Negative \((Rejected|Rejeté)\)/u', self::pageText($pdf, 2));
+        $text = self::pageText($pdf, 2);
+        self::assertMatchesRegularExpression('/:\s+Negative \((Rejected|Rejeté)\)/u', $text);
+        self::assertStringContainsString('Volume <1ml', $text);
     }
 
     /** A reason left behind by a rejection since undone does not print. */
@@ -268,7 +270,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
 
         $text = self::pageText($pdf, 1);
         self::assertMatchesRegularExpression(
-            '/Dr Director\s+30-Sep-2026 15:00.*Dr Deputy\s+30-Sep-2026 15:00/s',
+            '/Head of lab\s+Dr Director\s+30-Sep-2026 15:00.*Dr Deputy\s+30-Sep-2026 15:00/s',
             $text
         );
         self::assertStringContainsString('Repeat in two weeks', $text);
@@ -278,8 +280,8 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             [$signatures['Dr Director'], $signatures['Dr Deputy']],
             array_values(array_intersect($this->imageHashes($pdf, 1), $signatures))
         );
-        self::assertDoesNotMatchRegularExpression(
-            '/Dr Director +\d/',
+        self::assertMatchesRegularExpression(
+            '/Dr Director\s*\n.*Dr Deputy\s*\n/s',
             self::pageText($pdf, 2),
             'no approval time, none printed'
         );
