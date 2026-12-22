@@ -1203,18 +1203,11 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
 
 
         $("#patientPhoneNumber").val(patientArray['mobile']);
-        if ($.trim(patientArray['dob']) != '') {
-            $("#childDob").val(patientArray['dob']);
-            getAge();
-        }
-        if ($.trim(patientArray['mother_dob']) != '') {
-            $("#mothersDob").val(patientArray['mother_dob']);
-            getAge();
-        }
+        // Blank too: nothing of the child picked before may stay.
+        $("#childDob").val(patientArray['dob'] || '');
+        $("#mothersDob").val(patientArray['mother_dob'] || '');
 
-        if ($.trim(patientArray['age']) != '' && $.trim(patientArray['age']) > 0) {
-            $("#childAge").val(patientArray['age']);
-        }
+        $("#childAge").val(patientArray['age']);
         calculateAgeInMonths();
 
         $("#childGender").val(patientArray['gender']);

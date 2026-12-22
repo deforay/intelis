@@ -424,18 +424,28 @@ test('EID forms work the age out again for a new collection date, and for a chil
     assert.match(script, /\$\('#sampleCollectionDate'\)\.on\('change', calculateAgeInMonths\)/);
 
     let pickers = 0;
+    let dobFields = 0;
     for (const folder of ['app/eid/requests/forms', 'app/eid/results/forms']) {
         for (const name of fs.readdirSync(path.join(root, folder))) {
             const form = fs.readFileSync(path.join(root, folder, name), 'utf8');
+            if (folder.includes('requests')) {
+                const dob = form.slice(form.indexOf('id="childDob"')).split('/>', 1)[0];
+                assert.match(dob, /onchange="calculateAgeInMonths\(\);"/, `${name}: the date of birth`);
+                dobFields++;
+            }
             // The list holds the age of the child's earlier request.
             const copied = form.indexOf("$(\"#childAge\").val(patientArray['age'])");
             if (copied !== -1) {
                 pickers++;
                 assert.match(form.slice(copied, copied + 200), /calculateAgeInMonths\(\);/, name);
+                // Set for every child, so the last one's date of birth never stays.
+                assert.match(form, /^\s*\$\("#childDob"\)\.val\(patientArray\['dob'\][^\n]*\n(?!\s*getAge)/m, name);
+                assert.doesNotMatch(form, /if \([^\n]*patientArray\['dob'\]/, name);
             }
         }
     }
     assert.ok(pickers > 0);
+    assert.ok(dobFields > 0);
 });
 
 test('the checks read the session\'s DD-MM-YYYY format', () => {
