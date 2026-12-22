@@ -10,6 +10,7 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REJECTED;
 use COUNTRY;
 use Throwable;
+use Carbon\CarbonImmutable;
 use SAMPLE_STATUS;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -147,13 +148,10 @@ final class EidService extends AbstractTestService
      */
     public static function ageAtCollection(array $sample): string
     {
-        $collected = $sample['sample_collection_date'] ?? null;
-        $age = DateUtility::isDateValid($collected)
-            ? DateUtility::ageInYearMonthDays($sample['child_dob'] ?? null, $collected)
-            : null;
+        $age = self::monthsAndDaysAtCollection($sample);
         if ($age !== null) {
-            $months = $age['year'] * 12 + $age['months'];
-            return $months > 0 ? $months . ' ' . _translate('Months') : $age['days'] . ' ' . _translate('Days');
+            [$months, $days] = $age;
+            return $months > 0 ? $months . ' ' . _translate('Months') : $days . ' ' . _translate('Days');
         }
         // Under one month, some forms record the days or the weeks beside 0 months.
         $recorded = [
@@ -179,23 +177,12 @@ final class EidService extends AbstractTestService
      */
     public static function recordedAgeAtCollection(array $sample): array
     {
-        $collected = substr((string) ($sample['sample_collection_date'] ?? ''), 0, 10);
-        $born = substr((string) ($sample['child_dob'] ?? ''), 0, 10);
-        foreach ([$born, $collected] as $day) {
-            // MySQL can hold 2026-01-00, which PHP reads as the last day of December.
-            if (
-                preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $part) !== 1
-                || (int) $part[1] < 1900 || !checkdate((int) $part[2], (int) $part[3], (int) $part[1])
-            ) {
-                return [];
-            }
-        }
-        $age = DateUtility::ageInYearMonthDays($born, $collected);
+        $age = self::monthsAndDaysAtCollection($sample);
         if ($age === null) {
             return [];
         }
-        $days = (int) date_diff(date_create($born), date_create($collected))->days;
-        $counted = ['child_age' => $age['year'] * 12 + $age['months']];
+        [$months, $days] = $age;
+        $counted = ['child_age' => $months];
         if (isset($sample['child_age_in_weeks'])) {
             $counted['child_age_in_weeks'] = intdiv($days, 7);
         }
@@ -203,6 +190,38 @@ final class EidService extends AbstractTestService
             $counted['child_age_in_days'] = $days;
         }
         return $counted;
+    }
+
+    /**
+     * The infant's age on the day of collection, in whole months and in days. The months
+     * are counted as the request form counts them (fillChildAge() in dates.js): an infant
+     * born on 31 January is one month old on 28 February.
+     *
+     * @param array<string, mixed> $sample the form_eid row
+     * @return array{int, int}|null null without two usable dates, or when born after the collection
+     */
+    private static function monthsAndDaysAtCollection(array $sample): ?array
+    {
+        $dates = [];
+        foreach (['child_dob', 'sample_collection_date'] as $column) {
+            // MySQL can hold 2026-01-00, which PHP reads as the last day of December.
+            if (
+                preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) ($sample[$column] ?? ''), $part) !== 1
+                || (int) $part[1] < 1900 || !checkdate((int) $part[2], (int) $part[3], (int) $part[1])
+            ) {
+                return null;
+            }
+            $dates[] = CarbonImmutable::createStrict((int) $part[1], (int) $part[2], (int) $part[3], 0, 0, 0, 'UTC');
+        }
+        [$born, $collected] = $dates;
+        if ($born->greaterThan($collected)) {
+            return null;
+        }
+        $months = ($collected->year - $born->year) * 12 + $collected->month - $born->month;
+        if ($born->addMonthsNoOverflow($months)->greaterThan($collected)) {
+            $months--;
+        }
+        return [$months, (int) $born->diffInDays($collected)];
     }
 
     /**
