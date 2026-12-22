@@ -8,7 +8,9 @@ use App\Exceptions\RedirectException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
+use App\Services\TbTestsService;
 use App\Services\CommonService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -305,5 +307,141 @@ final class TbRwandaFormTest extends TestCase
         $sample = $this->formTb($tbId);
         self::assertNull($sample['result']);
         self::assertSame(6, (int) $sample['result_status']);
+    }
+
+    /** A tested and approved sample with one test, and the post its request page would send back. */
+    private function approvedSample(): array
+    {
+        $tbId = $this->seedTb(7);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_tb SET result = 'MTB Detected', is_result_finalized = 'yes', is_sample_rejected = 'no',
+                sample_received_at_lab_datetime = '2026-09-16 10:00:00', result_approved_by = 'approver',
+                result_approved_datetime = '2026-09-18 09:00:30', result_sent_to_source = 'sent' WHERE tb_id = ?",
+            [$tbId]
+        );
+        // The analyzer saves seconds, which the page does not show
+        $testId = $this->seedTbTest($tbId, [
+            'test_result' => '1+', 'sample_tested_datetime' => '2026-09-17 08:00:42', 'tested_by' => 'user-a',
+        ]);
+        return [$tbId, $testId, self::requestPost($tbId, [
+            'cardsToken' => TbTestsService::cardsToken($this->formTb($tbId), $this->tbTests($tbId)),
+            'patientPhoneNumber' => '0788000000',
+            'testResult' => self::cards([
+                'labId' => '1', 'sampleReceivedDate' => '16-Sep-2026 10:00', 'testType' => 'Smear Microscopy',
+                'testResult' => '1+', 'sampleTestedDateTime' => '17-Sep-2026 08:00', 'testedBy' => 'user-a',
+                'testId' => (string) $testId,
+            ]),
+            'isResultFinalized' => 'yes',
+            'finalResult' => 'MTB Detected',
+        ])];
+    }
+
+    #[RunInSeparateProcess]
+    public function testCorrectingTheRequestKeepsTheApproval(): void
+    {
+        [$tbId, , $post] = $this->approvedSample();
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
+
+        $sample = $this->formTb($tbId);
+        self::assertSame('0788000000', $sample['patient_phone']);
+        self::assertSame([7, 'MTB Detected', 'approver', '2026-09-18 09:00:30', 'sent'], [
+            (int) $sample['result_status'], $sample['result'], $sample['result_approved_by'],
+            $sample['result_approved_datetime'], $sample['result_sent_to_source'],
+        ]);
+    }
+
+    /** @return array<string, array{array<string, mixed>}> */
+    public static function changesOnThePage(): array
+    {
+        return [
+            'the final interpretation' => [['finalResult' => 'MTB Not Detected']],
+            'a test result' => [['testResult' => ['testResult' => ['2+']]]],
+            'who tested it' => [['testResult' => ['testedBy' => ['user-b']]]],
+            'when it was tested' => [['testResult' => ['sampleTestedDateTime' => ['18-Sep-2026 08:00']]]],
+            'the comments' => [['testResult' => ['comments' => ['Repeat in a month']]]],
+        ];
+    }
+
+    #[DataProvider('changesOnThePage')]
+    #[RunInSeparateProcess]
+    public function testAResultChangedOnTheRequestPageStillNeedsApproval(array $change): void
+    {
+        [$tbId, , $post] = $this->approvedSample();
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', array_replace_recursive($post, $change));
+
+        self::assertSame(8, (int) $this->formTb($tbId)['result_status']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function changesByTheLab(): array
+    {
+        return [
+            'a test result' => ["UPDATE tb_tests SET test_result = '3+'"],
+            'who approved a test' => ["UPDATE tb_tests SET result_approved_by = 'user-c'"],
+            'the comments of a test' => ["UPDATE tb_tests SET comments = 'Checked twice'"],
+            'the final interpretation' => ["UPDATE form_tb SET result = 'MTB Not Detected'"],
+            'a removed test' => ['DELETE FROM tb_tests'],
+        ];
+    }
+
+    #[DataProvider('changesByTheLab')]
+    #[RunInSeparateProcess]
+    public function testAnOldRequestPageKeepsWhatTheLabChangedSince(string $change): void
+    {
+        [$tbId, , $post] = $this->approvedSample();
+        LegacyAppHarness::db()->rawQuery($change);
+        $tests = $this->tbTests($tbId);
+        $before = $this->formTb($tbId);
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
+
+        $after = $this->formTb($tbId);
+        self::assertSame($tests, $this->tbTests($tbId));
+        self::assertSame('0788000000', $after['patient_phone']);
+        foreach (
+            ['result', 'is_result_finalized', 'result_status', 'result_approved_by', 'result_approved_datetime',
+                'tested_by', 'result_sent_to_source', 'is_sample_rejected'] as $column
+        ) {
+            self::assertSame($before[$column], $after[$column], $column);
+        }
+        self::assertStringContainsString('The lab changed the results', $_SESSION['alertMsg']);
+    }
+
+    /** Removing a card on an old page does not delete a test the lab has corrected since. */
+    #[RunInSeparateProcess]
+    public function testAnOldRequestPageDoesNotDeleteATestTheLabChanged(): void
+    {
+        [$tbId, $testId, $post] = $this->approvedSample();
+        LegacyAppHarness::db()->rawQuery("UPDATE tb_tests SET test_result = '3+'");
+        unset($post['testResult']);
+
+        $this->drive(
+            '/tb/requests/tb-edit-request-helper.php',
+            ['deletedTestIds' => [(string) $testId]] + $post
+        );
+
+        self::assertSame(['3+'], array_column($this->tbTests($tbId), 'test_result'));
+    }
+
+    /** An analyzer's new test, with the details it leaves on the sample, does not make the page old. */
+    #[RunInSeparateProcess]
+    public function testATestAddedMeanwhileDoesNotStopTheSave(): void
+    {
+        [$tbId, , $post] = $this->approvedSample();
+        $this->seedTbTest($tbId, [
+            'test_type' => 'MTB/ RIF Ultra', 'test_result' => 'MTB Detected', 'tested_by' => 'analyzer',
+            'sample_tested_datetime' => '2026-09-19 08:00:00',
+        ]);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_tb SET tested_by = 'analyzer', sample_tested_datetime = '2026-09-19 08:00:00'"
+        );
+
+        $post['testResult']['testResult'] = ['2+'];
+        $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
+
+        self::assertSame(['2+', 'MTB Detected'], array_column($this->tbTests($tbId), 'test_result'));
+        self::assertSame('analyzer', $this->formTb($tbId)['tested_by']);
     }
 }
