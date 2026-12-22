@@ -30,6 +30,10 @@ final class ConfigService
     public function updateConfig(array $keyValuePairs): void
     {
         $filePath = $this->getConfigFile();
+        // The web server's PHP keeps the compiled file and looks for a change
+        // only once a minute. Two saves within that minute: the second would
+        // start from the file as it was before the first, and undo it.
+        $this->forgetCompiledConfig($filePath);
         $config = $this->getConfig();
 
         // Update nested values
@@ -50,7 +54,15 @@ final class ConfigService
         }
 
         $this->writeFormattedConfig($filePath, $config);
+        $this->forgetCompiledConfig($filePath);
         $this->fileCache->clear();
+    }
+
+    private function forgetCompiledConfig(string $filePath): void
+    {
+        if (function_exists('opcache_invalidate')) {
+            opcache_invalidate($filePath, true);
+        }
     }
 
     private function writeFormattedConfig(string $filePath, array $config): void

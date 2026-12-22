@@ -231,10 +231,10 @@ final class CommonService
 
     public function getRemoteURL(): ?string
     {
-        return $this->fileCache->get(
-            'remoteURL',
-            static fn(): ?string => StsUrlUtility::base(SYSTEM_CONFIG['remoteURL'] ?? null)
-        );
+        // Not kept in the file cache: a process started before the address was
+        // saved, such as a scheduled task, would put the old one back there, and
+        // every page would read it for up to an hour.
+        return StsUrlUtility::base(SYSTEM_CONFIG['remoteURL'] ?? null);
     }
 
     public function getIntelisSyncAPIKey(): string
