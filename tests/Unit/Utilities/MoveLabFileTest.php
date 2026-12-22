@@ -22,7 +22,7 @@ final class MoveLabFileTest extends TestCase
         'move_encrypt', 'move_code_opens', 'move_file_verify', 'move_file_unpack', 'move_note',
         'move_url_is_plain',
     ];
-    private const CODE = '7K3M9XRPQTDWHV2C';
+    private const CODE = '739204618857';
 
     private string $dir;
 
@@ -47,7 +47,7 @@ final class MoveLabFileTest extends TestCase
         $codes = explode("\n", trim($out));
         $this->assertCount(8, array_unique($codes));
         foreach ($codes as $code) {
-            $this->assertMatchesRegularExpression('/^([0-9A-HJKMNP-TV-Z]{4}-){3}[0-9A-HJKMNP-TV-Z]{4}$/', $code);
+            $this->assertMatchesRegularExpression('/^\d{4}-\d{4}-\d{4}$/', $code);
         }
     }
 
@@ -55,13 +55,15 @@ final class MoveLabFileTest extends TestCase
     public static function typedCodes(): array
     {
         return [
-            'as shown' => ['7K3M-9XRP-QTDW-HV2C', self::CODE],
-            'lower case, no dashes' => ['7k3m9xrpqtdwhv2c', self::CODE],
-            'spaces for dashes' => [' 7K3M 9XRP QTDW HV2C ', self::CODE],
-            'letters that look like digits' => ['OIL0-0000-0000-0000', '0110000000000000'],
-            'a character short' => ['7K3M-9XRP-QTDW-HV2', ''],
-            'a character too many' => ['7K3M-9XRP-QTDW-HV2CC', ''],
-            'a character no code has' => ['7K3M-9XRP-QTDW-HV2U', ''],
+            'as shown' => ['7392-0461-8857', self::CODE],
+            'no dashes' => ['739204618857', self::CODE],
+            'spaces for dashes' => [' 7392 0461 8857 ', self::CODE],
+            'letters that look like digits' => ['OIl0-0000-0000', '011000000000'],
+            'a digit short' => ['7392-0461-885', ''],
+            'a digit too many' => ['7392-0461-88571', ''],
+            'a letter' => ['7392-0461-885A', ''],
+            'the first version, 16 letters and digits' => ['7k3m-9xrp-qtdw-hv2c', '7K3M9XRPQTDWHV2C'],
+            'the first version, one short' => ['7K3M-9XRP-QTDW-HV2', ''],
             'nothing' => ['', ''],
         ];
     }
