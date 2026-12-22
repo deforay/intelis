@@ -318,7 +318,9 @@ final class TbTestsService
             $row = [
                 'tb_id' => $tbId,
                 'lab_id' => $labId,
-                'specimen_type' => $cards['specimenType'][$key] ?? null,
+                // The cards do not all ask for it: a saved test keeps its own
+                'specimen_type' => $cards['specimenType'][$key]
+                    ?? ($isSaved ? $existing[$testId]['specimen_type'] : null),
                 'sample_received_at_lab_datetime' => self::dateTime($cards['sampleReceivedDate'][$key] ?? null),
                 'test_type' => $cards['testType'][$key] ?? null,
                 'test_result' => $cards['testResult'][$key] ?? null,
