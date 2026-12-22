@@ -49,6 +49,12 @@ final class TbTestsService
         'result_reviewed_datetime', 'result_approved_by', 'result_approved_datetime', 'lab_tech_comments',
     ];
 
+    /** The dates among them that are saved without a time, though the form posts one. */
+    private const array DATE_ONLY = [
+        'xpert_result_date', 'tblam_result_date', 'culture_result_date', 'identification_result_date',
+        'drug_mgit_result_date', 'drug_lpa_result_date', 'rejection_on',
+    ];
+
     /**
      * Whether the instance's TB request form shows its result section to this user,
      * by the rule the forms themselves use: to a user who may enter results or who is
@@ -88,18 +94,18 @@ final class TbTestsService
     }
 
     /**
-     * The sample's tests as they matter to a result. In a transaction, $lock reads them
-     * as saved now and holds them.
+     * The tests a single-result form shows (microscopyRowsForLab()), as they matter to a
+     * result. In a transaction, $lock reads them as saved now and holds them.
      *
      * @return list<array<string, mixed>>
      */
     public function savedTests(int $tbId, bool $lock = false): array
     {
-        return $this->db->rawQuery(
+        return self::microscopyRowsForLab($this->db->rawQuery(
             'SELECT tb_test_id, lab_id, test_type, actual_no, test_result, is_sample_rejected
                 FROM tb_tests WHERE tb_id = ? ORDER BY tb_test_id' . ($lock ? ' FOR UPDATE' : ''),
             [$tbId]
-        ) ?: [];
+        ) ?: []);
     }
 
     /**
@@ -146,12 +152,18 @@ final class TbTestsService
         return true;
     }
 
-    /** A saved value as the form shows it: times without seconds, and an unanswered rejection as "no". */
+    /**
+     * A saved value as the form shows it: times without seconds, the date alone where the
+     * column holds no time, and an unanswered rejection as "no".
+     */
     private static function asShown(string $column, mixed $value): string
     {
         $value = trim((string) $value);
         if ($column === 'is_sample_rejected') {
             return $value === 'yes' ? 'yes' : 'no';
+        }
+        if (in_array($column, self::DATE_ONLY, true)) {
+            return substr($value, 0, 10);
         }
         return (string) preg_replace('/^(\d{4}-\d\d-\d\d \d\d:\d\d):\d\d$/', '$1', $value);
     }

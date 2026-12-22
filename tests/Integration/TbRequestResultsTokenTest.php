@@ -7,13 +7,14 @@ namespace Tests\Integration;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
 use App\Services\TbTestsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * The Sierra Leone TB request form shows the results, so it posts back which results
- * it showed. The save compares them: see TbSingleResultFormsTest.
+ * The single-result TB request forms show results, so they post back which results
+ * they showed. The save compares them: see TbSingleResultFormsTest.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -55,9 +56,21 @@ final class TbRequestResultsTokenTest extends TestCase
         }
     }
 
-    public function testTheEditFormPostsTheTokenOfTheResultsItShows(): void
+    /** @return array<string, array{int}> */
+    public static function forms(): array
+    {
+        return [
+            'South Sudan' => [\COUNTRY\SOUTH_SUDAN],
+            'Sierra Leone' => [\COUNTRY\SIERRA_LEONE],
+            'Burkina Faso' => [\COUNTRY\BURKINA_FASO],
+        ];
+    }
+
+    #[DataProvider('forms')]
+    public function testTheEditFormPostsTheTokenOfTheResultsItShows(int $form): void
     {
         $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [(string) $form]);
         $db->insert('form_tb', [
             'unique_id' => 'U-1', 'vlsm_instance_id' => 'test', 'sample_code' => 'TB-1', 'result_status' => 8,
             'sample_collection_date' => '2026-09-25 09:00:00', 'result' => 'MTB detected',
@@ -73,7 +86,7 @@ final class TbRequestResultsTokenTest extends TestCase
         ], ['id' => ContainerRegistry::get(SampleAccessService::class)->encode($tbId)]);
 
         self::assertSame(200, $reply['status'], substr($reply['body'], -2000));
-        self::assertStringContainsString('name="finalResult"', $reply['body']);
+        self::assertStringContainsString('name="xPertMTMResult"', $reply['body']);
         self::assertSame(1, preg_match('~name="resultsToken" value="([^"]+)"~', $reply['body'], $token));
         self::assertSame(
             TbTestsService::resultsToken(
