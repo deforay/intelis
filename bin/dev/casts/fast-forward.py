@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shorten one stretch of a recording, such as package lists scrolling past.
 
-Usage: fast-forward.py <file.cast> "<first text> .. <last text>"
+Usage: fast-forward.py "<first text> .. <last text>" <recording.cast >shorter.cast
 
 From the output that holds the first text to the output that holds the last, no
 pause is longer than 0.02 seconds. Nothing on screen is removed or changed. A
@@ -10,10 +10,8 @@ text that is not in the recording is an error, so a renamed message is noticed.
 import json
 import sys
 
-path, stretch = sys.argv[1:]
-first, last = stretch.split(" .. ")
-with open(path, encoding="utf-8") as cast:
-    header, *lines = cast.read().splitlines()
+first, last = sys.argv[1].split(" .. ")
+header, *lines = sys.stdin.read().splitlines()
 if json.loads(header)["version"] != 2:
     sys.exit("fast-forward: only asciicast version 2 is understood")
 
@@ -29,5 +27,4 @@ for time, kind, data in map(json.loads, lines):
         state = "done"
 if state != "done":
     sys.exit(f"fast-forward: \"{first if state == 'waiting' else last}\" is not in the recording")
-with open(path, "w", encoding="utf-8") as cast:
-    cast.write("\n".join(out) + "\n")
+print("\n".join(out))
