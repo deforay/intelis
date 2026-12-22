@@ -48,7 +48,7 @@ $configService = ContainerRegistry::get(ConfigService::class);
 
 // Two setup submissions at once must not both find no admin and a free login
 // ID: hold the login ID lock from these checks until the admin is saved. The
-// end of the request releases it with the connection.
+// end of the request releases it.
 if (!$usersService->lockLoginIds()) {
     $_SESSION['alertMsg'] = _translate("Another user is being saved. Try again in a moment.");
     MiscUtility::redirect('/setup/index.php');
@@ -180,6 +180,9 @@ if (!empty($userName) && !empty($password)) {
             $id = $db->update('global_config', $data);
         }
     }
+    // Again, now that these are saved: a page or a scheduled task that ran
+    // since the clear above has cached the settings from before.
+    (ContainerRegistry::get(FileCacheUtility::class))->clear();
 
     $modules = array_map("changeModuleWithQuotes", $activeModulesArr);
 
