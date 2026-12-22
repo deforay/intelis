@@ -632,9 +632,10 @@ final class ResultsService
     /**
      * Before 5.9.30 the mother's ARV protocol and the infant's weight were whole
      * numbers, so a lab kept 0 for "Nothing", 3 for "3TC+AZT" and 4 for 3.5 kg. It
-     * still sends those after its upgrade. A whole number that is only what the old
-     * column made of the stored value is no change by the lab: the stored one stays.
-     * So a lab that corrects 3.5 kg to 4 kg does not change the STS. The two look alike.
+     * still sends those after its upgrade, and they are no change by the lab. So a
+     * number never replaces a protocol held as text, and 0 replaces none. A weight
+     * stays when the lab's is the same one rounded. A lab that corrects 3.5 kg to
+     * 4 kg does not change the STS either: the two look alike.
      *
      * @param array<string, mixed> $incoming
      * @param array<string, mixed> $localRecord
@@ -642,16 +643,19 @@ final class ResultsService
      */
     private static function keepWhatAWholeNumberLost(array $incoming, array $localRecord): array
     {
-        foreach (['mother_arv_protocol', 'child_weight'] as $column) {
-            $sent = $incoming[$column] ?? null;
-            $stored = $localRecord[$column] ?? null;
-            if ($stored === null || !is_numeric($sent) || (float) $sent !== floor((float) $sent)) {
-                continue;
-            }
-            // MySQL reads a text as the number it starts with, or 0. So does PHP.
-            if (abs((float) $sent - (float) $stored) <= 0.5) {
-                unset($incoming[$column]);
-            }
+        $sent = $incoming['mother_arv_protocol'] ?? null;
+        $stored = $localRecord['mother_arv_protocol'] ?? null;
+        if ($stored !== null && is_numeric($sent) && ((float) $sent === 0.0 || !is_numeric($stored))) {
+            unset($incoming['mother_arv_protocol']);
+        }
+
+        $sent = $incoming['child_weight'] ?? null;
+        $stored = $localRecord['child_weight'] ?? null;
+        if (
+            $stored !== null && is_numeric($sent) && (float) $sent === floor((float) $sent)
+            && abs((float) $sent - (float) $stored) <= 0.5
+        ) {
+            unset($incoming['child_weight']);
         }
         return $incoming;
     }

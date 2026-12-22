@@ -163,6 +163,8 @@ final class StsResultsReceiveTest extends TestCase
         return [
             'text, and a rounded weight' => [['TELE (TDF+TC+EFV)', 3.5], [0, 4], ['TELE (TDF+TC+EFV)', 3.5]],
             'text that starts with a number' => [['3TC+AZT', 2.5], [3, 2], ['3TC+AZT', 2.5]],
+            'text corrected on the STS since' => [['3TC+AZT', 3.5], [0, 4], ['3TC+AZT', 3.5]],
+            'the number of an older text' => [['Nothing', 3.5], [3, 4], ['Nothing', 3.5]],
             'sent as text' => [['Nothing', 3.4], ['0', '3'], ['Nothing', 3.4]],
             "the lab's own change" => [['Nothing', 3.5], ['ABC+3TC', 5], ['ABC+3TC', 5.0]],
             'a decimal weight' => [['Nothing', 3.5], ['Nothing', 3.7], ['Nothing', 3.7]],
