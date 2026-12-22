@@ -170,6 +170,34 @@ final class MoveLabFileTest extends TestCase
         $this->assertStringContainsString('address: https://sts.example.org, rename', $out);
     }
 
+    /** Setup deletes the file it opened, and never another one now at its place. */
+    public function testOnlyTheFileSetupOpenedIsDeleted(): void
+    {
+        $setup = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/setup.sh');
+        $script = "release_move_drive() { :; }\nsync() { :; }\nsha256sum() { openssl dgst -sha256 -r; }\n";
+        foreach (['move_file_mark', 'delete_move_file'] as $name) {
+            $this->assertSame(1, preg_match('/^' . $name . '\(\) \{.*?^\}$/ms', $setup, $m), $name);
+            $script .= $m[0] . "\n";
+        }
+        $script .= 'move_drive_uuid=""; intelis_move_file="$1"; move_file_opened="$2"; '
+            . '[ "$2" != same ] || move_file_opened="$(move_file_mark "$1")"; '
+            . '[ -z "$3" ] || cat "$3" > "$1"; delete_move_file';
+
+        $file = $this->moveFile();
+        $this->assertNotSame(0, $this->bash($script, $file, '', '')[0], 'setup never opened it');
+        $this->assertFileExists($file);
+
+        $another = $this->dir . '/another';
+        copy($file, $another);
+        $file = $this->moveFile();
+        $this->assertNotSame(0, $this->bash($script, $file, 'same', $another)[0], 'another file at its place');
+        $this->assertFileExists($file);
+
+        $this->assertSame(0, $this->bash($script, $file, 'same', '')[0]);
+        $this->assertFileDoesNotExist($file);
+        $this->assertNotSame(0, $this->bash($script, $file, 'same', '')[0], 'the drive is gone');
+    }
+
     /** Values from the settings go into files MySQL reads as root's options. */
     public function testASettingWithALineBreakAddsNoLines(): void
     {

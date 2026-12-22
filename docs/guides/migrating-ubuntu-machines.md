@@ -18,8 +18,12 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
 
 === "Old machine works"
 
-    Have a USB drive ready. The lab cannot use InteLIS during the move, so choose
-    a time when nobody needs to enter results.
+    Have a USB drive ready. The lab is copied to it in one file, and the new
+    machine deletes that file when the lab is restored. The old machine keeps
+    everything.
+
+    The lab cannot use InteLIS during the move, so choose a time when nobody needs
+    to enter results.
 
     ### On the old machine
 
@@ -80,7 +84,12 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
         dashes. If the code is wrong, setup asks again.
     11. Check the summary, then press Enter (Yes).
     12. Wait 10 to 20 minutes. Setup prints `Every record arrived`, then ends with
-        `Setup is complete.`
+        `Setup is complete.` It then deletes the move file from the USB drive.
+
+    ??? failure "If it says `The move file could not be deleted`"
+
+        The lab is restored. Plug the USB drive in and delete the file whose name
+        starts with `lab-move-`.
 
     ??? failure "If setup does not find the lab on the drive"
 

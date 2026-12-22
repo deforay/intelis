@@ -581,6 +581,8 @@ else
   ALREADY_CLOSED=false
   ui_note "This closes InteLIS on this machine and puts the whole lab into one" \
     "encrypted file on a USB drive. The new machine opens it with a code." \
+    "When the lab is restored there, the file is deleted. This machine" \
+    "keeps everything." \
     "" \
     "Do this when nobody needs to enter results. Have a USB drive ready."
   if ui_interactive && ! ask_yes_no "Start now?" "yes"; then
@@ -879,6 +881,7 @@ echo "  3. Plug the drive into the new machine. Open a terminal there and run:"
 echo "       cd ~ && wget -O setup.sh \"https://raw.githubusercontent.com/deforay/intelis/master/scripts/setup.sh?v=\$(date +%s)\""
 echo "       sudo bash setup.sh"
 echo "     Setup finds the lab on the drive and asks for the move code."
+echo "     When the lab is restored, setup deletes the file from the drive."
 echo
 print info "InteLIS stays closed here, also after a restart. To reopen it: sudo ${SELF} --cancel"
 if ui_interactive && $unplug; then
