@@ -54,8 +54,8 @@ entre parenthèses.
 
 | Statut | Motif enregistré |
 | --- | --- |
-| Rejeté | Un motif de rejet issu de la liste sous **ADMIN → Paramètres des tests**, onglet **Charge virale du VIH**, **Motifs de rejet** |
-| Échec/Invalidité | Un motif d'échec issu de la liste sous **ADMIN → Paramètres des tests**, onglet **Charge virale du VIH**, **Raisons de l'échec des tests**, sur les formulaires de résultat qui comportent un champ de motif d'échec |
+| Rejeté | Un motif de rejet issu de la liste sous **ADMIN → Paramètres des tests**, **Charge virale du VIH**, **Motifs de rejet** |
+| Échec/Invalidité | Un motif d'échec issu de la liste sous **ADMIN → Paramètres des tests**, **Charge virale du VIH**, **Raisons de l'échec des tests**, sur les formulaires de résultat qui comportent un champ de motif d'échec |
 
 ## Effet des statuts dans les rapports
 

@@ -8,6 +8,9 @@ return [
         '/error/error.php',
         '/footer.php',
     ],
+    '/_test-settings-menu.php' => [
+        '/header.php',
+    ],
     '/admin/api-dashboard/api-dashboard.php' => [
         '/admin/api-dashboard/duplicates-detail.php',
         '/admin/api-dashboard/missing-samples-detail.php',

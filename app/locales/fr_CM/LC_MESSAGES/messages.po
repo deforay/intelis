@@ -46306,6 +46306,57 @@ msgstr "Trop de tentatives. Attendez une minute, puis réessayez."
 msgid "Could not connect to the database. Check the host name and the port."
 msgstr "Impossible de se connecter à la base de données. Vérifiez le nom d'hôte et le port."
 
+msgid "Main menu"
+msgstr "Menu principal"
+
+msgid "Change the choices that people see in the request and result forms."
+msgstr "Modifiez les choix proposés dans les formulaires de demande et de résultat."
+
+msgid "The kinds of sample the lab accepts"
+msgstr "Les types d'échantillon acceptés par le laboratoire"
+
+msgid "Why the test is requested"
+msgstr "Pourquoi le test est demandé"
+
+msgid "The results staff can choose"
+msgstr "Les résultats que le personnel peut choisir"
+
+msgid "Why a sample cannot be accepted"
+msgstr "Pourquoi un échantillon ne peut pas être accepté"
+
+msgid "Why a test gave no result"
+msgstr "Pourquoi un test n'a pas donné de résultat"
+
+msgid "What the clinic is advised to do next"
+msgstr "Ce qu'il est conseillé à la clinique de faire ensuite"
+
+msgid "The treatments a patient can be on"
+msgstr "Les traitements qu'un patient peut suivre"
+
+msgid "Other conditions a patient can have"
+msgstr "Les autres maladies qu'un patient peut avoir"
+
+msgid "The symptoms a patient can have"
+msgstr "Les symptômes qu'un patient peut avoir"
+
+msgid "What can raise a patient's risk"
+msgstr "Ce qui peut augmenter le risque d'un patient"
+
+msgid "The test kits used for quality control"
+msgstr "Les kits de test utilisés pour le contrôle qualité"
+
+msgid "Your own tests: their forms, results and settings"
+msgstr "Vos propres tests : leurs formulaires, résultats et paramètres"
+
+msgid "The units a result can have"
+msgstr "Les unités possibles pour un résultat"
+
+msgid "The ways a test can be done"
+msgstr "Les méthodes possibles pour réaliser un test"
+
+msgid "Groups to sort your own tests into"
+msgstr "Les groupes pour classer vos propres tests"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

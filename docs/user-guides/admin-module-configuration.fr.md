@@ -22,10 +22,12 @@ inactive, ou a été ajoutée sous un autre module.
 
 ## Où se trouve chaque liste
 
-Chaque test actif sur l'installation a son propre onglet sur
-**ADMIN → Paramètres des tests**. Chaque onglet liste les pages de ce test.
+**ADMIN → Paramètres des tests** a son propre menu à gauche. Il montre chaque
+test actif sur l'installation, avec les listes de ce test. Le menu reste
+affiché sur chaque page de liste. Pour en sortir, sélectionner **Menu
+principal** en haut.
 
-| Onglet de Paramètres des tests | Listes |
+| Test | Listes |
 | --- | --- |
 | Charge virale du VIH | Types d'échantillons, Motifs de test, Résultats, Motifs de rejet, Raisons de l'échec des tests, Mesures correctives recommandées, Régime ART |
 | EID | Types d'échantillons, Motifs de test, Résultats, Motifs de rejet, Mesures correctives recommandées |
@@ -41,8 +43,8 @@ Sur un LIS, le Stockage en laboratoire se trouve sous **ADMIN → Paramètres**.
 Une installation autonome n'affiche aucune entrée de menu Stockage en
 laboratoire.
 
-Un type d'échantillon ajouté sur l'onglet Charge virale du VIH n'atteint pas le
-formulaire EID. L'ajouter sur l'onglet de chaque test qui en a besoin.
+Un type d'échantillon ajouté sous Charge virale du VIH n'atteint pas le
+formulaire EID. L'ajouter sous chaque test qui en a besoin.
 
 ## Ajouter une entrée
 
@@ -50,8 +52,8 @@ formulaire EID. L'ajouter sur l'onglet de chaque test qui en a besoin.
 
 === "STS ou autonome"
 
-    1. Aller à **ADMIN → Paramètres des tests**, sélectionner l'onglet du test,
-       puis la liste. Par exemple, **ADMIN → Paramètres des tests**, l'onglet
+    1. Aller à **ADMIN → Paramètres des tests**, sélectionner le test à
+       gauche, puis **Ouvrir** à côté de la liste. Par exemple, sélectionner
        **Charge virale du VIH**, puis **Types d'échantillons**. Pour une liste
        partagée, aller à **ADMIN → Listes de référence** et sélectionner la
        liste.
@@ -62,13 +64,13 @@ formulaire EID. L'ajouter sur l'onglet de chaque test qui en a besoin.
 
             | Liste | Bouton |
             | --- | --- |
-            | Onglet Charge virale du VIH | **Ajouter un type d'échantillon VL**, **Ajouter un motif de rejet d'échantillon VL**, **Ajouter le motif du test VL**, **Ajouter un résultat VL**, **Ajouter un régime ART VL**, **Ajouter un motif d'échec du test VL** (sur Raisons de l'échec des tests), **Ajouter les actions correctives recommandées** |
-            | Onglet EID | **Ajouter un type d'échantillon EID**, **Ajouter un motif de rejet d'échantillon EID**, **Ajouter un motif de test EID**, **Ajouter un résultat EID** |
-            | Onglet COVID-19 | **Ajouter un type d'échantillon COVID-19**, **Ajouter un motif de rejet d'échantillon COVID-19**, **Ajouter un motif de test COVID-19**, **Ajouter un résultat COVID-19**, **Ajouter un symptôme COVID-19**, **Ajouter une comorbidité COVID-19**, **Ajouter un kit de test QC COVID-19** |
-            | Onglet Hépatite | **Ajouter un type d'échantillon d'hépatite**, **Ajouter un motif de rejet d'échantillon d'hépatite**, **Ajouter un motif de test d'hépatite**, **Ajouter un résultat d'hépatite**, **Ajouter une comorbidité de l'hépatite**, **Ajouter un facteur de risque de l'hépatite** |
-            | Onglet Tuberculose | **Ajouter un type d'échantillon de tuberculose**, **Ajouter un motif de rejet d'échantillon TB**, **Ajouter un motif de test TB**, **Ajouter un résultat TB** |
-            | Onglet CD4 | **Ajouter un type d'échantillon CD4**, **Ajouter un motif de rejet d'échantillon CD4**, **Ajouter un motif de test CD4** |
-            | Onglet Tests personnalisés | **Ajouter un type d'échantillon**, **Ajouter un motif de test**, **Ajouter la raison de l'échec du test**, **Ajouter un symptôme**, **Ajouter le motif de rejet de l'échantillon**, **Ajouter une unité de résultat**, **Ajouter une méthode de test**, **Ajouter une catégorie de test**, **Ajouter un type de test** |
+            | Charge virale du VIH | **Ajouter un type d'échantillon VL**, **Ajouter un motif de rejet d'échantillon VL**, **Ajouter le motif du test VL**, **Ajouter un résultat VL**, **Ajouter un régime ART VL**, **Ajouter un motif d'échec du test VL** (sur Raisons de l'échec des tests), **Ajouter les actions correctives recommandées** |
+            | EID | **Ajouter un type d'échantillon EID**, **Ajouter un motif de rejet d'échantillon EID**, **Ajouter un motif de test EID**, **Ajouter un résultat EID** |
+            | COVID-19 | **Ajouter un type d'échantillon COVID-19**, **Ajouter un motif de rejet d'échantillon COVID-19**, **Ajouter un motif de test COVID-19**, **Ajouter un résultat COVID-19**, **Ajouter un symptôme COVID-19**, **Ajouter une comorbidité COVID-19**, **Ajouter un kit de test QC COVID-19** |
+            | Hépatite | **Ajouter un type d'échantillon d'hépatite**, **Ajouter un motif de rejet d'échantillon d'hépatite**, **Ajouter un motif de test d'hépatite**, **Ajouter un résultat d'hépatite**, **Ajouter une comorbidité de l'hépatite**, **Ajouter un facteur de risque de l'hépatite** |
+            | Tuberculose | **Ajouter un type d'échantillon de tuberculose**, **Ajouter un motif de rejet d'échantillon TB**, **Ajouter un motif de test TB**, **Ajouter un résultat TB** |
+            | CD4 | **Ajouter un type d'échantillon CD4**, **Ajouter un motif de rejet d'échantillon CD4**, **Ajouter un motif de test CD4** |
+            | Tests personnalisés | **Ajouter un type d'échantillon**, **Ajouter un motif de test**, **Ajouter la raison de l'échec du test**, **Ajouter un symptôme**, **Ajouter le motif de rejet de l'échantillon**, **Ajouter une unité de résultat**, **Ajouter une méthode de test**, **Ajouter une catégorie de test**, **Ajouter un type de test** |
             | Listes de référence | **Ajouter une division géographique**, **Ajouter un partenaire de mise en œuvre**, **Ajouter une source de financement** |
 
     3. Saisir le nom de l'entrée, et son code lorsque le formulaire le demande.
@@ -87,7 +89,7 @@ formulaire EID. L'ajouter sur l'onglet de chaque test qui en a besoin.
     ??? info "Sur une installation autonome"
 
         Sur une installation autonome, les Divisions géographiques et les
-        listes de l'onglet Tests personnalisés (sauf Configuration du type de
+        listes de Tests personnalisés (sauf Configuration du type de
         test) n'ont pas de bouton d'ajout. Elles se tiennent uniquement sur
         le STS.
 
@@ -125,7 +127,7 @@ quitte le formulaire et reste lisible sur les fiches qui l'utilisent déjà.
     Sélectionner **Modifier** sur la ligne, régler le statut sur **Inactif**,
     puis sélectionner **Envoyer**. Sur un LIS, le statut ne peut pas être
     modifié. Retirer l'entrée sur le STS. Sur une installation autonome,
-    retirer les entrées de l'onglet Tests personnalisés sur le STS.
+    retirer les entrées de Tests personnalisés sur le STS.
 
 ??? warning "Renommer ou supprimer une province ou un district"
 
@@ -140,15 +142,15 @@ quitte le formulaire et reste lisible sur les fiches qui l'utilisent déjà.
 ## Configurer un test personnalisé
 
 Un test personnalisé (Custom Test) est un type de test qui n'est pas l'un des
-modules intégrés. Il se définit sous **ADMIN → Paramètres des tests**, sur
-l'onglet **Tests personnalisés**, sous **Configuration du type de test**.
+modules intégrés. Il se définit sous **ADMIN → Paramètres des tests**,
+**Tests personnalisés**, sous **Configuration du type de test**.
 
 1. Ajouter au moins une entrée sous **Méthodes de test**. Chaque groupe de
    résultats en demande une. Ajouter les unités sous **Unités de résultat du
    test** si les résultats en portent.
 2. Ajouter les types d'échantillons, motifs de test et motifs de rejet dont il
-   a besoin, sous les listes correspondantes de l'onglet Tests personnalisés.
-3. Aller à **ADMIN → Paramètres des tests**, sélectionner l'onglet **Tests
+   a besoin, sous les listes correspondantes de Tests personnalisés.
+3. Aller à **ADMIN → Paramètres des tests**, sélectionner **Tests
    personnalisés**, puis **Configuration du type de test**.
 4. Sélectionner **Ajouter un type de test** et définir le test, ou
    **Importer un type de test** pour charger un test exporté d'une autre
