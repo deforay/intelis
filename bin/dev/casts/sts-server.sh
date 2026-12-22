@@ -62,14 +62,15 @@ VALUES (
 SQL
 
 # The system config is read through a cache: clear it, or the install still
-# answers as a lab.
-php -r '
+# answers as a lab. As www-data, here and below: a cache file root leaves behind
+# is one the web pages cannot clear, and they then read old settings.
+sudo -u www-data php -r '
 require "'"$root"'/bootstrap.php";
 \App\Registries\ContainerRegistry::get(\App\Utilities\FileCacheUtility::class)->clear();
 ' >/dev/null
 
 # --- A setup key for the lab, as the STS administrator creates it -----------
-php -r '
+sudo -u www-data php -r '
 require "'"$root"'/bootstrap.php";
 use App\Registries\ContainerRegistry;
 use App\Services\DatabaseService;

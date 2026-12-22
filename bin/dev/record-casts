@@ -8,6 +8,7 @@
 #   bin/dev/record-casts --reinstall ...  # rebuild both images first
 #   bin/dev/record-casts --update ...     # update only the current image, after
 #                                         # a change reached the stable branch
+#   bin/dev/record-casts --pictures       # take the guides' browser pictures
 #
 # Each scenario runs in a fresh, throwaway Ubuntu container, never on a real
 # machine, so no lab hostname, address or credential can reach a recording.
@@ -27,12 +28,20 @@
 #
 # Comment lines at the top of <name>.exp choose the scene:
 #   # base: installed    start from the older install, not the current one
+#   # base: fresh        start from an Ubuntu machine with no InteLIS on it
 #   # needs: backup-server
 #                        start a second container as the backup machine, on a
 #                        private network. Its address is in BACKUP_SERVER.
 #   # needs: sts         start a second InteLIS container as the STS, at
 #                        https://sts.example.org on a private network, with
 #                        one lab. Its setup key is in STS_SETUP_KEY.
+#   # fast-forward: <text> .. <text>
+#                        play the stretch between these two texts quickly
+#
+# --pictures runs casts/pictures/connect-lab.cjs, which drives Google Chrome on
+# this machine against two such containers, an STS and a lab. It writes to
+# docs/assets/images/setup/. It needs the browser driver of tests/Smoke
+# (npm ci in that folder).
 #
 # Every recording is checked for leaked secrets and addresses before it is
 # written to docs/. A failed check keeps the old file in docs/ and leaves the
@@ -57,16 +66,18 @@ BASE_COMMIT=b94f6e972974c808a70929d2ddb2038a496eed7a
 
 reinstall=false
 update=false
+pictures=false
 scenarios=()
 for arg in "$@"; do
     case "$arg" in
         --reinstall) reinstall=true ;;
         --update) update=true ;;
-        -h|--help) sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --pictures) pictures=true ;;
+        -h|--help) sed -n '3,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         *) scenarios+=("$arg") ;;
     esac
 done
-if [ ${#scenarios[@]} -eq 0 ]; then
+if [ ${#scenarios[@]} -eq 0 ] && ! $pictures; then
     for f in "$CASTS_DIR"/scenarios/*.exp; do
         name="$(basename "$f" .exp)"
         [ "$name" = common ] || scenarios+=("$name")
@@ -138,13 +149,15 @@ remove_earlier_container() {
 # Privileged with the host cgroup tree: systemd needs both to run as PID 1.
 # The hostname is what appears in every shell prompt of every recording.
 # An alias, when given, is a second name the container answers to on the network.
+# publish holds extra docker arguments that open a port to this machine.
+publish=()
 start_container() {
     local name="$1" image="$2" network="${3:-bridge}" host="${4:-intelis-lab}" alias="${5:-}"
     local alias_args=()
     [ -n "$alias" ] && alias_args=(--network-alias "$alias")
     remove_earlier_container "$name"
     docker run -d --name "$name" --label "$RUN_LABEL=1" --hostname "$host" --network "$network" \
-        ${alias_args[@]+"${alias_args[@]}"} \
+        ${alias_args[@]+"${alias_args[@]}"} ${publish[@]+"${publish[@]}"} \
         --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
         --tmpfs /run --tmpfs /run/lock \
         -v "$PWD/$CASTS_DIR:/casts-src:ro" \
@@ -280,7 +293,14 @@ record() {
     [ -f "$CASTS_DIR/scenarios/$scenario.exp" ] || { log "record-casts: no scenario $scenario"; exit 1; }
 
     local image="$CURRENT_IMAGE" network=bridge server_ip="" setup_key=""
-    [ "$(scenario_option "$scenario" base)" = installed ] && image="$INSTALLED_IMAGE"
+    case "$(scenario_option "$scenario" base)" in
+        installed) image="$INSTALLED_IMAGE" ;;
+        fresh)
+            # Built here too: a run that loaded a saved install never built it.
+            image="$BASE_IMAGE"
+            docker build -q -t "$BASE_IMAGE" "$CASTS_DIR" >/dev/null
+            ;;
+    esac
     case "$(scenario_option "$scenario" needs)" in
         backup-server)
             network="$NETWORK"
@@ -319,6 +339,9 @@ record() {
     tmp="$(mktemp)"
     docker cp "$container:/tmp/out/$scenario.cast" "$tmp"
     remove_started
+    local stretch
+    stretch="$(scenario_option "$scenario" fast-forward)"
+    [ -z "$stretch" ] || python3 "$CASTS_DIR/fast-forward.py" "$tmp" "$stretch"
     if ! check_for_leaks "$tmp"; then
         mv "$tmp" "$CASTS_DIR/.$scenario.rejected.cast"
         log "record-casts: kept as $CASTS_DIR/.$scenario.rejected.cast for inspection"
@@ -330,12 +353,46 @@ record() {
     log "Wrote $OUT_DIR/$scenario.cast"
 }
 
+# The pictures of the browser pages, from an STS and a lab started for them.
+take_pictures() {
+    local lab=intelis-casts-pictures-lab out=docs/assets/images/setup tmp
+    [ -d tests/Smoke/node_modules ] ||
+        { log "record-casts: run npm ci in tests/Smoke first"; exit 1; }
+    tmp="$(mktemp -d)"
+    log "Taking the pictures..."
+    sts_ca="$(mktemp)"
+    publish=(-p 127.0.0.1::443)
+    start_sts "$sts_ca" >/dev/null
+    publish=(-p 127.0.0.1::80)
+    start_container "$lab" "$CURRENT_IMAGE" "$NETWORK"
+    publish=()
+    docker cp "$sts_ca" "$lab:/tmp/sts-ca.crt"
+    rm -f "$sts_ca"
+    sts_ca=""
+    docker exec "$lab" bash /casts/scenarios/sts-setup.prepare.sh >&2
+    if ! PICTURES_OUT="$tmp" LAB_CONTAINER="$lab" \
+            STS_PORT="$(docker port "$STS_CONTAINER" 443/tcp | sed 's/.*://')" \
+            LAB_PORT="$(docker port "$lab" 80/tcp | sed 's/.*://')" \
+            node "$CASTS_DIR/pictures/connect-lab.cjs" >&2; then
+        log "record-casts: the pictures failed; what was taken is in $tmp"
+        exit 1
+    fi
+    remove_started
+    mkdir -p "$out"
+    mv "$tmp"/*.png "$out/"
+    rmdir "$tmp"
+    log "Wrote $out/"
+}
+
 if $reinstall || ! docker image inspect "$INSTALLED_IMAGE" >/dev/null 2>&1; then
     build_installed_image
     build_current_image
 elif $update || ! docker image inspect "$CURRENT_IMAGE" >/dev/null 2>&1; then
     build_current_image
 fi
-for scenario in "${scenarios[@]}"; do
+if $pictures; then
+    take_pictures
+fi
+for scenario in ${scenarios[@]+"${scenarios[@]}"}; do
     record "$scenario"
 done

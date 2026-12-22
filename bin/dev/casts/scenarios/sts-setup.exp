@@ -1,7 +1,7 @@
 #!/usr/bin/expect -f
 #
 # Connect a lab to its STS with a setup key: `sudo intelis sts-setup`.
-# Shown on docs/guides/connect-lab-to-sts.md, "First connection".
+# Shown on docs/guides/connect-lab-to-sts.md, "InteLIS already in use".
 #
 # The lab has no STS address yet. The STS at https://sts.example.org is a
 # second InteLIS container set up as an STS, with a setup key for one lab.
