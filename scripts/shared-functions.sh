@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=50
+SHARED_FN_VERSION=51
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4899,23 +4899,23 @@ lab_is_moving() { # lab_is_moving <lis_path>
     [ -f "$(move_lock_file "$1")" ]
 }
 
-# A new move code: 12 digits, easy to copy onto paper and to type. The slow key
-# setting in move_encrypt is what makes trying every code take too long, so
-# neither may be made weaker. Bytes from 250 up are left out: with them, 0 to 5
+# A new move code: 16 digits, easy to copy onto paper and to type. Its length and
+# the slow key setting in move_encrypt together make trying every code take too
+# long, so neither may be made weaker. 12 digits were too few for that. Bytes from 250 up are left out: with them, 0 to 5
 # would come up more often than 6 to 9.
 move_code_new() {
     local code="" byte
-    while [ "${#code}" -lt 12 ]; do
+    while [ "${#code}" -lt 16 ]; do
         byte="$(od -An -N1 -tu1 /dev/urandom | tr -d ' ')"
         [ -n "$byte" ] || return 1
         [ "$byte" -ge 250 ] || code+="$((byte % 10))"
     done
-    printf '%s-%s-%s' "${code:0:4}" "${code:4:4}" "${code:8:4}"
+    printf '%s-%s-%s-%s' "${code:0:4}" "${code:4:4}" "${code:8:4}" "${code:12:4}"
 }
 
 # A typed code as it was made: no dashes or spaces, and letters read as the
-# digits they look like. The first version made codes of 16 letters and digits.
-# Its files still open. Prints nothing and returns 1 when it cannot be a code.
+# digits they look like. Earlier versions made codes of 16 letters and
+# digits, then of 12 digits. Their files still open. Prints nothing and returns 1 when it cannot be a code.
 move_code_clean() { # move_code_clean <typed code>
     local code
     code="$(printf '%s' "$1" | tr -d '[:space:]-' | tr '[:lower:]' '[:upper:]' | tr 'OIL' '011')"
