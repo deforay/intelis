@@ -202,4 +202,36 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
         self::assertSame(self::NOW, self::saved($module, 2)['printed']);
         self::assertSame(self::BEFORE, self::saved($module, 2)['dispatched']);
     }
+
+    /**
+     * A result changed while the print runs is not the one on paper. The first
+     * sample's save comes before the second one's, so it changes the second here.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAResultChangedDuringThePrintIsNotPrinted(string $module): void
+    {
+        $this->ready($module, 'vluser');
+        [$table, $key] = self::PRINTED_MODULES[$module];
+        $change = match ($module) {
+            'vl' => "result_value_log = '9.99'",
+            'cd4' => "cd4_result = '999'",
+            'hepatitis' => "hcv_vl_count = '999'",
+            'eid' => "result = 'changed'",
+            // The results are in rows of their own, whose saves move this date.
+            default => "last_modified_datetime = '2026-10-01 11:59:00'",
+        };
+        $mysqli = LegacyAppHarness::db()->mysqli();
+        $mysqli->query("CREATE TRIGGER print_dates_edit AFTER INSERT ON activity_log FOR EACH ROW
+            UPDATE $table SET $change WHERE $key = 2");
+        try {
+            $this->resultPrint($module, ids: '1,2');
+        } finally {
+            $mysqli->query('DROP TRIGGER IF EXISTS print_dates_edit');
+        }
+
+        self::assertSame(self::NOW, self::saved($module, 1)['printed']);
+        self::assertNull(self::saved($module, 2)['printed']);
+        self::assertNull(self::saved($module, 2)['lis']);
+    }
 }

@@ -31,18 +31,18 @@ class PdfConcatenateHelper extends BasePdf
 				foreach (array_chunk(array_values($files), $chunkSize) as $number => $chunk) {
 					// Named after this PDF: prints that run at the same time share the folder.
 					$parts[] = $part = "$outputPath.part-$number";
-					(new self())->write($chunk, $part);
+					(new self())->mergeInto($chunk, $part);
 				}
 				$files = $parts;
 			}
-			$this->write($files, $outputPath);
+			$this->mergeInto($files, $outputPath);
 		} finally {
 			array_map(unlink(...), array_filter($parts, is_file(...)));
 		}
 	}
 
 	/** @param array<int,string> $files */
-	private function write(array $files, string $outputPath): void
+	private function mergeInto(array $files, string $outputPath): void
 	{
 		$this->setFiles($files);
 		$this->setPrintHeader(false);
