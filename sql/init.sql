@@ -961,7 +961,7 @@ CREATE TABLE `form_eid` (
   `next_appointment_date` date DEFAULT NULL,
   `no_of_exposed_children` int DEFAULT NULL,
   `no_of_infected_children` int DEFAULT NULL,
-  `mother_arv_protocol` varchar(255) DEFAULT NULL,
+  `mother_arv_protocol` text,
   `mode_of_delivery` varchar(255) DEFAULT NULL,
   `mode_of_delivery_other` varchar(32) DEFAULT NULL,
   `mother_art_status` varchar(32) DEFAULT NULL,

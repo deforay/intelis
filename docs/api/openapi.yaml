@@ -3443,8 +3443,9 @@ paths:
                         type: string
                         description: 'Mother''s ART regimen code. A code the regimen list does not hold is added to it.'
                       motherArvProtocol:
-                        type: string
-                        maxLength: 255
+                        oneOf:
+                          - type: string
+                          - type: integer
                         description: 'ARV protocol followed by the mother, as text.'
                       motherHivTestDate:
                         type: string
