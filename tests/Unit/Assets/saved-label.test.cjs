@@ -48,6 +48,14 @@ test('Zebra stops waiting, and tells the user that no printer was found', async 
     assert.deepEqual(said, ['No printer selected. Please select a printer first.']);
 });
 
+test('Zebra tells the user, in the language of the page, that the label template is missing', async () => {
+    const said = [];
+    const page = load('zebra-print.js', { realPrint: true, toast: { error: (text) => said.push(text) } });
+    page.run("window.zebraMessages = { noFormat: 'Aucun format' }; selected_printer = {};");
+    await page.run("printSavedLabel('S-1', 'Clinic', 'ART-7')");
+    assert.deepEqual(said, ['Aucun format']);
+});
+
 test('Zebra prints the clinic name as it is stored', async () => {
     const page = load('zebra-print.js', { realPrint: true, toast: { success() {} } });
     page.run(`zebraFormat = '^FDFACILITY^FS'; sent = []; currentZebraPrinter = null;

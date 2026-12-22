@@ -68,8 +68,27 @@ final class BarcodeLabelAfterSaveTest extends SampleLabScopeTestCase
                 'patientFirstName' => '',
             ]);
         self::assertStringNotContainsString('ART-7', $address, 'the address does not name the patient');
+        self::assertPrintsLabels((string) parse_url($address, PHP_URL_PATH));
         parse_str((string) parse_url($address, PHP_URL_QUERY), $_GET);
         return CommonService::barcodeScripts();
+    }
+
+    /** The page loads the printer scripts, and so does each country form it shows with the box. */
+    private static function assertPrintsLabels(string $page): void
+    {
+        $file = APPLICATION_PATH . $page;
+        self::assertFileExists($file);
+        $loaders = [$file];
+        if (!str_contains((string) file_get_contents($file), 'barcodeScripts()')) {
+            $loaders = array_filter(
+                glob(dirname($file) . '/forms/add-*.php') ?: [],
+                static fn(string $form): bool => str_contains((string) file_get_contents($form), 'name="printBarCode"')
+            );
+        }
+        self::assertNotEmpty($loaders);
+        foreach ($loaders as $loader) {
+            self::assertStringContainsString('barcodeScripts()', (string) file_get_contents($loader), $loader);
+        }
     }
 
     /** The address the browser opens after the save. */
