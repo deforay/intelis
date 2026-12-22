@@ -23,6 +23,7 @@ use Tests\Support\TestRun;
 final class SetupPageFreshInstanceTest extends TestCase
 {
     private const DATABASE = 'intelis_setup_page_fresh_instance_test';
+    private const SAVED_PASSWORD = 'Saved&<Password>1';
 
     protected function setUp(): void
     {
@@ -34,6 +35,7 @@ final class SetupPageFreshInstanceTest extends TestCase
                 'system' => ['debug_mode' => false],
                 'remoteURL' => '',
                 'instance-name' => '',
+                'database' => ['password' => self::SAVED_PASSWORD],
             ]);
         }
         if (!defined('UPLOAD_PATH')) {
@@ -85,5 +87,8 @@ final class SetupPageFreshInstanceTest extends TestCase
 
         $this->assertStringContainsString('id="testingLab"', $page);
         $this->assertSame([], $warnings);
+        // Anyone on the network can open the page until the first administrator exists.
+        $this->assertStringContainsString('id="dbPassword"', $page);
+        $this->assertStringNotContainsString(self::SAVED_PASSWORD, html_entity_decode($page));
     }
 }

@@ -66,7 +66,7 @@ try {
         'modules.generic-tests' => in_array('generic-tests', $modulesToEnable),
         'database.host' => !empty($rawPost['dbHostName']) ? $rawPost['dbHostName'] : '127.0.0.1',
         'database.username' => !empty($rawPost['dbUserName']) ? $rawPost['dbUserName'] : 'root',
-        'database.password' => !empty($rawPost['dbPassword']) ? $rawPost['dbPassword'] : 'zaq12345',
+        'database.password' => !empty($rawPost['dbPassword']) ? $rawPost['dbPassword'] : SYSTEM_CONFIG['database']['password'],
         'database.db' => !empty($rawPost['dbName']) ? $rawPost['dbName'] : 'vlsm',
         'database.port' => !empty($rawPost['dbPort']) ? $rawPost['dbPort'] : 3306,
     ];

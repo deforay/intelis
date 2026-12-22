@@ -3828,6 +3828,9 @@ return [
         '/roles/add-role.php',
         '/roles/edit-role.php',
     ],
+    '/setup/check-database.php' => [
+        '/setup/index.php',
+    ],
     '/setup/check-sts-url.php' => [
         '/setup/index.php',
     ],
