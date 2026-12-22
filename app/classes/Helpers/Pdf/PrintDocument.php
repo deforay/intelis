@@ -28,6 +28,7 @@ final readonly class PrintDocument
      * @param string $css a style sheet for the whole document
      * @param float $marginTop the least space above the body, in mm: a taller header pushes the body down
      * @param ?string $watermark text printed large and faint across every page, such as "DRAFT"
+     * @param ?string $letterhead a PDF file whose first page prints behind every page
      */
     public function __construct(
         public string $body,
@@ -44,6 +45,7 @@ final readonly class PrintDocument
         public float $marginHeader = 5,
         public float $marginFooter = 10,
         public ?string $watermark = null,
+        public ?string $letterhead = null,
     ) {
     }
 }

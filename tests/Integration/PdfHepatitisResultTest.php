@@ -451,30 +451,6 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         self::assertSame(0, self::printEvents());
     }
 
-    /** Runs each statement while the print joins its pages: after every page printed, before anything is saved. */
-    private function whileJoining(string ...$statements): void
-    {
-        $container = \App\Registries\ContainerRegistry::getContainer();
-        self::assertInstanceOf(\DI\Container::class, $container);
-        $joiner = $container->get(\App\Helpers\Pdf\PdfJoiner::class);
-        $interface = \App\Helpers\Pdf\PdfJoiner::class;
-        $container->set($interface, new class ($joiner, $statements) implements \App\Helpers\Pdf\PdfJoiner {
-            /** @param list<string> $statements */
-            public function __construct(private \App\Helpers\Pdf\PdfJoiner $joiner, private array $statements)
-            {
-            }
-
-            public function joinFiles(array $files, string $output): void
-            {
-                // Not prepared: MySQL cannot prepare every statement, such as CREATE TRIGGER.
-                foreach ($this->statements as $statement) {
-                    \Tests\Support\LegacyAppHarness::db()->mysqli()->query($statement);
-                }
-                $this->joiner->joinFiles($files, $output);
-            }
-        });
-    }
-
     /**
      * Boots the app with sample 1 rejected for a reason added here, "Sample
      * leaked", and returns that reason's id. Printing must not boot again: that

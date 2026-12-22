@@ -26,6 +26,12 @@ $tbService = ContainerRegistry::get(TbService::class);
 
 if (!empty($result)) {
 
+     $draftTextShow = false;
+     // Decrypted below when the sample is encrypted
+     $patientFname = $result['patient_name'];
+     $patientLname = $result['patient_surname'];
+     $tbTestInfo = $db->rawQuery('SELECT * FROM tb_tests WHERE tb_id = ? ORDER BY tb_test_id ASC', [$result['tb_id']]);
+
      $tbXPertResults = $tbService->getTbResults('x-pert');
      $countryFormId = (int) $general->getGlobalConfig('vl_form');
 
@@ -438,8 +444,6 @@ if (!empty($result)) {
           }
           $pages[] = $filename;
           $page++;
-     }
-     if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
           $sampleCode = 'sample_code';
           if ($general->isSTSInstance()) {
                $sampleCode = 'remote_sample_code';
@@ -452,18 +456,9 @@ if (!empty($result)) {
           $sampleId = (isset($result[$sampleCode]) && !empty($result[$sampleCode])) ? " " . _translate("Sample ID") . " " . $result[$sampleCode] : '';
           $patientId = (isset($result['patient_id']) && !empty($result['patient_id'])) ? " " . _translate("Patient ID") . " " . $result['patient_id'] : '';
           $concat = ($sampleId !== '' && $sampleId !== '0' && ($patientId !== '' && $patientId !== '0')) ? ' and' : '';
-          //Add event log
-          $eventType = 'print-result';
-          $action = $_SESSION['userName'] . " " . _translate("generated the test result PDF with") . " " . $sampleId . $concat . $patientId;
-          $resource = 'print-test-result';
-          $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentDateTime];
-          $db->insert($tableName1, $data);
-          //Update print datetime in VL tbl.
-          $vlQuery = "SELECT result_printed_datetime FROM $tableName2 as vl WHERE vl.tb_id ='" . $result['tb_id'] . "'";
-          $vlResult = $db->query($vlQuery);
-          if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-               $db->whereEq('tb_id', $result['tb_id']);
-               $db->update($tableName2, ['result_printed_datetime' => $currentDateTime, 'result_dispatched_datetime' => $currentDateTime]);
-          }
+          $printRecorder->printed(
+               $result,
+               ($_SESSION['userName'] ?? '') . " " . _translate("generated the test result PDF with") . " " . $sampleId . $concat . $patientId
+          );
      }
 }

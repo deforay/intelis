@@ -778,27 +778,6 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         self::assertSame($before, $leftovers(), 'the failed print leaves no report and no pages behind');
     }
 
-    /** Runs $sql while the print joins its pages: after every page printed, before anything is saved. */
-    private function whileJoining(string $sql): void
-    {
-        $container = \App\Registries\ContainerRegistry::getContainer();
-        self::assertInstanceOf(\DI\Container::class, $container);
-        $joiner = $container->get(\App\Helpers\Pdf\PdfJoiner::class);
-        $interface = \App\Helpers\Pdf\PdfJoiner::class;
-        $container->set($interface, new class ($joiner, $sql) implements \App\Helpers\Pdf\PdfJoiner {
-            public function __construct(private \App\Helpers\Pdf\PdfJoiner $joiner, private string $sql)
-            {
-            }
-
-            public function joinFiles(array $files, string $output): void
-            {
-                // Not prepared: MySQL cannot prepare every statement, such as CREATE TRIGGER.
-                \Tests\Support\LegacyAppHarness::db()->mysqli()->query($this->sql);
-                $this->joiner->joinFiles($files, $output);
-            }
-        });
-    }
-
     /**
      * Samples 1 and 2, each as [print date, count, then data_sync on the LIS or
      * last_modified_datetime on the STS, then form_attributes' "kept"].

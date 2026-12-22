@@ -819,7 +819,7 @@ abstract class PdfOutputTestCase extends TestCase
      * With $fromHtml, the default, every page must be the renderer's own: a
      * form not yet moved off TCPDF passes false.
      *
-     * @param 'cd4'|'hepatitis' $module
+     * @param 'cd4'|'hepatitis'|'tb' $module
      * @param array<string, string> $config global_config values to set first
      * @param ?string $labLogo an image to set as the testing lab's own logo
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
@@ -927,18 +927,47 @@ abstract class PdfOutputTestCase extends TestCase
      * the page answers: a download token. Nothing is checked, so a test may
      * change the samples or the container first and look at what was saved after.
      *
-     * @param 'cd4'|'hepatitis' $module
+     * @param 'cd4'|'hepatitis'|'tb' $module
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
+     * @param ?string $ids the samples to ask for, instead of the module's test samples
      */
-    protected function resultPrint(string $module, array $sampleChanges = [], string $source = 'print'): string
-    {
+    protected function resultPrint(
+        string $module,
+        array $sampleChanges = [],
+        string $source = 'print',
+        ?string $ids = null
+    ): string {
         if ($sampleChanges !== []) {
             $this->resultReady($module, [], $sampleChanges);
         }
-        [, , $ids] = self::PRINTED_MODULES[$module];
+        $ids ??= self::PRINTED_MODULES[$module][2];
         return trim($this->body(
             LegacyAppHarness::withPost(['id' => $ids, 'source' => $source], "/$module/results/generate-result-pdf.php")
         ));
+    }
+
+    /** Runs each statement while the print joins its pages: after every page printed, before anything is saved. */
+    protected function whileJoining(string ...$statements): void
+    {
+        $container = ContainerRegistry::getContainer();
+        self::assertInstanceOf(\DI\Container::class, $container);
+        $joiner = $container->get(\App\Helpers\Pdf\PdfJoiner::class);
+        $interface = \App\Helpers\Pdf\PdfJoiner::class;
+        $container->set($interface, new class ($joiner, $statements) implements \App\Helpers\Pdf\PdfJoiner {
+            /** @param list<string> $statements */
+            public function __construct(private \App\Helpers\Pdf\PdfJoiner $joiner, private array $statements)
+            {
+            }
+
+            public function joinFiles(array $files, string $output): void
+            {
+                // Not prepared: MySQL cannot prepare every statement, such as CREATE TRIGGER.
+                foreach ($this->statements as $statement) {
+                    LegacyAppHarness::db()->mysqli()->query($statement);
+                }
+                $this->joiner->joinFiles($files, $output);
+            }
+        });
     }
 
     /** Boots the app for a CD4 print, with $sampleChanges made. */
@@ -951,13 +980,14 @@ abstract class PdfOutputTestCase extends TestCase
     private const PRINTED_MODULES = [
         'cd4' => ['form_cd4', 'cd4_id', '1,2'],
         'hepatitis' => ['form_hepatitis', 'hepatitis_id', '1,2,3'],
+        'tb' => ['form_tb', 'tb_id', '1,2,3'],
     ];
 
     /**
      * Boots the app for a module's print on the Rwanda form, with $config and
      * $sampleChanges made.
      *
-     * @param 'cd4'|'hepatitis' $module
+     * @param 'cd4'|'hepatitis'|'tb' $module
      * @param array<string, string> $config
      * @param array<int, array<string, ?string>> $sampleChanges
      */
