@@ -148,8 +148,9 @@ données, suivre plutôt
     6. Ouvrir <http://intelis/> dans un navigateur sur cette machine. Depuis
        un autre ordinateur du réseau, utiliser plutôt l'adresse IP de cette
        machine. La page **Database Setup** (configuration de la base de données) s'ouvre.
-    7. Les informations de la base de données sont déjà renseignées.
-       Sélectionner **Next** (suivant).
+    7. Les informations de la base de données sont déjà renseignées. Le champ
+       du mot de passe est vide, car le mot de passe est déjà enregistré. Le
+       laisser vide. Sélectionner **Next** (suivant).
 
         ![La page Database Setup. Le bouton Next est encadré.](../assets/images/setup/lab-database-setup.png)
 
@@ -328,8 +329,9 @@ données, suivre plutôt
        `http://sts.example.org/`. Si les laboratoires utilisent l'adresse
        IP, ouvrir `http://` suivi de l'adresse IP. La page **Configuration de
        la base de données** s'ouvre.
-    8. Les informations de la base de données sont déjà renseignées.
-       Sélectionner **Next**.
+    8. Les informations de la base de données sont déjà renseignées. Le champ
+       du mot de passe est vide, car le mot de passe est déjà enregistré. Le
+       laisser vide. Sélectionner **Next**.
     9. Sur **Instance Setup**, renseigner :
 
         | Champ | Réponse |

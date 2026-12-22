@@ -80,7 +80,9 @@ connect without it.
        **Set up in the browser**, then come back here. When the installer asks
        for the **STS address**, type the address from step 5.
     7. On the lab machine, open <http://intelis/> in a browser. The
-       **Database Setup** page opens, already filled in. Select **Next**.
+       **Database Setup** page opens, already filled in. The password box is
+       empty because the password is already saved. Leave it empty. Select
+       **Next**.
 
         ![The Database Setup page. The Next button is framed.](../assets/images/setup/lab-database-setup.png)
 
