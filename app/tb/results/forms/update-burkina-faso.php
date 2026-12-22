@@ -507,6 +507,16 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 										</td> -->
 										</tr>
 										<tr>
+											<th scope="row" class="th-label"><label class="label-control" for="finalResult"><?= _translate("Final Interpretation"); ?> <span class="mandatory">*</span></label></th>
+											<td class="td-input">
+												<input type="text" class="form-control isRequired final-interpretation" name="finalResult" id="finalResult" value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>"
+													placeholder="<?= _htmlTranslate("Final Interpretation"); ?>"
+													title="<?= _htmlTranslate("Enter the final interpretation"); ?>" />
+											</td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
 											<th scope="row" class="th-label"><label class="label-control" for="reviewedBy"><?= _translate("Reviewed By"); ?></label></th>
 											<td class="td-input">
 												<select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">

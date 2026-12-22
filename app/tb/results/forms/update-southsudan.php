@@ -622,6 +622,16 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											</td>
 										</tr>
 										<tr>
+											<th scope="row"><label class="label-control" for="finalResult"><?= _translate("Final Interpretation"); ?> <span class="mandatory">*</span></label></th>
+											<td>
+												<input type="text" class="form-control isRequired final-interpretation" name="finalResult" id="finalResult" value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>"
+													placeholder="<?= _htmlTranslate("Final Interpretation"); ?>"
+													title="<?= _htmlTranslate("Enter the final interpretation"); ?>" />
+											</td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
 											<th scope="row"><label class="label-control" for="reviewedBy">Reviewed By <span
 														class="mandatory">*</span></label></th>
 											<td>

@@ -219,7 +219,8 @@ final class TestsService
                 'childResultKey' => 'tb_id',
                 'deleteChildOnRetest' => true,
                 'clearOnRetest' => [
-                    'result', 'xpert_mtb_result', 'sample_tested_datetime', 'sample_batch_id',
+                    'result', 'xpert_mtb_result', 'xpert_result_date', 'tb_lam_result', 'tblam_result_date',
+                    'sample_tested_datetime', 'sample_batch_id',
                 ]
             ],
             'generic-tests' => [
