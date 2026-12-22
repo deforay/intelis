@@ -139,7 +139,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 51
+intelis_require_shared_fn_version 52
 
 # Show help if requested
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then
