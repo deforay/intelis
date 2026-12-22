@@ -460,19 +460,8 @@ if ($result['result'] != '' || ($result['result'] == '' && $result['result_statu
     }
     $pages[] = $filename;
     $page++;
-}
-if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-    //Add event log
-    $eventType = 'print-result';
-    $action = ($_SESSION['userName'] ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id'];
-    $resource = 'print-test-result';
-    $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => $currentTime];
-    $db->insert($tableName1, $data);
-    //Update print datetime in TB tbl.
-    $tbQuery = "SELECT result_printed_datetime FROM form_tb as tb WHERE tb.tb_id ='" . $result['tb_id'] . "'";
-    $tbResult = $db->query($tbQuery);
-    if ($tbResult[0]['result_printed_datetime'] == null || trim((string) $tbResult[0]['result_printed_datetime']) === '' || $tbResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-        $db->whereEq('tb_id', $result['tb_id']);
-        $db->update($tableName2, ['result_printed_datetime' => $currentTime, 'result_dispatched_datetime' => $currentTime]);
-    }
+    $printRecorder->printed(
+        $result,
+        (($_SESSION['userName'] ?? '') ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id']
+    );
 }

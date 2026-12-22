@@ -55,6 +55,11 @@ final class MpdfRenderer implements PdfRenderer
             $mpdf->showWatermarkText = true;
         }
 
+        if ($document->letterhead !== null) {
+            $mpdf->setSourceFile($document->letterhead);
+            $mpdf->SetPageTemplate($mpdf->importPage(1));
+        }
+
         // CSS first: mPDF measures the header when it is set, and the top margin
         // stretches to that height.
         $mpdf->WriteHTML(self::BASE_CSS, HTMLParserMode::HEADER_CSS);

@@ -44,6 +44,8 @@ final class ResultPrintRecorder
      * @param list<string> $resultColumns the columns the page prints as results
      * @param bool $fromPrintPage whether the print page asked for this print
      * @param list<string> $firstPrintColumns set to the print time on a standalone first print
+     * @param bool $resultsInOtherRows whether the page also prints results from another table's rows,
+     *                                 whose saves move the sample's last_modified_datetime
      */
     public function __construct(
         private readonly DatabaseService $db,
@@ -53,6 +55,7 @@ final class ResultPrintRecorder
         private readonly array $resultColumns,
         private readonly bool $fromPrintPage,
         private readonly array $firstPrintColumns = [],
+        private readonly bool $resultsInOtherRows = false,
     ) {
         // The names go into SQL as they are.
         foreach ([$table, $idColumn, ...$resultColumns, ...$firstPrintColumns] as $name) {
@@ -168,6 +171,13 @@ final class ResultPrintRecorder
         $this->db->whereEq($this->idColumn, $sample[$this->idColumn]);
         foreach ($this->resultColumns as $column) {
             $this->db->whereRaw("$column <=> ?", [$sample[$column] ?? null]);
+        }
+        if ($this->resultsInOtherRows) {
+            // A first print on the STS moves the date too, to its own print date.
+            $this->db->whereRaw(
+                '(last_modified_datetime <=> ? OR last_modified_datetime = result_printed_on_sts_datetime)',
+                [$sample['last_modified_datetime'] ?? null]
+            );
         }
         if ($condition !== null) {
             $this->db->whereRaw($condition);
