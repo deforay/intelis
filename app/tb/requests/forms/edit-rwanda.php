@@ -1178,7 +1178,7 @@ if ($isLisInstance) {
                         </a>
                         <input type="hidden" name="formId" id="formId" value="7" />
                         <input type="hidden" name="tbSampleId" id="tbSampleId" value="<?= _escapeRequestValue($id); ?>" />
-                        <input type="hidden" name="cardsToken" value="<?= _escapeRequestValue(\App\Services\TbTestsService::cardsToken($tbInfo, $tbTestInfo)); ?>" />
+                        <input type="hidden" name="cardsToken" value="<?= _escapeRequestValue($cardsToken); ?>" />
                         <a href="/tb/requests/tb-requests.php" class="btn btn-default">
                             <?php echo _translate("Cancel"); ?>
                         </a>

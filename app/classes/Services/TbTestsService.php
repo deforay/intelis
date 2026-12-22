@@ -157,16 +157,18 @@ final class TbTestsService
     /**
      * resultsToken() for the form with one card per test: the final result, the rejection
      * and the cards. Not the sample's other details, which come from its latest test and so
-     * move when an analyzer adds one.
+     * move when an analyzer adds one. Compared as saved, to the second.
      *
-     * @param array<string, mixed>       $sample The form_tb row.
+     * @param array<string, mixed>       $sample The form_tb row as saved.
      * @param list<array<string, mixed>> $tests  The tb_tests rows the page shows.
      */
     public static function cardsToken(array $sample, array $tests): string
     {
-        $shown = [self::shownColumns(self::CARD_FORM_SAMPLE, $sample)];
+        $saved = static fn(array $columns, array $row): array
+            => array_map(static fn($column): string => trim((string) ($row[$column] ?? '')), $columns);
+        $shown = [$saved(self::CARD_FORM_SAMPLE, $sample)];
         foreach ($tests as $test) {
-            $shown[] = self::shownColumns(self::CARD, $test);
+            $shown[] = $saved(self::CARD, self::withSampleDefaults($test, $sample));
         }
         return hash('sha256', (string) json_encode($shown));
     }
@@ -194,8 +196,23 @@ final class TbTestsService
     }
 
     /**
-     * Whether a save of the cards left every test as it was. A card without a lab or a
-     * received date shows the sample's, so saving that one changes nothing.
+     * A test as its card shows it: without a lab or a received date of its own, the
+     * card shows the sample's and saves that on the test.
+     *
+     * @param array<string, mixed> $test
+     * @param array<string, mixed> $sample The form_tb row as saved.
+     * @return array<string, mixed>
+     */
+    private static function withSampleDefaults(array $test, array $sample): array
+    {
+        foreach (['lab_id', 'sample_received_at_lab_datetime'] as $column) {
+            $test[$column] = ($test[$column] ?? null) ?: ($sample[$column] ?? null);
+        }
+        return $test;
+    }
+
+    /**
+     * Whether a save of the cards left every test as its card showed it.
      *
      * @param list<array<string, mixed>> $before lockedCards() before the save.
      * @param list<array<string, mixed>> $after  lockedCards() after it.
@@ -204,26 +221,14 @@ final class TbTestsService
     public static function sameCards(array $before, array $after, array $sample): bool
     {
         $shown = static function (array $test) use ($sample): array {
-            foreach (['lab_id', 'sample_received_at_lab_datetime'] as $column) {
-                $test[$column] = $test[$column] ?: ($sample[$column] ?? null);
+            $test = self::withSampleDefaults($test, $sample);
+            $values = [];
+            foreach (self::CARD as $column) {
+                $values[$column] = self::asShown($column, $test[$column] ?? null);
             }
-            return self::shownColumns(self::CARD, $test);
+            return $values;
         };
         return array_map($shown, $before) === array_map($shown, $after);
-    }
-
-    /**
-     * @param list<string>         $columns
-     * @param array<string, mixed> $row
-     * @return array<string, string>
-     */
-    private static function shownColumns(array $columns, array $row): array
-    {
-        $shown = [];
-        foreach ($columns as $column) {
-            $shown[$column] = self::asShown($column, $row[$column] ?? null);
-        }
-        return $shown;
     }
 
     /**
