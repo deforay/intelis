@@ -435,7 +435,9 @@ final class MoveLabFileTest extends TestCase
     /** On another disk, keeping the old code copies every file, which takes long. */
     public function testTheOldCodeIsNotKeptOnAnotherDisk(): void
     {
-        $out = $this->updatePart(str_repeat('a1', 20), str_repeat('b2', 20), '5.10.0', disk: '2');
+        mkdir($this->dir . '/rollback');
+
+        $out = $this->updatePart(str_repeat('a1', 20), str_repeat('b2', 20), '5.10.0');
 
         $this->assertStringContainsString('intelis-update -s -N -p ' . $this->dir, $out);
     }
@@ -446,8 +448,7 @@ final class MoveLabFileTest extends TestCase
         string $github,
         string $db,
         string $track = '',
-        string $ref = 'refs/heads/stable',
-        string $disk = '1'
+        string $ref = 'refs/heads/stable'
     ): string {
         $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
         $from = strpos($move, '# With no update to offer');
@@ -462,25 +463,34 @@ final class MoveLabFileTest extends TestCase
             set -Eeuo pipefail
             for name in ui_steps_total part ui_note read_settings chmod; do eval "$name() { :; }"; done
             timeout() { shift 3; "$@"; }
-            git() { [ "$5" = "$REF" ] && [ -n "$GITHUB" ] && printf '%s\t%s\n' "$GITHUB" "$5"; }
+            git() { [ "$5" = "$REF" ] && [ -n "$GITHUB" ] || return 0
+                # A tag with a message has an id of its own, and its commit under ^{}
+                case "$5" in
+                    refs/tags/*) echo "its-own-id $5"; [ "${6:-}" != "$5^{}" ] || echo "$GITHUB $6" ;;
+                    *) echo "$GITHUB $5" ;;
+                esac
+            }
             db() { echo "$DATABASE"; }
-            stat() { if [ "$3" = "$LIS_PATH" ]; then echo 1; else echo "$DISK"; fi; }
+            stat() { if [ "$4" = "$LIS_PATH/rollback" ]; then echo 2; else echo 1; fi; }
             ask_yes_no() { echo "asked: $1"; }
             download_file() { :; }
             run_step() { echo "ran: $*"; }
             LIS_PATH="$1"; GITHUB="$2"; DATABASE="$3"; DB_NAME=vlsm; MASTER_GIT_URL=x
-            _track_given="$4"; REF="$5"; DISK="$6"
+            _track_given="$4"; REF="$5"
             INTELIS_SCRIPTS_REF=master; SKIP_UPDATE=false; ALREADY_CLOSED=false
             SH;
 
         [$status, $out] = $this->bash(
-            $fakes . "\n" . substr($move, $from, $to - $from),
+            $fakes . "\n" . str_replace(
+                '/var/intelis-rollback',
+                $this->dir . '/rollback',
+                substr($move, $from, $to - $from)
+            ),
             $this->dir,
             $github,
             $db,
             $track,
-            $ref,
-            $disk
+            $ref
         );
         $this->assertSame(0, $status, $out);
 
