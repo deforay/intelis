@@ -739,6 +739,29 @@ function initDateTimePicker() {
     });
 }
 
+// The infant's age on an EID form, from the date of birth to the day the sample
+// was collected. Until that date is entered, to today. An age typed with no
+// date of birth stays as typed.
+function calculateAgeInMonths() {
+    var born = parseDate($("#childDob").val());
+    if (!born.isValid()) {
+        return;
+    }
+    var collected = parseDate($("#sampleCollectionDate").val());
+    var on = collected.isValid() ? collected : dayjs();
+    if (born.isAfter(on)) {
+        alert(dateSettings.messages.bornAfterCollection);
+        $("#childDob").val("");
+        $("#childAge").val("");
+        $("#childAgeInWeeks").val("");
+        $("#childAgeInDays").val("");
+        return;
+    }
+    $("#childAge").val(on.diff(born, 'month'));
+    $("#childAgeInWeeks").val(on.diff(born, 'week'));
+    $("#childAgeInDays").val(on.diff(born, 'day'));
+}
+
 function checkSampleReceivedDate() {
     var date1 = parseDate($("#sampleCollectionDate").val());
     var date2 = parseDate($("#sampleReceivedDate").val());

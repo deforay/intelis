@@ -73,6 +73,7 @@ $intelisSettings = [
             'receivedAtHubBeforeCollection' => _translate(
                 'Sample Received at Hub Date cannot be earlier than Sample Collection Date'
             ),
+            'bornAfterCollection' => _translate('Date of birth cannot be later than Sample Collection Date'),
             'testedBeforeCollection' => _translate('Sample Testing Date cannot be earlier than Sample Collection Date'),
         ],
     ],
