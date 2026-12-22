@@ -742,7 +742,7 @@ function initDateTimePicker() {
 // The infant's age on an EID form, from the date of birth to the day the sample
 // was collected. Until that date is entered, to today. An age typed with no
 // date of birth stays as typed.
-function calculateAgeInMonths() {
+function fillChildAge() {
     var born = parseDate($("#childDob").val());
     if (!born.isValid()) {
         return;
@@ -755,6 +755,8 @@ function calculateAgeInMonths() {
         $("#childAge").val("");
         $("#childAgeInWeeks").val("");
         $("#childAgeInDays").val("");
+        // The refused date of birth no longer limits the collection date.
+        setPickerOption($("#sampleCollectionDate"), 'minDate', null);
         return;
     }
     $("#childAge").val(on.diff(born, 'month'));
@@ -762,16 +764,28 @@ function calculateAgeInMonths() {
     $("#childAgeInDays").val(on.diff(born, 'day'));
 }
 
+// The date of birth changed: it limits the collection date, and gives the age.
+// Only here, because a new limit closes the calendar the user is picking from.
+function calculateAgeInMonths() {
+    var born = parseDate($("#childDob").val());
+    setPickerOption($("#sampleCollectionDate"), 'minDate', born.isValid() ? born.toDate() : null);
+    fillChildAge();
+}
+
 // Keeps the age in step with the collection date. Some forms fire that field's
-// change event as they open. A date that is still the same changes no age, so
-// opening an old request leaves it as recorded.
+// change event as they open. A day that is still the same changes no age, so
+// opening an old request, or correcting the time, leaves it as recorded.
 function followCollectionDate() {
-    var known = $("#sampleCollectionDate").val();
+    var day = function () {
+        var collected = parseDate($("#sampleCollectionDate").val());
+        return collected.isValid() ? collected.format('YYYY-MM-DD') : '';
+    };
+    var known = day();
     $("#sampleCollectionDate").on('change', function () {
-        var now = $("#sampleCollectionDate").val();
+        var now = day();
         if (now !== known) {
             known = now;
-            calculateAgeInMonths();
+            fillChildAge();
         }
     });
 }
