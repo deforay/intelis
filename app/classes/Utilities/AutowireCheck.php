@@ -43,6 +43,8 @@ final class AutowireCheck
         \App\Middlewares\SecurityHeadersMiddleware::class,
         // Made by TaskRunRecords::inVar() for var/, or a test folder
         \App\Utilities\TaskRunRecords::class,
+        // Made by CustomTestAnalyzerImport from one Custom Test's settings
+        \App\Services\CustomTestAnalyzerSetup::class,
         // A value: each report makes its own with `new`
         \App\Helpers\Pdf\PrintDocument::class,
     ];

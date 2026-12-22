@@ -504,28 +504,13 @@ final class GenericTestsService extends AbstractTestService
 
         // The sample's latest test is the one tested last, of all its tests -- including
         // any this form did not post -- and until one is tested, the last one added.
-        $latestRow = $this->db->rawQueryOne(
-            "SELECT * FROM $testTableName WHERE generic_id = ?
-                ORDER BY sample_tested_datetime IS NULL, sample_tested_datetime DESC, test_id DESC
-                LIMIT 1",
-            [$sampleId]
-        ) ?: [];
-
+        $latestRow = self::latestTest($this->db, $sampleId);
 
         // Always-written columns: the result + the per-test-derived chain (from the latest test).
         // Sample-level rejection is NOT derived from the latest card -- it is written below from the
         // SAMPLE OUTCOME control (present-only).
         // With no tests left the sample keeps its lab and dates rather than losing them.
-        $latestColumns = $latestRow === [] ? [] : [
-            'lab_id' => $latestRow['lab_id'] ?? null,
-            'sample_received_at_lab_datetime' => $latestRow['sample_received_at_lab_datetime'] ?? null,
-            'tested_by' => $latestRow['tested_by'] ?? null,
-            'sample_tested_datetime' => $latestRow['sample_tested_datetime'] ?? null,
-            'result_reviewed_by' => $latestRow['result_reviewed_by'] ?? null,
-            'result_reviewed_datetime' => $latestRow['result_reviewed_datetime'] ?? null,
-            'result_approved_by' => $latestRow['result_approved_by'] ?? null,
-            'result_approved_datetime' => $latestRow['result_approved_datetime'] ?? null,
-        ];
+        $latestColumns = self::sampleColumnsOf($latestRow);
         $formUpdate = $latestColumns + [
             'result' => $finalInterp,
             'final_result_interpretation' => $finalInterp,
@@ -581,6 +566,37 @@ final class GenericTestsService extends AbstractTestService
         if ($this->db->update($tableName, $formUpdate) !== true) {
             throw new SystemException("Could not save sample $sampleId: " . $this->db->getLastError(), 500);
         }
+    }
+
+    /** @return array<string, mixed> the sample's latest test, or empty when it has none */
+    public static function latestTest(DatabaseService $db, int $sampleId): array
+    {
+        return $db->rawQueryOne(
+            'SELECT * FROM generic_test_results WHERE generic_id = ?
+                ORDER BY sample_tested_datetime IS NULL, sample_tested_datetime DESC, test_id DESC
+                LIMIT 1',
+            [$sampleId]
+        ) ?: [];
+    }
+
+    /**
+     * The form_generic columns that follow the sample's latest test.
+     *
+     * @param array<string, mixed> $latestTest
+     * @return array<string, mixed>
+     */
+    public static function sampleColumnsOf(array $latestTest): array
+    {
+        return $latestTest === [] ? [] : [
+            'lab_id' => $latestTest['lab_id'] ?? null,
+            'sample_received_at_lab_datetime' => $latestTest['sample_received_at_lab_datetime'] ?? null,
+            'tested_by' => $latestTest['tested_by'] ?? null,
+            'sample_tested_datetime' => $latestTest['sample_tested_datetime'] ?? null,
+            'result_reviewed_by' => $latestTest['result_reviewed_by'] ?? null,
+            'result_reviewed_datetime' => $latestTest['result_reviewed_datetime'] ?? null,
+            'result_approved_by' => $latestTest['result_approved_by'] ?? null,
+            'result_approved_datetime' => $latestTest['result_approved_datetime'] ?? null,
+        ];
     }
 
     /**

@@ -23,7 +23,9 @@ if (!function_exists('portableResultsConfigToV2')) {
      */
     function portableResultsConfigToV2(array $cfg): array
     {
-        $resultGroupKeys = ['methods', 'sub_test_name', 'result_type', 'qualitative', 'quantitative', 'test_result_unit'];
+        $resultGroupKeys = [
+            'methods', 'sub_test_name', 'result_type', 'qualitative', 'quantitative', 'test_result_unit', 'analyzer_names',
+        ];
         $out = [];
         foreach ($cfg as $k => $v) {
             if (!in_array($k, $resultGroupKeys, true)) {
@@ -53,6 +55,10 @@ if (!function_exists('portableResultsConfigToV2')) {
                 'result_type' => $type,
                 'methods'     => array_values((array) ($methods[$k] ?? [])),
             ];
+            $analyzerNames = trim((string) ($cfg['analyzer_names'][$k] ?? ''));
+            if ($analyzerNames !== '') {
+                $st['analyzer_names'] = $analyzerNames;
+            }
             if ($type === 'quantitative') {
                 $st['ranges'] = [
                     'low'       => (string) ($quant['low_range'][$k] ?? ''),
@@ -77,6 +83,10 @@ if (!function_exists('portableResultsConfigToV2')) {
                     // that mark nothing stay as they were.
                     if (($crits[$ok] ?? 'no') === 'yes') {
                         $option['critical'] = 'yes';
+                    }
+                    $analyzerValues = trim((string) ($qual['analyzerValues'][$k][$ok] ?? ''));
+                    if ($analyzerValues !== '') {
+                        $option['analyzer_values'] = $analyzerValues;
                     }
                     $options[] = $option;
                 }
@@ -107,7 +117,7 @@ if (!function_exists('portableResultsConfigFromV2')) {
         $out['test_result_unit'] = array_values((array) ($cfg['units'] ?? []));
 
         $methods = $subTestName = $resultType = [];
-        $qualExpected = $qualCode = $qualSort = $qualCritical = [];
+        $qualExpected = $qualCode = $qualSort = $qualCritical = $qualAnalyzer = $analyzerNames = [];
         $quantHigh = $quantThreshold = $quantLow = [];
 
         $i = 1;
@@ -117,6 +127,8 @@ if (!function_exists('portableResultsConfigFromV2')) {
             $subTestName[$key] = (string) ($st['name'] ?? '');
             $resultType[$key]  = $type;
             $methods[$key]     = array_values((array) ($st['methods'] ?? []));
+
+            $analyzerNames[$key] = (string) ($st['analyzer_names'] ?? '');
 
             // Quantitative ranges exist for every sub-test in the DB shape.
             $r = (array) ($st['ranges'] ?? []);
@@ -133,6 +145,7 @@ if (!function_exists('portableResultsConfigFromV2')) {
                     $qualCode[$key][$ok]     = (string) ($opt['code'] ?? '');
                     $qualSort[$key][$ok]     = (string) ($opt['sort'] ?? $j);
                     $qualCritical[$key][$ok] = (($opt['critical'] ?? 'no') === 'yes') ? 'yes' : 'no';
+                    $qualAnalyzer[$key][$ok] = (string) ($opt['analyzer_values'] ?? '');
                     $j++;
                 }
             }
@@ -147,7 +160,9 @@ if (!function_exists('portableResultsConfigFromV2')) {
             'resultCode'     => $qualCode,
             'sortOrder'      => $qualSort,
             'critical'       => $qualCritical,
+            'analyzerValues' => $qualAnalyzer,
         ];
+        $out['analyzer_names'] = $analyzerNames;
         $out['quantitative'] = [
             'high_range'      => $quantHigh,
             'threshold_range' => $quantThreshold,
