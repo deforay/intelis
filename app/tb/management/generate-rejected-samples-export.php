@@ -48,7 +48,8 @@ if (isset($_SESSION['tbRejectedSamples']) && trim((string) $_SESSION['tbRejected
           $output[] = $row;
      }
 
-     $filename = 'InteLIS-TB-Rejected-Data-report' . date('d-M-Y-H-i-s') . '.xlsx';
+     $filename = 'InteLIS-TB-Rejected-Data-report'
+         . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
      $writer = new Writer();
      $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);

@@ -85,13 +85,15 @@ if (isset($_SESSION['covid19PositiveResult']) && trim((string) $_SESSION['covid1
      }
 
      if (isset($_SESSION['covid19PositiveResultCount']) && $_SESSION['covid19PositiveResultCount'] > 50000) {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Covid-19-Report' . date('d-M-Y-H-i-s') . '.csv';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Covid-19-Report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.csv';
           $fileName = MiscUtility::generateCsv($headings, $output, $fileName, $delimiter, $enclosure);
           // we dont need the $output variable anymore
           unset($output);
           echo _downloadToken($fileName);
      } else {
-          $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Covid-19-Report' . date('d-M-Y-H-i-s') . '.xlsx';
+          $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Covid-19-Report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
           $writer = new Writer();
           $writer->openToFile($filename);

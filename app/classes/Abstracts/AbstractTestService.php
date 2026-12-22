@@ -672,7 +672,8 @@ abstract class AbstractTestService
         $headings = array_map(static fn(array $c): string => _translate($c[0]), $columns);
 
         $filename = TEMP_PATH . DIRECTORY_SEPARATOR
-            . 'InteLIS-' . $fileLabel . '-TAT-Report-' . date('d-M-Y-H-i-s') . '.xlsx';
+            . 'InteLIS-' . $fileLabel . '-TAT-Report-'
+            . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
         $headerStyle = (new Style())->withFontBold(true);
 

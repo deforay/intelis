@@ -47,7 +47,8 @@ if (isset($_SESSION['covid19RejectedSamples']) && trim((string) $_SESSION['covid
           $output[] = $row;
      }
 
-     $filename = 'InteLIS-Rejected-Data-report' . date('d-M-Y-H-i-s') . '.xlsx';
+     $filename = 'InteLIS-Rejected-Data-report'
+         . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
      $writer = new Writer();
      $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);

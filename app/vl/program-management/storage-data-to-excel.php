@@ -46,7 +46,8 @@ if (isset($_SESSION['storageDataQuery']) && trim((string) $_SESSION['storageData
           $output[] = $row;
      }
 
-     $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Storage-Data-report' . date('d-M-Y-H-i-s') . '.xlsx';
+     $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Storage-Data-report'
+         . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
      $writer = new Writer();
      $writer->openToFile($filename);

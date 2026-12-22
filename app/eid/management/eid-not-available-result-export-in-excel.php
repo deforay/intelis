@@ -42,7 +42,8 @@ if (isset($_SESSION['eidResultNotAvailable']) && trim((string) $_SESSION['eidRes
         $headings = MiscUtility::removeMatchingElements($headings, ["Child's Name"]);
     }
 
-    $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Results-Not-Available-Report-' . date('d-M-Y-H-i-s') . '.xlsx';
+    $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Results-Not-Available-Report-'
+        . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
     $writer = new Writer();
     $writer->openToFile($filename);

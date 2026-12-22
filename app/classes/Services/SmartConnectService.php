@@ -530,7 +530,7 @@ class SmartConnectService
             'data' => $data,
         ];
 
-        $filename = 'reference-data-' . DateUtility::getCurrentDateTime() . '.json';
+        $filename = 'reference-data-' . date('Y-m-d-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.json';
         $path = TEMP_PATH . DIRECTORY_SEPARATOR . $filename;
 
         try {

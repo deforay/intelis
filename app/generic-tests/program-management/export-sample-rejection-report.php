@@ -40,7 +40,8 @@ if (isset($_SESSION['genericTestsRejectedSamples']) && trim((string) $_SESSION['
           $output[] = $row;
      }
 
-     $filename = 'LAB-TESTS-Rejected-Data-report' . date('d-M-Y-H-i-s') . '.xlsx';
+     $filename = 'LAB-TESTS-Rejected-Data-report'
+         . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
      $writer = new Writer();
      $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);

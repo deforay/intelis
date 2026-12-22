@@ -68,13 +68,15 @@ if (isset($_SESSION['tbRejectedResult']) && trim((string) $_SESSION['tbRejectedR
      }
      if (isset($_SESSION['tbRejectedResultCount']) && $_SESSION['tbRejectedResultCount'] > 50000) {
 
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-TB-Rejected-Data-report-' . date('d-M-Y-H-i-s') . '.csv';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-TB-Rejected-Data-report-'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.csv';
           $fileName = MiscUtility::generateCsv($headings, $output, $fileName, $delimiter, $enclosure);
           // we dont need the $output variable anymore
           unset($output);
           echo _downloadToken($fileName);
      } else {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-TB-Rejected-Data-report' . date('d-M-Y-H-i-s') . '.xlsx';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-TB-Rejected-Data-report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
           $writer = new Writer();
           $writer->openToFile($fileName);
