@@ -435,7 +435,8 @@ final class MoveLabFileTest extends TestCase
     /** On another disk, keeping the old code copies every file, which takes long. */
     public function testTheOldCodeIsNotKeptOnAnotherDisk(): void
     {
-        mkdir($this->dir . '/rollback');
+        mkdir($this->dir . '/other-disk');
+        symlink($this->dir . '/other-disk', $this->dir . '/rollback');
 
         $out = $this->updatePart(str_repeat('a1', 20), str_repeat('b2', 20), '5.10.0');
 
@@ -471,7 +472,8 @@ final class MoveLabFileTest extends TestCase
                 esac
             }
             db() { echo "$DATABASE"; }
-            stat() { if [ "$4" = "$LIS_PATH/rollback" ]; then echo 2; else echo 1; fi; }
+            # Only -L looks at the disk a link points to
+            stat() { if [ "$1" = -L ] && [ "${!#}" = "$LIS_PATH/rollback" ]; then echo 2; else echo 1; fi; }
             ask_yes_no() { echo "asked: $1"; }
             download_file() { :; }
             run_step() { echo "ran: $*"; }
