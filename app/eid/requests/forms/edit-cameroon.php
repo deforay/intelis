@@ -16,6 +16,10 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 /** @var EidService $eidService */
 $eidService = ContainerRegistry::get(EidService::class);
+
+// A protocol the list does not hold was typed for "other".
+$arvProtocol = EidService::arvProtocol($eidInfo['mother_arv_protocol']);
+$arvProtocolIsOther = $arvProtocol !== null && !in_array($arvProtocol, EidService::MOTHER_ARV_PROTOCOLS, true);
 $eidResults = $eidService->getEidResults();
 
 
@@ -318,6 +322,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                     <tr>
                                         <th scope="row"><?= _translate('Weight of the day'); ?></th>
                                         <td><input type="text" class="form-control forceNumeric" id="childWeight"
+                                                oninput="this.value = this.value.replace(',', '.')"
                                                 name="childWeight"
                                                 placeholder="<?= _htmlTranslate('Infant weight of the day in Kg'); ?>"
                                                 title="<?= _htmlTranslate('Infant weight of the day'); ?>"
@@ -467,14 +472,15 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <select class="form-control" name="motherArvProtocol" id="motherArvProtocol"
                                                 onchange="showArvProtocolOtherOption()">
                                                 <option value=''> <?= _translate('-- Select --'); ?> </option>
-                                                <option value="Nothing" <?php echo ($eidInfo['mother_arv_protocol'] == 'Nothing') ? "selected='selected'" : ""; ?>> <?= _translate('Nothing'); ?> </option>
-                                                <option value="TELE (TDF+TC+EFV)" <?php echo ($eidInfo['mother_arv_protocol'] == 'TELE (TDF+TC+EFV)') ? "selected='selected'" : ""; ?>>
+                                                <option value="Nothing" <?php echo ($arvProtocol === 'Nothing') ? "selected='selected'" : ""; ?>> <?= _translate('Nothing'); ?> </option>
+                                                <option value="TELE (TDF+TC+EFV)" <?php echo ($arvProtocol === 'TELE (TDF+TC+EFV)') ? "selected='selected'" : ""; ?>>
                                                     <?= _translate('TELE (TDF+TC+EFV)'); ?>
                                                 </option>
-                                                <option value="other" <?php echo ($eidInfo['mother_arv_protocol'] == 'other') ? "selected='selected'" : ""; ?>><?= _translate('Other'); ?></option>
+                                                <option value="other" <?php echo $arvProtocolIsOther ? "selected='selected'" : ""; ?>><?= _translate('Other'); ?></option>
                                             </select>
                                             <input type="text" class="form-control" name="motherArvProtocolOther"
-                                                id="motherArvProtocolOther" style="display:none;" />
+                                                id="motherArvProtocolOther" maxlength="200" style="display:none;"
+                                                value="<?= _escapeRequestValue($arvProtocolIsOther && $arvProtocol !== 'other' ? $arvProtocol : ''); ?>" />
 
                                         </td>
                                         <th scope="row"><?= _translate('Date of Initiation'); ?></th>

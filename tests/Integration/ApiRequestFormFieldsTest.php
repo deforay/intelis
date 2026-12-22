@@ -302,6 +302,8 @@ final class ApiRequestFormFieldsTest extends TestCase
             'noOfExposedChildren' => '3',
             'infantOnPMTCTProphylaxis' => 'yes',
             'infantPhone' => '+237 0690 12 34 56',
+            'motherArvProtocol' => 'TELE (TDF+TC+EFV)',
+            'childWeight' => 3.5,
         ]));
 
         $row = $this->row('SELECT * FROM form_eid WHERE eid_id = 50');
@@ -317,6 +319,8 @@ final class ApiRequestFormFieldsTest extends TestCase
         self::assertSame(3, (int) $row['no_of_exposed_children']);
         self::assertSame('yes', $row['infant_on_pmtct_prophylaxis']);
         self::assertSame('+237 0690 12 34 56', $row['infant_phone']);
+        self::assertSame('TELE (TDF+TC+EFV)', $row['mother_arv_protocol']);
+        self::assertEqualsWithDelta(3.5, (float) $row['child_weight'], 0.0001);
     }
 
     #[RunInSeparateProcess]

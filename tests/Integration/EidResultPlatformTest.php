@@ -11,6 +11,7 @@ use App\Services\CommonService;
 use App\Services\SampleAccessService;
 use App\Utilities\DateUtility;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -153,7 +154,7 @@ final class EidResultPlatformTest extends TestCase
         );
         $statement = $mysqli->prepare(
             'SELECT result, result_status, is_sample_rejected, eid_test_platform, child_id, result_approved_by,
-                    data_sync, sample_received_at_lab_datetime
+                    data_sync, sample_received_at_lab_datetime, mother_arv_protocol, child_weight
                FROM form_eid WHERE eid_id = ?'
         );
         $statement->bind_param('i', $id);
@@ -195,6 +196,28 @@ final class EidResultPlatformTest extends TestCase
             'childId' => 'C-1',
             'sampleReceivedDate' => '2026-09-26 10:00:00',
         ];
+    }
+
+    /** @return array<string, array{string}> */
+    public static function requestPages(): array
+    {
+        return ['add' => [self::ADD], 'edit' => [self::EDIT]];
+    }
+
+    /** The mother's protocol was once saved as 0, and a weight of 3.5 kg as 4. */
+    #[RunInSeparateProcess]
+    #[DataProvider('requestPages')]
+    public function testRequestKeepsTheTypedProtocolAndTheWeightsDecimals(string $page): void
+    {
+        $id = $this->seed([]);
+
+        $this->drive($page, self::requestPost($id, [
+            'motherArvProtocol' => 'other', 'motherArvProtocolOther' => 'ABC+3TC+DTG', 'childWeight' => '3.5',
+        ]));
+
+        $row = $this->saved($id);
+        self::assertSame('ABC+3TC+DTG', $row['mother_arv_protocol']);
+        self::assertEqualsWithDelta(3.5, (float) $row['child_weight'], 0.0001);
     }
 
     #[RunInSeparateProcess]

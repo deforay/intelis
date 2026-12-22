@@ -335,6 +335,12 @@ final class ResultsService
 
                     $resultFromLab = $this->keepTestingLab($resultFromLab, $localRecord, $labId);
 
+                    // A lab older than 5.9.30 kept the mother's ARV protocol as a number,
+                    // so it sends 0 for any text. That is no change by the lab.
+                    if (!empty($localRecord) && ($resultFromLab['mother_arv_protocol'] ?? null) == '0') {
+                        unset($resultFromLab['mother_arv_protocol']);
+                    }
+
                     // Recorded only when the lab held the STS's latest version: a row
                     // new here, or one it has (data_sync 1). A change made on the STS
                     // and not yet delivered (0, or 2 in flight) is not in the lab's

@@ -953,7 +953,7 @@ CREATE TABLE `form_eid` (
   `child_age_in_weeks` int DEFAULT NULL,
   `child_gender` varchar(10) DEFAULT NULL,
   `health_insurance_code` varchar(32) DEFAULT NULL,
-  `child_weight` int DEFAULT NULL,
+  `child_weight` double DEFAULT NULL,
   `child_prophylactic_arv` text,
   `child_prophylactic_arv_other` text,
   `mother_hiv_test_date` date DEFAULT NULL,
@@ -961,7 +961,7 @@ CREATE TABLE `form_eid` (
   `next_appointment_date` date DEFAULT NULL,
   `no_of_exposed_children` int DEFAULT NULL,
   `no_of_infected_children` int DEFAULT NULL,
-  `mother_arv_protocol` int DEFAULT NULL,
+  `mother_arv_protocol` varchar(255) DEFAULT NULL,
   `mode_of_delivery` varchar(255) DEFAULT NULL,
   `mode_of_delivery_other` varchar(32) DEFAULT NULL,
   `mother_art_status` varchar(32) DEFAULT NULL,
@@ -5104,7 +5104,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.29');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.30');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -415,16 +415,16 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Duplicata', $text);
     }
 
-    /** The mother's protocol prints. A 0 is what the column kept of any text, and prints blank. */
+    /** The mother's protocol prints as it was typed. A 0, once kept of any text, prints blank. */
     #[RunInSeparateProcess]
-    public function testCameroonPrintsNoProtocolForAZero(): void
+    public function testCameroonPrintsTheMothersProtocol(): void
     {
-        $this->formReady(CAMEROON, ['mother_arv_protocol' => 0]);
-        LegacyAppHarness::db()->rawQuery('UPDATE form_eid SET mother_arv_protocol = 3 WHERE eid_id = 2');
+        $this->formReady(CAMEROON, ['mother_arv_protocol' => 'ABC+3TC']);
+        LegacyAppHarness::db()->rawQuery("UPDATE form_eid SET mother_arv_protocol = '0' WHERE eid_id = 2");
         $pdf = $this->eidPdf();
 
-        self::assertMatchesRegularExpression('/Baby\s+INF-0001/', self::pageText($pdf, 1));
-        self::assertMatchesRegularExpression('/Infant\s+3\s+INF-0002/', self::pageText($pdf, 2));
+        self::assertMatchesRegularExpression('/Baby\s+ABC\+3TC\s+INF-0001/', self::pageText($pdf, 1));
+        self::assertMatchesRegularExpression('/Infant\s+INF-0002/', self::pageText($pdf, 2));
     }
 
     /** A lab turns off the page number and the signatures, and prints on its own letterhead. */

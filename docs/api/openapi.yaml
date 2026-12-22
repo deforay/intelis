@@ -3443,8 +3443,9 @@ paths:
                         type: string
                         description: 'Mother''s ART regimen code. A code the regimen list does not hold is added to it.'
                       motherArvProtocol:
-                        type: integer
-                        description: 'Mother''s ARV protocol (protocol ID).'
+                        type: string
+                        maxLength: 255
+                        description: 'ARV protocol followed by the mother, as text.'
                       motherHivTestDate:
                         type: string
                         format: date
@@ -3476,8 +3477,8 @@ paths:
                         type: integer
                         description: 'Number of HIV-infected children.'
                       childWeight:
-                        type: integer
-                        description: 'Infant''s weight.'
+                        type: number
+                        description: 'Infant''s weight in kg, such as 3.5.'
                       childAgeInDays:
                         type: integer
                         description: 'Infant''s age in days.'

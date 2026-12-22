@@ -277,6 +277,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row"><?= _translate('Weight of the day'); ?></th>
                                         <td><input type="text" class="form-control forceNumeric" id="childWeight"
+                                                oninput="this.value = this.value.replace(',', '.')"
                                                 name="childWeight"
                                                 placeholder="<?= _htmlTranslate('Infant weight of the day in Kg'); ?>"
                                                 title="<?= _htmlTranslate('Infant weight of the day in Kg'); ?>"
@@ -419,7 +420,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <option value="other"><?= _translate('Other'); ?></option>
                                             </select>
                                             <input type="text" class="form-control" name="motherArvProtocolOther"
-                                                id="motherArvProtocolOther" style="display:none;" />
+                                                id="motherArvProtocolOther" maxlength="200" style="display:none;" />
 
                                         </td>
                                         <th scope="row"><?= _translate('Date of Initiation'); ?></th>
