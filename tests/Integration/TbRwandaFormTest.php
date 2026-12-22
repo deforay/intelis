@@ -457,6 +457,22 @@ final class TbRwandaFormTest extends TestCase
         self::assertSame(8, (int) $this->formTb($tbId)['result_status']);
     }
 
+    /** The cards do not ask for the specimen type an analyzer saves on its test. */
+    #[RunInSeparateProcess]
+    public function testSavingACardKeepsTheSpecimenTypeOfItsTest(): void
+    {
+        [$tbId, $testId, $post] = $this->approvedSample();
+        LegacyAppHarness::db()->rawQuery("UPDATE tb_tests SET specimen_type = '3'");
+        $post['testResult']['testResult'] = ['2+'];
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', $post);
+
+        $test = $this->tbTests($tbId)[0];
+        self::assertSame([$testId, '2+', '3'], [
+            (int) $test['tb_test_id'], $test['test_result'], $test['specimen_type'],
+        ]);
+    }
+
     /** An analyzer's new test, with the details it leaves on the sample, does not make the page old. */
     #[RunInSeparateProcess]
     public function testATestAddedMeanwhileDoesNotStopTheSave(): void
