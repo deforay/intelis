@@ -211,7 +211,7 @@ try {
 		'child_prophylactic_arv_other' => $_POST['childProphylacticArvOther'] ?? null,
 		'child_treatment_initiation_date' => $_POST['childTreatmentInitiationDate'] ?? null,
 		'child_age_in_days' => $_POST['childAgeInDays'] ?? null,
-		'test_request_date' => $_POST['testRequestDate'] ?? null,
+		'test_request_date' => DateUtility::isoDateFormat($_POST['testRequestDate'] ?? ''),
 		'infant_email' => $_POST['email'] ?? null,
 		'infant_phone' => $_POST['phone'] ?? null,
 		'is_infant_receiving_treatment' => $_POST['isInfantReceivingTratment'] ?? null,

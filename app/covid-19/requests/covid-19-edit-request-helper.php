@@ -60,10 +60,19 @@ $resultColumnsOwnedByTheForm = [
     'result_approved_by'       => 'approvedBy',
     'result_approved_datetime' => 'approvedOn',
     'tested_by'                => 'testedBy',
+    // The rest of the lab section, which a clinic user does not see
+    // An answer can switch a field off. The section is there when the rejection question is
+    'sample_received_at_lab_datetime' => 'sampleReceivedDate',
+    'other_diseases' => 'otherDiseases',
+    'is_result_authorised' => ['isResultAuthorized', 'isSampleRejected'],
+    'authorized_by' => ['authorizedBy', 'isSampleRejected'],
+    'authorized_on' => ['authorizedOn', 'isSampleRejected'],
+    'recommended_corrective_action' => 'correctiveAction',
+    'lab_technician' => 'labTechnician',
 ];
 $resultColumnsPosted = [];
 foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
-    if (array_key_exists($postKey, (array) $_POST)) {
+    if (array_intersect((array) $postKey, array_keys((array) $_POST)) !== []) {
         $resultColumnsPosted[] = $column;
     }
 }
@@ -317,7 +326,13 @@ try {
 	// The result counts as modified when the value changed or the sample flipped
 	// between rejected and not rejected -- the same rule the change history is logged on.
 	$previousState = ['result' => $getPrevResult['result'], 'result_status' => $getPrevResult['result_status'], 'is_sample_rejected' => $getPrevResult['is_sample_rejected'] ?? null];
-	$currentState = ['result' => $_POST['result'] ?? null, 'is_sample_rejected' => $_POST['isSampleRejected'] ?? null];
+	// What the form does not show has not changed.
+	$currentState = [
+		'result' => in_array('result', $resultColumnsPosted, true) ? $_POST['result'] ?? null : $previousState['result'],
+		'is_sample_rejected' => array_key_exists('isSampleRejected', (array) $_POST)
+			? $_POST['isSampleRejected']
+			: $previousState['is_sample_rejected'],
+	];
 	$covid19Data['result_modified'] = MiscUtility::resultOrRejectionChanged($previousState, $currentState) ? "yes" : "no";
 
 	// Append the change reason (preserving prior history) whenever the result or rejection changed.
@@ -526,8 +541,8 @@ try {
 		// A signer this session's lab may not name is not saved: see withSignersInScope().
 		$covid19Data = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($covid19Data, 'form_covid19', 'covid19_id', (int) $_POST['covid19SampleId']);
 		$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
-		// The form may not show the funding source or the partner: keep the saved ones
-		$covid19Data = PostedFieldUtility::keepUnpostedFunding($covid19Data, $_POST);
+		// The form may not show every field the API sets: keep the saved ones
+		$covid19Data = PostedFieldUtility::keepUnposted($covid19Data, $_POST);
 		$id = $db->update($tableName, $covid19Data);
 		if ($db->getLastError() !== '') {
 			error_log(__FILE__ . ":" . __LINE__ . ":" . $db->getLastError());
