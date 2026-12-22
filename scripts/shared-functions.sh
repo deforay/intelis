@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=51
+SHARED_FN_VERSION=52
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4901,8 +4901,9 @@ lab_is_moving() { # lab_is_moving <lis_path>
 
 # A new move code: 16 digits, easy to copy onto paper and to type. Its length and
 # the slow key setting in move_encrypt together make trying every code take too
-# long, so neither may be made weaker. 12 digits were too few for that. Bytes from 250 up are left out: with them, 0 to 5
-# would come up more often than 6 to 9.
+# long, so neither may be made weaker. 12 digits were too few for that. Bytes
+# from 250 up are left out: with them, 0 to 5 would come up more often than 6
+# to 9.
 move_code_new() {
     local code="" byte
     while [ "${#code}" -lt 16 ]; do
@@ -4915,7 +4916,8 @@ move_code_new() {
 
 # A typed code as it was made: no dashes or spaces, and letters read as the
 # digits they look like. Earlier versions made codes of 16 letters and
-# digits, then of 12 digits. Their files still open. Prints nothing and returns 1 when it cannot be a code.
+# digits, then of 12 digits. Their files still open. Prints nothing and returns
+# 1 when it cannot be a code.
 move_code_clean() { # move_code_clean <typed code>
     local code
     code="$(printf '%s' "$1" | tr -d '[:space:]-' | tr '[:lower:]' '[:upper:]' | tr 'OIL' '011')"
