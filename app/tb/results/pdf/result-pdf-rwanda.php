@@ -5,6 +5,7 @@ use App\Helpers\Pdf\BarcodeImage;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
+use App\Helpers\ResultPDFHelpers\TbReportHeader;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DateUtility;
 
@@ -254,28 +255,7 @@ foreach ([
     }
 }
 
-$header = '';
-if ($letterhead === null) {
-    // The lab's own logo, or else the country's.
-    $logo = '';
-    if (trim((string) ($result['facilityLogo'] ?? '')) !== '') {
-        $logo = $image(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'facility-logo' . DIRECTORY_SEPARATOR . $result['lab_id']
-            . DIRECTORY_SEPARATOR . $result['facilityLogo'], 'logo');
-    }
-    if ($logo === '' && trim((string) ($arr['logo'] ?? '')) !== '') {
-        $logo = $image(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo' . DIRECTORY_SEPARATOR . $arr['logo'], 'logo');
-    }
-    // The configured header text keeps its line breaks. Any other tag is dropped, and its text kept.
-    $headerText = implode('<br>', array_map(
-        static fn(string $line): string => $e(strip_tags($line)),
-        preg_split('/<br\s*\/?>/i', (string) ($arr['header'] ?? '')) ?: []
-    ));
-    $header = '<div style="text-align:center;height:17.6mm;">' . $logo . '</div>'
-        . '<div style="text-align:center;font-size:8pt;font-weight:bold;">' . $headerText . '</div>'
-        . '<div style="text-align:center;font-size:9pt;text-transform:uppercase;">' . $e($result['labName'] ?? '') . '</div>'
-        . '<div style="text-align:center;font-size:14pt;">' . $e(_translate('PATIENT REPORT FOR TB TEST')) . '</div>'
-        . '<div style="border-bottom:0.75pt solid #000;margin:1mm 0 0 5mm;"></div>';
-}
+$header = $letterhead === null ? TbReportHeader::html($result, $arr) : '';
 
 $document = new PrintDocument(
     body: $html,
@@ -283,7 +263,7 @@ $document = new PrintDocument(
     footer: '<div style="text-align:right;font-size:8pt;">' . $e(_translate('Page')) . ' '
         . PrintDocument::PAGE_NUMBER . ' ' . $e(_translate('of')) . ' ' . PrintDocument::PAGE_COUNT . '</div>',
     title: 'RWANDA TB SAMPLES REFERRAL SYSTEM',
-    css: $tbResultCss . "\nimg.logo { max-width: 15mm; max-height: 15mm; }",
+    css: $tbResultCss,
     marginTop: 27 + $marginTop,
     marginRight: 10,
     marginLeft: 10,

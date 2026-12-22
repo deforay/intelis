@@ -1,467 +1,274 @@
 <?php
 
-// this file is included in tb/results/generate-result-pdf.php
-use const SAMPLE_STATUS\REJECTED;
-use App\Services\UsersService;
-use App\Utilities\DateUtility;
-use App\Utilities\MiscUtility;
-use App\Services\CommonService;
-use App\Helpers\PdfWatermarkHelper;
+// This file is included in /tb/results/generate-result-pdf.php, once per sample.
+use App\Helpers\Pdf\PdfRenderer;
+use App\Helpers\Pdf\PrintDocument;
+use App\Helpers\PdfImagePolicy;
+use App\Helpers\ResultPDFHelpers\TbReportHeader;
 use App\Registries\ContainerRegistry;
-use App\Helpers\ResultPDFHelpers\CountrySpecificHelpers\SierraLeoneTBResultPDFHelper;
+use App\Utilities\DateUtility;
 
+use const SAMPLE_STATUS\REJECTED;
 
-$usersService = ContainerRegistry::get(UsersService::class);
-$tbLamResults = $tbService->getTbResults('lam');
-$tbXPertResults = $tbService->getTbResults('x-pert');
-
-$countryFormId = (int) $general->getGlobalConfig('vl_form');
-$resultFilename = '';
-
-$tbTestQuery = "SELECT * from tb_tests where tb_id= " . $result['tb_id'] . " ORDER BY tb_test_id DESC";
-$tbTestInfo = $db->rawQuery($tbTestQuery);
-
-$facilityQuery = "SELECT * from form_tb as c19 INNER JOIN facility_details as fd ON c19.facility_id=fd.facility_id where tb_id= " . $result['tb_id'] . " GROUP BY fd.facility_id LIMIT 1";
-$facilityInfo = $db->rawQueryOne($facilityQuery);
-// echo "<pre>";print_r($tbTestInfo);die;
-$patientFname = ($general->crypto('doNothing', $result['patient_name'], $result['patient_id']));
-$patientLname = ($general->crypto('doNothing', $result['patient_surname'], $result['patient_id']));
-
-$signQuery = "SELECT * from lab_report_signatories where lab_id=? AND test_types like '%tb%' AND signatory_status like 'active' ORDER BY display_order ASC";
-$signResults = $db->rawQuery($signQuery, [$result['lab_id']]);
-
-$currentTime = DateUtility::getCurrentDateTime();
-$_SESSION['aliasPage'] = $page;
-if (!isset($result['labName'])) {
-    $result['labName'] = '';
+// A sample prints a page when it has a result, or when it is rejected.
+$finalResult = trim((string) $result['result']);
+if ($finalResult === '' && ($result['result_status'] ?? null) != REJECTED) {
+    return;
 }
-$draftTextShow = false;
-//Set watermark text
-$counter = count($mFieldArray);
-//Set watermark text
-for ($m = 0; $m < $counter; $m++) {
-    if (!isset($result[$mFieldArray[$m]]) || trim((string) $result[$mFieldArray[$m]]) === '' || $result[$mFieldArray[$m]] == null || $result[$mFieldArray[$m]] == '0000-00-00 00:00:00') {
-        $draftTextShow = true;
+$rejected = ($result['is_sample_rejected'] ?? '') === 'yes' || ($result['result_status'] ?? null) == REJECTED;
+
+// The page is 190 mm wide between its margins. A table of details has four equal
+// columns: a label, its value, a label and its value.
+$tbResultCss = <<<'CSS'
+body { font-size: 8.25pt; }
+table { border-collapse: collapse; width: 190mm; }
+td { padding: 2.25pt; line-height: 15pt; vertical-align: top; text-align: left; }
+table.facility td { font-size: 9pt; line-height: 12.75pt; }
+table.facility td.name { font-weight: bold; }
+table.details { margin-top: 7.4mm; border: 0.75pt solid #67b3ff; }
+table.details td { width: 47.5mm; border-left: 0.75pt solid #67b3ff; }
+table.details td.label { font-weight: bold; }
+table.details td.section { font-size: 9.75pt; font-weight: bold; line-height: 12pt; }
+table.details td.section, table.details td.wide { width: 190mm; border: 0.75pt solid #67b3ff; }
+table.details td.result { font-size: 11.25pt; line-height: 13.2pt; }
+table.microscopy { width: 188mm; margin-top: 1.5mm; }
+table.details table.microscopy td { border: 0.75pt solid #ddd; line-height: 13.4pt; text-align: center; width: auto; }
+table.end { margin-top: 6mm; page-break-inside: avoid; }
+table.end td { width: 63.3mm; padding: 0; line-height: 12.75pt; }
+table.end td.contact { font-weight: bold; }
+table.end td.signature { height: 7.9mm; }
+table.end td.legend { border-top: 0.75pt solid #67b3ff; text-align: justify; }
+img.signature { width: 37.5pt; }
+CSS;
+
+// Every value is escaped where it goes into the page. An entity a value already
+// holds, such as the &lt; the input filter stores for "<", stays as it is.
+$e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8', false);
+// A row of two labels, each with its value. Each label comes translated, so the
+// catalogue's extractor finds it.
+$fields = static function (array $cells) use ($e): string {
+    $row = '';
+    foreach ($cells as $label => $value) {
+        $row .= '<td class="label">' . $e($label) . '</td><td>' . $e($value) . '</td>';
+    }
+    return '<tr>' . $row . str_repeat('<td></td>', 4 - 2 * count($cells)) . '</tr>';
+};
+$section = static fn(string $title): string => '<tr><td class="section" colspan="4">' . $e($title) . '</td></tr>';
+$wide = static fn(string $label, string $value): string
+    => '<tr><td class="wide" colspan="4"><b>' . $e($label) . ' :</b> ' . $e($value) . '</td></tr>';
+$testResult = static fn(string $label, string $value): string
+    => '<tr><td class="wide result" colspan="4">' . $e($label) . ' : <b>' . $e($value) . '</b></td></tr>';
+// A signer's own signature: see getSignerSignature(). It prints only when it is a
+// raster file inside the web root.
+$signature = static function (?string $userId) use ($usersService, $e): string {
+    $name = $usersService->getSignerSignature($userId);
+    $file = $name === null ? null : PdfImagePolicy::rasterFile(
+        UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature' . DIRECTORY_SEPARATOR . $name
+    );
+    return $file === null ? '' : '<img class="signature" src="' . $e($file) . '" alt="">';
+};
+$dateAndTime = static fn(?string $value): string
+    => DateUtility::humanReadableDateFormat($value ?? '', true, withSeconds: true) ?: '';
+
+$draft = false;
+foreach ($mFieldArray as $field) {
+    $value = $result[$field] ?? null;
+    if ($value === null || trim((string) $value) === '' || $value == '0000-00-00 00:00:00') {
+        $draft = true;
         break;
     }
 }
-// create new PDF document
-$pdf = new SierraLeoneTBResultPDFHelper(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-if (MiscUtility::isImageValid(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $result['lab_id'] . DIRECTORY_SEPARATOR . $result['facilityLogo'])) {
-    $logoPrintInPdf = $result['facilityLogo'];
-} else {
-    $logoPrintInPdf = $arr['logo'];
+
+$patientId = (string) $result['patient_id'];
+$firstName = (string) $general->crypto('doNothing', $result['patient_name'], $result['patient_id']);
+$lastName = (string) $general->crypto('doNothing', $result['patient_surname'], $result['patient_id']);
+if (($result['is_encrypted'] ?? '') === 'yes') {
+    $key = (string) $general->getGlobalConfig('key');
+    $patientId = (string) $general->crypto('decrypt', $patientId, $key);
+    $firstName = (string) $general->crypto('decrypt', $firstName, $key);
+    $lastName = (string) $general->crypto('decrypt', $lastName, $key);
 }
-$pdf->setHeading($logoPrintInPdf, $arr['header'], $result['labName'], $title = 'SOUTH SUDAN TB SAMPLES REFERRAL SYSTEM (SS)', $labFacilityId = null, $formId = (int) $arr['vl_form'], $facilityInfo);
-// set document information
-$pdf->SetCreator('InteLIS');
-$pdf->SetTitle('SOUTH SUDAN TB SAMPLES REFERRAL SYSTEM (SS)');
-//$pdf->SetSubject('TCPDF Tutorial');
-//$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 
-// set default header data
-$pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE, PDF_HEADER_STRING);
-
-// set header and footer fonts
-$pdf->setHeaderFont([PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN]);
-$pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
-
-// set default monospaced font
-$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-// set margins
-$pdf->SetMargins(10, PDF_MARGIN_TOP + 14, 10);
-$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-// set auto page breaks
-$pdf->SetAutoPageBreak(true, PDF_MARGIN_BOTTOM);
-
-// set image scale factor
-$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-
-
-// ---------------------------------------------------------
-
-// set font
-$pdf->SetFont('helvetica', '', 18);
-
-$pdf->AddPage();
-if (!isset($result['facility_code']) || trim((string) $result['facility_code']) === '') {
-    $result['facility_code'] = '';
-}
-if (!isset($result['facility_state']) || trim((string) $result['facility_state']) === '') {
-    $result['facility_state'] = '';
-}
-if (!isset($result['facility_district']) || trim((string) $result['facility_district']) === '') {
-    $result['facility_district'] = '';
-}
-if (!isset($result['facility_name']) || trim((string) $result['facility_name']) === '') {
-    $result['facility_name'] = '';
-}
-if (!isset($result['labName']) || trim((string) $result['labName']) === '') {
-    $result['labName'] = '';
-}
-//Set Age
-$ageCalc = 0;
-$age = 'Unknown';
-if (isset($result['patient_dob']) && trim((string) $result['patient_dob']) !== '' && $result['patient_dob'] != '0000-00-00') {
-    $ageCalc = DateUtility::ageInYearMonthDays($result['patient_dob']);
-} elseif (isset($result['patient_age']) && trim((string) $result['patient_age']) !== '' && trim((string) $result['patient_age']) > 0) {
+$age = _translate('Unknown');
+$ageFromBirth = DateUtility::ageInYearMonthDays($result['patient_dob'] ?? null);
+if ($ageFromBirth !== null) {
+    $age = $ageFromBirth['year'] . ' ' . _translate('Year(s)') . ' '
+        . $ageFromBirth['months'] . ' ' . _translate('Months');
+} elseif ((float) ($result['patient_age'] ?? 0) > 0) {
     $age = $result['patient_age'];
 }
-
-if (isset($result['sample_collection_date']) && trim((string) $result['sample_collection_date']) !== '' && $result['sample_collection_date'] != '0000-00-00 00:00:00') {
-    $expStr = explode(" ", (string) $result['sample_collection_date']);
-    $result['sample_collection_date'] = DateUtility::humanReadableDateFormat($expStr[0]);
-    $sampleCollectionTime = $expStr[1];
-} else {
-    $result['sample_collection_date'] = '';
-    $sampleCollectionTime = '';
+$sex = match (trim((string) ($result['patient_gender'] ?? ''))) {
+    'male' => _translate('Male'),
+    'female' => _translate('Female'),
+    'other' => _translate('Other'),
+    '', 'unreported' => _translate('Unreported'),
+    default => ucwords(str_replace('_', ' ', (string) $result['patient_gender'])),
+};
+// A result is stored as its text, or as its id in r_tb_results. Samples saved before
+// TB LAM had its own column hold the LAM result's id as their result.
+$tbResults = array_column($db->rawQuery(
+    'SELECT result_id, result, result_type FROM r_tb_results WHERE result_id IN (?, ?, ?)',
+    [(int) $result['xpert_mtb_result'], (int) $result['tb_lam_result'], (int) $finalResult]
+), null, 'result_id');
+$lamResult = (string) $result['tb_lam_result'];
+if ($lamResult === '' && ($tbResults[$finalResult]['result_type'] ?? '') === 'lam') {
+    $lamResult = $finalResult;
+    $finalResult = '';
 }
-$sampleReceivedDate = '';
-$sampleReceivedTime = '';
-if (isset($result['sample_received_at_lab_datetime']) && trim((string) $result['sample_received_at_lab_datetime']) !== '' && $result['sample_received_at_lab_datetime'] != '0000-00-00 00:00:00') {
-    $expStr = explode(" ", (string) $result['sample_received_at_lab_datetime']);
-    $sampleReceivedDate = DateUtility::humanReadableDateFormat($expStr[0]);
-    $sampleReceivedTime = $expStr[1];
-}
-$resultDispatchedDate = '';
-$resultDispatchedTime = '';
-if (isset($result['result_printed_datetime']) && trim((string) $result['result_printed_datetime']) !== '' && $result['result_dispatched_datetime'] != '0000-00-00 00:00:00') {
-    $expStr = explode(" ", (string) $result['result_printed_datetime']);
-    $resultDispatchedDate = DateUtility::humanReadableDateFormat($expStr[0]);
-    $resultDispatchedTime = $expStr[1];
-} else {
-    $expStr = explode(" ", $currentTime);
-    $resultDispatchedDate = DateUtility::humanReadableDateFormat($expStr[0]);
-    $resultDispatchedTime = $expStr[1];
+$nameOf = static fn($stored): string => (string) ($tbResults[(string) $stored]['result'] ?? $stored);
+$finalResult = $nameOf($finalResult);
+if ($rejected) {
+    $finalResult = $finalResult === ''
+        ? _translate('Rejected')
+        : $finalResult . ' (' . _translate('Rejected') . ')';
 }
 
-$approvedOnDate = '';
-$approvedOnTime = '';
-if (isset($result['result_approved_datetime']) && trim((string) $result['result_approved_datetime']) !== '' && $result['result_approved_datetime'] != '0000-00-00 00:00:00') {
-    $expStr = explode(" ", (string) $result['result_approved_datetime']);
-    $approvedOnDate = DateUtility::humanReadableDateFormat($expStr[0]);
-    $approvedOnTime = $expStr[1];
-} else {
-    $expStr = explode(" ", $currentTime);
-    $approvedOnDate = DateUtility::humanReadableDateFormat($expStr[0]);
-    $approvedOnTime = $expStr[1];
+// Why the test was asked for: the reason, and what the request form ticked or typed under it.
+$request = json_decode((string) ($result['reason_for_tb_test'] ?? ''), true);
+$request = is_array($request) ? $request : [];
+$reason = match (array_key_first((array) ($request['reason'] ?? []))) {
+    'diagnosis' => _translate('Diagnosis'),
+    'followup', 'follow-up' => _translate('Follow Up'),
+    default => '',
+};
+$details = array_map(static fn($ticked): string => match ($ticked) {
+    'Presumptive TB' => _translate('Presumptive TB'),
+    'Rifampicin-resistant TB' => _translate('Rifampicin-resistant TB'),
+    'MDR-TB' => _translate('MDR-TB'),
+    default => (string) $ticked,
+}, array_keys((array) ($request['elaboration']['diagnosis'] ?? []), 'yes', true));
+if ($details !== []) {
+    $reason .= ' (' . implode(', ', $details) . ')';
 }
 
-$testedBy = null;
-if (!empty($result['tested_by'])) {
-    $testedByRes = $usersService->getUserByID($result['tested_by'], ['user_signature', 'user_name']);
-    if ($testedByRes) {
-        $testedBy = $testedByRes['user_name'];
+$region = $result['facility_state'] ?: $result['province'];
+$district = $result['facility_district'] ?: $result['district'];
+$patientType = ucwords(str_replace('-', ' ', implode(', ', (array) json_decode((string) $result['patient_type'], true))));
+
+$html = '<table class="facility"><tr><td style="width:76mm;">' . $e(_translate('HEALTH FACILITY')) . '</td>'
+    . '<td style="width:57mm;">' . $e(_translate('REGION')) . '</td>'
+    . '<td style="width:57mm;">' . $e(_translate('DISTRICT')) . '</td></tr>'
+    . '<tr><td class="name">' . $e($result['facility_name']) . '</td>'
+    . '<td class="name">' . $e($region) . '</td><td class="name">' . $e($district) . '</td></tr></table>';
+
+$html .= '<table class="details">';
+$html .= $section(_translate('PATIENT DETAILS'));
+$html .= $fields([
+    _translate('PATIENT NAME') => $firstName . ' ' . $lastName,
+    _translate('NATIONAL ID NO') => $patientId,
+]);
+$html .= $fields([
+    _translate('MDR TB NO') => $request['elaboration']['follow-up']['patient-mdr-no'] ?? '',
+    _translate('REASON FOR REQUEST') => $reason,
+]);
+$html .= $fields([
+    _translate('TB PATIENT CATEGORY') => $patientType,
+    _translate('REGION') => $region,
+]);
+$html .= $fields([
+    _translate('AGE') => $age,
+    _translate('RESIDENCE ADDRESS') => $result['patient_address'],
+]);
+$html .= $fields([_translate('SEX') => $sex]);
+$html .= $section(_translate('CLINICAL DETAILS'));
+$html .= $fields([
+    _translate("CLINICIAN'S NAME") => $result['requesting_clinician'],
+    _translate('FACILITY') => $result['facility_name'],
+]);
+$html .= $section(_translate('SPECIMEN DETAILS'));
+$html .= $fields([
+    _translate('SPECIMEN TYPE') => $result['sample_name'],
+    _translate('COLLECTED') => $dateAndTime($result['sample_collection_date']),
+]);
+$html .= $fields([
+    _translate('TESTS REQUESTED') => implode(', ', (array) json_decode((string) $result['tests_requested'], true)),
+    _translate('REASON FOR TEST') => $reason,
+]);
+// InteLIS does not store the appearance or the volume: the lab writes them in.
+$html .= $fields([
+    _translate('APPEARANCE') => '',
+    _translate('RECEIVED') => $dateAndTime($result['sample_received_at_lab_datetime']),
+]);
+$html .= $fields([
+    _translate('VOLUME') => '',
+    _translate('REQUESTED BY') => $result['requestedBy'],
+]);
+$html .= $section(_translate('SUSCEPTIBILITY RESULTS'));
+$html .= $fields([
+    _translate('TESTING LAB') => $result['labName'],
+    _translate('SAMPLE TESTED DATE TIME') => $dateAndTime($result['sample_tested_datetime']),
+]);
+
+$tests = $db->rawQuery(
+    'SELECT test_result, actual_no FROM tb_tests WHERE tb_id = ? ORDER BY tb_test_id DESC',
+    [$result['tb_id']]
+);
+if ($tests !== []) {
+    $html .= '<tr><td class="wide" colspan="4"><table class="microscopy">'
+        . '<tr><td colspan="3"><b>' . $e(_translate('Microscopy Test Results')) . '</b></td></tr>'
+        . '<tr><td style="width:19mm;"><b>' . $e(_translate('No AFB')) . '</b></td>'
+        . '<td style="width:94mm;"><b>' . $e(_translate('Result')) . '</b></td>'
+        . '<td style="width:75mm;"><b>' . $e(_translate('Actual Number')) . '</b></td></tr>';
+    foreach ($tests as $n => $test) {
+        $html .= '<tr><td>' . ($n + 1) . '</td><td>' . $e($test['test_result']) . '</td>'
+            . '<td>' . $e($test['actual_no']) . '</td></tr>';
     }
+    $html .= '</table></td></tr>';
 }
-
-$testedBySignaturePath = null;
-if (!empty($testedByRes['user_signature'])) {
-    $testedBySignaturePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature" . DIRECTORY_SEPARATOR . $testedByRes['user_signature'];
+$html .= $testResult(_translate('XPERT MTB RESULT'), $nameOf($result['xpert_mtb_result']));
+$html .= $testResult(_translate('TB LAM RESULT'), $nameOf($lamResult));
+if ($finalResult !== '') {
+    $html .= $testResult(_translate('FINAL INTERPRETATION'), $finalResult);
 }
-
-if (isset($result['sample_tested_datetime']) && trim((string) $result['sample_tested_datetime']) !== '' && $result['sample_tested_datetime'] != '0000-00-00 00:00:00') {
-    $expStr = explode(" ", (string) $result['sample_tested_datetime']);
-    $result['sample_tested_datetime'] = DateUtility::humanReadableDateFormat($expStr[0]) . " " . $expStr[1];
-} else {
-    $result['sample_tested_datetime'] = '';
-}
-
-if (!isset($result['patient_gender']) || trim((string) $result['patient_gender']) === '') {
-    $result['patient_gender'] = _translate('Unreported');
-}
-
-$userRes = [];
-if (isset($result['authorized_by']) && trim((string) $result['authorized_by']) !== '') {
-    $userRes = $usersService->getUserByID($result['authorized_by'], ['user_signature', 'user_name']);
-    $resultAuthroizedBy = ($userRes['user_name']);
-} else {
-    $resultAuthroizedBy = '';
-}
-$userSignaturePath = null;
-
-if (!empty($userRes['user_signature'])) {
-    $userSignaturePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature" . DIRECTORY_SEPARATOR . $userRes['user_signature'];
-}
-
-$userApprovedRes = [];
-$userApprovedSignaturePath = null;
-if (isset($result['result_approved_by']) && trim((string) $result['result_approved_by']) !== '') {
-    $userApprovedRes = $usersService->getUserByID($result['result_approved_by'], ['user_signature', 'user_name']);
-    $resultApprovedBy = ($userApprovedRes['user_name']);
-} else {
-    $resultApprovedBy = null;
-}
-if (!empty($userApprovedRes['user_signature'])) {
-    $userApprovedSignaturePath = $userApprovedRes['user_signature'];
-}
-$tbResult = '';
-$smileyContent = '';
-$showMessage = '';
-$tndMessage = '';
-$messageTextSize = '12px';
-if ($result['result'] != null && trim((string) $result['result']) !== '') {
-    $resultType = is_numeric($result['result']);
-    if ($result['result'] == 'positive') {
-        $tbResult = $result['result'];
-        //$smileyContent = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="/assets/img/smiley_frown.png" alt="smile_face"/>';
-    } elseif ($result['result'] == 'negative') {
-        $tbResult = $result['result'];
-        $smileyContent = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="/assets/img/smiley_smile.png" alt="smile_face"/>';
-    } elseif ($result['result'] == 'indeterminate') {
-        $tbResult = $result['result'];
-        $smileyContent = '';
+if ($rejected) {
+    $html .= $wide(_translate('REJECTION REASON'), (string) $result['rejection_reason_name']);
+    if (trim((string) $result['recommended_corrective_action_name']) !== '') {
+        $html .= $wide(_translate('RECOMMENDED CORRECTIVE ACTION'), $result['recommended_corrective_action_name']);
     }
-}
-if (isset($arr['show_smiley']) && trim((string) $arr['show_smiley']) === "no") {
-    $smileyContent = '';
-}
-if ($result['result_status'] == REJECTED) {
-    $smileyContent = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="/assets/img/cross.png" alt="rejected"/>';
-}
-$fstate = "";
-if (isset($result['facility_state_id']) && $result['facility_state_id'] != "") {
-    $geoResult = $geolocationService->getByProvinceId($result['facility_state_id']);
-    $fstate = (isset($geoResult['geo_name']) && $geoResult['geo_name'] != "") ? $geoResult['geo_name'] : null;
-}
-if (isset($result['facility_state']) && $result['facility_state'] != "") {
-    $fstate = $result['facility_state'];
-}
-
-if (!empty($result['is_encrypted']) && $result['is_encrypted'] == 'yes') {
-    $key = (string) $general->getGlobalConfig('key');
-    $result['patient_id'] = $general->crypto('decrypt', $result['patient_id'], $key);
-    $patientFname = $general->crypto('decrypt', $patientFname, $key);
-    $patientLname = $general->crypto('decrypt', $patientLname, $key);
-}
-
-$html = '<br><br>';
-
-$html .= '<table style="padding:3px;">';
-$html .= '<tr>';
-$html .= '<td style="line-height:17px;font-size:12px;text-align:left;width:40%">HEALTH FACILITY</td>';
-$html .= '<td style="line-height:17px;font-size:12px;text-align:left;width:30%">REGION</td>';
-$html .= '<td style="line-height:17px;font-size:12px;text-align:left;width:30%">DISTRICT</td>';
-$html .= '</tr>';
-$html .= '<tr>';
-$html .= '<td style="line-height:17px;font-size:12px;text-align:left;"><span style="font-weight:bold;">' . $result['facility_name'] . '</span></td>';
-$html .= '<td style="line-height:17px;font-size:12px;text-align:left;"><span style="font-weight:bold;">' . $fstate . '</span></td>';
-$html .= '<td style="line-height:17px;font-size:12px;text-align:left;"><span style="font-weight:bold;">GREATER EQUATORIA</span></td>';
-$html .= '</tr>';
-$html .= '</table>';
-
-$html .= '<br><br>';
-$html .= '<table style="padding:3px;border:1px solid #67b3ff;">';
-$html .= '<tr>';
-$html .= '<td colspan="4" style="line-height:17px;font-size:13px;font-weight:bold;text-align:left;border-top:1px solid #67b3ff;border-bottom:1px solid #67b3ff;">PATIENT DETAILS</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">PATIENT NAME </td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . ucwords((string) $patientFname) . ' ' . ucwords((string) $patientLname) . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">NATIONAL ID NO</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['patient_id'] . '</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">MDR TB NO </td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;"></td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">REASON FOR REQUEST</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;"></td>';
-$html .= '</tr>';
-$typeOfPatient = implode(',', (array) json_decode((string) $result['patient_type'], true));
-$testsRequested = implode(',', (array) json_decode((string) $result['tests_requested'], true));
-$testReason = json_decode((string) $result['reason_for_tb_test']);
-$reason = "";
-$valuesOfReasonArr = [];
-if (isset($testReason->reason->followup) && ($testReason->reason->followup == "yes")) {
-    $reason = "Follow Up";
-    $valuesOfReasonArr = array_keys((array) $testReason->elaboration->followup);
-} elseif (isset($testReason->reason->diagnosis) && $testReason->reason->diagnosis == "yes") {
-    $reason = "Diagnosis";
-    $valuesOfReasonArr = array_keys((array) $testReason->elaboration->diagnosis);
-}
-$valuesOfReason = implode(',', $valuesOfReasonArr);
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">TB PATIENT CATEGORY</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . ucwords(str_replace("-", " ", $typeOfPatient)) . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">REGION</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $fstate . '</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">AGE</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . (is_array($ageCalc) ? $ageCalc['year'] . 'Year(s) ' . $ageCalc['months'] . 'Months' : _translate('Unknown')) . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">RESIDENCE ADDRESS</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . ucwords((string) $result['patient_address']) . '</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">SEX</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . ucwords(str_replace("_", " ", (string) $result['patient_gender'])) . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;"></td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;"></td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td colspan="4" style="line-height:17px;font-size:13px;font-weight:bold;text-align:left;border-top:1px solid #67b3ff;border-bottom:1px solid #67b3ff;">CLINICAL DETAILS</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">CLINICIAN\'S NAME </td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;"> ' . ucwords((string) $result['requesting_clinician']) . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">FACILITY</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['facility_name'] . '</td>';
-
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td colspan="4" style="line-height:17px;font-size:13px;font-weight:bold;text-align:left;border-top:1px solid #67b3ff;border-bottom:1px solid #67b3ff;">SPECIMEN DETAILS</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">SPECIMEN TYPE </td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['sample_name'] . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">COLLECTED</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['sample_collection_date'] . " " . $sampleCollectionTime . '</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">TESTS REQUESTED </td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $testsRequested . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">REASON FOR TEST</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $reason . "<br> (" . $valuesOfReason . ')</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">APPEARANCE</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['patient_id'] . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">RECEIVED</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $sampleReceivedDate . " " . $sampleReceivedTime . '</td>';
-$html .= '</tr>';
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">VOLUME</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;"></td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">REQUESTED BY</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['requestedBy'] . '</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td colspan="4" style="line-height:17px;font-size:13px;font-weight:bold;text-align:left;border-top:1px solid #67b3ff;border-bottom:1px solid #67b3ff;">SUSCEPTIBILITY RESULTS</td>';
-$html .= '</tr>';
-
-$html .= '<tr>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">TESTING LAB</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['labName'] . '</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;border-left:1px solid #67b3ff;">SAMPLE TESTED DATE TIME</td>';
-$html .= '<td style="line-height:20px;font-size:11px;text-align:left;border-left:1px solid #67b3ff;">' . $result['sample_tested_datetime'] . '</td>';
-$html .= '</tr>';
-
-if (!empty($tbTestInfo)) {
-    /* Test Result Section */
-    $html .= '<tr>';
-    $html .= '<td colspan="4" style="border:1px solid #67b3ff;" >';
-    $html .= '<table style="padding:2px;border:1px solid #ddd;">
-            <tr><th colspan="3" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:bold;text-align:center;">Microscopy Test Results</th></tr>
-            <tr>
-                <td align="center" width="10%" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:bold;">No AFB</td>
-                <td align="center" width="50%" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:bold;">Result</td>
-                <td align="center" width="40%" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:bold;">Actual Number</td>
-            </tr>';
-
-    foreach ($tbTestInfo as $indexKey => $rows) {
-        $html .= '<tr>
-                <td align="center" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:normal;">' . ($indexKey + 1) . '</td>
-                <td align="center" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:normal;">' . $rows['test_result'] . '</td>
-                <td align="center" style="border:1px solid #ddd;line-height:20px;font-size:11px;font-weight:normal;">' . $rows['actual_no'] . '</td>
-            </tr>';
-    }
-    $html .= '</table>';
-    $html .= '</td>';
-    $html .= '</tr>';
-}
-/* Result print here */
-$html .= '<tr>';
-$html .= '<td colspan="4" style="font-size:15px;font-weight:normal;font-weight:normal;border:1px solid #67b3ff;"><br><br>XPERT MTB RESULT : <span style="font-weight:bold;">' . ($tbXPertResults[$result['xpert_mtb_result']] ?? '') . '</span></td>';
-$html .= '</tr>';
-$html .= '<tr>';
-$html .= '<td colspan="4" style="font-size:15px;font-weight:normal;font-weight:normal;border:1px solid #67b3ff;">TB LAM RESULT : <span style="font-weight:bold;">' . ($tbLamResults[$result['result']] ?? '') . '</span></td>';
-$html .= '</tr>';
-
-if ($result['reason_for_sample_rejection'] != '') {
-    $corrective = '';
-    if ($result["recommended_corrective_action_name"] != "") {
-        $corrective = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="font-weight:bold;">RECOMMENDED CORRECTIVE ACTION</span>&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;' . _sanitizeOutput($result["recommended_corrective_action_name"]);
-    }
-    $html .= '<tr>';
-    $html .= '<td colspan="4" style="line-height:20px;font-size:11px;text-align:left;font-weight:bold;">REJECTION REASON : <span style="font-weight:normal;">' . _sanitizeOutput($result['rejection_reason_name']) . $corrective . '</span></td>';
-    $html .= '</tr>';
 }
 if (trim((string) $result['lab_tech_comments']) !== '') {
-    $html .= '<tr>';
-    $html .= '<td colspan="4" style="line-height:17px;font-size:11px;font-weight:bold;text-align:left;border-top:1px solid #67b3ff;border-bottom:1px solid #67b3ff;">COMMENTS : <span style="font-weight:normal;">' . ($result['lab_tech_comments']) . '</span></td>';
-    $html .= '</tr>';
+    $html .= $wide(_translate('COMMENTS'), $result['lab_tech_comments']);
 }
-$html .= '</table>';
-$html .= '<br><br>';
-$html .= '<table>';
-$html .= '<tr>';
-$html .= '<td colspan="3" style="line-height:17px;font-size:11px;font-weight:bold;">For questions concerning this report, contact the Laboratory at Telephone Number 0925864308 / 0922302801</td>';
-$html .= '</tr>';
-$html .= '<tr>';
-$html .= '<td></td>';
-$html .= '<td style="line-height:17px;font-size:11px;font-weight:normal;"><img width="50" src="' . $userApprovedSignaturePath . '"/></td>';
-$html .= '<td></td>';
-$html .= '</tr>';
-$html .= '<tr>';
-$html .= '<td style="line-height:17px;font-size:11px;font-weight:normal;">Print Time : ' . $printDate . " " . $printDateTime . '</td>';
-$html .= '<td style="line-height:17px;font-size:11px;font-weight:normal;">Result Approved : ' . $resultApprovedBy . '</td>';
-$html .= '<td style="line-height:17px;font-size:11px;font-weight:normal;">Date : ' . $approvedOnDate . " " . $approvedOnTime . '</td>';
-$html .= '</tr>';
-$html .= '<tr>';
-$html .= '<td colspan="3" style="line-height:17px;font-size:11px;text-align:justify;border-top:1px solid #67b3ff;">
-            <br><br>NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Restant TB Strain, XDR = Extensively Drug Resistant TB Stain, MGIT = Mycobacterium Growth Index Tube,
-            NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony counts on solid media, Smear Mircoscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9 AFBs/field;
-            3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1 Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay,
-            FLQ = Fuoroquinolones(Ofloxacin, Moxifloxacin), EMB = Ethambutol, AG/CP = Injectible antibotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid
-        </td>';
-$html .= '</tr>';
 $html .= '</table>';
 
-if ($result['result'] != '' || ($result['result'] == '' && $result['result_status'] == REJECTED)) {
-    $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-    $pdf->writeHTML($html);
-    $remoteURL = $general->getRemoteURL();
-    if (isset($arr['tb_report_qr_code']) && $arr['tb_report_qr_code'] == 'yes') {
-        $h = 175;
-        if (!empty($signResults)) {
-            if (isset($facilityInfo['address']) && $facilityInfo['address'] != "") {
-                $h = 185;
-            }
-        } else {
-            $h = 148.5;
-        }
-        //$pdf->write2DBarcode($remoteURL . '/tb/results/view.php?q=' . $viewId . '', 'QRCODE,H', 170, $h, 20, 20, [], 'N');
-    }
-    $pdf->lastPage();
-    $filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
-    $pdf->Output($filename, "F");
-    if ($draftTextShow) {
-        //Watermark section
-        $watermark = new PdfWatermarkHelper();
-        $watermark->setFullPathToFile($filename);
-        $fullPathToFile = $filename;
-        $watermark->Output($filename, "F");
-    }
-    $pages[] = $filename;
-    $page++;
-    $printRecorder->printed(
-        $result,
-        (($_SESSION['userName'] ?? '') ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id']
-    );
+$legend = _translate('NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Resistant TB Strain, XDR = Extensively Drug Resistant TB Strain, MGIT = Mycobacteria Growth Indicator Tube, NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony counts on solid media, Smear Microscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9 AFBs/field; 3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1 Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay, FLQ = Fluoroquinolones(Ofloxacin, Moxifloxacin), EMB = Ethambutol, AG/CP = Injectable antibiotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid');
+// Only a result with its approval date is approved.
+$approvedOn = $dateAndTime($result['result_approved_datetime']);
+$approver = $approvedOn === '' ? '' : (string) $result['approvedBy'];
+$approverSignature = $approvedOn === '' ? '' : $signature($result['result_approved_by']);
+$html .= '<table class="end">';
+if (trim((string) $result['labPhone']) !== '') {
+    $html .= '<tr><td class="contact" colspan="3">'
+        . $e(_translate('For questions concerning this report, contact the Laboratory at Telephone Number')) . ' '
+        . $e($result['labPhone']) . '</td></tr>';
 }
+$html .= '<tr><td></td><td class="signature">' . $approverSignature . '</td><td></td></tr>'
+    . '<tr><td>' . $e(_translate('Print Time')) . ' : ' . $e($printDate . ' ' . $printDateTime) . '</td>'
+    . '<td>' . $e(_translate('Result Approved')) . ' : ' . $e($approver) . '</td>'
+    . '<td>' . $e(_translate('Date')) . ' : ' . $e($approvedOn) . '</td></tr>'
+    . '<tr><td class="legend" colspan="3">' . $e($legend) . '</td></tr></table>';
+
+$document = new PrintDocument(
+    body: $html,
+    header: TbReportHeader::html($result, $arr),
+    footer: '<div style="text-align:center;font-size:8pt;">' . $e(_translate('Page')) . ' '
+        . PrintDocument::PAGE_NUMBER . ' ' . $e(_translate('of')) . ' ' . PrintDocument::PAGE_COUNT . '</div>',
+    title: 'SIERRA LEONE TB SAMPLES REFERRAL SYSTEM',
+    css: $tbResultCss,
+    marginTop: 49.5,
+    marginRight: 10,
+    marginLeft: 10,
+    marginFooter: 7.6,
+    watermark: $draft ? _translate('DRAFT') : null,
+);
+$filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
+$bytes = ContainerRegistry::get(PdfRenderer::class)->render($document);
+if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
+    throw new RuntimeException('Could not write the result PDF');
+}
+$pages[] = $filename;
+$page++;
+$printRecorder->printed(
+    $result,
+    (($_SESSION['userName'] ?? '') ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $patientId
+);
