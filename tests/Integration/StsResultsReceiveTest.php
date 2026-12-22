@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Registries\ContainerRegistry;
 use App\Services\STS\ResultsService;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -152,28 +153,43 @@ final class StsResultsReceiveTest extends TestCase
         self::assertSame('40', $rows['u-1']['result'], 'the rest of the result is taken');
     }
 
-    /** A lab older than 5.9.30 keeps the protocol as a number, and sends 0 for any text. */
+    /**
+     * What the STS stores, what the lab sends, and what the STS keeps.
+     *
+     * @return array<string, array{array{?string, ?float}, array{mixed, mixed}, array{?string, ?float}}>
+     */
+    public static function wholeNumbers(): array
+    {
+        return [
+            'text, and a rounded weight' => [['TELE (TDF+TC+EFV)', 3.5], [0, 4], ['TELE (TDF+TC+EFV)', 3.5]],
+            'text that starts with a number' => [['3TC+AZT', 2.5], [3, 2], ['3TC+AZT', 2.5]],
+            'sent as text' => [['Nothing', 3.4], ['0', '3'], ['Nothing', 3.4]],
+            "the lab's own change" => [['Nothing', 3.5], ['ABC+3TC', 5], ['ABC+3TC', 5.0]],
+            'a decimal weight' => [['Nothing', 3.5], ['Nothing', 3.7], ['Nothing', 3.7]],
+            'another number' => [['3', 3.0], [4, 4], ['4', 4.0]],
+            'cleared by the lab' => [['Nothing', 3.5], [null, null], [null, null]],
+            'nothing stored yet' => [[null, null], ['Nothing', 4], ['Nothing', 4.0]],
+        ];
+    }
+
+    /** Before 5.9.30 a lab kept both as whole numbers, and still sends what it kept. */
     #[RunInSeparateProcess]
-    public function testAnOlderLabsZeroDoesNotReplaceTheMothersProtocol(): void
+    #[DataProvider('wholeNumbers')]
+    public function testALabsWholeNumbersDoNotReplaceWhatTheyLost(array $stored, array $sent, array $kept): void
     {
         $db = $this->boot();
-        foreach (['u-1', 'u-2', 'u-3'] as $n => $uniqueId) {
-            self::stsRequest($db, 'form_eid', $uniqueId, [
-                'eid_id' => $n + 1, 'mother_arv_protocol' => 'TELE (TDF+TC+EFV)',
-            ]);
-        }
+        self::stsRequest($db, 'form_eid', 'u-1', [
+            'eid_id' => 1, 'mother_arv_protocol' => $stored[0], 'child_weight' => $stored[1],
+        ]);
 
-        self::sts()->receiveResults('eid', self::payload([
-            self::vlResult('u-1', ['result' => 'negative', 'mother_arv_protocol' => 0]),
-            self::vlResult('u-2', ['result' => 'negative', 'mother_arv_protocol' => 'Nothing']),
-            self::vlResult('u-3', ['result' => 'negative', 'mother_arv_protocol' => null]),
-        ]));
+        self::sts()->receiveResults('eid', self::payload([self::vlResult('u-1', [
+            'result' => 'negative', 'mother_arv_protocol' => $sent[0], 'child_weight' => $sent[1],
+        ])]));
 
-        $rows = $this->committed('form_eid');
-        self::assertSame('TELE (TDF+TC+EFV)', $rows['u-1']['mother_arv_protocol']);
-        self::assertSame('negative', $rows['u-1']['result'], 'the rest of the result is taken');
-        self::assertSame('Nothing', $rows['u-2']['mother_arv_protocol'], "the lab's own change is taken");
-        self::assertNull($rows['u-3']['mother_arv_protocol'], 'the lab can clear it');
+        $row = $this->committed('form_eid')['u-1'];
+        self::assertSame('negative', $row['result'], 'the rest of the result is taken');
+        self::assertSame($kept[0], $row['mother_arv_protocol']);
+        self::assertSame($kept[1], $row['child_weight'] === null ? null : (float) $row['child_weight']);
     }
 
     #[RunInSeparateProcess]

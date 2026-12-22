@@ -334,12 +334,7 @@ final class ResultsService
                     }
 
                     $resultFromLab = $this->keepTestingLab($resultFromLab, $localRecord, $labId);
-
-                    // A lab older than 5.9.30 kept the mother's ARV protocol as a number,
-                    // so it sends 0 for any text. That is no change by the lab.
-                    if (!empty($localRecord) && ($resultFromLab['mother_arv_protocol'] ?? null) == '0') {
-                        unset($resultFromLab['mother_arv_protocol']);
-                    }
+                    $resultFromLab = self::keepWhatAWholeNumberLost($resultFromLab, $localRecord ?: []);
 
                     // Recorded only when the lab held the STS's latest version: a row
                     // new here, or one it has (data_sync 1). A change made on the STS
@@ -632,6 +627,33 @@ final class ResultsService
         sort($a);
         sort($b);
         return $a === $b;
+    }
+
+    /**
+     * Before 5.9.30 the mother's ARV protocol and the infant's weight were whole
+     * numbers, so a lab kept 0 for "Nothing", 3 for "3TC+AZT" and 4 for 3.5 kg. It
+     * still sends those after its upgrade. A whole number that is only what the old
+     * column made of the stored value is no change by the lab: the stored one stays.
+     * So a lab that corrects 3.5 kg to 4 kg does not change the STS. The two look alike.
+     *
+     * @param array<string, mixed> $incoming
+     * @param array<string, mixed> $localRecord
+     * @return array<string, mixed>
+     */
+    private static function keepWhatAWholeNumberLost(array $incoming, array $localRecord): array
+    {
+        foreach (['mother_arv_protocol', 'child_weight'] as $column) {
+            $sent = $incoming[$column] ?? null;
+            $stored = $localRecord[$column] ?? null;
+            if ($stored === null || !is_numeric($sent) || (float) $sent !== floor((float) $sent)) {
+                continue;
+            }
+            // MySQL reads a text as the number it starts with, or 0. So does PHP.
+            if (abs((float) $sent - (float) $stored) <= 0.5) {
+                unset($incoming[$column]);
+            }
+        }
+        return $incoming;
     }
 
     /**
