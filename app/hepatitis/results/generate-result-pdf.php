@@ -89,6 +89,8 @@ if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
 	}
 
 	$searchQuery .= " GROUP BY vl.hepatitis_id";
+	// One page per sample, in the order they were picked. MySQL keeps no order by itself.
+	$searchQuery .= " ORDER BY FIELD(vl.hepatitis_id, " . $db->inIntList($_POST['id']) . ")";
 } else {
 	$searchQuery = $allQuery;
 }

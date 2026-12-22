@@ -818,7 +818,7 @@ abstract class PdfOutputTestCase extends TestCase
      * With $fromHtml, the default, every page must be the renderer's own: a
      * form not yet moved off TCPDF passes false.
      *
-     * @param 'cd4'|'hepatitis'|'tb'|'eid' $module
+     * @param 'cd4'|'hepatitis'|'tb'|'eid'|'vl'|'covid-19'|'generic-tests' $module
      * @param array<string, string> $config global_config values to set first
      * @param ?string $labLogo an image to set as the testing lab's own logo
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
@@ -953,7 +953,7 @@ abstract class PdfOutputTestCase extends TestCase
      * the page answers: a download token. Nothing is checked, so a test may
      * change the samples or the container first and look at what was saved after.
      *
-     * @param 'cd4'|'hepatitis'|'tb'|'eid' $module
+     * @param 'cd4'|'hepatitis'|'tb'|'eid'|'vl'|'covid-19'|'generic-tests' $module
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
      * @param ?string $ids the samples to ask for, instead of the module's test samples
      */
@@ -1008,13 +1008,16 @@ abstract class PdfOutputTestCase extends TestCase
         'hepatitis' => ['form_hepatitis', 'hepatitis_id', '1,2,3'],
         'tb' => ['form_tb', 'tb_id', '1,2,3'],
         'eid' => ['form_eid', 'eid_id', '1,2'],
+        'vl' => ['form_vl', 'vl_sample_id', '1,2'],
+        'covid-19' => ['form_covid19', 'covid19_id', '1,2'],
+        'generic-tests' => ['form_generic', 'sample_id', '1,2'],
     ];
 
     /**
      * Boots the app for a module's print on the Rwanda form, with $config and
      * $sampleChanges made.
      *
-     * @param 'cd4'|'hepatitis'|'tb'|'eid' $module
+     * @param 'cd4'|'hepatitis'|'tb'|'eid'|'vl'|'covid-19'|'generic-tests' $module
      * @param array<string, string> $config
      * @param array<int, array<string, ?string>> $sampleChanges
      */

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Utilities\DownloadTokenUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
@@ -47,6 +49,32 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         'control_print_events' => 1,
         'in_pdf' => true,
     ];
+
+    /** @return array<string, array{string, string}> the module, and how its sample codes begin */
+    public static function printedModules(): array
+    {
+        return [
+            'VL' => ['vl', 'VL'], 'EID' => ['eid', 'EID'], 'TB' => ['tb', 'TB'], 'CD4' => ['cd4', 'CD4'],
+            'Hepatitis' => ['hepatitis', 'HEP'], 'COVID-19' => ['covid-19', 'COV'],
+            'Custom Tests' => ['generic-tests', 'GEN'],
+        ];
+    }
+
+    /** A bulk print has one page per sample, in the order the samples were picked. */
+    #[RunInSeparateProcess]
+    #[DataProvider('printedModules')]
+    public function testABulkPrintKeepsTheOrderTheSamplesWerePicked(string $module, string $prefix): void
+    {
+        $this->resultReady($module);
+        $file = DownloadTokenUtility::resolve($this->resultPrint($module, ids: '2,1'), $reason);
+        self::assertNotNull($file, (string) $reason);
+        $pdf = (string) file_get_contents($file);
+        unlink($file);
+
+        foreach ([1 => "$prefix-TEST-0002", 2 => "$prefix-TEST-0001"] as $page => $code) {
+            self::assertStringContainsString($code, self::pageText($pdf, $page));
+        }
+    }
 
     public static function pdfProvider(): array
     {
