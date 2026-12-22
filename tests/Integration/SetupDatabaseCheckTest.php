@@ -178,6 +178,22 @@ final class SetupDatabaseCheckTest extends TestCase
         self::assertStringNotContainsString(self::SAVED_PASSWORD, html_entity_decode($wrong['body']));
     }
 
+    public function testTheSystemConfigurationPageSavesOnlyDetailsThatWork(): void
+    {
+        $page = LegacyAppHarness::runPageInProcess(
+            '/system-admin/edit-config/system-config-helper.php',
+            ['dbPassword' => 'not the password'] + self::typed(self::working()) + [
+                'sc_user_type' => 'stsmode', 'enabledModules' => ['vl'], 'remoteURL' => '',
+                'vl_form' => '1', 'default_time_zone' => 'UTC',
+            ],
+            ['_systemAdmin' => ['userId' => 1]]
+        );
+
+        self::assertStringContainsString('Redirect to /system-admin/edit-config/index.php', $page['body']);
+        LegacyAppHarness::db()->whereEq('name', 'sc_user_type');
+        self::assertSame('vluser', LegacyAppHarness::db()->getValue('system_config', 'value'), 'nothing was saved');
+    }
+
     /** The wizard's own check can be skipped, by its step buttons or by posting. */
     public function testFinishRefusesWrongDetailsBeforeItWritesAnything(): void
     {

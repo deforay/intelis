@@ -4,6 +4,8 @@ use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\ConfigService;
+use App\Services\SetupDatabaseService;
+use App\Utilities\MiscUtility;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
 use Psr\Http\Message\ServerRequestInterface;
@@ -19,6 +21,14 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $rawPost = $request->getParsedBody();
 $_POST = _sanitizeInput($rawPost);
+
+// Wrong database details, once saved, stop every page, this one included.
+$database = ContainerRegistry::get(SetupDatabaseService::class)
+    ->check((array) $rawPost, SYSTEM_CONFIG['database'] ?? []);
+if ($database['result'] !== SetupDatabaseService::OK) {
+    $_SESSION['_systemAdmin']['alertMsg'] = SetupDatabaseService::message($database['result']);
+    MiscUtility::redirect('/system-admin/edit-config/index.php');
+}
 
 $modulesToEnable = $_POST['enabledModules'];
 $systemConfigFields = [
@@ -64,11 +74,11 @@ try {
         'modules.tb' => in_array('tb', $modulesToEnable),
         'modules.cd4' => in_array('cd4', $modulesToEnable),
         'modules.generic-tests' => in_array('generic-tests', $modulesToEnable),
-        'database.host' => !empty($rawPost['dbHostName']) ? $rawPost['dbHostName'] : '127.0.0.1',
-        'database.username' => !empty($rawPost['dbUserName']) ? $rawPost['dbUserName'] : 'root',
-        'database.password' => !empty($rawPost['dbPassword']) ? $rawPost['dbPassword'] : SYSTEM_CONFIG['database']['password'],
-        'database.db' => !empty($rawPost['dbName']) ? $rawPost['dbName'] : 'vlsm',
-        'database.port' => !empty($rawPost['dbPort']) ? $rawPost['dbPort'] : 3306,
+        'database.host' => $database['settings']['host'],
+        'database.username' => $database['settings']['username'],
+        'database.password' => $database['settings']['password'],
+        'database.db' => $database['settings']['db'],
+        'database.port' => $database['settings']['port'],
     ];
     $stsKey = SYSTEM_CONFIG['sts']['api_key'];
     if ($stsKey == '' || empty($stsKey) && trim((string) $_POST['sc_user_type']) === 'stsmode') {
