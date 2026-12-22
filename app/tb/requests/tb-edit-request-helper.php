@@ -433,8 +433,16 @@ try {
     // lab changed them since, this page's copy is old: the saved results stay, with
     // their approval, and the rest of the request is saved.
     $postsToken = is_string($_POST['resultsToken'] ?? null) && $resultColumnsPosted !== [];
+    // The form with one card per test posts the token of its cards instead.
+    $postsCardsToken = is_string($_POST['cardsToken'] ?? null) && $resultColumnsPosted !== [];
     $resultsChangedMeanwhile = false;
-    if ($postsToken) {
+    if ($postsCardsToken) {
+        $cardsBefore = $tbTests->lockedCards((int) $_POST['tbSampleId']);
+        $resultsChangedMeanwhile = !hash_equals(
+            TbTestsService::cardsToken($getPrevResult, TbTestsService::cardsShown($cardsBefore, $_POST)),
+            $_POST['cardsToken']
+        );
+    } elseif ($postsToken) {
         $testsBefore = $tbTests->savedTests((int) $_POST['tbSampleId'], lock: true);
         $resultsChangedMeanwhile = !hash_equals(
             TbTestsService::resultsToken($getPrevResult, $testsBefore),
@@ -488,13 +496,27 @@ try {
     // The same results posted back, as when a phone number is corrected, need no new
     // approval: the sample keeps its status. A changed signer or date does.
     if (
-        $postsToken && !$resultsChangedMeanwhile
+        ($postsToken || $postsCardsToken) && !$resultsChangedMeanwhile
         && trim((string) ($getPrevResult['result'] ?? '')) !== ''
         && !in_array($storedStatus, [0, RECEIVED_AT_CLINIC, RECEIVED_AT_TESTING_LAB, REJECTED], true)
-        && TbTestsService::keepsResults($tbData, $getPrevResult)
-        && $tbTests->savedTests((int) $_POST['tbSampleId'], lock: true) === $testsBefore
     ) {
-        unset($tbData['result_status'], $tbData['result_sent_to_source']);
+        if ($postsCardsToken) {
+            // With the cards unchanged, the sample keeps the signers saved on it: the
+            // approval page writes them there and not on the test.
+            $unchanged = array_diff_key($tbData, $latestTestColumns ?? []);
+            $sameTests = TbTestsService::sameCards(
+                $cardsBefore,
+                $tbTests->lockedCards((int) $_POST['tbSampleId']),
+                $getPrevResult
+            );
+        } else {
+            $unchanged = $tbData;
+            $sameTests = $tbTests->savedTests((int) $_POST['tbSampleId'], lock: true) === $testsBefore;
+        }
+        if ($sameTests && TbTestsService::keepsResults($unchanged, $getPrevResult)) {
+            $tbData = $unchanged;
+            unset($tbData['result_status'], $tbData['result_sent_to_source']);
+        }
     }
 
     $tbData['is_encrypted'] = 'no';

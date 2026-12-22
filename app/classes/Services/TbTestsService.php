@@ -55,6 +55,19 @@ final class TbTestsService
         'drug_mgit_result_date', 'drug_lpa_result_date', 'rejection_on',
     ];
 
+    /** What a form with one card per test shows of a sample's result, apart from the cards. */
+    private const array CARD_FORM_SAMPLE = [
+        'result', 'is_result_finalized', 'is_sample_rejected', 'reason_for_sample_rejection', 'rejection_on',
+    ];
+
+    /** What a card shows and saves of its test. */
+    private const array CARD = [
+        'tb_test_id', 'lab_id', 'sample_received_at_lab_datetime', 'test_type', 'test_result',
+        'sample_tested_datetime', 'tested_by', 'result_reviewed_by', 'result_reviewed_datetime',
+        'result_approved_by', 'result_approved_datetime', 'revised_by', 'revised_on', 'reason_for_result_change',
+        'comments',
+    ];
+
     /**
      * Whether the instance's TB request form shows its result section to this user,
      * by the rule the forms themselves use: to a user who may enter results or who is
@@ -125,6 +138,92 @@ final class TbTestsService
             $results[] = array_map(static fn($value): string => trim((string) $value), $test);
         }
         return hash('sha256', (string) json_encode($results));
+    }
+
+    /**
+     * Every test of a sample, as the form with one card per test shows them. Call it in a
+     * transaction: it reads them as saved now and holds them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function lockedCards(int $tbId): array
+    {
+        return $this->db->rawQuery(
+            'SELECT ' . implode(', ', self::CARD) . ' FROM tb_tests WHERE tb_id = ? ORDER BY tb_test_id FOR UPDATE',
+            [$tbId]
+        ) ?: [];
+    }
+
+    /**
+     * resultsToken() for the form with one card per test: the final result, the rejection
+     * and the cards. Not the sample's other details, which come from its latest test and so
+     * move when an analyzer adds one.
+     *
+     * @param array<string, mixed>       $sample The form_tb row.
+     * @param list<array<string, mixed>> $tests  The tb_tests rows the page shows.
+     */
+    public static function cardsToken(array $sample, array $tests): string
+    {
+        $shown = [self::shownColumns(self::CARD_FORM_SAMPLE, $sample)];
+        foreach ($tests as $test) {
+            $shown[] = self::shownColumns(self::CARD, $test);
+        }
+        return hash('sha256', (string) json_encode($shown));
+    }
+
+    /**
+     * The tests a page showed, among those saved now: the ones it posts a card for or
+     * asks to delete. A test added since is not among them.
+     *
+     * @param list<array<string, mixed>> $tests
+     * @param array<array-key, mixed>    $post
+     * @return list<array<string, mixed>>
+     */
+    public static function cardsShown(array $tests, array $post): array
+    {
+        $cards = is_array($post['testResult'] ?? null) ? $post['testResult'] : [];
+        $ids = array_merge(
+            array_values((array) ($cards['testId'] ?? [])),
+            array_values((array) ($post['deletedTestIds'] ?? []))
+        );
+        $ids = array_map(static fn($id): string => trim((string) $id), array_filter($ids, is_scalar(...)));
+        return array_values(array_filter(
+            $tests,
+            static fn(array $test): bool => in_array((string) $test['tb_test_id'], $ids, true)
+        ));
+    }
+
+    /**
+     * Whether a save of the cards left every test as it was. A card without a lab or a
+     * received date shows the sample's, so saving that one changes nothing.
+     *
+     * @param list<array<string, mixed>> $before lockedCards() before the save.
+     * @param list<array<string, mixed>> $after  lockedCards() after it.
+     * @param array<string, mixed>       $sample The form_tb row as saved.
+     */
+    public static function sameCards(array $before, array $after, array $sample): bool
+    {
+        $shown = static function (array $test) use ($sample): array {
+            foreach (['lab_id', 'sample_received_at_lab_datetime'] as $column) {
+                $test[$column] = $test[$column] ?: ($sample[$column] ?? null);
+            }
+            return self::shownColumns(self::CARD, $test);
+        };
+        return array_map($shown, $before) === array_map($shown, $after);
+    }
+
+    /**
+     * @param list<string>         $columns
+     * @param array<string, mixed> $row
+     * @return array<string, string>
+     */
+    private static function shownColumns(array $columns, array $row): array
+    {
+        $shown = [];
+        foreach ($columns as $column) {
+            $shown[$column] = self::asShown($column, $row[$column] ?? null);
+        }
+        return $shown;
     }
 
     /**

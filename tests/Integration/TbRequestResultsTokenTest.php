@@ -128,4 +128,43 @@ final class TbRequestResultsTokenTest extends TestCase
         self::assertSame(1, preg_match('~<input[^>]*name="sampleReceivedDate"[^>]*>~', $reply['body'], $input));
         self::assertStringContainsString('value="26-Sep-2026 08:30"', $input[0]);
     }
+
+    /** The form with one card per test posts what its cards showed, and the save finds the same. */
+    public function testTheCardFormPostsTheTokenOfItsCards(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [(string) \COUNTRY\RWANDA]);
+        $db->insert('form_tb', [
+            'unique_id' => 'U-1', 'vlsm_instance_id' => 'test', 'sample_code' => 'TB-1', 'result_status' => 8,
+            'sample_collection_date' => '2026-09-25 09:00:00', 'result' => 'MTB Detected',
+            'is_result_finalized' => 'yes', 'is_sample_rejected' => 'no',
+            'sample_received_at_lab_datetime' => '2026-09-26 08:30:15',
+        ]);
+        $tbId = (int) $db->getInsertId();
+        foreach ([1, 2] as $labId) {
+            $db->insert('tb_tests', [
+                'tb_id' => $tbId, 'lab_id' => $labId, 'test_type' => 'Smear Microscopy', 'test_result' => '1+',
+                'sample_tested_datetime' => '2026-09-26 10:11:12', 'comments' => 'A & B',
+            ]);
+        }
+
+        $reply = LegacyAppHarness::runPageInProcess('/tb/requests/tb-edit-request.php', [], [
+            'userId' => 'u1', 'userName' => 'Test User', 'roleId' => 1, 'roleCode' => 'AD', 'privileges' => [],
+            'menuItems' => [], 'landingPage' => '/dashboard/index.php', 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'vluser'], 'instanceId' => 'test',
+        ], ['id' => ContainerRegistry::get(SampleAccessService::class)->encode($tbId)]);
+
+        self::assertSame(200, $reply['status'], substr($reply['body'], -2000));
+        self::assertSame(1, preg_match('~name="cardsToken" value="([^"]+)"~', $reply['body'], $token));
+        preg_match_all('~name="testResult\[testId\]\[\]" value="(\d+)"~', $reply['body'], $ids);
+        self::assertCount(2, $ids[1]);
+        $tests = ContainerRegistry::get(TbTestsService::class)->lockedCards($tbId);
+        self::assertSame(
+            TbTestsService::cardsToken(
+                $db->rawQueryOne('SELECT * FROM form_tb WHERE tb_id = ?', [$tbId]),
+                TbTestsService::cardsShown($tests, ['testResult' => ['testId' => $ids[1]]])
+            ),
+            $token[1]
+        );
+    }
 }
