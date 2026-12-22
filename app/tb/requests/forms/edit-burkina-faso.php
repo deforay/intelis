@@ -371,7 +371,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
                                         <tr>
                                             <th scope="row" class="th-label"><label class="label-control" for="sampleReceivedDate"><?= _translate("Date of Reception"); ?> <span class="mandatory">*</span></label></th>
                                             <td class="td-input">
-                                                <input type="text" value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>" class="date-time form-control isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
+                                                <input type="text" value="<?= _escapeRequestValue($tbInfo['sample_received_at_lab_datetime']); ?>" class="date-time form-control isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
                                             </td>
                                         </tr>
                                     <?php } ?>
