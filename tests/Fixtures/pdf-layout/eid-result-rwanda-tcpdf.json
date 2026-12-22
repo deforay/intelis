@@ -99,7 +99,7 @@
             ]
         },
         {
-            "text": "[Baby] [INF-0001] [6 Months] [male]",
+            "text": "[Baby] [INF-0001] [6 Months] [Male]",
             "y": 171.334227,
             "cells": [
                 [
@@ -405,7 +405,7 @@
             ]
         },
         {
-            "text": "[Infant] [INF-0002] [5 Months] [female]",
+            "text": "[Infant] [INF-0002] [5 Months] [Female]",
             "y": 171.334227,
             "cells": [
                 [

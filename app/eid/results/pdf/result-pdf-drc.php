@@ -395,7 +395,8 @@ if (!empty($result)) {
         $page++;
         $printRecorder->printed(
             $result,
-            ($_SESSION['userName'] ?? '') . ' printed the EID test result with patient code ' . $result['child_id']
+            (($_SESSION['userName'] ?? '') ?: 'System') . ' printed the EID result of sample '
+                . ($result['sample_code'] ?: $result['remote_sample_code'])
         );
     }
 }

@@ -90,9 +90,13 @@ if ($ageFromBirth !== null) {
 } elseif ((int) ($result['child_age'] ?? 0) > 0) {
     $age = $result['child_age'] . ' ' . _translate('Months');
 }
-$sex = trim((string) ($result['child_gender'] ?? '')) !== ''
-    ? str_replace('_', ' ', (string) $result['child_gender'])
-    : _translate('Unreported');
+$sex = match (trim((string) ($result['child_gender'] ?? ''))) {
+    'male' => _translate('Male'),
+    'female' => _translate('Female'),
+    'other' => _translate('Other'),
+    '', 'unreported' => _translate('Unreported'),
+    default => ucwords(str_replace('_', ' ', (string) $result['child_gender'])),
+};
 
 $html = $fields([
     _translate('REQUESTING HEALTH CENTER NAME') => $result['facility_name'] ?? '',
@@ -121,7 +125,7 @@ $html .= $fields([
     _translate('TEST PLATFORM') => $result['eid_test_platform'] ?? '',
 ]);
 
-$resultText = EidService::resultLabel($eidResults, $finalResult);
+$resultText = _translate(EidService::resultLabel($eidResults, $finalResult));
 if ($rejected) {
     $resultText = $resultText === ''
         ? _translate('Rejected')
@@ -228,5 +232,7 @@ $pages[] = $filename;
 $page++;
 $printRecorder->printed(
     $result,
-    (($_SESSION['userName'] ?? '') ?: 'System') . ' printed the test result with child code ' . $childId
+    // The activity log names the sample, and never the child.
+    (($_SESSION['userName'] ?? '') ?: 'System') . ' printed the EID result of sample '
+        . ($result['sample_code'] ?: $result['remote_sample_code'])
 );
