@@ -162,7 +162,7 @@ $html .= '<table class="result"><tr><td style="width:120mm;">' . $e(_translate('
     . '&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' . $e($resultText) . '</td>'
     . '<td style="width:60mm;">' . $icon . '</td></tr></table>';
 $rejectionReason = trim((string) ($result['rejection_reason_name'] ?? ''));
-if ($rejectionReason !== '') {
+if ($rejected && $rejectionReason !== '') {
     $html .= '<p class="reason">' . $e(_translate('Rejection Reason'))
         . '&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' . $e(_translate($rejectionReason)) . '</p>';
 }

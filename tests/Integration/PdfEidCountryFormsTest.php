@@ -93,13 +93,13 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         $reason = (int) $db->insert('r_eid_sample_rejection_reasons', [
             'rejection_reason_name' => 'Volume <1ml', 'rejection_reason_status' => 'active',
         ]);
-        $rejection = [
-            'is_sample_rejected' => 'yes', 'result_status' => REJECTED, 'reason_for_sample_rejection' => $reason,
-        ];
+        // Either the status or the flag marks a rejection.
         $db->whereEq('eid_id', 1);
-        $db->update('form_eid', ['result' => null] + $rejection);
+        $db->update('form_eid', [
+            'result' => null, 'result_status' => REJECTED, 'reason_for_sample_rejection' => $reason,
+        ]);
         $db->whereEq('eid_id', 2);
-        $db->update('form_eid', $rejection);
+        $db->update('form_eid', ['is_sample_rejected' => 'yes', 'reason_for_sample_rejection' => $reason]);
         $pdf = $this->eidPdf();
 
         $text = self::pageText($pdf, 1);
@@ -107,6 +107,22 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/(Rejection Reason|Motif du rejet)\s+:\s+Volume <1ml/', $text);
         self::assertStringNotContainsString('TESTED BY', $text, 'a rejected sample was not tested');
         self::assertMatchesRegularExpression('/:\s+Negative \((Rejected|Rejeté)\)/u', self::pageText($pdf, 2));
+    }
+
+    /** A reason left behind by a rejection since undone does not print. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testAReasonPrintsOnlyOnARejectedSample(int $form): void
+    {
+        $this->formReady($form);
+        $db = LegacyAppHarness::db();
+        $reason = (int) $db->insert('r_eid_sample_rejection_reasons', [
+            'rejection_reason_name' => 'Volume <1ml', 'rejection_reason_status' => 'active',
+        ]);
+        $db->whereEq('eid_id', 1);
+        $db->update('form_eid', ['is_sample_rejected' => 'no', 'reason_for_sample_rejection' => $reason]);
+
+        self::assertStringNotContainsString('Volume', self::pageText($this->eidPdf(), 1));
     }
 
     /** The age is the one at the sample's collection: see EidService::ageAtCollection(). */
@@ -231,25 +247,42 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     public function testDrcPrintsTheLabsSignatories(): void
     {
         $this->formReady(DRC, ['lab_tech_comments' => 'Repeat in two weeks']);
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE form_eid SET result_approved_datetime = NULL WHERE eid_id = 2');
         $folder = UPLOAD_PATH . '/labs/5/signatures';
         MiscUtility::makeDirectory($folder, 0777, true);
-        $signature = $this->addSigner('2', 'Not A Signatory');
-        copy($this->files[0], "$folder/director.png");
-        $this->files[] = "$folder/director.png";
-        foreach (['active' => 'Dr Director', 'inactive' => 'Dr Former'] as $status => $name) {
+        $signatures = [];
+        // The order is a text column: 10 still comes after 2.
+        $rows = [['Dr Deputy', '10', 'active'], ['Dr Director', '2', 'active'], ['Dr Former', '1', 'inactive']];
+        foreach ($rows as $n => $row) {
+            $signatures[$row[0]] = $this->addSigner((string) ($n + 2), "User $n");
+            $file = "signatory-$n.png";
+            copy((string) end($this->files), "$folder/$file");
+            $this->files[] = "$folder/$file";
             LegacyAppHarness::db()->insert('lab_report_signatories', [
-                'name_of_signatory' => $name, 'designation' => 'Head of lab', 'signature' => 'director.png',
-                'test_types' => 'vl,eid', 'lab_id' => 5, 'display_order' => '1', 'signatory_status' => $status,
+                'name_of_signatory' => $row[0], 'designation' => 'Head of lab', 'signature' => $file,
+                'test_types' => 'vl,eid', 'lab_id' => 5, 'display_order' => $row[1], 'signatory_status' => $row[2],
             ]);
         }
         $pdf = $this->eidPdf();
 
         $text = self::pageText($pdf, 1);
-        self::assertMatchesRegularExpression('/Head of lab\s+Dr Director\s+30-Sep-2026 15:00/', $text);
+        self::assertMatchesRegularExpression(
+            '/Dr Director\s+30-Sep-2026 15:00.*Dr Deputy\s+30-Sep-2026 15:00/s',
+            $text
+        );
         self::assertStringContainsString('Repeat in two weeks', $text);
         self::assertStringNotContainsString('Dr Former', $text);
         self::assertStringNotContainsString('Approuvé par', $text);
-        self::assertContains($signature, $this->imageHashes($pdf, 1));
+        self::assertSame(
+            [$signatures['Dr Director'], $signatures['Dr Deputy']],
+            array_values(array_intersect($this->imageHashes($pdf, 1), $signatures))
+        );
+        self::assertDoesNotMatchRegularExpression(
+            '/Dr Director +\d/',
+            self::pageText($pdf, 2),
+            'no approval time, none printed'
+        );
     }
 
     /** @return array<string, array{string, array<string, mixed>, ?string}> the setting, sample 1, and its picture */

@@ -96,6 +96,21 @@ final class PdfEidResultTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/Result\s+:\s+Negative \(Rejected\)/', self::pageText($pdf, 2));
     }
 
+    /** A reason left behind by a rejection since undone does not print. */
+    #[RunInSeparateProcess]
+    public function testAReasonPrintsOnlyOnARejectedSample(): void
+    {
+        $this->resultReady('eid');
+        $db = LegacyAppHarness::db();
+        $reason = (int) $db->insert('r_eid_sample_rejection_reasons', [
+            'rejection_reason_name' => 'Volume <1ml', 'rejection_reason_status' => 'active',
+        ]);
+        $db->whereEq('eid_id', 1);
+        $db->update('form_eid', ['is_sample_rejected' => 'no', 'reason_for_sample_rejection' => $reason]);
+
+        self::assertStringNotContainsString('Volume', self::pageText($this->eidPdf(), 1));
+    }
+
     /** @return array<string, array{array<string, ?string>, string}> what sample 1 holds, and the age printed */
     public static function ages(): array
     {
