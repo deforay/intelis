@@ -28,7 +28,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
 {
     use KeepsTcpdfLayout;
 
-    /** @var list<string> the signatures this test wrote */
+    /** @var list<string> the images this test wrote, removed after it */
     private array $files = [];
 
     /** The forms still match their snapshots. */
@@ -240,6 +240,8 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         MiscUtility::makeDirectory($folder, 0777, true);
         foreach (['smiley_frown.png', 'smiley_smile.png', 'cross.png'] as $name) {
             copy(ROOT_PATH . "/public/assets/img/$name", "$folder/$name");
+            // Left behind, it would print on the next test's reports.
+            $this->files[] = "$folder/$name";
         }
         $this->formReady(BURKINA_FASO, $sample, ['show_smiley' => $setting]);
 
