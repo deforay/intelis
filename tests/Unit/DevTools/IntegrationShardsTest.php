@@ -65,7 +65,7 @@ final class IntegrationShardsTest extends TestCase
         self::assertSame($forward, $reversed);
     }
 
-    public function testPdfTestsGoOnlyToThePdfShard(): void
+    public function testPdfTestsGoOnlyToThePdfShards(): void
     {
         $source = [
             'tests/Integration/APdfTest.php' => '<?php class APdfTest extends PdfOutputTestCase {}',
@@ -76,16 +76,36 @@ final class IntegrationShardsTest extends TestCase
         $read = static fn(string $file): string => $source[$file];
         $files = array_keys($source);
 
-        self::assertSame(
-            ['tests/Integration/APdfTest.php', 'tests/Integration/CTest.php'],
-            IntegrationShards::filesFor('pdf', 2, $files, [], $read)
-        );
-        $numbered = array_merge(
-            IntegrationShards::filesFor('1', 2, $files, [], $read),
-            IntegrationShards::filesFor('2', 2, $files, [], $read)
-        );
-        sort($numbered);
-        self::assertSame(['tests/Integration/BTest.php', 'tests/Integration/DTest.php'], $numbered);
+        $run = static function (string ...$shards) use ($files, $read): array {
+            $picked = array_merge(...array_map(
+                static fn(string $shard): array => IntegrationShards::filesFor($shard, 4, $files, [], $read),
+                $shards
+            ));
+            sort($picked);
+            return $picked;
+        };
+
+        self::assertSame(['tests/Integration/APdfTest.php', 'tests/Integration/CTest.php'], $run('pdf', '3', '4'));
+        self::assertSame(['tests/Integration/BTest.php', 'tests/Integration/DTest.php'], $run('1', '2'));
+    }
+
+    public function testPdfShardsSplitByTheRecordedTimes(): void
+    {
+        $read = static fn(): string => '<?php exec("pdftotext x");';
+        $files = ['a', 'b', 'c', 'd'];
+        $timings = ['a' => 10.0, 'b' => 9.0, 'c' => 5.0, 'd' => 3.0];
+
+        self::assertSame(['a'], IntegrationShards::filesFor('pdf', 3, $files, $timings, $read));
+        self::assertSame(['b'], IntegrationShards::filesFor('2', 3, $files, $timings, $read));
+        self::assertSame(['c', 'd'], IntegrationShards::filesFor('3', 3, $files, $timings, $read));
+    }
+
+    /** Left with no numbered shard for the other tests, they would silently not run. */
+    public function testTooFewShardsForTheOtherTestsIsRefused(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        IntegrationShards::filesFor('pdf', IntegrationShards::EXTRA_PDF_SHARDS, ['a'], [], static fn(): string => '');
     }
 
     public function testNumberedShardsSplitByTheRecordedTimes(): void
@@ -94,8 +114,8 @@ final class IntegrationShardsTest extends TestCase
         $files = ['a', 'b', 'c', 'd'];
         $timings = ['a' => 10.0, 'b' => 1.0, 'c' => 10.0, 'd' => 1.0];
 
-        self::assertSame(['a', 'b'], IntegrationShards::filesFor('1', 2, $files, $timings, $read));
-        self::assertSame(['c', 'd'], IntegrationShards::filesFor('2', 2, $files, $timings, $read));
+        self::assertSame(['a', 'b'], IntegrationShards::filesFor('1', 4, $files, $timings, $read));
+        self::assertSame(['c', 'd'], IntegrationShards::filesFor('2', 4, $files, $timings, $read));
     }
 
     public function testEqualTimesStillSpreadAcrossEveryShard(): void
@@ -345,5 +365,20 @@ final class IntegrationShardsTest extends TestCase
             array_map('intval', explode(', ', $matrix[1] ?? '')),
             'The matrix must list every shard from 1 to SHARDS, or some test files never run.'
         );
+    }
+
+    /** A shard given PDF tests without poppler would skip their checks and still pass. */
+    public function testTheWorkflowInstallsPopplerInEveryPdfShard(): void
+    {
+        $workflow = (string) file_get_contents(self::ROOT . '/.github/workflows/no-conflict-markers.yml');
+        preg_match('/^\s+SHARDS: (\d+)$/m', $workflow, $count);
+        preg_match('/^\s+READS_PDFS: .*fromJSON\(\'(\[.+\])\'\), matrix\.shard\) \}\}$/m', $workflow, $list);
+
+        $last = (int) $count[1];
+        self::assertSame(
+            [IntegrationShards::PDF_SHARD, ...range($last - IntegrationShards::EXTRA_PDF_SHARDS + 1, $last)],
+            json_decode($list[1] ?? '', true)
+        );
+        self::assertSame(2, substr_count($workflow, "if: env.READS_PDFS == 'true'"));
     }
 }

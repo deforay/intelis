@@ -350,13 +350,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The PDF tests are the only ones that need poppler, so they get a shard
-        # of their own. The rest are split by how long each file takes, so the
-        # shards finish together. Six keep a whole run under the account's limit
-        # of jobs at once, with room for a second run beside it.
+        # The PDF tests are the only ones that need poppler. They are nearly half
+        # of the suite's time, so they get three shards: pdf, 5 and 6. The rest
+        # get 1 to 4. Both groups are split by how long each file takes, so the
+        # shards finish together. Seven keep a whole run under the account's limit
+        # of jobs at once, with room for a second run beside it. The ruleset on
+        # master requires each of these names, so 5 and 6 keep theirs.
         shard: [pdf, 1, 2, 3, 4, 5, 6]
     env:
       SHARDS: 6
+      # The shards IntegrationShards gives the PDF tests to.
+      READS_PDFS: ${{ contains(fromJSON('["pdf", 5, 6]'), matrix.shard) }}
     steps:
       # Started by hand rather than as a `services:` container because the
       # server needs two flags a service block cannot pass. setup.sh writes both
@@ -412,7 +416,7 @@ jobs:
       # Started after Set up PHP, not before. On Ubuntu 26.04 setup-php installs
       # PHP extensions with apt, and an apt run beside it left gd unable to load.
       - name: Start installing poppler and zbar
-        if: matrix.shard == 'pdf'
+        if: env.READS_PDFS == 'true'
         run: |
           nohup sh -c '
             install="sudo apt-get install -y -qq --no-install-recommends poppler-utils zbar-tools"
@@ -447,7 +451,7 @@ jobs:
           #
           # A container can be created but fail to start, with "unable to apply
           # cgroup configuration ... disconnected from message bus", when the
-          # runner's systemd reloads at that moment (the pdf shard installs
+          # runner's systemd reloads at that moment (a PDF shard installs
           # poppler with apt at the same time). It is started again, a few times,
           # rather than failing the run.
           for name in mysql mailpit; do
@@ -507,7 +511,7 @@ jobs:
       # A missing tool fails the shard here. Left to the tests, it would only
       # skip their checks, and the shard would pass.
       - name: Wait for poppler and zbar
-        if: matrix.shard == 'pdf'
+        if: env.READS_PDFS == 'true'
         run: |
           for _ in $(seq 1 120); do
             [ -f "$RUNNER_TEMP/poppler.done" ] && break
@@ -521,8 +525,8 @@ jobs:
             command -v "$tool" >/dev/null || { echo "::error::$tool is not installed"; exit 1; }
           done
 
-      # The unit tests that read a PDF skip without poppler, and only this job
-      # installs it. So they run here, and a skip fails the step.
+      # The unit tests that read a PDF skip without poppler, which the unit test
+      # job does not install. So they run here, once, and a skip fails the step.
       - name: Run the unit tests that read PDFs
         if: matrix.shard == 'pdf'
         run: vendor/bin/phpunit --exclude-testsuite Integration --group poppler --fail-on-skipped --fail-on-empty-test-suite
