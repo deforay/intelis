@@ -18,7 +18,8 @@ use App\Utilities\LoggerUtility;
 
 /**
  * A batch's worksheet: its samples and controls, each at its position. The full
- * sheet has a row for each, the compact one a box, two to a row.
+ * sheet has a row for each. The compact one saves paper: it lists the same, as
+ * boxes, two to a row, numbered 1, 2, 3 on every plate.
  */
 final readonly class BatchWorksheet
 {
@@ -157,9 +158,6 @@ final readonly class BatchWorksheet
         }
 
         $samples = $this->samples($test, $batchId, $type, !$usesSavedOrder);
-        if ($compact && !$usesSavedOrder) {
-            $samples = array_filter($samples, static fn(array $sample): bool => $sample['result'] === null);
-        }
         $isSample = static fn(string $entry): bool => preg_match('/^s_\d+$/', $entry) === 1;
         $entries = array_values(array_filter(
             $entries,
