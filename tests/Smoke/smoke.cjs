@@ -15,20 +15,17 @@
 //   SMOKE_SCREENSHOTS            folder for a screenshot of each page (optional)
 //   SMOKE_TIMEOUT_MS             longest wait for one page or grid (default 120000)
 
-const { spawn } = require('child_process');
 const fs = require('fs');
-const net = require('net');
 const os = require('os');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
+const { CHROME, PHP_ERROR, sleep, startServer, stopServer, markLogs, newLogProblems, signIn } = require('./instance.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const LOGIN = process.env.SMOKE_LOGIN;
 const PASSWORD = process.env.SMOKE_PASSWORD;
 const PORT = Number(process.env.SMOKE_PORT || 8765);
 const TIMEOUT = Number(process.env.SMOKE_TIMEOUT_MS || 120000);
 const SHOTS = process.env.SMOKE_SCREENSHOTS || '';
-const CHROME = process.env.SMOKE_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // One request grid per module. A page that answers 403 (module switched off,
 // or the user has no access) is reported as skipped.
@@ -44,10 +41,6 @@ const GRIDS = [
 
 const GRID_SELECTOR = '.dataTables_wrapper table.dataTable[id]';
 
-// A PHP diagnostic as display_errors prints it, read from the page text (tags
-// removed): "Fatal error: ... in /path/file.php on line 12" or "...file.php:12".
-const PHP_ERROR = /\b(Fatal error|Parse error|Warning|Notice|Deprecated)\s*:[^\n]*?\bin [^\n]+?\.php(?: on line \d+|:\d+)/;
-
 // The app log lines that a 403 writes: the access check's warning and the
 // error page's entry. They belong to the skip, not a failure.
 const ACCESS_DENIED = /app\.WARNING: Access denied\b|app\.(?:WARNING|ERROR): Forbidden : 403 :/;
@@ -58,110 +51,11 @@ const AUDIT_TRAIL = '/admin/monitoring/audit-trail.php';
 // What the Snapshot button says when csv-cell.js did not run, as an English user sees it.
 const NO_CSV_EXPORT = 'CSV export is not available on this page. Reload the page and try again.';
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 
 function report(status, name, detail) {
   results.push(status);
   console.log(status.padEnd(4) + ' ' + name + (detail ? '  (' + detail + ')' : ''));
-}
-
-// True when something already listens on the port.
-function portInUse(port) {
-  return new Promise(resolve => {
-    const socket = net.connect(port, '127.0.0.1');
-    socket.once('connect', () => { socket.destroy(); resolve(true); });
-    socket.once('error', () => resolve(false));
-  });
-}
-
-// Stop the server and its workers.
-function stopServer(server) {
-  try {
-    process.kill(-server.pid, 'SIGTERM');
-  } catch (e) {
-    // already gone
-  }
-}
-
-function startServer() {
-  const router = path.join(__dirname, 'router.php');
-  const log = fs.openSync(path.join(__dirname, 'server.log'), 'w');
-  const server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', path.join(ROOT, 'public'), router], {
-    cwd: ROOT,
-    env: Object.assign({ PHP_CLI_SERVER_WORKERS: '4' }, process.env),
-    stdio: ['ignore', log, log],
-    // Its own process group: with PHP_CLI_SERVER_WORKERS the server forks
-    // workers, and stopping only the parent leaves them on the port.
-    detached: true,
-  });
-  server.exited = false;
-  server.once('exit', () => { server.exited = true; });
-  return server;
-}
-
-// Wait until the server this script started answers. The port was free before
-// the start, so the listener is this server. If it exits, it could not start.
-async function waitForServer(server, base) {
-  for (let i = 0; i < 50; i++) {
-    if (server.exited) {
-      break;
-    }
-    try {
-      await fetch(base + '/login/login.php', { redirect: 'manual' });
-      if (!server.exited) {
-        return;
-      }
-    } catch (e) {
-      // not listening yet
-    }
-    await sleep(200);
-  }
-  throw new Error('The built-in server did not start on port ' + PORT + '. See tests/Smoke/server.log.');
-}
-
-// The app log: var/logs/<date>-logfile.log. Only read when this script started
-// the server, because then the log belongs to this checkout.
-const LOG_DIR = path.join(ROOT, 'var', 'logs');
-const LOG_PROBLEM = /\bapp\.(WARNING|ERROR|CRITICAL|ALERT|EMERGENCY):/;
-const logOffsets = new Map();
-let readLog = false;
-
-function logFiles() {
-  return fs.existsSync(LOG_DIR) ? fs.readdirSync(LOG_DIR).filter(f => f.endsWith('-logfile.log')) : [];
-}
-
-function markLogs() {
-  for (const f of logFiles()) {
-    logOffsets.set(f, fs.statSync(path.join(LOG_DIR, f)).size);
-  }
-  readLog = true;
-}
-
-// Log lines at WARNING or above written since the last call.
-function newLogProblems() {
-  const found = [];
-  if (!readLog) {
-    return found;
-  }
-  for (const f of logFiles()) {
-    const file = path.join(LOG_DIR, f);
-    const size = fs.statSync(file).size;
-    const from = logOffsets.get(f) || 0;
-    if (size > from) {
-      const fd = fs.openSync(file, 'r');
-      const buf = Buffer.alloc(size - from);
-      fs.readSync(fd, buf, 0, buf.length, from);
-      fs.closeSync(fd);
-      for (const line of buf.toString('utf8').split('\n')) {
-        if (LOG_PROBLEM.test(line)) {
-          found.push(line.replace(/^\[[^\]]*\]\s*/, ''));
-        }
-      }
-    }
-    logOffsets.set(f, size);
-  }
-  return found;
 }
 
 function summarize(lines) {
@@ -397,19 +291,6 @@ async function checkSnapshot(page, browser, base, pageErrors, serverErrors) {
   report(problems.length ? 'FAIL' : skip ? 'SKIP' : 'PASS', label, problems.join('; ') || skip || saved + ' saved');
 }
 
-// The server this run started, so an interrupt can stop it too.
-let runningServer = null;
-for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-  process.on(signal, () => {
-    if (runningServer) {
-      stopServer(runningServer);
-    }
-    process.exit(130);
-  });
-}
-// A closed output pipe (such as "| head") must not stop the run before cleanup.
-process.stdout.on('error', () => {});
-
 async function run() {
   let server = null;
   let browser = null;
@@ -418,13 +299,8 @@ async function run() {
   try {
     let base = (process.env.SMOKE_BASE_URL || '').replace(/\/$/, '');
     if (!base) {
-      if (await portInUse(PORT)) {
-        throw new Error('Port ' + PORT + ' is already in use. Stop what runs there, or set SMOKE_PORT.');
-      }
-      base = 'http://127.0.0.1:' + PORT;
-      server = startServer();
-      runningServer = server;
-      await waitForServer(server, base);
+      server = await startServer(PORT);
+      base = server.base;
       markLogs();
     }
     if (SHOTS) {
@@ -451,21 +327,11 @@ async function run() {
     });
 
     // Sign in.
-    await page.goto(base + '/login/login.php', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-    await page.type('#username', LOGIN);
-    await page.type('#password', PASSWORD);
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: TIMEOUT }).catch(() => null),
-      page.keyboard.press('Enter'),
-    ]);
-    const after = page.url().replace(base, '').split('?')[0];
-    if (/\/login\/login\.php/.test(after)) {
-      report('FAIL', 'Sign in', 'still on the login page: check the login, or a captcha is showing');
-      finished = true;
-      return;
-    }
-    if (/edit-profile/.test(after)) {
-      report('FAIL', 'Sign in', 'the user must change their password: sign in once by hand first');
+    const after = await signIn(page, base, LOGIN, PASSWORD, TIMEOUT).catch(e => {
+      report('FAIL', 'Sign in', e.message);
+      return '';
+    });
+    if (!after) {
       finished = true;
       return;
     }
