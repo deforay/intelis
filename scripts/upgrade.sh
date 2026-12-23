@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 59
+intelis_require_shared_fn_version 62
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1834,7 +1834,7 @@ log_action "Ubuntu packages updated/installed."
 
 # Set initial log permissions for all instances
 for p in "${lis_paths[@]}"; do
-    set_permissions "$p/var/logs" "full"
+    set_permissions "$p/var/logs" "full" "async" "$p"
 done
 
 # ---------------------------------------------------------------------------

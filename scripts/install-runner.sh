@@ -66,7 +66,9 @@ mkdir -p /var/log/intelis-runner
 chown root:root /var/log/intelis-runner
 chmod 0755 /var/log/intelis-runner
 
-# Log rotation so the daily runner logs don't fill the disk.
+# Log rotation so the daily runner logs don't fill the disk. The command-*.log
+# files are left out: the runner reads one while its command runs, and deletes
+# them after 60 days.
 cat > /etc/logrotate.d/intelis-runner <<'EOF'
 /var/log/intelis-runner/runner-*.log {
     weekly

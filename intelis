@@ -685,7 +685,9 @@ reclaim_runtime_ownership() {
 # installation, so it can swap a folder for a symlink: a plain `chown -R
 # var/cache` would then hand root's choice of folder to that account. This
 # enters each parent folder and checks it is the real folder expected before
-# going on, so a symlink swapped in later cannot move it. chown -h changes a
+# going on, so a symlink swapped in later cannot move it. /bin/pwd asks the
+# system for the folder: the shell's own pwd goes by the name it remembers.
+# chown -h changes a
 # symlink at the end rather than what it points at, and -R -P never follows
 # one inside.
 own_runtime_path() { # own_runtime_path <account> once|recursive <path relative to APP_DIR>
@@ -700,7 +702,7 @@ own_runtime_path() { # own_runtime_path <account> once|recursive <path relative 
                 [ -n "$part" ] || continue
                 expected="${expected}/${part}"
                 cd -P -- "$part" 2>/dev/null || exit 0
-                [ "$(pwd -P)" = "$expected" ] || exit 1
+                [ "$(/bin/pwd -P)" = "$expected" ] || exit 1
             done
         fi
         name="$(basename "$rel")"

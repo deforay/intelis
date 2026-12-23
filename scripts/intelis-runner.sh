@@ -17,13 +17,21 @@
 #   - nonce database prevents re-running the same command
 #   - optional kill switch file disables all root command execution
 #   - optional quiet-window config gates apply-phase operations
-#   - every invocation writes per-command logs under var/logs/
+#   - ids from a marker are used in file names, so only letters, digits, "-"
+#     and "_" are accepted in them
+#   - www-data can write the installation, so it can put a link where root is
+#     about to write. Root therefore writes no file there: as_web does, as
+#     www-data. The runner's own records are in STATE_DIR, which only root can
+#     change
+#   - every command's output is kept in /var/log/intelis-runner/, with a copy in
+#     the installation's var/logs/
 
 set -u
 set -o pipefail
 
 SEARCH_DIR="${INTELIS_SEARCH_DIR:-/var/www}"
 RUNNER_LOG_DIR="/var/log/intelis-runner"
+STATE_DIR="/var/lib/intelis-runner"
 GLOBAL_LOCK="/var/lock/intelis-runner.lock"
 
 mkdir -p "$RUNNER_LOG_DIR"
@@ -66,46 +74,123 @@ find_installs() {
     done
 }
 
-# Ensure the var/remote-commands tree has the expected subdirs + perms.
-# pending/  written by www-data; read + deleted by root
-# results/  written by root; read + deleted by www-data
-# prepared/ root-only; tracks upgrade-prepare outcomes so upgrade-apply can resolve dependsOn
-# processed-nonces/  root-only; anti-replay
-# disabled  marker file that disables the runner entirely for this lab
-ensure_layout() {
-    local lp="$1"
-    local root="$lp/var/remote-commands"
-    mkdir -p "$root/pending" "$root/results" "$root/prepared" "$root/processed-nonces"
-    # Best-effort ownership normalization. Never escalate.
-    chown -R www-data:www-data "$root/pending" "$root/results" 2>/dev/null || true
-    chmod 0770 "$root/pending" "$root/results" 2>/dev/null || true
-    chmod 0700 "$root/prepared" "$root/processed-nonces" 2>/dev/null || true
+# Everything the runner does inside an installation, as the account that owns it.
+# The time limit is for a pipe or a dead network mount put in place of a file.
+as_web() {
+    timeout 60 runuser -u www-data -- "$@"
 }
 
-# Read scalar field from a JSON file (returns empty string if missing).
+# Write stdin to a file of the installation.
+write_as_web() {
+    as_web sh -c 'cat > "$1"' sh "$1"
+}
+
+# Make var/remote-commands with pending/ and results/, and give them to www-data:
+# the courier can run as root and leave them root's. This is root's only change
+# inside an installation. Each folder is entered and checked to be the real one
+# before the next step, so a link put in its place later has no effect, and
+# chown -h -P changes a link and never what it points at. /bin/pwd asks the
+# system for the folder. The shell's own pwd goes by the name it remembers.
+own_queue() (
+    local expected part
+    expected="$(cd -P "$1" 2>/dev/null && pwd -P)" && cd -P "$expected" || exit 1
+    for part in var remote-commands; do
+        [ -e "$part" ] || [ -L "$part" ] || mkdir "$part" || exit 1
+        expected="$expected/$part"
+        cd -P -- "$part" 2>/dev/null && [ "$(/bin/pwd -P)" = "$expected" ] || {
+            log "$expected is a link, so this installation is skipped"
+            exit 1
+        }
+    done
+    for part in pending results; do
+        [ -e "$part" ] || [ -L "$part" ] || mkdir "$part" || exit 1
+    done
+    chown -h www-data:www-data . && chown -R -h -P www-data:www-data pending results
+)
+
+# The folder of the runner's own records for one installation.
+state_of() {
+    printf '%s/%s' "$STATE_DIR" "$(cd -P "$1" && pwd -P | sha256sum | cut -c1-32)"
+}
+
+# A command id or nonce, which becomes part of a file name.
+is_safe_id() {
+    [[ "$1" =~ ^[A-Za-z0-9_-]{1,64}$ ]]
+}
+
+# In the installation, all owned by www-data:
+#   var/remote-commands/pending/   written by the courier; read + deleted here
+#   var/remote-commands/results/   written here; read + deleted by the courier
+#   var/remote-commands/disabled   stops the runner for this lab
+# In STATE_DIR, root only:
+#   prepared/           upgrade-prepare outcomes, for upgrade-apply to resolve dependsOn
+#   processed-nonces/   anti-replay
+ensure_layout() {
+    local lp="$1" state nonce record cmd_id staging_dir
+    local root="$lp/var/remote-commands"
+    own_queue "$lp" || return 1
+    as_web chmod 0770 "$root/pending" "$root/results" || return 1
+
+    state="$(state_of "$lp")"
+    [ -d "$state/processed-nonces" ] && return 0
+    mkdir -p "$state/prepared" "$state/processed-nonces.new" || return 1
+    chmod 0700 "$STATE_DIR" "$state" || return 1
+    # Older runners kept the nonces in the installation. Only the names count.
+    for nonce in "$root/processed-nonces"/*; do
+        nonce="${nonce##*/}"
+        if is_safe_id "$nonce"; then
+            : > "$state/processed-nonces.new/$nonce" || return 1
+        fi
+    done
+    # A release staged before this runner can still be installed. The old record
+    # only names it, and only root can add a folder to /var/intelis-staging.
+    for record in "$root/prepared"/*.json; do
+        cmd_id="$(basename "$record" .json)"
+        [ -f "$record" ] && is_safe_id "$cmd_id" || continue
+        staging_dir="$(json_field "$(timeout 10 head -c 65536 -- "$record")" '.stagingDir')"
+        if [[ "$staging_dir" =~ ^/var/intelis-staging/[A-Za-z0-9_-][A-Za-z0-9._-]*$ ]] && [ ! -L "$staging_dir" ] &&
+            [ "$(stat -c %u "$staging_dir" 2>/dev/null)" = 0 ]; then
+            jq -n --arg stagingDir "$staging_dir" '{stagingDir: $stagingDir}' \
+                >"$state/prepared/$cmd_id.json" || return 1
+        fi
+    done
+    mv -T "$state/processed-nonces.new" "$state/processed-nonces"
+}
+
+# Read scalar field from a JSON text (returns empty string if missing).
 json_field() {
-    local file="$1" query="$2"
-    jq -r "${query} // empty" "$file" 2>/dev/null
+    local json="$1" query="$2"
+    jq -r "${query} // empty" <<<"$json" 2>/dev/null
 }
 
 # Atomic write of a status file in results/ so partial files can't be
 # consumed by the courier.
 write_result() {
     local results_dir="$1" cmd_id="$2" nonce="$3" status="$4" result_json="$5"
-    local tmp="$results_dir/.tmp.$cmd_id.$$"
+    local tmp="$results_dir/.tmp.$cmd_id.$$" json
     # Using jq to build the payload avoids any shell-quoting pitfalls with
     # operator-supplied data (output tails etc).
-    jq -n \
+    json="$(jq -n \
         --arg commandId "$cmd_id" \
         --arg nonce "$nonce" \
         --arg status "$status" \
         --argjson result "$result_json" \
-        '{commandId: $commandId, nonce: $nonce, status: $status, result: $result}' \
-        > "$tmp" || { rm -f "$tmp"; return 1; }
+        '{commandId: $commandId, nonce: $nonce, status: $status, result: $result}')" || return 1
 
-    chmod 0660 "$tmp" 2>/dev/null || true
-    chown root:www-data "$tmp" 2>/dev/null || true
-    mv -f "$tmp" "$results_dir/$cmd_id.json"
+    if ! printf '%s\n' "$json" | write_as_web "$tmp" || ! as_web mv -fT "$tmp" "$results_dir/$cmd_id.json"; then
+        as_web rm -f "$tmp"
+        log "$cmd_id: could not write its status to $results_dir"
+        return 1
+    fi
+}
+
+# Copy a command's output to the installation, for those who read its var/logs.
+publish_log() {
+    local lp="$1" output_log="$2" copy
+    copy="$lp/var/logs/runner-${output_log##*/command-}"
+    if ! as_web mkdir -p "$lp/var/logs" || ! write_as_web "$copy" <"$output_log"; then
+        log "could not copy $output_log to $lp/var/logs"
+    fi
 }
 
 # Build a result JSON blob capturing exit code and a tail of output.
@@ -139,32 +224,43 @@ is_disabled() {
 dispatch_marker() {
     local lp="$1" marker="$2"
     local results_dir="$lp/var/remote-commands/results"
-    local prepared_dir="$lp/var/remote-commands/prepared"
-    local nonces_dir="$lp/var/remote-commands/processed-nonces"
-    local logs_dir="$lp/var/logs"
-    mkdir -p "$logs_dir" 2>/dev/null || true
+    local state prepared_dir nonces_dir json
+    state="$(state_of "$lp")"
+    prepared_dir="$state/prepared"
+    nonces_dir="$state/processed-nonces"
 
     local cmd_id command nonce depends_on maintenance maint_arg
-    cmd_id=$(json_field "$marker" '.commandId')
-    command=$(json_field "$marker" '.command')
-    nonce=$(json_field "$marker" '.nonce')
-    depends_on=$(json_field "$marker" '.dependsOn')
+    if ! json="$(as_web head -c 65536 -- "$marker")"; then
+        log "marker $marker could not be read; the next run tries again"
+        return 0
+    fi
+    cmd_id=$(json_field "$json" '.commandId')
+    command=$(json_field "$json" '.command')
+    nonce=$(json_field "$json" '.nonce')
+    depends_on=$(json_field "$json" '.dependsOn')
     # .params.maintenance is a boolean set by the STS queue UI (checkbox).
     # jq's `// empty` yields empty for missing/null/false, "true" only for true.
-    maintenance=$(json_field "$marker" '.params.maintenance')
+    maintenance=$(json_field "$json" '.params.maintenance')
     maint_arg=""
     [ "$maintenance" = "true" ] && maint_arg="-M"
 
     if [ -z "$cmd_id" ] || [ -z "$command" ]; then
         log "marker $marker missing commandId or command; discarding"
-        rm -f "$marker"
+        as_web rm -f "$marker"
+        return 0
+    fi
+
+    if ! is_safe_id "$cmd_id" || { [ -n "$nonce" ] && ! is_safe_id "$nonce"; } ||
+        { [ -n "$depends_on" ] && ! is_safe_id "$depends_on"; }; then
+        log "marker $marker has an id with other characters than letters, digits, - and _; discarding"
+        as_web rm -f "$marker"
         return 0
     fi
 
     # Anti-replay.
     if [ -n "$nonce" ] && [ -f "$nonces_dir/$nonce" ]; then
         log "$cmd_id ($command): nonce already processed; discarding stale marker"
-        rm -f "$marker"
+        as_web rm -f "$marker"
         return 0
     fi
 
@@ -173,7 +269,7 @@ dispatch_marker() {
         log "$cmd_id ($command): runner disabled for $lp; leaving marker"
         write_result "$results_dir" "$cmd_id" "$nonce" "failed" \
             '{"error":"runner disabled on this instance"}'
-        rm -f "$marker"
+        as_web rm -f "$marker"
         return 0
     fi
 
@@ -182,8 +278,9 @@ dispatch_marker() {
     # Emit 'running' first so STS can see we actually started.
     write_result "$results_dir" "$cmd_id" "$nonce" "running" '{}'
 
-    local output_log="$logs_dir/runner-$cmd_id.log"
-    : > "$output_log"
+    # Root's own copy. The one in the installation's var/logs is made at the end.
+    local output_log="$RUNNER_LOG_DIR/command-$cmd_id.log"
+    (umask 027; : > "$output_log")
     local rc=0 status='completed'
 
     case "$command" in
@@ -289,11 +386,10 @@ dispatch_marker() {
                         write_result "$results_dir" "$cmd_id" "$nonce" "prepared" "$result_json"
                         # Mark nonce + remove marker; skip the generic result-write at end.
                         if [ -n "$nonce" ]; then
-                            mkdir -p "$nonces_dir"
                             : > "$nonces_dir/$nonce"
-                            chmod 0600 "$nonces_dir/$nonce" 2>/dev/null || true
                         fi
-                        rm -f "$marker"
+                        as_web rm -f "$marker"
+                        publish_log "$lp" "$output_log"
                         log "$cmd_id ($command): prepared (exit=0)"
                         return 0
                     else
@@ -341,11 +437,10 @@ dispatch_marker() {
 
     # Mark nonce processed + remove the marker so we don't re-run.
     if [ -n "$nonce" ]; then
-        mkdir -p "$nonces_dir"
         : > "$nonces_dir/$nonce"
-        chmod 0600 "$nonces_dir/$nonce" 2>/dev/null || true
     fi
-    rm -f "$marker"
+    as_web rm -f "$marker"
+    publish_log "$lp" "$output_log"
 
     log "$cmd_id ($command): $status (exit=$rc)"
 }
@@ -353,7 +448,7 @@ dispatch_marker() {
 process_install() {
     local lp="$1"
     local pending_dir="$lp/var/remote-commands/pending"
-    ensure_layout "$lp"
+    ensure_layout "$lp" || return 1
     [ -d "$pending_dir" ] || return 0
 
     shopt -s nullglob
@@ -364,20 +459,16 @@ process_install() {
     done
     shopt -u nullglob
 
-    # Heartbeat: touch once per tick per install. The courier reads this
+    # Heartbeat: written once per tick per install. The courier reads this
     # file's mtime and reports it to STS so operators can see "runner last
-    # seen X min ago". Written by root but made world-readable so the
-    # courier (www-data) can stat() it.
-    local heartbeat="$lp/var/remote-commands/runner.heartbeat"
-    : > "$heartbeat"
-    chmod 0664 "$heartbeat" 2>/dev/null || true
-    chown root:www-data "$heartbeat" 2>/dev/null || true
+    # seen X min ago".
+    write_as_web "$lp/var/remote-commands/runner.heartbeat" </dev/null
 }
 
 # Age-out nonces older than 30 days so the dir doesn't grow without bound.
 gc_nonces() {
-    local lp="$1"
-    local dir="$lp/var/remote-commands/processed-nonces"
+    local dir
+    dir="$(state_of "$1")/processed-nonces"
     [ -d "$dir" ] || return 0
     find "$dir" -type f -mtime +30 -delete 2>/dev/null || true
 }
@@ -400,5 +491,8 @@ for install_path in "${installs[@]}"; do
     process_install "$install_path" || log "error processing $install_path"
     gc_nonces "$install_path"
 done
+
+# logrotate shortens these files and never deletes one that stays empty after it
+find "$RUNNER_LOG_DIR" -type f \( -name 'runner-*' -o -name 'command-*' \) -mtime +60 -delete 2>/dev/null || true
 
 exit 0

@@ -139,7 +139,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 59
+intelis_require_shared_fn_version 62
 
 # Show help if requested
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then
@@ -231,21 +231,13 @@ wait  # Ensure background ACL jobs are done
 # a default ACL. var/track-api is the same case: millions of request and response
 # bodies on a busy STS, all written by the application itself. `-m deep` still sweeps the contents for the one-off case where
 # an existing tree really does have the wrong owner.
-for d in var/logs var/temporary public/temporary; do
-    if [ -d "${lis_path}/$d" ]; then
-        chown -R www-data:www-data "${lis_path}/$d"
-    fi
-done
-
-for d in var/cache var/track-api public/uploads; do
-    if [ -d "${lis_path}/$d" ]; then
-        if [ "$mode" = "deep" ]; then
-            chown -R www-data:www-data "${lis_path}/$d"
-        else
-            chown www-data:www-data "${lis_path}/$d"
-        fi
-    fi
-done
+#
+# own_inside never follows a link out of the installation: www-data can replace
+# any of these folders with one, and would own the folder it points at.
+depth=once
+[ "$mode" = "deep" ] && depth=recursive
+own_inside "$lis_path" recursive var/logs var/temporary public/temporary
+own_inside "$lis_path" "$depth" var/cache var/track-api public/uploads
 
 # backups is deliberately NOT recursive.
 #
@@ -257,13 +249,7 @@ done
 # directory itself is enough for everything written from here on. `-m deep`
 # still sweeps the contents, for the one-off case where an existing tree really
 # does have the wrong owner.
-if [ -d "${lis_path}/backups" ]; then
-    if [ "$mode" = "deep" ]; then
-        chown -R www-data:www-data "${lis_path}/backups"
-    else
-        chown www-data:www-data "${lis_path}/backups"
-    fi
-fi
+own_inside "$lis_path" "$depth" backups
 
 # Restarts happen only when asked for. -a and -d have always been parsed into
 # restart_apache/restart_mysql and then never read, so both services were

@@ -228,8 +228,8 @@ A command crosses the network twice and the filesystem twice, and any of those
 steps can repeat. Four mechanisms stop a repeat from running twice.
 
 - **Nonces.** Every command carries a nonce. After running a command, the runner
-  records its nonce under `var/remote-commands/processed-nonces/` and discards
-  any later marker with the same nonce. It prunes records after 30 days.
+  records its nonce under `/var/lib/intelis-runner/` and discards any later
+  marker with the same nonce. It prunes records after 30 days.
 - **Result files.** The courier writes each status to
   `var/remote-commands/results/<commandId>.json` and deletes it only after the
   STS acknowledges it. A command that already has a result file is not run
@@ -282,11 +282,24 @@ On the lab, state lives in files under `var/remote-commands/`:
 | Path | Owner | Purpose |
 | --- | --- | --- |
 | `pending/` | www-data | Markers for the runner. |
-| `results/` | runner and courier | Statuses waiting to go to the STS. |
-| `prepared/` | root | The runner's record of each staged release. |
-| `processed-nonces/` | root | Nonces already run. |
+| `results/` | www-data | Statuses waiting to go to the STS. |
 | `disabled` | courier | Present when root commands are not allowed: `allow_remote_upgrade` is off, the database is on another host, or the machine has no systemd. |
 | `courier.heartbeat`, `runner.heartbeat` | courier, runner | Shown as the chips in the **Command plane** column. |
+
+The runner keeps its own records where only root can change them. Each
+installation has a folder in `/var/lib/intelis-runner/`:
+
+| Path | Purpose |
+| --- | --- |
+| `prepared/` | The record of each staged release. |
+| `processed-nonces/` | Nonces already run. |
+
+`www-data` can change every file of the installation. It can also put a link to
+a system file there. The runner therefore writes to the installation as
+`www-data`, never as root. It discards a marker whose ids have characters other
+than letters, digits, `-` and `_`. The output of each command is in
+`/var/log/intelis-runner/command-<commandId>.log`, with a copy in the
+installation's `var/logs/`.
 
 ## How it was built
 
