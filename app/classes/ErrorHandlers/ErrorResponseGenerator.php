@@ -114,8 +114,9 @@ class ErrorResponseGenerator
         $fromDatabase = self::fromDatabase($exception);
         $text = static fn(string $m): string => $fromDatabase ? self::messageWithoutValues($m) : $m;
 
+        // Path only: a query string can carry search terms, tokens or patient details.
         $message = $errorReason . ' : ' . $exception->getCode() . ' : '
-            . ($request->getUri() ?? 'UNABLE TO GET URI') . ': ' . $text($exception->getMessage());
+            . $request->getUri()->getPath() . ': ' . $text($exception->getMessage());
         $context = [
             'error_id' => $errorId,
             'exception_class' => $cause::class,

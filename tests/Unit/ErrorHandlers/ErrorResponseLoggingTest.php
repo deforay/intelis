@@ -92,6 +92,21 @@ final class ErrorResponseLoggingTest extends TestCase
         self::assertStringContainsString('/api/v2/missing', $entries[0]->message);
     }
 
+    /** A query string can carry search terms, tokens or patient details. */
+    public function testTheMessageHoldsThePathWithoutTheQueryString(): void
+    {
+        $request = (new ServerRequestFactory())
+            ->createServerRequest('GET', 'https://lab.test/x?patient=Secret%20Name')
+            ->withHeader('Accept', 'application/json');
+
+        (new ErrorResponseGenerator(false))(new SystemException('Refused', 404), $request);
+
+        $records = $this->logs->getRecords();
+        self::assertCount(1, $records);
+        self::assertStringContainsString('/x', $records[0]->message);
+        self::assertStringNotContainsString('Secret', $records[0]->message);
+    }
+
     public function testAFailureIsAnErrorWithTheTrace(): void
     {
         $errorId = $this->answer(new SystemException('Broke', 500, new RuntimeException('Disk full')));
