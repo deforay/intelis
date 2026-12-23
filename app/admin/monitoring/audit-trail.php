@@ -758,11 +758,13 @@ try {
                     if (was === is && !same) {
                         return;
                     }
+                    // Saved two ways, but the same text: only the stored form shows what changed.
+                    const sameText = was !== is && auditValue(column, was) === auditValue(column, is);
                     // Stored values are text, never markup.
                     $('<tr>').toggleClass('audit-row-changed', was !== is).append(
                         $('<th scope="row">').attr('title', column).text(columnTitles[column]),
-                        $('<td>').text(auditValue(column, was)),
-                        $('<td>').text(auditValue(column, is))
+                        $('<td>').text(sameText ? was : auditValue(column, was)),
+                        $('<td>').text(sameText ? is : auditValue(column, is))
                     ).appendTo(body);
                 });
 
