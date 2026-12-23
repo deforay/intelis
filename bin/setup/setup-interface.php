@@ -367,14 +367,15 @@ function runningAsRoot(): bool
 }
 
 /**
- * Can $account read $path?
+ * Can $account use the tool's database at $path? SQLite writes next to the file
+ * even to read it, and the import marks each result as taken.
  *
  * null means this process could not find out, which is emphatically not the same
  * answer as no: without root or passwordless sudo the test itself fails, and
- * reporting that as "the web server cannot read it" would send an operator off
+ * reporting that as "the web server cannot use it" would send an operator off
  * to fix a permission that was never wrong.
  */
-function readableBy(string $account, string $path): ?bool
+function usableBy(string $account, string $path): ?bool
 {
     if (PHP_OS_FAMILY === 'Windows') {
         return null;
@@ -387,7 +388,10 @@ function readableBy(string $account, string $path): ?bool
     }
 
     @exec(
-        'sudo -n -u ' . escapeshellarg($account) . ' test -r ' . escapeshellarg($path) . ' 2>/dev/null',
+        'sudo -n -u ' . escapeshellarg($account) . ' sh -c ' . escapeshellarg(
+            '[ -r "$1" ] && [ -w "$1" ] && [ -w "$(dirname "$1")" ] || exit 1; '
+            . 'for f in "$1-wal" "$1-shm"; do [ ! -e "$f" ] || { [ -r "$f" ] && [ -w "$f" ]; } || exit 1; done'
+        ) . ' sh ' . escapeshellarg($path) . ' 2>/dev/null',
         $ignored,
         $status
     );
@@ -596,69 +600,37 @@ try {
             // This is the web server's account, so its own answer is the one
             // that counts. intelis grants the access as root, once it has
             // checked the file is one it found and the operator has agreed.
-            if (!is_readable($sqlitePath)) {
-                $io->warning("$webAccount cannot read that file, so InteLIS would find nothing in it.");
+            // SQLite writes next to the file even to read it, and the import marks
+            // each result as taken.
+            $sqliteFiles = array_filter([$sqlitePath, "$sqlitePath-wal", "$sqlitePath-shm"], 'file_exists');
+            $refused = array_filter(
+                [$sqlitePath, dirname($sqlitePath), ...$sqliteFiles],
+                static fn(string $path): bool => !is_readable($path) || !is_writable($path)
+            );
+            if ($refused !== []) {
+                $io->warning(sprintf(
+                    _translate('%s cannot use that file, so InteLIS would find nothing in it.'),
+                    $webAccount
+                ));
                 if (requestPrivileged($requests, 'grant-read', $sqlitePath)) {
-                    $io->text(sprintf(_translate('When setup finishes, it asks whether to let %s read it.'), $webAccount));
+                    $io->text(sprintf(_translate('When setup finishes, it asks whether to let %s use it.'), $webAccount));
                 } else {
                     $closingNotes[] = sprintf(
-                        _translate('Until %s can read %s, no results will arrive.'),
+                        _translate('Until %s can use %s, no results will arrive.'),
                         $webAccount,
                         $sqlitePath
                     );
                 }
             }
         } elseif ($webAccount !== null && PHP_OS_FAMILY !== 'Windows') {
-            $readable = readableBy($webAccount, $sqlitePath);
-
-            // Traversal on the directories above the file, read on the file
-            // itself. Loosening the file alone achieves nothing when a home
-            // directory above it cannot be entered, and loosening the home
-            // directory opens far more than one database.
-            $directories = [];
-            $walk = dirname($sqlitePath);
-            while ($walk !== '/' && $walk !== '.' && $walk !== dirname($walk)) {
-                $directories[] = $walk;
-                $walk = dirname($walk);
-            }
-            $fix = array_map(
-                static fn(string $dir): string => 'setfacl -m u:' . $webAccount . ':x ' . escapeshellarg($dir),
-                array_reverse($directories)
-            );
-            $fix[] = 'setfacl -m u:' . $webAccount . ':r ' . escapeshellarg($sqlitePath);
-
-            if ($readable === null) {
-                $closingNotes[] = 'Setup could not check whether ' . $webAccount . ' can read that file.'
-                    . ' Confirm it, because nothing arrives until it can:';
-                $closingNotes[] = '  sudo -u ' . $webAccount . ' test -r '
-                    . escapeshellarg($sqlitePath) . ' && echo readable';
-            } elseif ($readable === false) {
-                $io->warning("$webAccount cannot read that file, so InteLIS will find nothing in it.");
-
-                $granted = false;
-                if (
-                    CliPickerUtility::hasCommand('setfacl')
-                    && $prompt->confirm("Grant $webAccount just enough access to read it?", true)
-                ) {
-                    $granted = true;
-                    foreach ($fix as $command) {
-                        $granted = runPrivileged($command) && $granted;
-                    }
-                    // The commands reporting success is not the same as the file
-                    // being readable -- an ACL on a filesystem mounted without
-                    // acl support is accepted and does nothing. Ask the original
-                    // question again rather than announcing a fix on faith.
-                    $granted = $granted && readableBy($webAccount, $sqlitePath) === true;
-                }
-
-                if ($granted) {
-                    $io->success('Access granted. Traversal on the directories above it, read on the file itself.');
-                } else {
-                    $closingNotes[] = 'Until ' . $webAccount . ' can read that file, no results will arrive. Run:';
-                    foreach ($fix as $command) {
-                        $closingNotes[] = '  sudo ' . $command;
-                    }
-                }
+            // intelis gives the access, as root and without following a symlink.
+            if (usableBy($webAccount, $sqlitePath) !== true) {
+                $closingNotes[] = sprintf(
+                    _translate('No results arrive until %s can use %s. To give it access, run:'),
+                    $webAccount,
+                    $sqlitePath
+                );
+                $closingNotes[] = '  sudo intelis interface setup';
             }
         }
 

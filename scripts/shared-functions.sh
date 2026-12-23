@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=63
+SHARED_FN_VERSION=76
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3287,7 +3287,8 @@ resume_cron() {
 
 setup_intelis_cron() {
     local lis_path="$1"
-    local cron_job="* * * * * cd ${lis_path} && ./cron.sh"
+    local cron_job
+    cron_job="$(intelis_cron_line "$lis_path")"
 
     # Without the script, the line would only fail every minute.
     if [ ! -f "${lis_path}/cron.sh" ] || ! chmod +x "${lis_path}/cron.sh"; then
@@ -3310,31 +3311,83 @@ setup_intelis_cron() {
         esac
     fi
 
-    # Already present?
-    if printf '%s\n' "$current_crontab" | grep -Fxq "$cron_job"; then
-        print info "Cron job for LIS already active. Skipping."
-        log_action "Cron job for LIS already active. Skipped."
-        return 0
-    fi
-
-    # Drop this install's own line, whether switched off with # or spaced
-    # differently, and keep every other line as it is.
+    # Drop this install's own line, whether it runs the tasks as root as before,
+    # is switched off with # or is spaced differently. Keep every other line.
     local other_lines
     if ! other_lines="$(
-        printf '%s\n' "$current_crontab" | awk -v job="$cron_job" '{
+        printf '%s\n' "$current_crontab" | awk -v job="$cron_job" -v path="${lis_path%/}" \
+            -v run=" && /usr/sbin/runuser -u www-data -- ./cron.sh" '{
             line = $0
             sub(/^[ \t]*#?[ \t]*/, "", line)
             gsub(/[ \t]+/, " ", line)
             sub(/ $/, "", line)
-        } line != job'
+            command = line
+            for (i = 0; i < 5; i++) sub(/^[^ ]+ /, "", command)
+            command = command " "
+            schedule = substr(line, 1, length(line) + 1 - length(command))
+            sub(/ \/usr\/sbin\/runuser -u www-data -- \.\/cron\.sh/, " ./cron.sh", command)
+            sub(/ \.\/cron\.sh>/, " ./cron.sh >", command)
+            at = 0
+            if (index(command, "cd " path " && ./cron.sh ") == 1) at = length("cd " path " && ./cron.sh ")
+            if (index(command, "cd " path "/ && ./cron.sh ") == 1) at = length("cd " path "/ && ./cron.sh ")
+            if (line == job) next
+            if (!at) { print; next }
+            # A line for another environment, as in "./cron.sh staging", stays, and so
+            # does one that goes on with another command.
+            rest = substr(command, at + 1)
+            sub(/ $/, "", rest)
+            if (rest ~ /^(production)? *([0-9]*>>? ?(&[0-9]|[^ ;&|]+) ?)*(#.*)?$/) next
+            if ($0 ~ /^[ \t]*#/) { print; next }
+            print schedule "cd " path run substr($0, index($0, "./cron.sh") + 9)
+        }'
     )"; then
         print error "Could not prepare root's crontab, so it was not changed."
         log_action "Could not prepare root's crontab. Cron job for LIS not added."
         return 1
     fi
 
+    # A line somebody wrote in another form is theirs to change.
+    local by_hand
+    by_hand="$(root_task_lines "$lis_path" <<<"$other_lines")"
+    if [ -n "$by_hand" ]; then
+        print warning "This line in root's crontab runs the tasks as root too. Remove it with: sudo crontab -e"
+        print warning "  ${by_hand}"
+        log_action "Root's crontab still runs cron.sh as root: ${by_hand}"
+    fi
+
+    # Nothing to change?
+    local new_crontab="$cron_job"
+    if awk -v job="$cron_job" 'index($0, job) == 1 && substr($0, length(job) + 1) ~ /^( +production)? *[0-9]*[>&;|]/ { found = 1 }
+        END { exit !found }' <<<"$other_lines"; then
+        # The line that goes on with another command runs the tasks already.
+        new_crontab="$other_lines"
+    elif [ -n "$other_lines" ]; then
+        new_crontab="${other_lines}"$'\n'"${cron_job}"
+    fi
+    if [ "$new_crontab" = "$current_crontab" ]; then
+        print info "Cron job for LIS already active. Skipping."
+        log_action "Cron job for LIS already active. Skipped."
+        tasks_can_run_as_web_user "$lis_path" ||
+            print warning "The scheduled tasks that need this fail until it is fixed."
+        return 0
+    fi
+
+    # The tasks ran as root before, so root owns some of what they now write.
+    hand_over_task_files "$lis_path"
+
+    # Tasks that work today must work after the change. If www-data cannot do all
+    # of it yet, a line that runs them as root stays, and the next update tries again.
+    if ! tasks_can_run_as_web_user "$lis_path"; then
+        if [ -n "$(root_task_lines "$lis_path" <<<"$current_crontab")" ]; then
+            print warning "The scheduled tasks keep running as root, as before, until this is fixed. The next update tries again."
+            log_action "The scheduled tasks still run as root: www-data cannot do all they do."
+            return 0
+        fi
+        print warning "The scheduled tasks that need this fail until it is fixed."
+    fi
+
     # crontab refuses the whole file for one bad line, and then keeps the old one.
-    if ! { [ -z "$other_lines" ] || printf '%s\n' "$other_lines"; printf '%s\n' "$cron_job"; } | crontab -; then
+    if ! printf '%s\n' "$new_crontab" | crontab -; then
         print error "Could not add the scheduled tasks to root's crontab."
         log_action "Could not add the cron job for LIS to root's crontab."
         return 1
@@ -3342,6 +3395,181 @@ setup_intelis_cron() {
 
     print success "Cron job for LIS added/replaced in root's crontab."
     log_action "Cron job for LIS added/replaced in root's crontab."
+}
+
+# The lines of a crontab, given on stdin, that run this installation's tasks as root.
+root_task_lines() { # root_task_lines <install path>
+    awk -v path="${1%/}" '/^[ \t]*#/ || !/cron\.sh/ || /runuser|sudo -u www-data/ { next }
+        { line = $0; gsub(/\t/, " ", line) }
+        index(line, path "/") || index(line, path " ") { print }'
+}
+
+# Root's crontab line for an installation's scheduled tasks. www-data can write
+# the installation, so the tasks run as www-data: root would run whatever
+# www-data put there. cron's PATH has no /usr/sbin, where runuser is.
+intelis_cron_line() { # intelis_cron_line <install path>
+    printf '* * * * * cd %s && /usr/sbin/runuser -u www-data -- ./cron.sh\n' "$1"
+}
+
+# Give www-data what a run as root left behind in the folders the scheduled
+# tasks write to. What www-data owns already is only looked at. var/audit-trail
+# and var/track-api can hold millions of files, so intelis-refresh does those,
+# once and in the background (hand_over_large_trees). With "quick", for the hourly
+# pass, var/cache and backups are left out as well: they take long to walk.
+hand_over_task_files() { # hand_over_task_files <install path> [quick]
+    local root="${1%/}" d
+    local -a folders=(var configs public/temporary backups)
+    local -a skip=(-path "${root}/var/audit-trail" -o -path "${root}/var/track-api")
+    if [ "${2:-}" = quick ]; then
+        folders=(var configs public/temporary)
+        skip+=(-o -path "${root}/var/cache")
+    fi
+    for d in "${folders[@]}"; do
+        [ -d "${root}/${d}" ] || continue
+        find "${root}/${d}" \( "${skip[@]}" \) -prune \
+            -o \( -type d -o -type f \) -not -user www-data -print0 2>/dev/null
+    done | only_inside "$root" own www-data || true
+}
+
+# Then also what a task started as root before the update still wrote after it.
+hand_over_large_trees() { # hand_over_large_trees <install path>
+    local root="${1%/}" done_file d
+    done_file="/var/lib/intelis-refresh/$(printf '%s' "$root" | sha256sum | cut -c1-32)"
+    [ -e "$done_file" ] && return 0
+    local -a slow=(nice -n 10)
+    command -v ionice >/dev/null 2>&1 && slow+=(ionice -c3)
+    # A folder that could not be read is tried again at the next pass.
+    (
+        set -o pipefail
+        {
+            missed=0
+            for d in var/audit-trail var/track-api var/cache backups; do
+                [ -d "${root}/${d}" ] || continue
+                "${slow[@]}" find "${root}/${d}" -ignore_readdir_race \( -type d -o -type f \) \
+                    -not -user www-data -print0 2>/dev/null || missed=1
+            done
+            exit "$missed"
+        } | CPU_NICE="${slow[*]}" only_inside "$root" own www-data
+    ) || return 0
+    mkdir -p "${done_file%/*}" && : >"$done_file"
+}
+
+# Let www-data use the Interface Tool's own database, when the installation reads
+# results from it. The tool keeps it in the operator's home folder. SQLite needs
+# to write next to the file even to read it, and the import marks each result as
+# taken. The default entries give the files SQLite makes there to both accounts.
+#
+# The path comes from a file www-data can write. So only the tool's own path in a
+# home folder counts, and only_inside keeps to that home folder. A tool that runs
+# as root is left out: whoever can write its folder could become root. For that,
+# the operator decides in interface setup.
+#
+#   share_interface_db <install path> [again]
+#
+# With "again", only where access was given before: the tool makes a new file
+# when its database is deleted.
+share_interface_db() {
+    local config ok=0
+    # One configuration per environment
+    for config in "${1%/}"/configs/config.*.php; do
+        grep -qs sqlite3Path "$config" || continue
+        share_interface_db_of "$config" "${2:-}" || ok=1
+    done
+    return "$ok"
+}
+share_interface_db_of() { # share_interface_db_of <configuration file> [again]
+    local again="${2:-}" db dir home owner
+    db="$(cd / && timeout 20 runuser -u www-data -- php -r '
+        error_reporting(0);
+        if (!is_readable($argv[1])) exit(1);
+        $config = include $argv[1];
+        $tool = is_array($config) ? ($config["interfacing"] ?? []) : [];
+        echo empty($tool["enabled"]) ? "" : ($tool["sqlite3Path"] ?? "");
+    ' "$1" 2>/dev/null)" || {
+        [ -n "$again" ] || print warning "www-data cannot read ${1}."
+        return 1
+    }
+    [ -n "$db" ] && [[ "$db" != *[[:cntrl:]]* ]] || return 0
+    # Root could not read a file that is not there either.
+    [ -e "$db" ] || return 0
+    interface_db_usable "$db" && return 0
+
+    if command -v setfacl >/dev/null 2>&1 && [[ "$db" =~ ^(/home/[^/]+)/\.config/vlsm-interfacing/interface\.db$ ]] &&
+        [ -f "$db" ] && [ "$(readlink -f "$db" 2>/dev/null)" = "$db" ] &&
+        ! stat -c %U "$db" "${db%/*}" | grep -qx root; then
+        home="${BASH_REMATCH[1]}"
+        dir="${db%/*}"
+        if [ -n "$again" ] && ! getfacl -p "$dir" 2>/dev/null | grep -q '^default:user:www-data:'; then
+            return 0
+        fi
+        owner="$(stat -c %U "$home")"
+        # The files first: with the folder, www-data can replace them.
+        printf '%s\0' "$db" "${db}-wal" "${db}-shm" |
+            only_inside "$home" acl "u:www-data:rw,u:${owner}:rw" 2>/dev/null
+        printf '%s\0' "$dir" |
+            only_inside "$home" acl "u:www-data:rwx,d:u:www-data:rw,d:u:${owner}:rw" 2>/dev/null
+        printf '%s\0' "$home" "$home/.config" | only_inside "$home" acl "u:www-data:x" 2>/dev/null
+        if interface_db_usable "$db"; then
+            log_action "Gave www-data access to the Interface Tool's database at ${db}."
+            return 0
+        fi
+    fi
+    [ -n "$again" ] && return 0
+    print warning "www-data cannot use the Interface Tool's database at ${db}. Run: sudo intelis interface setup"
+    log_action "www-data cannot use the Interface Tool's database at ${db}."
+    return 1
+}
+
+# True when www-data can write the database, its folder, and the two files
+# SQLite keeps next to it while the tool is open.
+interface_db_usable() { # interface_db_usable <database file>
+    # shellcheck disable=SC2016
+    (cd / && runuser -u www-data -- sh -c '
+        [ -r "$1" ] && [ -w "$1" ] && [ -w "$(dirname "$1")" ] || exit 1
+        for f in "$1-wal" "$1-shm"; do [ ! -e "$f" ] || { [ -r "$f" ] && [ -w "$f" ]; } || exit 1; done
+    ' sh "$1") 2>/dev/null
+}
+
+# Name each folder the scheduled tasks write to and www-data cannot. Usually none:
+# hand_over_task_files leaves out a folder that is a link to another disk.
+task_folders_writable() { # task_folders_writable <install path>
+    local root="${1%/}" folder top target ok=0
+    for folder in "$root"/{var,var/*,var/remote-commands/*,public/temporary,configs,backups,backups/*}; do
+        [ -d "$folder" ] || continue
+        (cd / && runuser -u www-data -- test -w "$folder") 2>/dev/null && continue
+        ok=1
+        print warning "www-data cannot write to ${folder}."
+        # www-data can make a link itself, so only root's own link is trusted, and
+        # only where that link itself points.
+        top="$folder"
+        while [ ! -L "$top" ] && [[ "${top#"$root"/}" == */* ]]; do top="${top%/*}"; done
+        target="$(readlink "$top" 2>/dev/null)"
+        if [[ "$target" == /* ]] && [ "$(stat -c %U "$top")" = root ]; then
+            print warning "  Run: sudo chown -R www-data:www-data $(printf '%q' "$target")"
+        else
+            print warning "  Make that folder writable for www-data."
+        fi
+        log_action "www-data cannot write to ${folder}."
+    done
+    return "$ok"
+}
+
+# Can the scheduled tasks do as www-data all they do as root? Says what is in the way.
+tasks_can_run_as_web_user() { # tasks_can_run_as_web_user <install path>
+    local root="${1%/}" ok=0
+    if ! (cd "$root" && /usr/sbin/runuser -u www-data -- sh -c 'test -x ./cron.sh && test -x vendor/bin/crunz && php -v') >/dev/null 2>&1; then
+        print warning "www-data cannot start ${root}/cron.sh."
+        log_action "www-data cannot start ${root}/cron.sh."
+        ok=1
+    fi
+    if [ -f "${root}/configs/config.production.php" ] &&
+        ! (cd / && runuser -u www-data -- test -r "${root}/configs/config.production.php") 2>/dev/null; then
+        print warning "www-data cannot read ${root}/configs/config.production.php."
+        ok=1
+    fi
+    task_folders_writable "$root" || ok=1
+    share_interface_db "$root" || ok=1
+    return "$ok"
 }
 
 # The last lines of a setup or update that could not set up the scheduled tasks.

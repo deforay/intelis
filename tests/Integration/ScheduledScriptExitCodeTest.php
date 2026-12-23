@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Utilities\MiscUtility;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -155,6 +156,75 @@ final class ScheduledScriptExitCodeTest extends TestCase
         $run = LegacyAppHarness::runCliInProcess('bin/interface.php');
 
         self::assertSame(1, $run['exit'], $run['output']);
+    }
+
+    /** The Interface Tool's own database, with one result that is not in MySQL yet. */
+    private static function toolDatabase(): string
+    {
+        $folder = sys_get_temp_dir() . '/tool-' . bin2hex(random_bytes(6));
+        mkdir($folder);
+        $sqlite = new \PDO("sqlite:$folder/interface.db");
+        $sqlite->exec('CREATE TABLE orders (id INTEGER PRIMARY KEY, order_id TEXT, test_type TEXT,'
+            . ' ingestion_id TEXT, mysql_inserted INTEGER DEFAULT 0)');
+        $sqlite->exec("INSERT INTO orders (order_id, test_type, ingestion_id) VALUES ('S-1', 'HIVVL', 'one')");
+        self::boot([], 'vluser', ['interfacing' => [
+            'enabled' => true,
+            'sqlite3Path' => "$folder/interface.db",
+            'database' => [
+                'host' => (string) getenv('INTELIS_TEST_DB_HOST'),
+                'username' => (string) getenv('INTELIS_TEST_DB_USER'),
+                'password' => (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+                'port' => (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306),
+                'db' => self::database(),
+            ],
+        ]]);
+        LegacyAppHarness::db()->rawQuery('CREATE TABLE orders (id INT AUTO_INCREMENT PRIMARY KEY,'
+            . ' order_id VARCHAR(50), test_type VARCHAR(50), ingestion_id VARCHAR(36) UNIQUE)');
+        return "$folder/interface.db";
+    }
+
+    private static function removeToolDatabase(string $path): void
+    {
+        chmod(dirname($path), 0755);
+        chmod($path, 0644);
+        array_map(unlink(...), glob("$path*") ?: []);
+        rmdir(dirname($path));
+    }
+
+    /** The row is in MySQL, and the run that copied it stopped before marking it. */
+    public function testAResultThatIsAlreadyInMysqlIsMarkedAsCopied(): void
+    {
+        $path = self::toolDatabase();
+        $db = LegacyAppHarness::db();
+        $db->insert('orders', ['order_id' => 'S-1', 'test_type' => 'HIVVL', 'ingestion_id' => 'one']);
+        new \PDO("sqlite:$path")->exec("INSERT INTO orders (order_id, ingestion_id) VALUES ('S-2', 'two')");
+
+        $run = LegacyAppHarness::runCliInProcess('bin/sync-interface-sqlite-mysql.php');
+
+        $left = new \PDO("sqlite:$path")->query('SELECT COUNT(*) FROM orders WHERE mysql_inserted = 0')->fetchColumn();
+        self::removeToolDatabase($path);
+        self::assertSame(0, $run['exit'], $run['output']);
+        self::assertSame(0, (int) $left);
+        self::assertSame(['S-1', 'S-2'], array_column($db->rawQuery('SELECT order_id FROM orders'), 'order_id'));
+    }
+
+    #[TestWith([0444, 0755])]
+    #[TestWith([0644, 0555])]
+    public function testNothingIsCopiedWhenItCouldNotBeMarkedAsCopied(int $file, int $folder): void
+    {
+        $path = self::toolDatabase();
+        chmod($path, $file);
+        chmod(dirname($path), $folder);
+        if (is_writable($path) && is_writable(dirname($path))) {
+            self::removeToolDatabase($path);
+            self::markTestSkipped('Root can write to every file.');
+        }
+
+        $run = LegacyAppHarness::runCliInProcess('bin/sync-interface-sqlite-mysql.php');
+
+        self::removeToolDatabase($path);
+        self::assertSame(1, $run['exit'], $run['output']);
+        self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT order_id FROM orders'));
     }
 
     /** Every table housekeeping prunes, except user_page_usage. */

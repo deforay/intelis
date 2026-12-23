@@ -164,7 +164,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 63
+intelis_require_shared_fn_version 76
 
 # Set up log file (log_action falls back to a dated file if this is unset)
 log_file="/tmp/intelis-host-setup-$(date +'%Y%m%d-%H%M%S').log"

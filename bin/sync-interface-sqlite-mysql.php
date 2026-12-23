@@ -50,6 +50,15 @@ if (!file_exists($sqlitePath)) {
     exit(CLI\ERROR);
 }
 
+// Without write access no row could be marked as copied, and every run would copy
+// them all again.
+if (!is_writable($sqlitePath) || !is_writable(dirname($sqlitePath))) {
+    $reason = sprintf(_translate('This account cannot write to the database of the Interface Tool: %s'), $sqlitePath);
+    LoggerUtility::logError($reason);
+    MiscUtility::consoleError($reason);
+    exit(CLI\ERROR);
+}
+
 try {
     $sqlite = new PDO("sqlite:$sqlitePath");
     $sqlite->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -90,7 +99,11 @@ foreach ($records as $record) {
     unset($mysqlRecord['mysql_inserted'], $mysqlRecord['id']);
 
     try {
-        $inserted = $db->connection('interface')->insert('orders', $mysqlRecord);
+        // An earlier run may have copied the row and stopped before marking it.
+        $ingestionId = (string) ($record['ingestion_id'] ?? '');
+        $inserted = $ingestionId !== '' && $db->connection('interface')
+            ->whereEq('ingestion_id', $ingestionId)->getValue('orders', 'id') !== null;
+        $inserted = $inserted || $db->connection('interface')->insert('orders', $mysqlRecord);
 
         if ($inserted) {
             $update = $sqlite->prepare("UPDATE orders SET mysql_inserted = 1 WHERE id = :id");

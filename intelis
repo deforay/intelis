@@ -822,7 +822,7 @@ interface_db_candidates() {
 # need root, and root does them here, in this file, which root owns:
 #   - finding the tool's database files under /home and /root;
 #   - reading the firewall's state;
-#   - after the wizard, what it asked for: read access to one of those files,
+#   - after the wizard, what it asked for: access to one of those files,
 #     or a firewall rule. Each request is checked, shown and confirmed first.
 # The wizard writes its requests to a file root made; nothing in it is run as
 # it is written.
@@ -865,13 +865,37 @@ cmd_interface_setup() {
     return "$rc"
 }
 
+# setfacl -m <entries> on a path that is no link and has none above it. The path is
+# opened first and the open file is changed, so a link put in its place after
+# the check has no effect.
+acl_on_real_path() { # acl_on_real_path <path> <entries>
+    PERL_BADLANG=0 perl -e '
+        use Fcntl qw(O_RDONLY O_NONBLOCK O_NOFOLLOW);
+        $^F = 100000;
+        sysopen(my $file, $ARGV[0], O_RDONLY | O_NONBLOCK | O_NOFOLLOW) or exit 1;
+        my $open = "/proc/self/fd/" . fileno($file);
+        (readlink($open) // "") eq $ARGV[0] or exit 1;
+        exec "setfacl", "-m", $ARGV[1], $open;
+    ' -- "$1" "$2" 2>/dev/null || true
+}
+
+# True when <account> can write the tool's database, its folder, and the two files
+# SQLite keeps next to it while the tool is open.
+interface_db_usable() { # interface_db_usable <account> <database file>
+    # shellcheck disable=SC2016
+    (cd / && sudo -u "$1" sh -c '
+        [ -r "$1" ] && [ -w "$1" ] && [ -w "$(dirname "$1")" ] || exit 1
+        for f in "$1-wal" "$1-shm"; do [ ! -e "$f" ] || { [ -r "$f" ] && [ -w "$f" ]; } || exit 1; done
+    ' sh "$2") 2>/dev/null
+}
+
 # Carry out what interfacing setup asked root for. Two requests exist:
-#   grant-read <path>       let the web server's account read the tool's
+#   grant-read <path>       let the web server's account use the tool's
 #                           database: one of the files root found itself
 #   ufw-allow <from> <port> open a TCP port to one address, a network or any
 # Anything else, or anything that does not check out, is refused.
 apply_interface_requests() {
-    local runner="$1" requests="$2" found="$3" action one two extra dir dirs
+    local runner="$1" requests="$2" found="$3" action one two extra dir owner folder
     # The requests come in on descriptor 3. Standard input stays the
     # operator's: confirm reads it, and the wizard's file must never be what
     # answers yes to the wizard's own requests.
@@ -884,32 +908,39 @@ apply_interface_requests() {
                     warning "Setup asked to open a file this command did not find: ${one}. Nothing was changed."
                     continue
                 fi
-                if sudo -u "$runner" test -r "$one" 2>/dev/null; then
+                folder="$(dirname "$one")"
+                interface_db_usable "$runner" "$one" && continue
+                owner="$(stat -c %U "$one" 2>/dev/null || stat -f %Su "$one" 2>/dev/null)"
+                if [ "$owner" = root ] || [[ "$one" == /root/* ]] ||
+                    [ "$(stat -c %U "$folder" 2>/dev/null || stat -f %Su "$folder" 2>/dev/null)" = root ]; then
+                    warning "The Interface Tool runs as root, so ${runner} is not given its folder: that would give it root too. Run the tool from an ordinary account, or connect it through MySQL. Nothing was changed."
                     continue
                 fi
                 if ! command -v setfacl >/dev/null 2>&1; then
-                    warning "setfacl is not installed, so ${runner} cannot be given read access to ${one}."
+                    warning "setfacl is not installed, so ${runner} cannot be given access to ${one}."
                     continue
                 fi
-                if ! confirm "Let ${runner} read ${one}? InteLIS reads the tool's results there"; then
-                    warning "Not changed. No results arrive until ${runner} can read ${one}."
+                if ! confirm "Let ${runner} write in ${folder}? InteLIS reads the tool's results there and marks them as taken"; then
+                    warning "Not changed. No results arrive until ${runner} can use ${one}."
                     continue
                 fi
-                # Enter on each folder above the file, read on the file itself.
-                dirs=()
-                dir="$(dirname "$one")"
+                # Each file first: with the folder, ${runner} could replace it.
+                for extra in "$one" "${one}-wal" "${one}-shm"; do
+                    [ ! -f "$extra" ] || acl_on_real_path "$extra" "u:${runner}:rw,u:${owner}:rw"
+                done
+                # SQLite makes two more files in the folder. The tool's account and
+                # this one share them.
+                acl_on_real_path "$folder" "u:${runner}:rwx,d:u:${runner}:rw,d:u:${owner}:rw"
+                # Enter on each folder above.
+                dir="$(dirname "$folder")"
                 while [ "$dir" != "/" ]; do
-                    dirs=("$dir" "${dirs[@]+"${dirs[@]}"}")
+                    acl_on_real_path "$dir" "u:${runner}:x"
                     dir="$(dirname "$dir")"
                 done
-                for dir in "${dirs[@]}"; do
-                    setfacl -m "u:${runner}:x" -- "$dir" 2>/dev/null || true
-                done
-                setfacl -m "u:${runner}:r" -- "$one" 2>/dev/null || true
-                if sudo -u "$runner" test -r "$one" 2>/dev/null; then
-                    success "${runner} can read ${one}."
+                if interface_db_usable "$runner" "$one"; then
+                    success "${runner} can use ${one}."
                 else
-                    warning "${runner} still cannot read ${one}. The filesystem may not support ACLs."
+                    warning "${runner} still cannot use ${one}. The filesystem may not support ACLs."
                 fi
                 ;;
             ufw-allow)

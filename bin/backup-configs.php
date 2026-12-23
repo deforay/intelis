@@ -53,8 +53,7 @@ file_put_contents(
     "$tmp/system-info.txt",
     "### PHP VERSION\n" . (shell_exec('php -v 2>&1') ?: '') .
     "\n### PHP INI\n" . (shell_exec('php --ini 2>&1') ?: '') .
-    "\n### MYSQL VERSION\n" . (shell_exec('mysql --version 2>&1') ?: '') .
-    "\n### CRONTAB\n" . ((shell_exec('crontab -l 2>&1') ?: "no crontab or not permitted\n"))
+    "\n### MYSQL VERSION\n" . (shell_exec('mysql --version 2>&1') ?: '')
 );
 
 // Exclusions (edit as needed)

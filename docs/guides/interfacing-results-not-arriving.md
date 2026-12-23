@@ -131,7 +131,7 @@ sudo intelis interface
         Expect this line:
 
         ```text
-        * * * * * cd /var/www/intelis && ./cron.sh
+        * * * * * cd /var/www/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh
         ```
 
         If the line is missing, see [Maintenance scripts](maintenance.md).

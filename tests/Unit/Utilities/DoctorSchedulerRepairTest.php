@@ -16,7 +16,10 @@ use PHPUnit\Framework\TestCase;
 final class DoctorSchedulerRepairTest extends TestCase
 {
     /** DIR stands for the test's own folder. */
-    private const LINE = '* * * * * cd DIR/intelis && ./cron.sh';
+    private const LINE = '* * * * * cd DIR/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh';
+
+    /** The line before 2026-12: root ran files that www-data can write. */
+    private const LINE_AS_ROOT = '* * * * * cd DIR/intelis && ./cron.sh';
 
     /** Another task, another install's tasks, and a note: none is the doctor's to change. */
     private const OTHERS = "0 1 * * * /usr/local/bin/other-task\n"
@@ -61,7 +64,10 @@ final class DoctorSchedulerRepairTest extends TestCase
     private function inShell(string $call): array
     {
         $script = 'export DIR=' . escapeshellarg($this->dir) . '; export PATH="$DIR:$PATH"' . "\n"
-            . "INSTALL_PATH=\"\$DIR/intelis\"\nSHARED_FN_VERSION=55\nprint() { :; }\nlog_action() { :; }\n"
+            . "INSTALL_PATH=\"\$DIR/intelis\"\nSHARED_FN_VERSION=64\nprint() { :; }\nlog_action() { :; }\n"
+            . "hand_over_task_files() { :; }\ntasks_can_run_as_web_user() { [ ! -e \"\$DIR/not-ready\" ]; }\n"
+            . self::functionOf('shared-functions.sh', 'intelis_cron_line')
+            . self::functionOf('shared-functions.sh', 'root_task_lines')
             . self::functionOf('shared-functions.sh', 'setup_intelis_cron')
             . self::functionOf('intelis-doctor.sh', 'scheduler_line_saved')
             . self::functionOf('intelis-doctor.sh', 'scheduler_entry')
@@ -80,6 +86,9 @@ final class DoctorSchedulerRepairTest extends TestCase
             'the line is switched off and spaced differently' => [
                 '  # * * * * *   cd DIR/intelis  &&  ./cron.sh', true,
                 "Their line is missing from root's crontab.",
+            ],
+            'only once a day' => [
+                '0 0 * * * cd DIR/intelis && ./cron.sh', true, "Their line is missing from root's crontab.",
             ],
             'the line is missing' => ['', true, "Their line is missing from root's crontab."],
         ];
@@ -100,6 +109,166 @@ final class DoctorSchedulerRepairTest extends TestCase
         $lines = array_filter(explode("\n", $saved));
         self::assertSame([...explode("\n", self::OTHERS), self::LINE], array_values($lines));
         self::assertSame([0, "Their line is in root's crontab."], $this->inShell('scheduler_entry'));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function linesAsRoot(): array
+    {
+        return [
+            'as setup wrote it' => [self::LINE_AS_ROOT],
+            'next to the new one' => [self::LINE . "\n" . self::LINE_AS_ROOT],
+            'with its output sent away' => [self::LINE_AS_ROOT . ' >/dev/null 2>&1'],
+            'with its output attached' => [self::LINE_AS_ROOT . '>/dev/null 2>&1'],
+            'with a comment' => [self::LINE_AS_ROOT . ' # InteLIS'],
+            'as www-data already, with its output sent away' => [self::LINE . ' >/dev/null 2>&1'],
+            'with an environment' => [self::LINE_AS_ROOT . ' production'],
+            'another schedule' => ['*/2 * * * * cd DIR/intelis/ && ./cron.sh'],
+        ];
+    }
+
+    #[DataProvider('linesAsRoot')]
+    public function testNoLineIsLeftThatRunsTheTasksAsRoot(string $lines): void
+    {
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, self::OTHERS . "\n$lines\n"));
+
+        self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
+        $first = (string) file_get_contents("$this->dir/tab");
+        self::assertSame(self::OTHERS . "\n" . self::LINE . "\n", str_replace($this->dir, 'DIR', $first));
+
+        self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
+        self::assertSame($first, file_get_contents("$this->dir/tab"), 'the next update changes nothing');
+    }
+
+    /** What works today goes on working: the line stays until www-data can do all the tasks need. */
+    #[DataProvider('linesThatWork')]
+    public function testTheTasksStayAsTheyAreWhenTheWebAccountCannotRunThem(string $line): void
+    {
+        $before = str_replace('DIR', $this->dir, self::OTHERS . "\n$line\n");
+        file_put_contents("$this->dir/tab", $before);
+        touch("$this->dir/not-ready");
+        touch("$this->dir/running");
+
+        [$status, $said] = $this->inShell('print() { echo "$2"; }; setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame(0, $status);
+        self::assertStringContainsString('keep running as root, as before', $said);
+        self::assertSame($before, file_get_contents("$this->dir/tab"));
+        self::assertSame([0, "Their line is in root's crontab."], $this->inShell('scheduler_entry'));
+        self::assertSame([0, ''], $this->inShell('fix_scheduler'));
+        self::assertSame($before, file_get_contents("$this->dir/tab"));
+
+        unlink("$this->dir/not-ready");
+        $this->inShell('setup_intelis_cron "$INSTALL_PATH"');
+        self::assertStringContainsString('runuser', (string) file_get_contents("$this->dir/tab"), 'the next update');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function linesThatWork(): array
+    {
+        return [
+            'as setup wrote it' => [self::LINE_AS_ROOT],
+            'with its output sent away' => [self::LINE_AS_ROOT . ' >/dev/null 2>&1'],
+            'with a tab' => ["* * * * * cd DIR/intelis\t&& ./cron.sh"],
+        ];
+    }
+
+    /** Nothing ran before, so there is nothing to keep, and new lines never run as root. */
+    public function testANewInstallationNeverStartsAsRoot(): void
+    {
+        // OTHERS has an installation next to this one, whose tasks run as root
+        $lines = self::OTHERS . "\n#" . self::LINE_AS_ROOT . "\n";
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, $lines));
+        touch("$this->dir/not-ready");
+
+        self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
+        self::assertStringEndsWith(
+            "\n" . str_replace('DIR', $this->dir, self::LINE) . "\n",
+            (string) file_get_contents("$this->dir/tab")
+        );
+    }
+
+    /** They now write as www-data to what root left, so that is handed over first. */
+    public function testTheFilesAreHandedOverWithTheLine(): void
+    {
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, self::LINE_AS_ROOT . "\n"));
+        $calls = 'hand_over_task_files() { echo "files $1" >> "$DIR/calls"; }
+            tasks_can_run_as_web_user() { [ -e "$DIR/seen" ] || echo "check $1" >> "$DIR/calls"; touch "$DIR/seen"; }
+            setup_intelis_cron "$INSTALL_PATH"';
+
+        self::assertSame([0, ''], $this->inShell($calls));
+        self::assertSame([0, ''], $this->inShell($calls));
+        self::assertSame(
+            "files $this->dir/intelis\ncheck $this->dir/intelis\n",
+            file_get_contents("$this->dir/calls"),
+            'once, not at every update'
+        );
+    }
+
+    /** @return array<string, array{string}> */
+    public static function otherForms(): array
+    {
+        return [
+            'by its full path' => ['* * * * * bash DIR/intelis/cron.sh'],
+            'from its folder' => ['* * * * * cd DIR/intelis && bash ./cron.sh'],
+        ];
+    }
+
+    #[DataProvider('otherForms')]
+    public function testALineWrittenAnotherWayIsNamed(string $line): void
+    {
+        $line = str_replace('DIR', $this->dir, $line);
+        file_put_contents("$this->dir/tab", "$line\n");
+
+        [, $said] = $this->inShell('print() { echo "$2"; }; setup_intelis_cron "$INSTALL_PATH"');
+        self::assertStringContainsString("runs the tasks as root too", $said);
+        self::assertStringContainsString($line, $said);
+    }
+
+    public function testACommandThatFollowsTheTasksIsKept(): void
+    {
+        $line = "* * * * * cd DIR/intelis && ./cron.sh >/dev/null 2>&1 && /usr/local/bin/mine 'Lab  A'";
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$line\n"));
+
+        $this->inShell('setup_intelis_cron "$INSTALL_PATH"; setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame(
+            self::LINE . " >/dev/null 2>&1 && /usr/local/bin/mine 'Lab  A'\n",
+            str_replace($this->dir, 'DIR', (string) file_get_contents("$this->dir/tab")),
+            'one line: the tasks do not start twice'
+        );
+    }
+
+    public function testALineSwitchedOffForAnotherEnvironmentIsKept(): void
+    {
+        $lines = '# */5 * * * * cd DIR/intelis && ./cron.sh staging';
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$lines\n"));
+
+        $this->inShell('setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame(
+            "$lines\n" . self::LINE . "\n",
+            str_replace($this->dir, 'DIR', (string) file_get_contents("$this->dir/tab"))
+        );
+    }
+
+    public function testALineForAnotherEnvironmentIsNotTheLabsOwn(): void
+    {
+        file_put_contents("$this->dir/tab", "* * * * * cd $this->dir/intelis && ./cron.sh staging\n");
+        touch("$this->dir/running");
+
+        self::assertSame([0, "Their line is missing from root's crontab."], $this->inShell('scheduler_entry'));
+    }
+
+    /** Its tasks go on for that environment, and no longer as root. */
+    public function testALineForAnotherEnvironmentKeepsIt(): void
+    {
+        $line = '*/5 * * * * cd DIR/intelis && ./cron.sh staging >/dev/null 2>&1';
+        // The new line is there already, as after an update that missed the other one
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$line\n" . self::LINE . "\n"));
+
+        $this->inShell('setup_intelis_cron "$INSTALL_PATH"; setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame(
+            '*/5 * * * * cd DIR/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh staging >/dev/null 2>&1'
+            . "\n" . self::LINE . "\n",
+            str_replace($this->dir, 'DIR', (string) file_get_contents("$this->dir/tab"))
+        );
     }
 
     public function testACrontabThatCannotBeSavedIsNotCalledRepaired(): void
@@ -138,7 +307,7 @@ final class DoctorSchedulerRepairTest extends TestCase
         touch("$this->dir/running");
 
         $older = 'setup_intelis_cron() { echo "* * * * * cd $DIR/intelis && ./cron.sh" | crontab -; }';
-        self::assertSame([1, ''], $this->inShell("SHARED_FN_VERSION=54\n$older\nfix_scheduler"));
+        self::assertSame([1, ''], $this->inShell("SHARED_FN_VERSION=63\n$older\nfix_scheduler"));
         self::assertSame(self::OTHERS . "\n", file_get_contents("$this->dir/tab"), "root's other jobs stay");
     }
 

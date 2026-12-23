@@ -1,6 +1,7 @@
 # crunz drives the application's own scheduled tasks, including the sync-sts
 # tick that carries the remote command courier.
-* * * * * cd /var/www/html/ && ./cron.sh
+# As www-data, as on Ubuntu: www-data can write the application.
+* * * * * cd /var/www/html/ && /usr/sbin/runuser -u www-data -- ./cron.sh
 
 # The privileged command runner. On Ubuntu this is a systemd timer
 # (scripts/systemd/intelis-runner.timer); a container has no systemd, so cron
