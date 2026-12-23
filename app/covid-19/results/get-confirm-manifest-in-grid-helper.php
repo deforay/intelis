@@ -54,7 +54,7 @@ $sQuery = "select p.request_created_datetime, p.manifest_code, p.manifest_status
 $sWhere = ' WHERE ' . ($sWhere === '' ? '1=1' : $sWhere)
     . ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope();
 $sQuery = $sQuery . ' ' . $sWhere;
-$sQuery .= ' GROUP BY p.manifest_code';
+$sQuery .= ' GROUP BY p.manifest_id';
 if (!empty($sOrder) && $sOrder !== '') {
     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
     $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
@@ -74,7 +74,7 @@ $edit = _isAllowed("/covid-19/results/covid-19-edit-confirmation-manifest.php");
 
 foreach ($rResult as $aRow) {
 
-    $printBarcode = '<a href="generate-confirmation-manifest.php?id=' . base64_encode((string) $aRow['manifest_code']) . '" class="btn btn-info btn-xs" style="margin-right: 2px;" title="Print Barcode" target="_blank"><em class="fa-solid fa-barcode"></em> Print Barcode</a>';
+    $printBarcode = '<a href="generate-confirmation-manifest.php?id=' . base64_encode((string) $aRow['manifest_id']) . '" class="btn btn-info btn-xs" style="margin-right: 2px;" title="Print Barcode" target="_blank"><em class="fa-solid fa-barcode"></em> Print Barcode</a>';
     $disable = '';
     $pointerEvent = '';
     if ($aRow['manifest_status'] == 'dispatch') {

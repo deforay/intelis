@@ -25,8 +25,8 @@ $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
 $manifest = $db->rawQueryOne(
-    'SELECT manifest_id, manifest_code FROM covid19_positive_confirmation_manifest WHERE manifest_code = ?',
-    [trim((string) base64_decode((string) ($_GET['id'] ?? '')))]
+    'SELECT manifest_id, manifest_code FROM covid19_positive_confirmation_manifest WHERE manifest_id = ?',
+    [(int) base64_decode((string) ($_GET['id'] ?? ''))]
 );
 $printScope = $testRequestsService->confirmationManifestScope();
 $samples = empty($manifest) ? [] : $db->rawQuery(
