@@ -66,6 +66,10 @@ final class FixedFilterReportSearchTest extends TestCase
                 ['form_eid', ['result' => 'positive'], [
                     ['result' => 'negative'], $noLab, $noClinic, $badLab, $badClinic,
                 ]],
+            '/eid/management/get-eid-sample-tat-details.php' =>
+                ['form_eid', ['result' => 'positive'], [
+                    ['result' => ''], ['sample_tested_datetime' => null], $badStatus,
+                ]],
             '/eid/management/get-result-not-available.php' =>
                 ['form_eid', $waiting, [['result' => 'positive'], $noLab, $badLab, $badStatus]],
             '/hepatitis/management/get-positive-hepatitis-result-details.php' =>
