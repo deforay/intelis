@@ -140,6 +140,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // this report should count. Same rule the VL rejection report applies.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
 if ($sWhere !== []) {
+    // The list joins these. The code lookup must leave out a sample without them too.
+    $sWhere[] = ' vl.lab_id IS NOT NULL';
     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
     $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);

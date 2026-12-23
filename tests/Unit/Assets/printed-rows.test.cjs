@@ -101,6 +101,15 @@ test('no result is skipped on the way back, and the first page starts the count 
     assert.deepEqual(results.goTo(20, 30), [20, 30]);
 });
 
+test('a new page size after a print starts at the first page', () => {
+    const results = list();
+    results.fire('length.dt');
+    assert.equal(results.settings._iDisplayStart, 10);
+    results.print('12');
+    results.fire('length.dt');
+    assert.equal(results.settings._iDisplayStart, 0);
+});
+
 test('the list reloads when the page cannot tell what is left', () => {
     const otherPage = list();
     otherPage.print('12', '35');

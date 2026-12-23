@@ -1066,6 +1066,11 @@ $remoteURL = $general->getRemoteURL();
         $.each((json && settings.printedRows) || {}, function (start, count) {
             json.iTotalDisplayRecords = Number(json.iTotalDisplayRecords) + count;
         });
+    }).on('length.dt', function (e, settings) {
+        // The counts belong to pages of the old size.
+        if (settings.printedRows) {
+            settings._iDisplayStart = 0;
+        }
     }).on('draw.dt', function (e, settings) {
         settings.rowsLoading = false;
     });

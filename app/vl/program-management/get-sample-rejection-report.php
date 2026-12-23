@@ -152,6 +152,8 @@ if ($sWhere !== []) {
     // A cancelled sample was called off before testing, so it is not work
     // this report should count.
     $sWhere[] = SampleCountUtility::countableWhere('vl');
+    // The list joins these. The code lookup must leave out a sample without them too.
+    $sWhere[] = ' vl.lab_id IS NOT NULL';
     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
     $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
