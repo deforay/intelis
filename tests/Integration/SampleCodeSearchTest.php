@@ -203,6 +203,18 @@ final class SampleCodeSearchTest extends TestCase
         self::assertSame([4], $this->found('VL0001', ['vl.facility_id IN (2)']));
     }
 
+    /** Each found by the start of its own code. Neither hides the other. */
+    public function testAnExternalSampleIdIsFoundNextToASampleCodeThatStartsTheSame(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE form_vl SET external_sample_code = '10025' WHERE vl_sample_id = 1");
+        $db->rawQuery("UPDATE form_vl SET sample_code = '100257' WHERE vl_sample_id = 4");
+        $columns = ['vl.sample_code', 'vl.external_sample_code'];
+
+        self::assertSame([1, 4], $this->matching($this->search('10025', columns: $columns)));
+        self::assertSame([4], $this->matching($this->search('10025', columns: ['vl.sample_code'])));
+    }
+
     public function testTheOtherConditionsOfTheListStay(): void
     {
         $where = ['search' => $this->ownSearch('VL0001'), 'vl.result_status = 7', 'f.facility_id IN (1)'];
