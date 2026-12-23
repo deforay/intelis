@@ -643,6 +643,26 @@ move_dir_fully() {
 
     [ -d "$src" ] || return 0  # silently skip if missing
 
+    # The new name leads back to the old folder: there is one copy, and it stays.
+    local src_real dst_real
+    src_real="$(readlink -f "$src")"
+    dst_real="$(readlink -f "$dst" 2>/dev/null || true)"
+    case "${dst_real}/" in "${src_real}/"*) return 0 ;; esac
+
+    # A link, there or just below: the operator's, or one www-data put there. It
+    # stays a link, and only www-data writes through it.
+    if [ -L "$dst" ] || [ -L "$(dirname "$dst")" ] ||
+        [ -n "$(find "$dst" -maxdepth 2 -type l -print 2>/dev/null | head -n 1)" ]; then
+        if [ "$(basename "$dst")" != audit-trail ] &&
+            (cd / && runuser -u www-data -- rsync -a --keep-dirlinks "$src"/ "$dst"/) >/dev/null 2>&1; then
+            rm -rf "$src"
+        else
+            print warning "Part of ${src} could not be moved to ${dst}. Nothing was lost. The next update tries again."
+            log_action "Left ${src} in place: ${dst} has a link, and www-data could not copy to it"
+        fi
+        return 0
+    fi
+
     local renamed=false
     if [ ! -e "$dst" ]; then
         mkdir -p "$(dirname "$dst")"
@@ -667,7 +687,11 @@ move_dir_fully() {
             fi
         else
             # Copy everything safely (preserve perms/ownerships)
-            rsync -a "$src"/ "$dst"/ >/dev/null 2>&1
+            if ! rsync -a "$src"/ "$dst"/ >/dev/null 2>&1; then
+                print warning "Part of ${src} could not be moved to ${dst}. Nothing was lost. The next update tries again."
+                log_action "Left ${src} in place: it could not be copied to ${dst}"
+                return 0
+            fi
         fi
         # Remove the original directory entirely
         rm -rf "$src"
@@ -1117,6 +1141,51 @@ capture_with_ticker() {
     captured_out=$(cat "$out_file")
     rm -f "$out_file"
     return "$rc"
+}
+
+# links_the_release_would_replace <release> <install> — rsync patterns, each ended
+# by NUL, for the links in the install at a path the release also has. rsync would
+# put a real folder in place of each, and the app would lose sight of the data on
+# the other disk. The names are www-data's to choose, so they are never evaluated.
+links_the_release_would_replace() {
+    local release="${1%/}" lp="${2%/}" rel
+    (cd "$release" && find . -mindepth 1 -print0) | while IFS= read -r -d '' rel; do
+        rel="${rel#./}"
+        [ -L "${lp}/${rel}" ] || continue
+        case "/$rel" in */.*) continue ;; esac
+        # rsync reads \ as an escape only next to a wildcard
+        case "$rel" in *[[*?]*) rel="$(printf '%s' "$rel" | sed 's/[][*?\\]/\\&/g')" ;; esac
+        printf '/%s\0' "$rel"
+    done
+}
+
+# add_release_files_to_link <release> <install> <pattern> — what the release has in
+# a linked folder, such as the templates in public/files, goes to the other disk.
+# As www-data: root must not write where a link points.
+add_release_files_to_link() {
+    local release="${1%/}" lp="${2%/}" rel="${3#/}"
+    # Back from an rsync pattern to the name
+    case "$rel" in *[[*?]*) rel="$(printf '%s' "$rel" | sed 's/\\\(.\)/\1/g')" ;; esac
+    [ -d "${release}/${rel}" ] || return 0
+    if ! (cd / && tar -C "${release}/${rel}" -cf - . |
+        runuser -u www-data -- tar -C "${lp}/${rel}" -xf - --no-same-owner --no-overwrite-dir --keep-directory-symlink) >/dev/null 2>&1; then
+        print warning "The release's own files could not all be copied to ${lp}/${rel}."
+        log_action "Could not copy the release's files to the linked folder ${lp}/${rel}"
+    fi
+}
+
+# reset_app_cache <install> — as www-data, which can write a linked cache folder
+# too. Root removes what is left only when the folder is in the install itself.
+reset_app_cache() {
+    local lp="${1%/}"
+    (cd / && runuser -u www-data -- sh -c 'mkdir -p "$1"; rm -rf "$1/file_cache" "$1/CompiledContainer.php"' \
+        sh "${lp}/var/cache") >/dev/null 2>&1
+    (
+        real="$(cd "$lp" && /bin/pwd -P)/var/cache"
+        cd "${lp}/var/cache" && [ "$(/bin/pwd -P)" = "$real" ] && rm -rf ./file_cache ./CompiledContainer.php
+    ) >/dev/null 2>&1
+    own_inside "$lp" recursive var/cache 2>/dev/null
+    return 0
 }
 
 # code_tree_prune_args <install> — `find` arguments that skip the data trees of
@@ -2484,30 +2553,14 @@ upgrade_instance() {
         rm -rf "${lis_path}/run-once"
     fi
 
-    # Find the symlinks in the destination so the sync does not overwrite them.
-    # Only code is walked: the release ships nothing into the data trees, so a
-    # symlink there can never collide, and walking them (every audit-trail file,
-    # silently) was minutes of a blank screen on a mature lab.
-    local exclude_options=""
-    local symlinks_found=0
-    local symlink_list="${temp_dir}/.symlinks"
-    local -a symlink_prune=()
-    mapfile -t symlink_prune < <(code_tree_prune_args "$lis_path")
-    find "$lis_path" \( "${symlink_prune[@]}" -false \) -prune \
-        -o -type l -not -path "*/\.*" -print >"$symlink_list" 2>/dev/null &
-    tick_while_running "Looking for symlinks to preserve in ${lis_path}" $!
-    wait $! || true
-    local symlink
-    while IFS= read -r symlink; do
-        [ -n "$symlink" ] || continue
-        local rel_path=${symlink#"$lis_path/"}
-        exclude_options="$exclude_options --exclude '$rel_path'"
-        symlinks_found=$((symlinks_found + 1))
-    done <"$symlink_list"
-    rm -f "$symlink_list"
-
-    if [ $symlinks_found -gt 0 ]; then
-        print info "Preserving $symlinks_found symlinks."
+    # A folder the operator linked to another disk, such as backups, stays a link.
+    local link
+    local -a keep_links=()
+    while IFS= read -r -d '' link; do
+        keep_links+=("--exclude=${link}")
+    done < <(links_the_release_would_replace "$temp_dir/intelis-master" "$lis_path")
+    if [ "${#keep_links[@]}" -gt 0 ]; then
+        print info "Preserving ${#keep_links[@]} symlinks."
     fi
 
     # Rsync from temp to this instance.
@@ -2536,7 +2589,7 @@ upgrade_instance() {
     # Now existing folders and unchanged files keep their owner. New and
     # changed files are root's until the ownership pass, as before.
     phase_mark "code sync"
-    eval rsync -a --no-owner --no-group --whole-file $exclude_options --info=progress2 \
+    rsync -a --no-owner --no-group --whole-file "${keep_links[@]}" --info=progress2 \
         "$temp_dir/intelis-master/" "$lis_path/" &
     local rsync_pid=$!
     spinner "${rsync_pid}"
@@ -2549,6 +2602,10 @@ upgrade_instance() {
         return 1
     fi
 
+    for link in "${keep_links[@]}"; do
+        add_release_files_to_link "$temp_dir/intelis-master" "$lis_path" "${link#--exclude=}"
+    done
+
     print success "Files copied to ${lis_path}."
     log_action "Files copied to ${lis_path}."
 
@@ -2558,7 +2615,7 @@ upgrade_instance() {
 
     # Ensure var/* root exists
     mkdir -p "${lis_path}/var" 2>/dev/null || true
-    chown www-data:www-data "${lis_path}/var" 2>/dev/null || true
+    own_inside "$lis_path" top var 2>/dev/null
 
     # Define directories to migrate
     declare -A dir_migrations=(
@@ -2658,9 +2715,7 @@ upgrade_instance() {
     # via move_dir_fully + the set_permissions quick-sync above + the running
     # app, so a recursive chown over all of var/ — which can be a huge,
     # unbounded audit-trail — is wasted work on every upgrade.
-    rm -rf "${lis_path}/var/cache/file_cache" "${lis_path}/var/cache/CompiledContainer.php" 2>/dev/null || true
-    mkdir -p "${lis_path}/var/cache" 2>/dev/null || true
-    chown -R www-data:www-data "${lis_path}/var/cache" 2>/dev/null || true
+    reset_app_cache "$lis_path"
 
     # Ensure composer files are writable by www-data before running composer commands
     chown www-data:www-data "${lis_path}/composer.json" "${lis_path}/composer.lock" 2>/dev/null || true
