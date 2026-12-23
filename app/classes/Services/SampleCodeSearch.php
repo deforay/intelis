@@ -29,6 +29,10 @@ final readonly class SampleCodeSearch
      * The list's conditions, with its search replaced by the quick one when a sample the list
      * can show has a code that starts with the text. Otherwise the conditions as they were.
      *
+     * $where must hold every condition of the list. A report with a condition in its query
+     * itself, such as "positive results only", keeps its own search: a match outside the
+     * report would hide the ones in it.
+     *
      * @param array<int|string, string> $where the list's conditions, its search under "search"
      * @param list<string> $columns the columns the list searches, with samples as "vl"
      * @param string $table the list's sample table, such as form_vl

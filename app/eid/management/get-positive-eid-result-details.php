@@ -1,6 +1,5 @@
 <?php
 
-use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\DRC;
@@ -68,7 +67,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere['search'] = $columnSearch;
+    $sWhere[] = $columnSearch;
 }
 
 
@@ -131,8 +130,6 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
-$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
-    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
 $sWhere = $sWhere === [] ? "" : ' AND ' . implode(" AND ", $sWhere);
 $sQuery = $sQuery . ' ' . $sWhere;
 $sQuery .= ' group by vl.eid_id';

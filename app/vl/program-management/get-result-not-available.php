@@ -1,6 +1,5 @@
 <?php
 
-use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\TEST_FAILED;
 use const SAMPLE_STATUS\EXPIRED;
@@ -47,7 +46,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere['search'] = $columnSearch;
+    $sWhere[] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.*,
@@ -125,8 +124,6 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // A cancelled sample was called off before testing, so it is not work
 // this report should count.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
-$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
-    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
 $sQuery = $sQuery . ' AND ' . implode(" AND ", $sWhere);
 $sQuery .= ' group by vl.vl_sample_id';
 if (!empty($sOrder) && $sOrder !== '') {
