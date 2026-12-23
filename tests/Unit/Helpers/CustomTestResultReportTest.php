@@ -4,25 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Helpers;
 
-use App\Helpers\ResultPDFHelpers\CustomTestResultMpdf;
+use App\Helpers\Pdf\MpdfRenderer;
+use App\Helpers\ResultPDFHelpers\CustomTestResultReport;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The mPDF renderer prints report data as written: page markers inside a
+ * The Custom Test report prints its data as written: page markers inside a
  * value stay text, HTML-looking values such as "<20" are not lost, a
  * rejected sample is marked as rejected, and header lines stay apart.
  */
 #[Group('poppler')]
-final class CustomTestResultMpdfTest extends TestCase
+final class CustomTestResultReportTest extends TestCase
 {
-    private const LABELS = [
-        'page' => 'Page', 'of' => 'of', 'comment' => 'Lab Comment', 'finalResult' => 'Result',
-        'critical' => 'Critical', 'rejectionReason' => 'Rejection Reason', 'interpretation' => 'Interpretation',
-        'labComments' => 'Lab Comments', 'printedOn' => 'Printed on', 'endOfReport' => 'End of report',
-        'signature' => 'Signature', 'date' => 'Date', 'rejected' => 'Rejected',
-    ];
-
     public function testValuesPrintAsWrittenAndTheFooterStillNumbersPages(): void
     {
         $text = $this->printedText([
@@ -40,11 +34,11 @@ final class CustomTestResultMpdfTest extends TestCase
     }
 
     /**
-     * The report prints bold where the TCPDF report did: the header text, the
-     * section titles, the labels, a notice's title, the card's result, the final
-     * result and the end line. Values and the printed-on line stay regular.
+     * These print bold: the header text, the section titles, the labels, a
+     * notice's title, the card's result, the final result and the end line. Values
+     * and the printed-on line stay regular.
      */
-    public function testTheReportPrintsBoldWhereTcpdfDid(): void
+    public function testTheReportPrintsItsHeadingsAndResultsBold(): void
     {
         $bold = $this->boldByWord([
             'headerText' => 'Ministry',
@@ -104,7 +98,7 @@ final class CustomTestResultMpdfTest extends TestCase
     }
 
     /**
-     * The logo and the signatures follow BasePdf's rule: a raster file inside
+     * The logo and the signatures follow PdfImagePolicy's rule: a raster file inside
      * WEB_ROOT. An SVG, which can make mPDF fetch the files it names, or a file
      * outside WEB_ROOT, is left out. Each is checked on its own: the logo is
      * 500x203 and the signature 64x64, so the sizes say which one printed.
@@ -171,9 +165,6 @@ final class CustomTestResultMpdfTest extends TestCase
 
     /**
      * @param array<string, mixed> $report
-     */
-    /**
-     * @param array<string, mixed> $report
      * @return array<string, bool>
      */
     private function boldByWord(array $report): array
@@ -186,12 +177,11 @@ final class CustomTestResultMpdfTest extends TestCase
      */
     private function render(array $report): string
     {
-        return (new CustomTestResultMpdf())->render($report + [
+        return (new MpdfRenderer())->render((new CustomTestResultReport())->document($report + [
         'title' => 'HPV Patient Report',
         'printedOn' => '16-Dec-2026 10:00:00',
         'sections' => [],
-        'labels' => self::LABELS,
-        ]);
+        ]));
     }
 
     /**

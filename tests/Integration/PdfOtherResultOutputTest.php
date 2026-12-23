@@ -95,8 +95,7 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     /**
      * With the results table on, each sample's page lists only its own tests.
      * The table HTML was never cleared between samples, so sample 2's page also
-     * listed sample 1's test. The mPDF report has no table, so TCPDF draws
-     * these pages.
+     * listed sample 1's test.
      */
     #[RunInSeparateProcess]
     public function testCustomTestsResultsTableListsOnlyTheSamplesOwnTests(): void
@@ -116,27 +115,67 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     }
 
     /**
-     * If mPDF fails, here because it cannot use its temporary folder, TCPDF draws
-     * every page. The print stamps are already saved, so the report must arrive.
+     * If a page cannot be drawn, the whole print fails. The sample already drawn
+     * gets no print date and no print event, and no pages or report stay behind.
      */
     #[RunInSeparateProcess]
-    public function testCustomTestsPrintFallsBackToTcpdfWhenMpdfFails(): void
+    public function testAFailedCustomTestsPrintSavesNothing(): void
     {
-        $text = PdfFingerprint::plainText($this->customTestsPdf('tcpdf'));
+        // The print's page folders and its report. Other tests' files may come and go.
+        $files = static fn(): array => glob(TEMP_PATH . '/{[0-9]*-*,InteLIS-LAB-TESTS-RESULT-*}', GLOB_BRACE) ?: [];
+        $before = $files();
 
-        self::assertStringContainsString('GEN-TEST-0001', $text);
-        self::assertStringContainsString('GEN-TEST-0002', $text);
-        self::assertSame(2, $this->mpdfTries, 'mPDF was tried for each page');
-        self::assertSame(2, substr_count($text, 'Powered by TCPDF'), 'TCPDF drew both pages');
+        $error = $this->customTestsPrintError();
+
+        self::assertSame('The second page failed', $error->getMessage());
+        self::assertSame([], array_values(array_diff($files(), $before)), 'no pages and no report stay behind');
+        $db = \Tests\Support\LegacyAppHarness::db();
+        $printed = $db->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM form_generic
+              WHERE result_printed_datetime IS NOT NULL OR result_printed_on_lis_datetime IS NOT NULL
+                 OR result_printed_on_sts_datetime IS NOT NULL'
+        );
+        self::assertSame(0, (int) $printed['n'], 'no print date is saved');
+        $events = $db->rawQueryOne("SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'print-result'");
+        self::assertSame(0, (int) $events['n'], 'no print event is saved');
     }
 
-    /** A test's result prints bold on its card, as TCPDF printed it. The card's other values stay regular. */
+    /**
+     * A sub-test's result of 0 prints, with its range. The ordered name, the saved
+     * row's and the test type's match whatever their case. A sub-test without
+     * a saved row still has its line.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsResultsTablePrintsAZeroAndEverySubTestOrdered(): void
+    {
+        [$page] = $this->customTestsTablePages(
+            self::NUMBER_AND_ANSWER,
+            [1 => ['sub_tests' => 'PARASITE Count##Species Grade', 'result' => '0']],
+            [1 => ['sub_test_name' => 'Parasite Count'] + self::subTest('Parasite Count', '0')]
+        );
+
+        self::assertMatchesRegularExpression('/Test Name\s+Result\s+Range\s+Unit/', $page);
+        self::assertMatchesRegularExpression('/PARASITE Count\s+0\s+100 - 50 - 10\s+-/', $page);
+        self::assertStringContainsString('Species Grade', $page);
+    }
+
+    /** A revised report with no revision date names its reviser and prints no date, not 01/Jan/1970. */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReportPrintsNoDateForAnUndatedRevision(): void
+    {
+        [$page] = $this->customTestsPageTexts([], [1 => ['revised_by' => '1', 'revised_on' => null]]);
+
+        self::assertStringContainsString('REPORT REVISED BY', $page);
+        self::assertStringNotContainsString('1970', $page);
+    }
+
+    /** A test's result prints bold on its card. The card's other values stay regular. */
     #[RunInSeparateProcess]
     public function testCustomTestsCardPrintsItsResultBold(): void
     {
         // Sample 2 has two tests, each on a card. Its final result is Negative, so
         // "Positive" on that page is the first card's result.
-        $bold = PdfFingerprint::boldWords($this->customTestsPdf('mpdf'), 2);
+        $bold = PdfFingerprint::boldWords($this->customTestsPdf(), 2);
 
         self::assertTrue($bold['Positive'] ?? null, "the card's result is bold");
         self::assertFalse($bold['Central'] ?? null, "the card's lab is regular");

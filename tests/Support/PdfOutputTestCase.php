@@ -772,19 +772,13 @@ abstract class PdfOutputTestCase extends TestCase
     }
 
     /**
-     * How many times mPDF was tried and failed in the last customTestsPdf('tcpdf').
-     */
-    protected int $mpdfTries = 0;
-
-    /**
      * Prints Custom Tests samples 1 and 2, after the same changes
-     * customTestsPageTexts() takes, and returns the PDF. mPDF draws the report.
-     * With 'tcpdf', mPDF fails on each page, so the TCPDF fallback draws it.
+     * customTestsPageTexts() takes, and returns the PDF.
      *
      * @param array<string, mixed> $resultsConfig
      * @param array<int, array<string, mixed>> $sampleChanges
      */
-    protected function customTestsPdf(string $engine, array $resultsConfig = [], array $sampleChanges = []): string
+    protected function customTestsPdf(array $resultsConfig = [], array $sampleChanges = []): string
     {
         $this->boot();
         $db = LegacyAppHarness::db();
@@ -795,10 +789,38 @@ abstract class PdfOutputTestCase extends TestCase
             $db->whereEq('sample_id', $id);
             $db->update('form_generic', $columns);
         }
-        if ($engine === 'mpdf') {
-            return $this->resultPdf('generic-tests', RWANDA);
+        return $this->resultPdf('generic-tests', RWANDA);
+    }
+
+    /** Prints the Custom Tests samples, fails on the second page, and returns what the print threw. */
+    protected function customTestsPrintError(): \Throwable
+    {
+        $this->resultReady('generic-tests');
+        $container = ContainerRegistry::getContainer();
+        self::assertInstanceOf(\DI\Container::class, $container);
+        $interface = \App\Helpers\Pdf\PdfRenderer::class;
+        $renderer = $container->get($interface);
+        $container->set($interface, new class ($renderer) implements \App\Helpers\Pdf\PdfRenderer {
+            private int $page = 0;
+
+            public function __construct(private \App\Helpers\Pdf\PdfRenderer $renderer)
+            {
+            }
+
+            public function render(\App\Helpers\Pdf\PrintDocument $document): string
+            {
+                if (++$this->page === 2) {
+                    throw new \RuntimeException('The second page failed');
+                }
+                return $this->renderer->render($document);
+            }
+        });
+        try {
+            $this->resultPrint('generic-tests');
+        } catch (\Throwable $e) {
+            return $e;
         }
-        return $this->withMpdfFailing(fn (): string => $this->resultPdf('generic-tests', RWANDA));
+        self::fail('The Custom Tests print did not fail');
     }
 
     /**
@@ -1067,7 +1089,7 @@ abstract class PdfOutputTestCase extends TestCase
     /**
      * Runs $print with a file where mPDF wants its temporary folder. mPDF then
      * fails on its first page, after a mkdir() warning of its own. Only that
-     * warning is caught, and it counts the tries in $mpdfTries.
+     * warning is caught.
      */
     private function withMpdfFailing(callable $print): string
     {
@@ -1077,15 +1099,8 @@ abstract class PdfOutputTestCase extends TestCase
             rename($blocked, $aside);
         }
         file_put_contents($blocked, '');
-        $this->mpdfTries = 0;
         set_error_handler(
-            function (int $no, string $message, string $file): bool {
-                if (!str_contains($file, '/vendor/mpdf/')) {
-                    return false;
-                }
-                $this->mpdfTries++;
-                return true;
-            },
+            static fn(int $no, string $message, string $file): bool => str_contains($file, '/vendor/mpdf/'),
             E_WARNING
         );
         try {

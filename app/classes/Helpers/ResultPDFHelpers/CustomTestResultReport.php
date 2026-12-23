@@ -4,23 +4,14 @@ declare(strict_types=1);
 
 namespace App\Helpers\ResultPDFHelpers;
 
-use App\Helpers\Pdf\MpdfRenderer;
+use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
-use Mpdf\Mpdf;
-use Mpdf\Output\Destination;
 
 /**
- * Custom Test result report, drawn with mPDF from plain HTML and CSS.
+ * The Custom Test result report, as plain HTML and CSS.
  *
- * generate-result-pdf.php prints every Custom Test report with it, except the
- * results-table layout. It renders a prepared array: the same sections in the
- * same order as the TCPDF report the page draws when mPDF fails, one
- * "Laboratory Result" section per test. The two match word for word.
- *
- * Font: DejaVu Sans Condensed, embedded as a subset of the characters used.
- * At the sizes below it matches the TCPDF report's Helvetica on the page.
- * The vendor package keeps the DejaVu Sans family and drops mPDF's other
- * fonts (see .github/workflows/vendor-package.yml).
+ * generate-result-pdf.php prepares one sample's data as an array, and this class
+ * lays it out: the same sections in the same order for every test type.
  *
  * Every string in $report is plain text. This class escapes it. The one
  * exception is a signature or logo path, which must be a readable local file.
@@ -30,62 +21,35 @@ use Mpdf\Output\Destination;
  *     logoPath?: ?string, headerText?: string, labName?: string, title: string,
  *     notices?: list<array{title: string, text: string}>,
  *     sections?: list<array{title: string, fields: list<Field>, comment?: string}>,
+ *     resultsTable?: array{headings: list<string>, rows: list<list<string>>},
  *     finalResult?: string, finalCritical?: bool, interpretation?: string, rejectionReason?: string,
  *     criticalTests?: list<array{test: string, result: string}>,
  *     signatures?: list<array{role: string, name: string, date: string, signaturePath?: ?string}>,
- *     labComments?: string, printedOn: string, watermark?: ?string, rejected?: bool,
- *     labels: array<string, string>
+ *     labComments?: string, printedOn: string, rejected?: bool
  * }
  */
-final class CustomTestResultMpdf
+final class CustomTestResultReport
 {
     /** @param Report $report */
-    public function render(array $report): string
+    public function document(array $report): PrintDocument
     {
-        $mpdf = new Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4',
-            'default_font' => 'dejavusanscondensed',
-            'margin_left' => 15,
-            'margin_right' => 15,
-            // At least 43 mm, as the TCPDF report. A taller header (a long test
-            // name that wraps, a tall logo) pushes the body down instead of over it.
-            'margin_top' => 43,
-            'setAutoTopMargin' => 'stretch',
-            'autoMarginPadding' => 3,
-            'margin_bottom' => 20,
-            'margin_header' => 4,
-            'margin_footer' => 8,
-            'tempDir' => (defined('TEMP_PATH') ? TEMP_PATH : sys_get_temp_dir()) . DIRECTORY_SEPARATOR . 'mpdf',
-            // An <annotation file="..."> tag can attach a server file to the PDF.
-            // The report never writes one and escapes stored values, and this
-            // keeps attachments off even if a later mPDF turns them on.
-            'allowAnnotationFiles' => false,
-        ]);
-        $mpdf->SetCreator('InteLIS');
-        $mpdf->SetTitle($report['title']);
-
-        if (!empty($report['watermark'])) {
-            $mpdf->SetWatermarkText($report['watermark'], 0.08);
-            $mpdf->showWatermarkText = true;
-        }
-
-        // CSS first: mPDF measures the header when it is set, and the top margin
-        // stretches to that height.
-        $mpdf->WriteHTML(MpdfRenderer::BASE_CSS, \Mpdf\HTMLParserMode::HEADER_CSS);
-        $mpdf->WriteHTML($this->css(), \Mpdf\HTMLParserMode::HEADER_CSS);
-        $mpdf->SetHTMLHeader($this->header($report));
-        $mpdf->SetHTMLFooter($this->footer($report));
-        $mpdf->WriteHTML($this->body($report), \Mpdf\HTMLParserMode::HTML_BODY);
-
-        return $mpdf->Output('', Destination::STRING_RETURN);
+        return new PrintDocument(
+            body: $this->body($report),
+            header: $this->header($report),
+            footer: '<div style="text-align:center;font-size:8pt;">' . $this->e(_translate('Page')) . ' '
+                . PrintDocument::PAGE_NUMBER . ' ' . $this->e(_translate('of')) . ' '
+                . PrintDocument::PAGE_COUNT . '</div>',
+            title: $report['title'],
+            css: $this->css(),
+            marginTop: 43,
+            marginBottom: 20,
+            marginHeader: 4,
+            marginFooter: 8,
+        );
     }
 
     private function css(): string
     {
-        // Sizes, weights and spacing match the TCPDF report: the header text,
-        // section titles, labels, notice titles, the final result and the end
-        // line print bold, as TCPDF printed them.
         return <<<'CSS'
             body { font-family: dejavusanscondensed; font-size: 9pt; color: #000; }
             .head { text-align: center; }
@@ -104,6 +68,11 @@ final class CustomTestResultMpdf
             .value { font-size: 9pt; }
             .strong { font-size: 9pt; font-weight: bold; }
             .small { font-size: 8.2pt; }
+            table.results { width: 100%; border-collapse: collapse; margin-top: 3mm;
+                border-bottom: 0.2mm solid #000; }
+            table.results th { text-align: left; font-size: 8.2pt; font-weight: bold; padding: 1.2mm 0.7mm;
+                border-top: 0.2mm solid #000; border-bottom: 0.2mm solid #000; }
+            table.results td { width: 25%; font-size: 8.2pt; vertical-align: top; padding: 1mm 0.7mm; }
             table.final { width: 100%; border-collapse: collapse; margin-top: 2mm;
                 background: #f2f2f2; border: 0.2mm solid #bbb; }
             table.final td { padding: 1.8mm; vertical-align: middle; }
@@ -135,17 +104,8 @@ final class CustomTestResultMpdf
     }
 
     /** @param Report $report */
-    private function footer(array $report): string
-    {
-        $l = $report['labels'];
-        return '<div style="text-align:center;font-size:8pt;">'
-            . $this->e($l['page']) . ' {PAGENO} ' . $this->e($l['of']) . ' {nbpg}</div>';
-    }
-
-    /** @param Report $report */
     private function body(array $report): string
     {
-        $l = $report['labels'];
         $out = '';
         foreach ($report['notices'] ?? [] as $notice) {
             $out .= '<div class="notice"><b>' . $this->e($notice['title']) . '</b>&nbsp;&nbsp;'
@@ -171,44 +131,55 @@ final class CustomTestResultMpdf
             }
             $out .= '</table>';
             if (($section['comment'] ?? '') !== '') {
-                $out .= '<div class="small">' . $this->e($l['comment']) . ': '
+                $out .= '<div class="small">' . $this->e(_translate('Lab Comment')) . ': '
                     . $this->e($section['comment']) . '</div>';
             }
             $out .= '</div>';
         }
 
+        if (($report['resultsTable']['rows'] ?? []) !== []) {
+            $cells = fn(string $tag, array $row): string => '<tr>' . implode('', array_map(
+                fn(string $cell): string => "<$tag>" . $this->e($cell) . "</$tag>",
+                $row
+            )) . '</tr>';
+            $out .= '<table class="results"><thead>' . $cells('th', $report['resultsTable']['headings'])
+                . '</thead><tbody>'
+                . implode('', array_map(fn(array $row): string => $cells('td', $row), $report['resultsTable']['rows']))
+                . '</tbody></table>';
+        }
+
         // A rejected sample says so in the result box, with or without a stored
-        // result and a reason. TCPDF draws a cross image there.
+        // result and a reason.
         if (!empty($report['rejected'])) {
             $report['finalResult'] = ($report['finalResult'] ?? '') === ''
-                ? $l['rejected'] : $report['finalResult'] . ' (' . $l['rejected'] . ')';
+                ? _translate('Rejected') : $report['finalResult'] . ' (' . _translate('Rejected') . ')';
         }
         if (($report['finalResult'] ?? '') !== '') {
-            // One row, label left and value right, as the TCPDF report prints it.
-            $critical = !empty($report['finalCritical']) ? ' (' . $this->e($l['critical']) . ')' : '';
+            // One row, label left and value right, in one tinted box.
+            $critical = !empty($report['finalCritical']) ? ' (' . $this->e(_translate('Critical')) . ')' : '';
             $out .= '<table class="final"><tr>'
-                . '<td class="label" style="width:20%;">' . $this->e($l['finalResult']) . '</td>'
+                . '<td class="label" style="width:20%;">' . $this->e(_translate('Result')) . '</td>'
                 . '<td class="value">' . $this->e($report['finalResult']) . $critical . '</td>'
                 . '</tr></table>';
         }
         // A critical test result the sample's result is not, so the page shows it.
         foreach ($report['criticalTests'] ?? [] as $test) {
             $out .= '<div class="note"><b>' . $this->e($test['test']) . ':</b> '
-                . $this->e($test['result']) . ' (' . $this->e($l['critical']) . ')</div>';
+                . $this->e($test['result']) . ' (' . $this->e(_translate('Critical')) . ')</div>';
         }
         if (($report['rejectionReason'] ?? '') !== '') {
-            $out .= '<div class="note"><b>' . $this->e($l['rejectionReason']) . ':</b> '
+            $out .= '<div class="note"><b>' . $this->e(_translate('Rejection Reason')) . ':</b> '
                 . $this->e($report['rejectionReason']) . '</div>';
         } elseif (($report['interpretation'] ?? '') !== '') {
-            $out .= '<div class="note"><div class="label">' . $this->e($l['interpretation']) . '</div>'
+            $out .= '<div class="note"><div class="label">' . $this->e(_translate('Interpretation')) . '</div>'
                 . '<div class="value">' . nl2br($this->e($report['interpretation'])) . '</div></div>';
         }
         if (($report['labComments'] ?? '') !== '') {
-            $out .= '<div class="note"><b>' . $this->e($l['labComments']) . ':</b> '
+            $out .= '<div class="note"><b>' . $this->e(_translate('Lab Comments')) . ':</b> '
                 . $this->e($report['labComments']) . '</div>';
         }
 
-        // One row per signer, three columns, as the TCPDF report prints them.
+        // One row per signer, three columns.
         $signatures = $report['signatures'] ?? [];
         if ($signatures !== []) {
             $out .= '<table class="signs">';
@@ -217,8 +188,8 @@ final class CustomTestResultMpdf
                 $image = $signatureFile !== null
                     ? '<img src="' . $this->e($signatureFile) . '" style="width:13mm;" />' : '';
                 $out .= '<tr><td class="label">' . $this->e($sign['role']) . '</td>'
-                    . '<td class="label">' . $this->e($l['signature']) . '</td>'
-                    . '<td class="label">' . $this->e($l['date']) . '</td></tr>'
+                    . '<td class="label">' . $this->e(_translate('Signature')) . '</td>'
+                    . '<td class="label">' . $this->e(_translate('Date')) . '</td></tr>'
                     . '<tr><td class="value">' . $this->e($sign['name']) . '</td>'
                     . '<td>' . $image . '</td>'
                     . '<td class="value">' . $this->e($sign['date']) . '</td></tr>';
@@ -226,16 +197,14 @@ final class CustomTestResultMpdf
             $out .= '</table>';
         }
 
-        $out .= '<div class="printed">' . $this->e($l['printedOn']) . ' : ' . $this->e($report['printedOn']) . '</div>';
-        return $out . '<div class="end">*** ' . $this->e($l['endOfReport']) . ' ***</div>';
+        $out .= '<div class="printed">' . $this->e(_translate('Printed on')) . ' : '
+            . $this->e($report['printedOn']) . '</div>';
+        return $out . '<div class="end">*** ' . $this->e(_translate('End of report')) . ' ***</div>';
     }
 
     private function e(string $value): string
     {
         // Stored values may already carry entities; decode first so nothing is double-encoded.
-        $text = htmlspecialchars(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8');
-        // mPDF swaps markers such as {PAGENO}, {nbpg} and {DATE Y} anywhere on the
-        // page. An invisible word joiner after every brace keeps them as text.
-        return str_replace('{', "{\u{2060}", $text);
+        return htmlspecialchars(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8');
     }
 }
