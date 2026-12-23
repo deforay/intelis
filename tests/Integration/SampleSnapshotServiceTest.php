@@ -114,6 +114,17 @@ final class SampleSnapshotServiceTest extends TestCase
         self::assertSame(['first', 'second', 'third'], array_column(array_column($versions, 'fields'), 'result'));
     }
 
+    public function testTwoUsersWithOneNameAreToldApart(): void
+    {
+        $this->db->insert('user_details', ['user_id' => 'u-2', 'user_name' => 'Lab Tech', 'status' => 'active']);
+        $this->sample('VL1', self::LAB, ['tested_by' => 'u-1', 'last_modified_by' => 'u-2']);
+
+        $fields = self::answer(['testType' => 'vl', 'codes' => ['VL1']])['samples'][0]['versions'][0]['fields'];
+
+        self::assertSame('Lab Tech (u-1)', $fields['tested_by']);
+        self::assertSame('Lab Tech (u-2)', $fields['last_modified_by']);
+    }
+
     public function testNoPatientDetailLeavesTheLab(): void
     {
         $id = $this->sample('VL1', self::LAB, ['result' => '40']);

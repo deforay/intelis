@@ -161,11 +161,14 @@ final class SampleSnapshotService
         );
         $result = JsonUtility::decodeJson((string) ($answered['result'] ?? ''), true);
 
-        // One request can name many samples, and only this one was opened.
-        $isThisSample = static fn(mixed $sample): bool => is_array($sample) && (
-            ($remoteSampleCode !== '' && ($sample['remoteSampleCode'] ?? '') === $remoteSampleCode)
-            || ($sampleCode !== '' && ($sample['sampleCode'] ?? '') === $sampleCode)
-        );
+        // One request can name many samples, and only this one was opened. The lab code
+        // decides only when a side has no STS code: a lab can use one code twice.
+        $isThisSample = static function (mixed $sample) use ($sampleCode, $remoteSampleCode): bool {
+            $labsRemoteCode = is_array($sample) ? (string) ($sample['remoteSampleCode'] ?? '') : '';
+            return is_array($sample) && ($remoteSampleCode !== '' && $labsRemoteCode !== ''
+                ? $labsRemoteCode === $remoteSampleCode
+                : $sampleCode !== '' && ($sample['sampleCode'] ?? '') === $sampleCode);
+        };
 
         return [
             'asked' => $asked ?: null,
@@ -227,6 +230,16 @@ final class SampleSnapshotService
             'SELECT user_id, user_name FROM user_details WHERE user_id IN (' . self::placeholders($userIds) . ')',
             $userIds
         ) ?: [], 'user_name', 'user_id');
+        // Two users with one name are told apart by their ids.
+        $sameName = array_filter(
+            array_count_values(array_map(static fn(mixed $name): string => mb_strtolower((string) $name), $users)),
+            static fn(int $count): bool => $count > 1
+        );
+        foreach ($users as $userId => $name) {
+            if (isset($sameName[mb_strtolower((string) $name)])) {
+                $users[$userId] = "$name ($userId)";
+            }
+        }
         $statuses = array_column(
             $this->db->rawQuery('SELECT status_id, status_name FROM r_sample_status') ?: [],
             'status_name',

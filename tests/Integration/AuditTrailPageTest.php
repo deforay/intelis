@@ -495,6 +495,7 @@ final class AuditTrailPageTest extends TestCase
         self::askedLab(2, self::LAB, 'R-ALPHA', 'completed', [
             self::heldByLab(self::CODE, 'R-ALPHA', 'newest-answer'),
             self::heldByLab('VL-ELSE', 'R-ELSE', 'other-sample'),
+            self::heldByLab(self::CODE, 'R-TWIN', 'same-lab-code'),
         ]);
         self::askedLab(3, self::OTHER_LAB, 'R-ALPHA', 'completed', [
             self::heldByLab(self::CODE, 'R-ALPHA', 'other-lab'),
@@ -506,7 +507,7 @@ final class AuditTrailPageTest extends TestCase
         self::assertStringContainsString('newest-answer', $page);
         self::assertStringContainsString('id="labCopyAsk"', $page);
         self::assertStringContainsString('id="labCopyFailed"', $page);
-        foreach (['older-answer', 'other-sample', 'other-lab'] as $notThis) {
+        foreach (['older-answer', 'other-sample', 'same-lab-code', 'other-lab'] as $notThis) {
             self::assertStringNotContainsString($notThis, $page);
         }
     }
