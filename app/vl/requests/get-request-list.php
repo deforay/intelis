@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const COUNTRY\CAMEROON;
 use App\Utilities\WebSession;
 use App\Services\VlService;
@@ -91,7 +92,7 @@ $columnSearch = DataTableUtility::buildSearchWhereEscaped($_POST, $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch)) {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 // NO_BNL: the lookup tables are tiny, so MySQL picks a hash join for them,
@@ -308,6 +309,8 @@ $sWhere[] = SampleCountUtility::countableWhere('vl');
 
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::groupingClauses($_POST['groupingFilter'] ?? null)];
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
      $_SESSION['vlRequestData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
      $sQuery = "$sQuery WHERE $sWhere";
 }

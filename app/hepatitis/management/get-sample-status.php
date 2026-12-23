@@ -21,6 +21,9 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /*
  * One filter set for the whole page. Each chart used to build its own subset
  * of these conditions, so changing a filter moved some charts and left others

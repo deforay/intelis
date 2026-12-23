@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REJECTED;
@@ -106,7 +107,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -176,6 +177,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 }
 
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_covid19');
      $sWhere = implode(' AND ', $sWhere);
      $sQuery = $sQuery . ' WHERE ' . $sWhere;
 }

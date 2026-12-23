@@ -18,6 +18,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 if (empty($_GET['type'])) {
     throw new SystemException(_translate('Invalid test type') . ' - ' . ($_GET['type'] ?? _translate("Unspecified")), 500);
 } elseif (empty($_GET['id'])) {

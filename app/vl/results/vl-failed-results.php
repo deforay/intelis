@@ -478,7 +478,7 @@ $state = $geolocationService->getProvinces("yes");
                 <?php } ?>
             ],
             "aaSorting": [
-                [<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 11 : 10 ?>, "desc"]
+                [<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"]
             ],
             "fnDrawCallback": function () {
                 var checkBoxes = document.getElementsByName("chk[]");

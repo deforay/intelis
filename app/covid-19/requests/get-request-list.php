@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\ACCEPTED;
@@ -94,7 +95,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -234,6 +235,8 @@ $sWhere[] = SampleCountUtility::countableWhere('vl');
 
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::groupingClauses($_POST['groupingFilter'] ?? null)];
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_covid19');
      $_SESSION['covid19RequestData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
      $sQuery = $sQuery . ' WHERE ' . $sWhere;
 }

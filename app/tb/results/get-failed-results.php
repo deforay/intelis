@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\DataTableUtility;
 use Psr\Http\Message\ServerRequestInterface;
@@ -86,7 +87,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
         }
         $sWhereSub .= ")";
     }
-    $sWhere[] = $sWhereSub;
+    $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -140,6 +141,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 
 
 //  $sWhere[] =  ' (vl.result_status= 1 OR LOWER(vl.result) IN ("failed", "fail", "invalid"))';
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
 $sWhere = $sWhere === [] ? [] : ' where ' . implode(" AND ", $sWhere);
 $sQuery = $sQuery . ' ' . $sWhere;
 if (!empty($sOrder) && $sOrder !== '') {

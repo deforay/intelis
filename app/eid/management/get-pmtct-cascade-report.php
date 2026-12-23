@@ -51,6 +51,11 @@ $action = $_POST['action'] ?? 'linked';
 // ---------------------------------------------------------------------------
 // SUMMARY action - the snapshot numbers as JSON (shared with the export)
 // ---------------------------------------------------------------------------
+if (in_array($action, ['summary', 'positiveChildren', 'highVlMothers', 'childHistory', 'motherHistory'], true)) {
+    // Only the list below saves its query for the export. The queries of these are slow.
+    session_write_close();
+}
+
 if ($action === 'summary') {
     header('Content-Type: application/json');
     echo json_encode(PmtctCascadeUtility::summary($db, $_POST));
@@ -520,6 +525,12 @@ $baseFrom = "FROM form_eid e
         LEFT JOIN r_sample_status rs ON rs.status_id = e.result_status
         WHERE $whereSql";
 
+// Stash the unpaginated query for the export endpoint.
+$_SESSION['pmtctCascadeQuery'] = "SELECT $selectCols $baseFrom $sOrderSql";
+$_SESSION['pmtctCascadeMatchStatus'] = $matchStatus;
+// The queries below are slow. Letting the session go keeps the user's other pages from waiting.
+session_write_close();
+
 $countQuery = "SELECT COUNT(*) AS cnt $baseFrom";
 $totalRow = $db->rawQueryOne($countQuery);
 $iTotal = (int) ($totalRow['cnt'] ?? 0);
@@ -531,10 +542,6 @@ if (isset($_POST['iDisplayStart']) && ($_POST['iDisplayLength'] ?? '-1') != '-1'
 
 $dataQuery = "SELECT $selectCols $baseFrom $sOrderSql $sLimit";
 $rows = $db->rawQuery($dataQuery);
-
-// Stash the unpaginated query for the export endpoint.
-$_SESSION['pmtctCascadeQuery'] = "SELECT $selectCols $baseFrom $sOrderSql";
-$_SESSION['pmtctCascadeMatchStatus'] = $matchStatus;
 
 $out = [
     'sEcho'                => isset($_POST['sEcho']) ? (int) $_POST['sEcho'] : 0,

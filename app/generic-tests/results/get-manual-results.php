@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\ACCEPTED;
@@ -65,7 +66,7 @@ $sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.sample_i
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 // NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
@@ -191,6 +192,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 }
 
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_generic');
      $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
 }
 // die($sQuery);

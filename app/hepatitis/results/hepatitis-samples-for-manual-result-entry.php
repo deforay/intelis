@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\DataTableUtility;
@@ -72,7 +73,7 @@ $sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.hepatiti
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 // NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
@@ -139,6 +140,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 }
 
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_hepatitis');
      $sWhere = implode(' AND ', $sWhere);
      $sQuery = "$sQuery WHERE $sWhere";
 }

@@ -149,6 +149,38 @@ $remoteURL = $general->getRemoteURL();
         "pageLength": 10
     });
 
+    // The search box of a table that asks the server waits until typing stops, or for
+    // Enter. DataTables sends a search every 400 ms while someone types, and each one can
+    // read every sample.
+    var DT_SEARCH_DELAY = 700;
+
+    $(document).on('init.dt', function(e, settings) {
+        if (!settings.oFeatures.bServerSide) {
+            return;
+        }
+        var api = new $.fn.dataTable.Api(settings);
+        var timer = null;
+
+        function search(input) {
+            clearTimeout(timer);
+            if (input.value !== api.search()) {
+                api.search(input.value).draw();
+            }
+        }
+
+        $('.dataTables_filter input', settings.nTableWrapper).off('.DT')
+            .on('input.dtTyped', function() {
+                clearTimeout(timer);
+                timer = setTimeout(search, DT_SEARCH_DELAY, this);
+            })
+            .on('keydown.dtTyped', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    search(this);
+                }
+            });
+    });
+
     // DataTables loading (styles in style.css). DataTables' own "Loading" box
     // is hidden. A table that answers within DT_LOADING_DELAY ms looks as it
     // did before, so fast tables never flash.

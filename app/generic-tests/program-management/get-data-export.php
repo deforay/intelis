@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
@@ -78,7 +79,7 @@ $sWhere = [];
 $sWhere[] = " (reason_for_testing != 9999 or reason_for_testing is null) ";
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 
@@ -263,6 +264,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
      $sWhere[] = $labScope;
 }
 if (!empty($sWhere)) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_generic');
      $sWhere = implode(" AND ", $sWhere);
 }
 

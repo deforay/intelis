@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\TbService;
@@ -74,7 +75,7 @@ $sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.tb_id');
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 
@@ -218,6 +219,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // An empty filter set must not leave a dangling AND after the fixed clause.
 $sQuery = $sQuery . ' WHERE result_status is NOT NULL';
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
      $sQuery .= ' AND ' . implode(" AND ", $sWhere);
 }
 

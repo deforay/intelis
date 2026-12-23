@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
 use const SAMPLE_STATUS\REJECTED;
@@ -88,7 +89,7 @@ $sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.eid_id')
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -211,6 +212,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 if ($sWhere !== []) {
+    $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+        ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
     $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
 }
 if (!empty($sOrder) && $sOrder !== '') {

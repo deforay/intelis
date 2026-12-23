@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\ON_HOLD;
 use const SAMPLE_STATUS\LOST_OR_MISSING;
@@ -95,7 +96,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
         }
         $sWhereSub .= ")";
     }
-    $sWhere[] = $sWhereSub;
+    $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -171,6 +172,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 
 //    $sWhere[] = ' (vl.result_status= 1 OR LOWER(vl.result) IN ("failed", "fail", "invalid"))';
 
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
 $sWhere = $sWhere === [] ? [] : ' where ' . implode(' AND ', $sWhere);
 
 

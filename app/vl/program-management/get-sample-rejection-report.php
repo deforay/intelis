@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -63,7 +64,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -151,6 +152,8 @@ if ($sWhere !== []) {
     // A cancelled sample was called off before testing, so it is not work
     // this report should count.
     $sWhere[] = SampleCountUtility::countableWhere('vl');
+    $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+        ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
     $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
 }
 

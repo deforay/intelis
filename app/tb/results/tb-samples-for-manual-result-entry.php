@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\DataTableUtility;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
@@ -93,7 +94,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
         }
         $sWhereSub .= ")";
     }
-    $sWhere[] = $sWhereSub;
+    $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -176,6 +177,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 }
 
 if ($sWhere !== []) {
+    $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+        ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
     $sWhere = ' WHERE ' . implode(' AND ', $sWhere);
 } else {
     $sWhere = []; // Bcz using $swhere in line 212 & 215 or It prints Array in query

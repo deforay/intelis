@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
@@ -54,7 +55,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.*,f.facility_name,s.sample_id,fd.facility_name as labName,rsrr.rejection_reason_name FROM form_hepatitis as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_hepatitis_sample_type as s ON s.sample_id=vl.specimen_type LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id LEFT JOIN r_hepatitis_sample_rejection_reasons as rsrr ON rsrr.rejection_reason_id=vl.reason_for_sample_rejection ";
@@ -113,6 +114,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // A cancelled sample was called off before testing, so it is not work
 // this report should count. Same rule the VL rejection report applies.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_hepatitis');
 $sWhere = $sWhere === [] ? [] : ' AND ' . implode(' AND ', $sWhere);
 $sQuery .= $sWhere;
 $sQuery .= ' group by vl.hepatitis_id';

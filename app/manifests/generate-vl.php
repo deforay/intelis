@@ -20,6 +20,9 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 $id = base64_decode((string) $_POST['id']);
 
 if (!empty($id)) {

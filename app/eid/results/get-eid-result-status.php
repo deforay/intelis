@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const COUNTRY\DRC;
 use App\Services\EidService;
 use App\Utilities\DateUtility;
@@ -78,7 +79,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -145,6 +146,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 if (!$cancellableFilter) {
     $sWhere[] =  ' vl.result not like "" AND vl.result is not null ';
 }
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
 $sWhere = $sWhere === [] ? [] : ' where ' . implode(' AND ', $sWhere);
 $sQuery = $sQuery . ' ' . $sWhere;
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -58,7 +59,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -131,6 +132,8 @@ $sWhere[] = SampleCountUtility::countableWhere('vl');
 // valid SQL and filters nothing -- a LEFT JOIN whose ON fails keeps the row -- so
 // this report was listing every TB sample rather than the rejected ones, with the
 // facility map and lab scope ignored too.
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
 $sWhere = $sWhere === [] ? "" : ' WHERE ' . implode(" AND ", $sWhere);
 
 $sQuery .= $sWhere;

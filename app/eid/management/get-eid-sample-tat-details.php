@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
@@ -45,7 +46,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-	$sWhere[] = $columnSearch;
+	$sWhere['search'] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.sample_code,
@@ -102,6 +103,8 @@ if (isset($_POST['labName']) && trim((string) $_POST['labName']) !== '') {
 // search's filters.
 $_SESSION['eidTatData'] = [];
 if (!empty($sWhere)) {
+	$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+	    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
 	$_SESSION['eidTatData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
 	$sQuery = "$sQuery AND $sWhere";
 }

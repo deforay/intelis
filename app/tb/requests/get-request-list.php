@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use App\Services\TbService;
 use App\Utilities\DateUtility;
@@ -102,7 +103,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -220,6 +221,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 $sWhere[] = SampleCountUtility::countableWhere('vl');
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::groupingClauses($_POST['groupingFilter'] ?? null)];
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
      $_SESSION['tbRequestData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
      $sQuery = "$sQuery WHERE $sWhere";
 }
