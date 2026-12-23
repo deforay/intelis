@@ -13,6 +13,7 @@ expect {
     -re {\[sudo\] password for labuser:} { sleep 1; send "$sudo_password\r"; exp_continue }
     -re {\[[yY]/[nN]\][^\n]*$}           { answer "y"; exp_continue }
     "InteLIS is working again."          {}
+    "Also wrong"                         { fail "the doctor found more than the stopped database" }
     "The database still will not start." { puts stderr "\ndoctor did not repair it"; exit 1 }
     timeout { puts stderr "\ndoctor did not finish"; exit 1 }
     eof     { puts stderr "\nshell ended early"; exit 1 }
