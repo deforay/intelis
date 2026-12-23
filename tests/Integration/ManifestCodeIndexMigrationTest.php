@@ -111,7 +111,10 @@ final class ManifestCodeIndexMigrationTest extends TestCase
         self::$db->beginTransaction();
         try {
             foreach ([$long . '1', $long . '2'] as $code) {
-                self::$db->rawQuery('INSERT INTO form_hepatitis (sample_package_code) VALUES (?)', [$code]);
+                self::$db->rawQuery(
+                    'INSERT INTO form_hepatitis (sample_package_code, sample_collection_date) VALUES (?, NOW())',
+                    [$code]
+                );
             }
             $rows = self::$db->rawQuery(
                 'SELECT sample_package_code FROM form_hepatitis WHERE sample_package_code = ?',
