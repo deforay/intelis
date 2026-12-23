@@ -51,14 +51,13 @@ final class PdfVlRwandaTest extends PdfOutputTestCase
         $this->assertKeepsTcpdfLayout($pdf, self::TCPDF_LAYOUT);
     }
 
-    /** Each page prints its own sample, and TCPDF is never loaded. */
+    /** Each page prints its own sample. */
     #[RunInSeparateProcess]
     public function testEachPagePrintsItsOwnSample(): void
     {
         $this->resultReady('vl', sampleChanges: [1 => ['result' => '1250'], 2 => ['result' => '54321.6']]);
         $pdf = $this->vlPdf('2,1');
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         self::assertSame(2, PdfFingerprint::of($pdf)['pages']);
         self::assertMatchesRegularExpression('/VL-TEST-0002.*PT-0002.*:\s+54322\s/s', self::pageText($pdf, 1));
         self::assertMatchesRegularExpression('/VL-TEST-0001.*PT-0001.*:\s+1250\s/s', self::pageText($pdf, 2));

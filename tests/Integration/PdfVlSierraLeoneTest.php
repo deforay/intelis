@@ -44,7 +44,6 @@ final class PdfVlSierraLeoneTest extends PdfOutputTestCase
         $this->formReady();
         $pdf = $this->vlPdf();
         $this->assertKeepsTcpdfLayout($pdf, self::TCPDF_LAYOUT);
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
     }
 
     /** @return array<string, array{string, string}> the stored result, and what prints */

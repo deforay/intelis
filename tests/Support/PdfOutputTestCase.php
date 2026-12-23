@@ -335,7 +335,7 @@ abstract class PdfOutputTestCase extends TestCase
         ]);
 
         // A rejected sample, with no result. Every form prints it, and its
-        // reason. The "<" must print as text, not open a tag TCPDF drops.
+        // reason. The "<" must print as text, not open a tag.
         $db->insert('r_vl_sample_rejection_reasons', [
             'rejection_reason_id' => 1, 'rejection_reason_name' => 'Volume <1ml',
             'rejection_type' => 'general', 'rejection_reason_status' => 'active', 'rejection_reason_code' => 'HAEM',
@@ -837,8 +837,7 @@ abstract class PdfOutputTestCase extends TestCase
 
     /**
      * Prints a module's test samples on the Rwanda form and returns the PDF.
-     * With $fromHtml, the default, every page must be the renderer's own: a
-     * form not yet moved off TCPDF passes false.
+     * Every page must be the renderer's own.
      *
      * @param 'cd4'|'hepatitis'|'tb'|'eid'|'vl'|'covid-19'|'generic-tests' $module
      * @param array<string, string> $config global_config values to set first
@@ -849,8 +848,7 @@ abstract class PdfOutputTestCase extends TestCase
         string $module,
         array $config = [],
         ?string $labLogo = null,
-        array $sampleChanges = [],
-        bool $fromHtml = true
+        array $sampleChanges = []
     ): string {
         $this->resultReady($module, $config, $sampleChanges);
         $db = LegacyAppHarness::db();
@@ -867,7 +865,7 @@ abstract class PdfOutputTestCase extends TestCase
             $pdf = $this->resultPdf($module, RWANDA);
             $pages = PdfFingerprint::of($pdf)['pages'];
             self::assertGreaterThan(0, $pages, 'the print has pages');
-            for ($page = 1; $fromHtml && $page <= $pages; $page++) {
+            for ($page = 1; $page <= $pages; $page++) {
                 self::assertStringContainsString(
                     'DejaVuSansCondensed',
                     self::pageFonts($pdf, $page),

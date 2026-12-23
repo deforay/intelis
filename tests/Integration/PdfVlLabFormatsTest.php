@@ -69,7 +69,6 @@ final class PdfVlLabFormatsTest extends PdfOutputTestCase
             self::assertStringContainsString($value, $text);
         }
         self::assertSame(1, PdfFingerprint::of($pdf)['pages']);
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
     }
 
     /**

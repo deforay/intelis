@@ -61,7 +61,7 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
     }
 
     /**
-     * Each page prints its own sample's result, and TCPDF is never loaded. A
+     * Each page prints its own sample's result. A
      * sample with both counts prints both. A count prints as a whole number,
      * as VlResultDisplayUtility rounds it.
      */
@@ -74,7 +74,6 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
             3 => ['hcv_vl_count' => '2400.4', 'hbv_vl_count' => '309.5'],
         ]);
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         self::assertSame(3, PdfFingerprint::of($pdf)['pages']);
         self::assertMatchesRegularExpression('/HEP-TEST-0001.*HCV VL RESULT : 1500\b/s', self::pageText($pdf, 1));
         self::assertMatchesRegularExpression('/HEP-TEST-0002.*HBV VL RESULT : 1500\b/s', self::pageText($pdf, 2));

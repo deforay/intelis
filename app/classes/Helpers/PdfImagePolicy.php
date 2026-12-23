@@ -8,8 +8,7 @@ namespace App\Helpers;
  * The image files a PDF may embed: raster files inside WEB_ROOT, nothing else.
  *
  * SVG can make a PDF library fetch the files it references. A path outside
- * WEB_ROOT can embed any file the server can read. BasePdf (TCPDF) and the
- * mPDF renderers both check here, so the two engines keep one rule.
+ * WEB_ROOT can embed any file the server can read. Reports check each image here.
  */
 final class PdfImagePolicy
 {

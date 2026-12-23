@@ -49,14 +49,13 @@ final class PdfTbResultTest extends PdfOutputTestCase
         $this->assertKeepsTcpdfLayout($this->tbPdf(), self::TCPDF_LAYOUT);
     }
 
-    /** Each page prints its own sample, and TCPDF is never loaded. */
+    /** Each page prints its own sample. */
     #[RunInSeparateProcess]
     public function testEachPagePrintsItsOwnSamplesResult(): void
     {
         $this->tbReady();
         $pdf = $this->tbPdf();
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         self::assertMatchesRegularExpression(
             '/TB-TEST-0001.*Final Interpretation : positive/s',
             self::pageText($pdf, 1)

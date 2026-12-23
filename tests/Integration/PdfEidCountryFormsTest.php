@@ -77,7 +77,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         );
     }
 
-    /** Each page prints its own sample, and TCPDF is never loaded. */
+    /** Each page prints its own sample. */
     #[RunInSeparateProcess]
     #[DataProvider('forms')]
     public function testEachPagePrintsItsOwnSample(int $form): void
@@ -85,7 +85,6 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         $this->formReady($form);
         $pdf = $this->eidPdf();
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         self::assertSame(2, PdfFingerprint::of($pdf)['pages']);
         self::assertMatchesRegularExpression(
             '/^(?=.*INF-0001)(?=.*EID-TEST-0001).*R[eé]sult(at)?\s+:\s+Positive/su',

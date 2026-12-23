@@ -63,7 +63,6 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         foreach ([$name, '36', '<b>12</b> <title>Road'] as $value) {
             self::assertStringContainsString($value, $text);
         }
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
     }
 
     /** The footer follows the sample's own sync, not its clinic's. Another disease found prints with the result. */

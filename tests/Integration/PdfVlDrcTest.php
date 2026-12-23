@@ -46,7 +46,6 @@ final class PdfVlDrcTest extends PdfOutputTestCase
             'result_value_log' => '3.10', 'last_viral_load_date' => '2025-09-01', 'last_viral_load_result' => '450',
         ]], ['show_smiley' => 'yes', 'l_vl_msg' => 'Low message', 'h_vl_msg' => 'High message']);
         $this->assertKeepsTcpdfLayout($this->vlPdf(), self::TCPDF_LAYOUT);
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
     }
 
     /** @return array<string, array{array<string, ?string>, string}> what sample 1 holds, and what prints */
