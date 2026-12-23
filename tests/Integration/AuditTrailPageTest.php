@@ -295,6 +295,20 @@ final class AuditTrailPageTest extends TestCase
         );
     }
 
+    /** On a lab's own installation, the rule of its sample lists: its samples, and those no lab has yet. */
+    public function testALabsOwnInstallationFindsWhatItsListsShow(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = 'vluser' WHERE name = 'sc_user_type'");
+        $this->sample(4, null, 'VL-NO-LAB', null);
+        LegacyAppHarness::withSession(['roleId' => 2, 'labId' => self::LAB, 'instance' => ['type' => 'vluser']]);
+
+        self::assertSame([$this->uid(2)], array_column(
+            self::view()->findSamples(['vl'], self::CODE),
+            'unique_id'
+        ));
+        self::assertCount(1, self::view()->findSamples(['vl'], 'VL-NO-LAB'));
+    }
+
     public function testAnotherLabsSampleIsNotOpenedForACloudLisOperator(): void
     {
         $this->logTwoRevisions(1, 'beta-history');
@@ -337,6 +351,15 @@ final class AuditTrailPageTest extends TestCase
         $file = (string) self::archive()->resolveAuditFilePath('vl', $this->uid(2));
         clearstatcache();
         self::assertSame(0660, fileperms($file) & 0777, sprintf('%o', fileperms($file)));
+    }
+
+    public function testABundleThatCannotBeOpenedIsNotCalledNoHistory(): void
+    {
+        self::assertTrue(self::view()->history('vl', $this->uid(2))['readable']);
+        MiscUtility::makeDirectory(VAR_PATH . '/audit-trail/vl');
+        file_put_contents(VAR_PATH . '/audit-trail/vl/1999-01.zip', 'damaged');
+
+        self::assertFalse(self::view()->history('vl', $this->uid(2))['readable']);
     }
 
     public function testASampleInAMonthBundleStillShowsItsHistory(): void

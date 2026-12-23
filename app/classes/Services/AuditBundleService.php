@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Generator;
+use RuntimeException;
 use ZipArchive;
 use App\Utilities\LoggerUtility;
 
@@ -405,9 +406,11 @@ final class AuditBundleService
      * extension, exactly as it would for a loose file.
      *
      * @return array{name:string, contents:string}|null
+     * @throws RuntimeException when no bundle gave the sample and one that may hold it could not be read
      */
     public static function readSample(string $testType, string $uniqueId): ?array
     {
+        $unreadable = null;
         $dir = self::archiveRoot() . DIRECTORY_SEPARATOR . $testType;
         if (!is_dir($dir)) {
             return null;
@@ -418,6 +421,7 @@ final class AuditBundleService
         foreach (self::bundles($dir) as $bundlePath) {
             $zip = new ZipArchive();
             if ($zip->open($bundlePath) !== true) {
+                $unreadable = $bundlePath;
                 continue;
             }
 
@@ -427,10 +431,17 @@ final class AuditBundleService
                 }
                 $contents = $zip->getFromName($member);
                 $zip->close();
-                return $contents === false ? null : ['name' => $member, 'contents' => $contents];
+                if ($contents === false) {
+                    throw new RuntimeException("Could not read $member in audit bundle $bundlePath");
+                }
+                return ['name' => $member, 'contents' => $contents];
             }
 
             $zip->close();
+        }
+
+        if ($unreadable !== null) {
+            throw new RuntimeException("Could not open audit bundle $unreadable");
         }
 
         return null;
