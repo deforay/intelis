@@ -42770,7 +42770,7 @@ msgstr "STATUT DU REJET DE L'ÉCHANTILLON"
 
 #: app/tb/results/pdf/result-pdf-burkina-faso.php:287
 msgid "No AFB"
-msgstr "Pas de BAAR"
+msgstr "N° BAAR"
 
 #: app/tb/results/pdf/result-pdf-burkina-faso.php:308
 msgid "XPERT MTB Result"
@@ -46532,12 +46532,12 @@ msgstr "Le STS a refusé le jeton de ce laboratoire ; ce LIS ne peut donc pas se
 
 #: app/api/v1.1/save-facilities.php:198
 msgid "Province or district name is too long"
-msgstr "Le nom de la province ou du district est trop long"
+msgstr "Le nom de la région ou du district est trop long"
 
 #: app/api/v1.1/save-facilities.php:220
 #, php-format
 msgid "%s added a new province %s"
-msgstr "%s a ajouté une nouvelle province %s"
+msgstr "%s a ajouté une nouvelle région %s"
 
 #: app/api/v1.1/save-facilities.php:221
 #, php-format
@@ -46546,11 +46546,11 @@ msgstr "%s a ajouté un nouveau district %s"
 
 #: app/api/v1.1/save-facilities.php:235
 msgid "Inactive province or district"
-msgstr "Province ou district inactif"
+msgstr "Région ou district inactif"
 
 #: app/api/v1.1/save-facilities.php:271
 msgid "Unknown facility type"
-msgstr "Type d'établissement inconnu"
+msgstr "Type de FOSA inconnu"
 
 #: app/api/v1.1/save-facilities.php:501
 msgid "Another change was being saved at the same time, so nothing was saved. Send the request again."
@@ -46570,7 +46570,7 @@ msgstr "Type de test inconnu."
 
 #: app/classes/HttpHandlers/Internal/SiteOptionsHandler.php:78
 msgid "Unknown facility type."
-msgstr "Type d'établissement inconnu."
+msgstr "Type de FOSA inconnu."
 
 #: app/classes/HttpHandlers/Internal/ValueInUseHandler.php:47
 msgid "Unknown check."
@@ -47130,7 +47130,7 @@ msgstr "Code externe de l'échantillon"
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Facility sample ID"
-msgstr "ID de l'échantillon de l'établissement"
+msgstr "ID de l'échantillon de la FOSA"
 
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
@@ -47210,7 +47210,7 @@ msgstr "Nationalité du patient"
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Patient province"
-msgstr "Province du patient"
+msgstr "Région du patient"
 
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
@@ -47425,7 +47425,7 @@ msgstr "Échantillon rejeté"
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Sample rejection facility"
-msgstr "Établissement ayant rejeté l'échantillon"
+msgstr "FOSA ayant rejeté l'échantillon"
 
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
@@ -47585,7 +47585,7 @@ msgstr "Commentaires de l'approbateur"
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Facility comments"
-msgstr "Commentaires de l'établissement"
+msgstr "Commentaires de la FOSA"
 
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
@@ -47685,7 +47685,7 @@ msgstr "Nom du fichier de la machine d'importation"
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Facility support partner"
-msgstr "Partenaire d'appui de l'établissement"
+msgstr "Partenaire d'appui de la FOSA"
 
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
@@ -47795,7 +47795,7 @@ msgstr "Échantillon à distance"
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Requesting facility"
-msgstr "Établissement demandeur"
+msgstr "FOSA demandeuse"
 
 #. A database column's title on the Audit Trail page
 #: app/classes/Services/AuditTrailViewService.php
@@ -47901,6 +47901,627 @@ msgstr "Date de naissance de la mère"
 #: app/classes/Services/AuditTrailViewService.php
 msgid "Mother HIV status"
 msgstr "Statut VIH de la mère"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:181
+msgid "ART (TRACNET) NO."
+msgstr "N° ART (TRACNET)"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:186
+msgid "MOBILE NO."
+msgstr "N° DE PORTABLE"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:194
+msgid "PATIENT FIRST NAME"
+msgstr "PRÉNOM DU PATIENT"
+
+#: app/vl/results/pdf/result-pdf-png.php:109
+msgid "PATIENT LAST NAME"
+msgstr "NOM DE FAMILLE DU PATIENT"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:201
+msgid "CLINIC/HEALTH CENTER CODE"
+msgstr "CODE DE LA CLINIQUE/DU CENTRE DE SANTÉ"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:206
+msgid "CLINIC/HEALTH CENTER NAME"
+msgstr "NOM DE LA CLINIQUE/DU CENTRE DE SANTÉ"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:207
+msgid "CLINICIAN NAME"
+msgstr "NOM DU CLINICIEN"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:177
+msgid "CLINICIAN'S NAME"
+msgstr "NOM DU CLINICIEN"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:214
+msgid "PLATFORM"
+msgstr "PLATEFORME"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:217
+msgid "CD4 RESULT (value)"
+msgstr "RÉSULTAT CD4 (valeur)"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:219
+msgid "CrAg Test Result"
+msgstr "Résultat du test CrAg"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:235
+msgid "LAB COMMENTS"
+msgstr "COMMENTAIRES DU LABORATOIRE"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:245
+msgid "PREVIOUS RESULTS"
+msgstr "RÉSULTATS PRÉCÉDENTS"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:247
+msgid "Date of Last CD4 Test"
+msgstr "Date du dernier test CD4"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:248
+msgid "Result of previous result value"
+msgstr "Valeur du résultat précédent"
+
+#: app/cd4/results/pdf/result-pdf-rwanda.php:282
+msgid "DRAFT"
+msgstr "BROUILLON"
+
+#: app/classes/Helpers/BatchWorksheet.php:288
+msgid "Lot Number / Exp. Date"
+msgstr "Numéro de lot / Date d'exp."
+
+#: app/classes/Helpers/ManifestSheet.php:118
+msgid "Health facility, District"
+msgstr "FOSA, District"
+
+#: app/classes/Helpers/ManifestSheet.php:124
+msgid "Sample Barcode"
+msgstr "Code-barres de l'échantillon"
+
+#: app/classes/Helpers/ManifestSheet.php:170
+msgid "Specimen Manifest Generated On"
+msgstr "Manifeste d'échantillons généré le"
+
+#: app/classes/Helpers/ManifestSheet.php:179
+msgid "Manifest code"
+msgstr "Code du manifeste"
+
+#: app/classes/Helpers/ManifestSheet.php:210
+msgid "Tests Done"
+msgstr "Tests effectués"
+
+#: app/classes/Helpers/ManifestSheet.php:239
+msgid "at"
+msgstr "à"
+
+#: app/classes/Helpers/ManifestSheet.php:245
+msgid "Signature and date"
+msgstr "Signature et date"
+
+#: app/classes/Helpers/ManifestSheet.php:293
+msgid "Sign"
+msgstr "Signature"
+
+#: app/classes/Helpers/ManifestSheet.php:294
+msgid "Phone No."
+msgstr "N° de téléphone"
+
+#: app/classes/Helpers/ManifestSheet.php:299
+msgid "FACILITY RELEASER INFORMATION"
+msgstr "INFORMATIONS SUR L'EXPÉDITEUR DE LA FOSA"
+
+#: app/classes/Helpers/ManifestSheet.php:301
+msgid "Releaser Name"
+msgstr "Nom de l'expéditeur"
+
+#: app/classes/Helpers/ManifestSheet.php:308
+msgid "SPECIMEN PACKAGING"
+msgstr "EMBALLAGE DES ÉCHANTILLONS"
+
+#: app/classes/Helpers/ManifestSheet.php:311
+msgid "Number of specimen included"
+msgstr "Nombre d'échantillons inclus"
+
+#: app/classes/Helpers/ManifestSheet.php:312
+msgid "Forms completed and included"
+msgstr "Formulaires remplis et inclus"
+
+#: app/classes/Helpers/ManifestSheet.php:315
+msgid "Packaged By"
+msgstr "Emballé par"
+
+#: app/classes/Helpers/ManifestSheet.php:317
+msgid "CHAIN OF CUSTODY"
+msgstr "CHAÎNE DE TRAÇABILITÉ"
+
+#: app/classes/Helpers/ManifestSheet.php:318
+msgid "persons relinquishing and receiving specimen fill their respective sections"
+msgstr "les personnes qui remettent et qui reçoivent les échantillons remplissent chacune leur section"
+
+#: app/classes/Helpers/ManifestSheet.php:321
+msgid "To be completed at facility in the presence of specimen courier"
+msgstr "À remplir à la FOSA en présence du coursier des échantillons"
+
+#: app/classes/Helpers/ManifestSheet.php:324
+msgid "To be completed at testing laboratory by specimen reception personnel"
+msgstr "À remplir au laboratoire d'analyse par le personnel de réception des échantillons"
+
+#: app/classes/Helpers/ManifestSheet.php:322
+msgid "Relinquished By (Laboratory)"
+msgstr "Remis par (laboratoire)"
+
+#: app/classes/Helpers/ManifestSheet.php:325
+msgid "Relinquished By (Courier)"
+msgstr "Remis par (coursier)"
+
+#: app/classes/Helpers/ManifestSheet.php:322
+msgid "Received By (Courier)"
+msgstr "Reçu par (coursier)"
+
+#: app/classes/Helpers/ManifestSheet.php:325
+msgid "Received By (Laboratory)"
+msgstr "Reçu par (laboratoire)"
+
+#: app/classes/Services/EidService.php:154
+msgid "Days"
+msgstr "Jours"
+
+#: app/classes/Services/EidService.php:160
+msgid "Weeks"
+msgstr "Semaines"
+
+#: app/covid-19/results/generate-confirmation-manifest.php:47
+msgid "Unable to generate manifest PDF"
+msgstr "Impossible de générer le PDF du manifeste"
+
+#: app/covid-19/results/generate-confirmation-manifest.php:52
+msgid "Covid-19 Positive Confirmation Manifest"
+msgstr "Manifeste de confirmation des cas positifs de Covid-19"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:66
+msgid "Birth Date/Age"
+msgstr "Date de naissance/Âge"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:70
+msgid "Passport # / NIN"
+msgstr "N° de passeport / N° d'identité nationale"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:71
+msgid "Phone"
+msgstr "Téléphone"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:72
+msgid "Physical Address"
+msgstr "Adresse physique"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:79
+msgid "Lab Phone"
+msgstr "Téléphone du laboratoire"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:80
+msgid "Lab Email"
+msgstr "E-mail du laboratoire"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:81
+msgid "Lab Address"
+msgstr "Adresse du laboratoire"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:82
+msgid "Lab Province/State"
+msgstr "Région/Etat du laboratoire"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:83
+msgid "Lab District/County"
+msgstr "District/Comté du laboratoire"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:104
+msgid "Name of the Testkit (or) Test Method used"
+msgstr "Nom du kit de test (ou) de la méthode de test utilisée"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:132
+msgid "Other Diseases"
+msgstr "Autres maladies"
+
+#: app/covid-19/results/pdf/result-pdf-default.php:209
+msgid "COVID-19 Test - Patient Report"
+msgstr "Test COVID-19 - Rapport du patient"
+
+#: app/eid/results/pdf/result-pdf-burkina-faso.php:227
+msgid "EARLY INFANT DIAGNOSIS TEST - PATIENT REPORT"
+msgstr "TEST DE DIAGNOSTIC PRÉCOCE DU NOURRISSON - RAPPORT DU PATIENT"
+
+#: app/eid/results/pdf/result-pdf-rwanda.php:95
+msgid "REQUESTING HEALTH CENTER NAME"
+msgstr "NOM DU CENTRE DE SANTÉ DEMANDEUR"
+
+#: app/eid/results/pdf/result-pdf-sierraleone.php:114
+msgid "Health Facility/POE REGION"
+msgstr "RÉGION de la FOSA/du point d'entrée"
+
+#: app/eid/results/pdf/result-pdf-sierraleone.php:115
+msgid "Health Facility/POE DISTRICT"
+msgstr "DISTRICT de la FOSA/du point d'entrée"
+
+#: app/generic-tests/results/generate-result-pdf.php:584
+msgid "Range"
+msgstr "Intervalle"
+
+#: app/generic-tests/results/pdf/generate-generic-manifest.php:115
+#, php-format
+msgid "%s Sample Referral Manifest"
+msgstr "Manifeste d'orientation des échantillons %s"
+
+#: app/generic-tests/results/pdf/generate-generic-manifest.php:123
+msgid "Patient Name, ID"
+msgstr "Nom du patient, ID"
+
+#: app/generic-tests/results/pdf/generate-generic-manifest.php:124
+msgid "DOB, Sex"
+msgstr "Date de naissance, Sexe"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:115
+msgid "DISTRICT NAME"
+msgstr "NOM DU DISTRICT"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:116
+msgid "SOURCE OF FUNDING"
+msgstr "SOURCE DE FINANCEMENT"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:117
+msgid "HEALTH FACILITY"
+msgstr "FOSA"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:121
+msgid "SITE CONTACT"
+msgstr "CONTACT DU SITE"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:122
+msgid "COUNTRY"
+msgstr "PAYS"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:127
+msgid "TRACNET ID"
+msgstr "ID TRACNET"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:128
+msgid "NAME"
+msgstr "NOM"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:130
+msgid "BIRTH DATE / AGE"
+msgstr "DATE DE NAISSANCE / ÂGE"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:137
+msgid "PURPOSE OF TEST"
+msgstr "OBJET DU TEST"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:141
+msgid "DATE OF RECEPTION"
+msgstr "DATE DE RÉCEPTION"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:142
+msgid "TIME OF RECEPTION"
+msgstr "HEURE DE RÉCEPTION"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:148
+msgid "TEST REQUESTED"
+msgstr "TEST DEMANDÉ"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:186
+msgid "TESTS REQUESTED"
+msgstr "TESTS DEMANDÉS"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:152
+msgid "RESULT"
+msgstr "RÉSULTAT"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:157
+msgid "HCV VL RESULTS"
+msgstr "RÉSULTATS DE LA CHARGE VIRALE VHC"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:158
+msgid "HBV VL RESULTS"
+msgstr "RÉSULTATS DE LA CHARGE VIRALE VHB"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:162
+msgid "HCV VL RESULT"
+msgstr "RÉSULTAT DE LA CHARGE VIRALE VHC"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:163
+msgid "HBV VL RESULT"
+msgstr "RÉSULTAT DE LA CHARGE VIRALE VHB"
+
+#: app/hepatitis/results/pdf/result-pdf-rwanda.php:224
+msgid "Hepatitis Viral Load Results Report"
+msgstr "Rapport des résultats de charge virale de l'hépatite"
+
+#: app/tb/results/pdf/result-pdf-burkina-faso.php:222
+msgid "PATIENT REPORT FOR TB TEST"
+msgstr "RAPPORT DU PATIENT POUR LE TEST DE TB"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:91
+msgid "Year(s)"
+msgstr "an(s)"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:115
+msgid "PATIENT RESULT REPORT"
+msgstr "RAPPORT DE RÉSULTAT DU PATIENT"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:119
+msgid "Health Facility Name:"
+msgstr "Nom de la FOSA :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:120
+msgid "Source of Funding:"
+msgstr "Source de financement :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:123
+msgid "Facility Type:"
+msgstr "Type de FOSA :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:124
+msgid "Province:"
+msgstr "Région :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:127
+msgid "Facility Code:"
+msgstr "Code de la FOSA :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:128
+msgid "District:"
+msgstr "District :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:132
+msgid "Patient Identifier:"
+msgstr "Identifiant du patient :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:133
+msgid "Sex:"
+msgstr "Sexe :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:136
+msgid "Full Name:"
+msgstr "Nom complet :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:137
+msgid "Date of Birth:"
+msgstr "Date de naissance :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:140
+msgid "TRACNET ID:"
+msgstr "ID TRACNET :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:141
+msgid "Age:"
+msgstr "Âge :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:145
+msgid "Collection Date:"
+msgstr "Date de prélèvement :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:146
+msgid "Registered Date:"
+msgstr "Date d'enregistrement :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:149
+msgid "Purpose of Test:"
+msgstr "Objet du test :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:150
+msgid "Registered By:"
+msgstr "Enregistré par :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:171
+msgid "LABORATORY RESULT"
+msgstr "RÉSULTAT DU LABORATOIRE"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:173
+msgid "Laboratory:"
+msgstr "Laboratoire :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:174
+msgid "Date of reception:"
+msgstr "Date de réception :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:179
+msgid "Reason for sample rejection"
+msgstr "Motif de rejet de l'échantillon"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:183
+msgid "Type of Test"
+msgstr "Type de test"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:187
+msgid "Tested By:"
+msgstr "Testé par :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:188
+msgid "Date Tested:"
+msgstr "Date du test :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:191
+msgid "Reviewed By:"
+msgstr "Révisé par :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:192
+msgid "Date Reviewed:"
+msgstr "Date de révision :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:195
+msgid "Approved By:"
+msgstr "Approuvé par :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:196
+msgid "Date Approved:"
+msgstr "Date d'approbation :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:198
+msgid "Interpretation(Review Note):"
+msgstr "Interprétation (note de révision) :"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:225
+msgid "For questions concerning this report, contact the Laboratory at Telephone Number"
+msgstr "Pour toute question concernant ce rapport, contactez le laboratoire au numéro de téléphone"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:237
+msgid "Print Time"
+msgstr "Heure d'impression"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:160
+msgid "NATIONAL ID NO"
+msgstr "N° D'IDENTITÉ NATIONALE"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:163
+msgid "MDR TB NO"
+msgstr "N° TB-MR"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:164
+msgid "REASON FOR REQUEST"
+msgstr "MOTIF DE LA DEMANDE"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:167
+msgid "TB PATIENT CATEGORY"
+msgstr "CATÉGORIE DU PATIENT TB"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:172
+msgid "RESIDENCE ADDRESS"
+msgstr "ADRESSE DE RÉSIDENCE"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:175
+msgid "CLINICAL DETAILS"
+msgstr "RENSEIGNEMENTS CLINIQUES"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:180
+msgid "SPECIMEN DETAILS"
+msgstr "DÉTAILS DE L'ÉCHANTILLON"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:183
+msgid "COLLECTED"
+msgstr "PRÉLEVÉ"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:187
+msgid "REASON FOR TEST"
+msgstr "MOTIF DU TEST"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:191
+msgid "APPEARANCE"
+msgstr "ASPECT"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:192
+msgid "RECEIVED"
+msgstr "REÇU"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:195
+msgid "VOLUME"
+msgstr "VOLUME"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:196
+msgid "REQUESTED BY"
+msgstr "DEMANDÉ PAR"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:198
+msgid "SUSCEPTIBILITY RESULTS"
+msgstr "RÉSULTATS DE SENSIBILITÉ"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:200
+msgid "TESTING LAB"
+msgstr "LABORATOIRE D'ANALYSE"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:201
+msgid "SAMPLE TESTED DATE TIME"
+msgstr "DATE ET HEURE DU TEST DE L'ÉCHANTILLON"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:220
+msgid "XPERT MTB RESULT"
+msgstr "RÉSULTAT XPERT MTB"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:221
+msgid "TB LAM RESULT"
+msgstr "RÉSULTAT TB LAM"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:223
+msgid "FINAL INTERPRETATION"
+msgstr "INTERPRÉTATION FINALE"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:226
+msgid "REJECTION REASON"
+msgstr "MOTIF DU REJET"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:228
+msgid "RECOMMENDED CORRECTIVE ACTION"
+msgstr "ACTION CORRECTIVE RECOMMANDÉE"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:232
+msgid "COMMENTS"
+msgstr "COMMENTAIRES"
+
+#: app/tb/results/pdf/result-pdf-sierraleone.php:249
+msgid "Result Approved"
+msgstr "Résultat approuvé"
+
+#: app/tb/results/pdf/result-pdf-ssudan.php:155
+msgid "STATE"
+msgstr "ÉTAT"
+
+#: app/tb/results/pdf/result-pdf-ssudan.php:156
+msgid "COUNTY"
+msgstr "COMTÉ"
+
+#: app/tb/results/pdf/result-pdf-ssudan.php:172
+msgid "STATE & COUNTY"
+msgstr "ÉTAT ET COMTÉ"
+
+#: app/vl/results/pdf/result-pdf-burkina-faso.php:201
+msgid "Linear Detection Range"
+msgstr "Plage de détection linéaire"
+
+#: app/vl/results/pdf/result-pdf-sierraleone.php:182
+msgid "LINEAR DETECTION RANGE"
+msgstr "PLAGE DE DÉTECTION LINÉAIRE"
+
+#: app/vl/results/pdf/result-pdf-burkina-faso.php:273
+msgid "HIV VIRAL LOAD PATIENT REPORT"
+msgstr "RAPPORT DU PATIENT - CHARGE VIRALE VIH"
+
+#: app/vl/results/pdf/result-pdf-png.php:97
+msgid "LABORATORY ID"
+msgstr "ID DU LABORATOIRE"
+
+#: app/vl/results/pdf/result-pdf-png.php:99
+msgid "CLINIC ID"
+msgstr "ID DE LA CLINIQUE"
+
+#: app/vl/results/pdf/result-pdf-png.php:147
+msgid "VIRAL LOAD RESULT (copies/mL)"
+msgstr "RÉSULTAT DE LA CHARGE VIRALE (copies/mL)"
+
+#: app/vl/results/pdf/result-pdf-png.php:170
+msgid "Result of previous viral load(copies/mL)"
+msgstr "Résultat de la charge virale précédente (copies/mL)"
+
+#: app/vl/results/pdf/result-pdf-sierraleone.php:134
+msgid "REQUESTING FACILITY PHONE"
+msgstr "TÉLÉPHONE DE LA FOSA DEMANDEUSE"
+
+#: app/vl/results/pdf/result-pdf-sierraleone.php:135
+msgid "REQUESTING FACILITY EMAIL"
+msgstr "E-MAIL DE LA FOSA DEMANDEUSE"
+
+#: app/vl/results/pdf/result-pdf-sierraleone.php:247
+msgid "Good!! continue to liaise with your clinician for advice"
+msgstr "Bien ! Continuez à demander conseil à votre clinicien"
+
+#: app/vl/results/pdf/result-pdf-sierraleone.php:251
+msgid "Engage your clinician for clinical care"
+msgstr "Consultez votre clinicien pour votre prise en charge"
+
+#: app/vl/results/pdf/result-pdf-ssudan.php:181
+msgid "Clinical Interpretation"
+msgstr "Interprétation clinique"
+
+#: app/tb/results/pdf/result-pdf-rwanda.php:235
+msgid "NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Resistant TB Strain, XDR = Extensively Drug Resistant TB Strain, MGIT = Mycobacteria Growth Indicator Tube, NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony counts on solid media, Smear Microscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9 AFBs/field; 3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1 Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay, FLQ = Fluoroquinolones(Ofloxacin, Moxifloxacin), EMB = Ethambutol, AG/CP = Injectable antibiotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid"
+msgstr "NP = Non précisé, DST = Test de sensibilité aux médicaments, LJ = Lowenstein-Jensen, MDR = Souche de TB multirésistante, XDR = Souche de TB ultrarésistante, MGIT = Tube indicateur de croissance mycobactérienne, NTM = Mycobactérie non tuberculeuse, ZN = Ziehl-Neelsen, 1-100 = Nombre absolu de colonies sur milieu solide, Gradation de la microscopie des frottis 1-9/100 champs = nombre absolu de BAAR observés pour 100 champs, 1+= 1-100/100 champs, 2+=1-9 BAAR/champ; 3+=10+BAAR/champ, FM = Microscopie à fluorescence, Négatif = Zéro BAAR/1 longueur, Rares = 1-29 BAAR/1 longueur, 2+=10-100 BAAR/1 champ en moyenne, 3+=>100 BAAR/1 champ en moyenne, LPA = Test d'hybridation inverse sur bandelette, FLQ = Fluoroquinolones (Ofloxacine, Moxifloxacine), EMB = Éthambutol, AG/CP = Antibiotiques injectables (Kanamycine, Amikacine/Capréomycine, Viomycine), PAS = Acide para-aminosalicylique"
 
 #, fuzzy
 #~| msgid "Manifest"
@@ -48395,9 +49016,6 @@ msgstr "Statut VIH de la mère"
 
 #~ msgid "Control VL Testing"
 #~ msgstr "Test VL de contrôle"
-
-#~ msgid "DRAFT"
-#~ msgstr "BROUILLON"
 
 #~ msgid "Length"
 #~ msgstr "Longueur"
