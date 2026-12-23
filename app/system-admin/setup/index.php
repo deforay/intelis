@@ -50,7 +50,7 @@ fclose($myfile);
   <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 
   <!-- Theme style -->
-  <link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+  <link rel="stylesheet" href="<?= _asset('/assets/css/layout.css') ?>">
   <link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
   <link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
   <!-- iCheck -->

@@ -138,7 +138,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 	<link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 
 	<!-- Theme style -->
-	<link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+	<link rel="stylesheet" href="<?= _asset('/assets/css/layout.css') ?>">
 	<link rel="stylesheet" href="<?= _asset('/assets/css/deforayModal.css') ?>" />
 	<!-- iCheck -->
 	<style>

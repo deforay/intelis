@@ -51,7 +51,7 @@ if (!empty($_SESSION['userId'])) {
 
   <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
-  <link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+  <link rel="stylesheet" href="<?= _asset('/assets/css/layout.css') ?>">
 
   <style>
     :root {

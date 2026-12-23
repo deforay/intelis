@@ -31,11 +31,7 @@ $skin = "skin-blue";
 	<!-- DataTables -->
 	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
 	<!-- Theme style -->
-	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
-	<!-- AdminLTE Skins. Choose a skin from the css/skins
-       folder instead of downloading all of them to reduce the load. -->
-	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/skins/_all-skins.min.css') ?>">
-	<!-- iCheck -->
+	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/layout.css') ?>">
 
 	<link href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" rel="stylesheet" />
 
@@ -100,7 +96,7 @@ $skin = "skin-blue";
 			<!-- Header Navbar: style can be found in header.less -->
 			<nav class="navbar navbar-static-top">
 				<!-- Sidebar toggle button-->
-				<a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+				<a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
 					<span class="sr-only">Toggle navigation</span>
 				</a>
 				<ul class="nav navbar-nav">

@@ -23,9 +23,6 @@
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 
-<!-- AdminLTE App -->
-<script type="text/javascript" src="<?= _asset('/assets/js/app.min.js') ?>"></script>
-
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
