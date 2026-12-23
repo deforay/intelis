@@ -23,8 +23,8 @@ For how the plane works and why, see the
   **Queue** button does not appear.
 - The lab is online and syncing with the STS.
 
-An account that works as one lab can send commands only to that lab, and sees
-only that lab's commands.
+An account that works as one lab can send commands only to that lab. **Lab
+Command History** lists only that lab's commands.
 
 ## Queue a command
 
