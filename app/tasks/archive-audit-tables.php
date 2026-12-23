@@ -10,6 +10,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\AuditArchiveService;
+use App\Services\AuditBundleService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -50,7 +51,7 @@ try {
     // call even pre-cutover — it no-ops if audit_log doesn't exist yet
     // (instances that haven't reached the 5.5.3 migration). The outer script
     // lock above covers both calls; no second internal lock needed.
-    $auditArchiveService->runFromAuditLog(progress: $progress, useLock: false);
+    AuditBundleService::withBundlesOpen(fn () => $auditArchiveService->runFromAuditLog(progress: $progress, useLock: false));
 
     if ($cliMode) {
         echo "Archiving process completed." . PHP_EOL;

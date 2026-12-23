@@ -10,6 +10,7 @@ use App\Utilities\FileLock;
 use App\Utilities\MiscUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use RuntimeException;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -37,6 +38,7 @@ final class AuditDrainSharedQueueTest extends TestCase
         $this->database = TestRun::database('intelis_audit_shared_queue_test');
         LegacyAppHarness::boot($this->database, ['form_tb', 'tb_tests', 'audit_log']);
         $this->prefix = 'queue-' . bin2hex(random_bytes(5));
+        MiscUtility::makeDirectory(VAR_PATH . '/audit-trail/tb');
     }
 
     protected function tearDown(): void
@@ -49,6 +51,9 @@ final class AuditDrainSharedQueueTest extends TestCase
             is_dir($path) ? rmdir($path) : MiscUtility::deleteFile($path);
         }
         MiscUtility::deleteFile("$folder/2020-01.zip");
+        MiscUtility::deleteFile("$folder/2020-02.zip");
+        MiscUtility::deleteFile("$folder/1999-01.zip");
+        MiscUtility::deleteFile("$folder/.bundles-changed");
     }
 
     /** Fills the queue as busy samples do: change 1 of every sample, then change 2, and so on. */
@@ -337,6 +342,98 @@ final class AuditDrainSharedQueueTest extends TestCase
     }
 
     /** An old copy must not stand in for a newer one. */
+    /**
+     * A run keeps the bundles open. The bundler can pack the file of a sample that this
+     * run looked up before. Without its history, the run starts a new file for it.
+     */
+    public function testABundleMadeDuringARunIsSeen(): void
+    {
+        $this->queue(samples: 2, changes: 2);
+        $this->drain();
+        $pack = function (string $date): void {
+            foreach ([0, 1] as $sample) {
+                touch($this->historyFile($sample), (int) strtotime($date));
+            }
+            self::assertSame(2, AuditBundleService::run()['bundled']);
+        };
+
+        AuditBundleService::withBundlesOpen(function () use ($pack): void {
+            self::assertNull(AuditBundleService::readSample('tb', "{$this->prefix}-0"), 'lists the bundles');
+            // Any month, also one from a clock that was wrong
+            $pack('1999-01-05');
+            self::assertFileExists(VAR_PATH . '/audit-trail/tb/1999-01.zip');
+            self::assertNotNull(AuditBundleService::readSample('tb', "{$this->prefix}-0"), 'a new bundle');
+
+            // It is unpacked, gets more changes, and is packed again
+            $this->queue(samples: 2, changes: 1);
+            $this->drain();
+            $pack('1999-01-05');
+            $this->queue(samples: 2, changes: 1);
+            $this->drain();
+        });
+        $archive = new AuditArchiveService(LegacyAppHarness::db());
+        foreach ([0, 1] as $sample) {
+            $rows = $archive->readAuditDataFromCsvFlexible($this->historyFile($sample));
+            // The changes of one second are listed in no fixed order
+            self::assertSame(['c1' => 3, 'c2' => 1], array_count_values(array_column($rows, 'result')));
+        }
+    }
+
+    /** "No history" makes the run start a new file, so a folder it cannot read must stop it. */
+    #[DataProvider('unreadable')]
+    public function testAFolderThatCannotBeReadIsNotTakenForNoHistory(string $name, int $mode): void
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            self::markTestSkipped('Root can read everything.');
+        }
+        $folder = VAR_PATH . '/audit-trail/tb';
+        file_put_contents("$folder/.bundles-changed", 'one');
+        $path = $folder . $name;
+        $before = (int) fileperms($path) & 0777;
+
+        AuditBundleService::withBundlesOpen(function () use ($path, $mode, $before): void {
+            chmod($path, $mode);
+            try {
+                AuditBundleService::readSample('tb', "{$this->prefix}-1");
+                self::fail('It must not answer that there is no history.');
+            } catch (RuntimeException $e) {
+                self::assertStringContainsString('Could not', $e->getMessage());
+            } finally {
+                chmod($path, $before);
+            }
+            self::assertNull(AuditBundleService::readSample('tb', "{$this->prefix}-1"), 'readable again');
+        });
+    }
+
+    /** @return array<string, array{string, int}> */
+    public static function unreadable(): array
+    {
+        return ['the marker' => ['/.bundles-changed', 0200], 'the folder' => ['', 0300]];
+    }
+
+    public function testABundleIsOpenedOnceForManySamples(): void
+    {
+        $bundle = VAR_PATH . '/audit-trail/tb/2020-01.zip';
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($bundle, ZipArchive::CREATE));
+        foreach ([1, 2] as $i) {
+            $zip->addFromString("{$this->prefix}-$i.csv.gz", "history $i");
+        }
+        self::assertTrue($zip->close());
+
+        $open = new ReflectionProperty(AuditBundleService::class, 'openBundles');
+        AuditBundleService::withBundlesOpen(function () use ($open, $bundle): void {
+            $seen = [];
+            foreach ([1, 2] as $i) {
+                $found = AuditBundleService::readSample('tb', "{$this->prefix}-$i");
+                self::assertSame("history $i", $found['contents'] ?? null);
+                $seen[] = $open->getValue()[$bundle][0];
+            }
+            self::assertSame($seen[0], $seen[1]);
+        });
+        self::assertSame([], $open->getValue(), 'closed when the run ends');
+    }
+
     public function testAnOlderBundleIsNotUsedWhenANewerOneCannotBeOpened(): void
     {
         $this->queue(samples: 1, changes: 2);
