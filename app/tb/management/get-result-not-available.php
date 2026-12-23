@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
@@ -54,7 +55,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -68,13 +69,17 @@ $sQuery = "SELECT vl.*,
             LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id
             LEFT JOIN r_tb_sample_type as s ON s.sample_id=vl.specimen_type
             LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-            INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
-            WHERE vl.result_status != " . REJECTED . "
-            AND vl.sample_code is NOT NULL
-            -- A Failed sample was tested and failed, so it is not a sample still
-            -- awaiting a result, even when its result field is empty.
-            AND (vl.result IS NULL OR vl.result='')
-            AND vl.result_status != " . TEST_FAILED;
+            INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status";
+
+$sWhere[] = ' vl.result_status != ' . REJECTED;
+$sWhere[] = ' vl.sample_code IS NOT NULL';
+// A Failed sample was tested and failed, so it is not a sample still
+// awaiting a result, even when its result field is empty.
+$sWhere[] = " (vl.result IS NULL OR vl.result='')";
+$sWhere[] = ' vl.result_status != ' . TEST_FAILED;
+// The report joins the status. The code lookup must leave out a sample whose status does not
+// exist too: an empty one can be stored as 0.
+$sWhere[] = ' vl.result_status IN (SELECT status_id FROM r_sample_status)';
 $start_date = '';
 $end_date = '';
 if (isset($_POST['noResultBatchCode']) && trim((string) $_POST['noResultBatchCode']) !== '') {
@@ -127,10 +132,9 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // Result Not Available tabs apply.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
 
-if ($sWhere !== []) {
-    $sWhere = ' AND ' . implode(" AND ", $sWhere);
-    $sQuery .= $sWhere;
-}
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 
 if (!empty($sOrder) && $sOrder !== '') {
     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
