@@ -51,7 +51,8 @@ final class InterfaceApiResultsTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'r_sample_status', 'global_config', 'form_vl', 'roles', 'user_details', 'instruments',
             'instrument_machines', 'test_result_attempts', 'result_import_stats', 'facility_details',
-            'interface_installations', 'interface_activation_codes',
+            'interface_installations', 'interface_activation_codes', 'form_generic', 'generic_test_results',
+            'r_test_types', 'r_generic_test_methods', 'r_generic_test_result_units', 'generic_test_result_units_map',
         ]);
         LegacyAppHarness::addMigrationColumns('5.7.82', ['form_vl']);
         LegacyAppHarness::addMigrationColumns('5.7.85', ['form_vl']);
@@ -114,7 +115,10 @@ final class InterfaceApiResultsTest extends TestCase
         $service = ContainerRegistry::get(InterfacingService::class);
         $reflection = new ReflectionClass(InterfacingService::class);
         // Active modules and the form come from the instance config; pinned to what is seeded.
-        $reflection->getProperty('activeModules')->setValue($service, ['vl_sample_id' => 'form_vl']);
+        $reflection->getProperty('activeModules')->setValue(
+            $service,
+            ['vl_sample_id' => 'form_vl', 'sample_id' => 'form_generic']
+        );
         $reflection->getProperty('formId')->setValue($service, RWANDA);
         $reflection->getProperty('autoApprove')->setValue($service, false);
         return $service;
@@ -229,6 +233,49 @@ final class InterfaceApiResultsTest extends TestCase
         self::assertSame(200, $status);
         self::assertSame('accepted', $body['results'][0]['outcome']);
         self::assertSame('640', $this->savedResult($sample));
+    }
+
+    /** The analyzer's name for the test tells the results of a panel apart. */
+    #[RunInSeparateProcess]
+    public function testEachResultOfAPanelReachesItsOwnTestOfACustomTest(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("INSERT INTO r_generic_test_methods (test_method_id, test_method_name, test_method_status)
+            VALUES (1, 'HPV 16', 'active'), (2, 'HPV 18/45', 'active')");
+        $answers = ['1' => 'Positive', '2' => 'Negative'];
+        $db->insert('r_test_types', [
+            'test_type_id' => 31, 'test_standard_name' => 'HPV', 'test_status' => 'active',
+            'test_results_config' => json_encode([
+                'sub_test_name' => ['1' => 'HPV 16', '2' => 'HPV 18/45'],
+                'methods' => ['1' => [1], '2' => [2]],
+                'result_type' => ['1' => 'qualitative', '2' => 'qualitative'],
+                'analyzer_names' => ['1' => 'HPV16', '2' => 'HPV18_45'],
+                'qualitative' => ['expectedResult' => ['1' => $answers, '2' => $answers]],
+            ]),
+        ]);
+        $db->insert('form_generic', [
+            'vlsm_instance_id' => 'test', 'test_type' => 31, 'sample_code' => 'PANEL-1', 'sample_code_key' => 1,
+            'facility_id' => 1, 'lab_id' => 2, 'request_created_by' => 'u1', 'result_status' => 6,
+            'sample_collection_date' => '2026-09-30 09:00:00',
+        ]);
+        $credential = $this->credentialFor(2, 'source-lab-two-04')['credential'];
+        $run = [
+            'test_unit' => null, 'result_accepted_date_time' => null, 'analysed_date_time' => '2026-10-01 10:00:00',
+        ];
+
+        [$status, $body] = $this->post($this->request([
+            ['test_type' => 'HPV16'] + $run + self::row(11, 'PANEL-1', 'Positive'),
+            ['test_type' => 'HPV18_45'] + $run + self::row(12, 'PANEL-1', 'Negative'),
+        ], "Bearer $credential"));
+
+        self::assertSame(200, $status);
+        self::assertSame(['updated', 'updated'], array_column($body['results'], 'reason'));
+        self::assertSame(
+            [['HPV 16', 'Positive', '2026-10-01 10:00:00'], ['HPV 18/45', 'Negative', '2026-10-01 10:00:00']],
+            array_map(array_values(...), $db->rawQuery(
+                'SELECT test_name, result, sample_tested_datetime FROM generic_test_results ORDER BY test_id'
+            ))
+        );
     }
 
     #[RunInSeparateProcess]

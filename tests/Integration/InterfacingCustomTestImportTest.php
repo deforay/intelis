@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Registries\ContainerRegistry;
 use App\Services\InterfacingService;
+use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -341,5 +342,76 @@ final class InterfacingCustomTestImportTest extends TestCase
 
         self::assertSame('Example One', $this->tests($sampleId)[0]['testing_platform']);
         self::assertSame('Example One', $this->sample($sampleId)['test_platform']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testFillingAnOpenTestKeepsWhatTheLabEnteredAndTheRunDoesNotSay(): void
+    {
+        $sampleId = $this->seedSample(['test_platform' => 'Bench 2']);
+        // Opened with a later tested time, which is not a result on record.
+        $this->seedTest($sampleId, [
+            'tested_by' => 'u7', 'testing_platform' => 'Bench 2', 'kit_lot_no' => 'LOT-9',
+            'kit_expiry_date' => '2027-01-31', 'sample_tested_datetime' => '2026-09-19 08:00:00',
+        ]);
+
+        self::assertSame('updated', $this->import(['tested_by' => '', 'machine_used' => ''])['reason']);
+
+        $test = $this->tests($sampleId)[0];
+        self::assertSame(
+            ['Positive', 'u7', 'Bench 2', 'LOT-9', '2027-01-31'],
+            [
+                $test['result'], $test['tested_by'], $test['testing_platform'],
+                $test['kit_lot_no'], $test['kit_expiry_date'],
+            ]
+        );
+        self::assertSame('Bench 2', $this->sample($sampleId)['test_platform']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testACodeALockedAndAnOpenSampleCarryMatchesNeither(): void
+    {
+        $this->seedSample(['locked' => 'yes']);
+        $open = $this->seedSample();
+
+        self::assertSame('ambiguous_sample', $this->import()['reason']);
+        self::assertSame([], $this->tests($open));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function changedMeanwhile(): iterable
+    {
+        yield 'moved to another lab' => ['UPDATE form_generic SET lab_id = 2', 'no_matching_sample'];
+        yield 'locked' => ["UPDATE form_generic SET locked = 'yes'", 'sample_locked'];
+        yield 'the same run recorded by another import' => [
+            "INSERT INTO generic_test_results (generic_id, test_name, result, lab_id, sample_tested_datetime)
+                SELECT sample_id, 'HPV 16', 'Positive', 1, '2026-09-18 19:34:31' FROM form_generic",
+            'already_up_to_date',
+        ];
+    }
+
+    /** Another connection commits after this import's transaction took its view of the data. */
+    #[RunInSeparateProcess]
+    #[DataProvider('changedMeanwhile')]
+    public function testAChangeCommittedDuringTheImportIsSeen(string $change, string $reason): void
+    {
+        $sampleId = $this->seedSample();
+        $db = LegacyAppHarness::db();
+        $db->beginTransaction();
+        $this->sample($sampleId);
+        $other = new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) getenv('INTELIS_TEST_DB_PASS'),
+            TestRun::database(self::DATABASE),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $other->query($change);
+        $other->close();
+
+        $outcome = $this->import(scopeToLab: true);
+        $db->commitTransaction();
+
+        self::assertSame($reason, $outcome['reason']);
+        self::assertCount($reason === 'already_up_to_date' ? 1 : 0, $this->tests($sampleId));
     }
 }

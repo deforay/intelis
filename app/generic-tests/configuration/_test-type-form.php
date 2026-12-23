@@ -115,13 +115,13 @@ $esc = static fn($v): string => htmlspecialchars((string) ($v ?? ''), ENT_QUOTES
 $gtAnalyzerNamesRow = static fn($groupKey, $value): string => '<tr><td style="width:20%;"><label for="analyzerNames' . (int) $groupKey . '" class="form-label-control" style="font-weight:normal;">'
     . _translate('Analyzer Test Names') . '</label></td><td colspan="3" style="width:80%;">'
     . '<input type="text" name="resultConfig[analyzer_names][' . (int) $groupKey . ']" id="analyzerNames' . (int) $groupKey . '"'
-    . ' class="form-control input-sm gtAnalyzerNames" value="' . $esc($value) . '" placeholder="' . _htmlTranslate('Example: HPV16, HPV 16') . '" />'
+    . ' class="form-control input-sm gtAnalyzerNames" value="' . _escapeRequestValue($value) . '" placeholder="' . _htmlTranslate('Example: HPV16, HPV 16') . '" />'
     . '<small class="help-block" style="margin-bottom:0;">'
     . _translate('What the analyzer calls this test, so InteLIS can record its results. Separate several names with commas. Leave empty if results are typed in.')
     . '</small></td></tr>';
 $gtAnalyzerValuesInput = static fn($groupKey, $optionKey, $value): string => '<input type="text"'
     . ' name="resultConfig[qualitative][analyzerValues][' . (int) $groupKey . '][' . (int) $optionKey . ']" class="form-control input-sm"'
-    . ' value="' . $esc($value) . '" placeholder="' . _htmlTranslate('Example: POS, DETECTED') . '"'
+    . ' value="' . _escapeRequestValue($value) . '" placeholder="' . _htmlTranslate('Example: POS, DETECTED') . '"'
     . ' title="' . _htmlTranslate('What the analyzer sends for this answer. Separate several values with commas.') . '" />';
 
 // Row counter for the field table; overwritten by the field loop when fields exist.
@@ -966,7 +966,7 @@ $i = 1;
 </div>
 <script type="text/javascript">
 	tableRowId = <?php echo $i + 1; ?>;
-	var sampleCounter = <?php echo $i; ?>;
+	var sampleCounter = 1;
 	var otherSectionNames = [];
 
 	function addNewSection(section, rowId) {
@@ -1277,16 +1277,21 @@ $i = 1;
 	}
 
 	// Why analyzer results could not be recorded with these groups, and in which one:
-	// a group with analyzer names records its results under its one method, and a name
-	// belongs to one group. Null when nothing is wrong.
+	// a group with analyzer names records its results under its one method, which no
+	// other group has, and a name belongs to one group. Null when nothing is wrong.
 	function gtAnalyzerProblem(groups) {
 		var seen = {};
 		for (var i = 0; i < groups.length; i++) {
 			var names = groups[i].names.split(/[,;]/).map(function (name) {
 				return name.replace(/\s+/g, ' ').trim().toLowerCase();
 			}).filter(Boolean);
-			if (names.length > 0 && groups[i].methods !== 1) {
+			if (names.length > 0 && groups[i].methods.length !== 1) {
 				return { problem: 'method', group: i };
+			}
+			for (var g = 0; names.length > 0 && g < groups.length; g++) {
+				if (g !== i && groups[g].methods.indexOf(groups[i].methods[0]) !== -1) {
+					return { problem: 'shared', group: i };
+				}
 			}
 			for (var j = 0; j < names.length; j++) {
 				var key = 'name:' + names[j];
@@ -1304,20 +1309,33 @@ $i = 1;
 		var found = gtAnalyzerProblem(inputs.map(function (input) {
 			return {
 				names: input.value,
-				methods: $(input).closest('.result-type').find('.gtmp-list input[type="checkbox"]:checked').length
+				methods: $(input).closest('.result-type').find('.gtmp-list input[type="checkbox"]:checked').map(function () { return this.value; }).get()
 			};
 		}));
 		$(inputs).css('border-color', '');
 		if (found === null) {
 			return true;
 		}
-		var msg = found.problem === 'method'
-			? "<?= _jsTranslate("A result group with Analyzer Test Names can have only one Test Method. Put each method in its own result group."); ?>"
-			: "<?= _jsTranslate("Two result groups have the same Analyzer Test Name. Each name can be in only one group."); ?>";
+		var msg = {
+			method: "<?= _jsTranslate("A result group with Analyzer Test Names can have only one Test Method. Put each method in its own result group."); ?>",
+			shared: "<?= _jsTranslate("Another result group has the same Test Method. A result group with Analyzer Test Names needs a Test Method of its own."); ?>",
+			name: "<?= _jsTranslate("Two result groups have the same Analyzer Test Name. Each name can be in only one group."); ?>"
+		}[found.problem];
 		if (typeof toastr !== 'undefined') { toastr.error(msg); } else { alert(msg); }
 		$(inputs[found.group]).css('border-color', '#dd4b39');
 		inputs[found.group].scrollIntoView({ behavior: 'smooth', block: 'center' });
 		return false;
+	}
+
+	// The next unused result group key, from the field names on the page. It was
+	// counted from the request fields, so a new group could take a saved group's key
+	// and replace its settings on saving.
+	function nextResultGroup(names) {
+		var prefix = 'resultConfig[result_type][';
+		return names.reduce(function (next, name) {
+			var group = name.indexOf(prefix) === 0 ? parseInt(name.slice(prefix.length), 10) : NaN;
+			return !isNaN(group) && group >= next ? group + 1 : next;
+		}, 1);
 	}
 
 	// The next unused answer key in a result group, from the field names on the
@@ -1365,7 +1383,7 @@ $i = 1;
 		$('.firstSubTest').removeClass('hide');
 		$('#resultSubGroup1').addClass('isRequired');
 		$('.firstSubTest-input').val('');
-		sampleCounter++;
+		sampleCounter = nextResultGroup($('[name^="resultConfig[result_type]["]').map(function () { return this.name; }).get());
 		var html = '<tr class="result-type">\
 				<td>\
 					<table style="width: 100%;margin: 0 auto;" border="1" class="table table-bordered table-striped clearfix">\

@@ -27,7 +27,9 @@ final readonly class SubmitResultsHandler
     private const REQUIRED_FIELDS = ['id', 'order_id', 'test_id', 'results', 'test_unit', 'machine_used'];
     private const OPTIONAL_FIELDS = [
         'instrument_id',
+        'test_type',
         'tested_by',
+        'analysed_date_time',
         'authorised_date_time',
         'result_accepted_date_time',
         'raw_text',

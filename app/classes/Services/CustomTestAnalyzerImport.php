@@ -55,6 +55,7 @@ final class CustomTestAnalyzerImport
      * @param list<string>          $names  the analyzer's names for the test it ran
      * @param array<string, mixed>  $run    columns of generic_test_results known from the run
      * @param array<string, mixed>  $sampleRun columns of form_generic, set when this is the sample's latest test
+     * @param ?int $scopedLabId the only lab whose samples may change; null for any
      * @return string the outcome: 'updated' when recorded, otherwise the reason it was not
      */
     public function record(
@@ -66,11 +67,20 @@ final class CustomTestAnalyzerImport
         array $run,
         array $sampleRun,
         int $labId,
-        bool $updateModifiedTime
+        bool $updateModifiedTime,
+        ?int $scopedLabId = null,
+        bool $includeLocked = false
     ): string {
         // Read again under a lock: the same result can arrive over the API and the
         // importer at once, and a user can be saving the sample.
         $sample = $this->db->rawQueryOne('SELECT * FROM form_generic WHERE sample_id = ? FOR UPDATE', [$sampleId]);
+        // It can have moved to another lab, or been locked, since it was looked up.
+        if (empty($sample) || ($scopedLabId !== null && (int) $sample['lab_id'] !== $scopedLabId)) {
+            return 'no_matching_sample';
+        }
+        if (!$includeLocked && ($sample['locked'] ?? '') === 'yes') {
+            return 'sample_locked';
+        }
         $setup = $this->setups()[(int) ($sample['test_type'] ?? 0)] ?? null;
         $groups = $setup?->groupsNamed($names) ?? [];
         if ($setup === null || $groups === []) {
@@ -104,22 +114,25 @@ final class CustomTestAnalyzerImport
         // Compared to the minute: a save of the result page drops the seconds.
         $minute = substr($testedAt, 0, 16);
         $open = null;
+        // Locked too, because a plain read does not see a test that another import
+        // added while this one waited for the sample.
         $tests = $this->db->rawQuery(
-            'SELECT * FROM generic_test_results WHERE generic_id = ? AND test_name = ? ORDER BY test_id',
+            'SELECT * FROM generic_test_results WHERE generic_id = ? AND test_name = ? ORDER BY test_id FOR UPDATE',
             [$sampleId, $reading['method']]
         ) ?: [];
         foreach ($tests as $test) {
             $recorded = substr((string) $test['sample_tested_datetime'], 0, 16);
-            if ($recorded === $minute && trim((string) $test['result']) !== '') {
+            $answered = trim((string) $test['result']) !== '';
+            if ($answered && $recorded === $minute) {
                 // Also when the lab has since changed that test's result: theirs stands.
                 return 'already_up_to_date';
             }
-            if ($recorded > $minute) {
+            if ($answered && $recorded > $minute) {
                 return 'newer_result_on_record';
             }
             if (
                 $open === null
-                && trim((string) $test['result']) === ''
+                && !$answered
                 && ($test['is_sample_rejected'] ?? '') !== 'yes'
                 && in_array((int) $test['lab_id'], [0, $labId], true)
             ) {
@@ -147,6 +160,11 @@ final class CustomTestAnalyzerImport
             $written = (bool) $testId;
         } else {
             $testId = $open['test_id'];
+            // What the lab entered stays where the run says nothing.
+            $row = array_filter($row, static fn(mixed $value): bool => $value !== null);
+            if (!isset($run['testing_platform'])) {
+                unset($sampleRun['test_platform'], $sampleRun['instrument_id']);
+            }
             $this->db->whereEq('test_id', $testId);
             $written = $this->db->update('generic_test_results', $row) === true;
         }
@@ -156,7 +174,7 @@ final class CustomTestAnalyzerImport
 
         // As the result page leaves them, form_generic carries the details of the
         // latest test. The analyzer is this run's only when this run is that test.
-        $latest = GenericTestsService::latestTest($this->db, $sampleId);
+        $latest = GenericTestsService::latestTest($this->db, $sampleId, forUpdate: true);
         $data = GenericTestsService::sampleColumnsOf($latest);
         if ((int) $latest['test_id'] === (int) $testId) {
             $data += $sampleRun;

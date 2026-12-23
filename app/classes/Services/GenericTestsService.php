@@ -568,13 +568,16 @@ final class GenericTestsService extends AbstractTestService
         }
     }
 
-    /** @return array<string, mixed> the sample's latest test, or empty when it has none */
-    public static function latestTest(DatabaseService $db, int $sampleId): array
+    /**
+     * @param bool $forUpdate lock it, which also sees tests committed since the transaction began
+     * @return array<string, mixed> the sample's latest test, or empty when it has none
+     */
+    public static function latestTest(DatabaseService $db, int $sampleId, bool $forUpdate = false): array
     {
         return $db->rawQueryOne(
             'SELECT * FROM generic_test_results WHERE generic_id = ?
                 ORDER BY sample_tested_datetime IS NULL, sample_tested_datetime DESC, test_id DESC
-                LIMIT 1',
+                LIMIT 1' . ($forUpdate ? ' FOR UPDATE' : ''),
             [$sampleId]
         ) ?: [];
     }

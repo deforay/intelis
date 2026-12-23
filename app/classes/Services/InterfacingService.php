@@ -1301,21 +1301,18 @@ final class InterfacingService
             return null;
         }
 
-        $find = fn(bool $locked): ?array => $this->findSample(
+        // Locked samples too: one can be the sample this result is for, and then it
+        // must not go to another sample or another test where the code repeats.
+        $sample = $this->findSample(
             $orderId,
             $testId,
-            $locked,
+            true,
             $scopedLabId,
             'form_generic',
             customTestTypes: $testTypes
         );
-        $sample = $find($includeLocked);
         if ($sample === null) {
-            // A locked sample is still the one this result is for: it must not be
-            // looked for again among the other tests, where a code can repeat.
-            return !$includeLocked && $find(true) !== null
-                ? $this->outcome(false, false, 'form_generic', 'sample_locked')
-                : null;
+            return null;
         }
         if ($sample['row'] === null) {
             return $this->outcome(false, false, 'form_generic', 'ambiguous_sample');
@@ -1346,7 +1343,9 @@ final class InterfacingService
                 'import_machine_file_name' => 'interface',
             ],
             $labId,
-            $updateModifiedTime
+            $updateModifiedTime,
+            $scopedLabId,
+            $includeLocked
         );
         return $this->customTestOutcome($row, $sampleId, $reason);
     }

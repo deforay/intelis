@@ -166,7 +166,8 @@ le test indique ce que l'analyseur envoie. L'analyseur doit déjà être
 2. Dans le groupe de résultats, saisir le nom que l'analyseur donne au test
    dans **Noms du test sur l'analyseur**. Séparer plusieurs noms par des
    virgules.
-3. Sélectionner une seule méthode de test dans ce groupe. Un panel, comme
+3. Sélectionner une seule méthode de test dans ce groupe. Aucun autre groupe ne
+   peut avoir la même méthode. Un panel, comme
    HPV 16 et HPV 18/45, demande un groupe de résultats pour chaque résultat.
 4. À côté de chaque réponse, saisir ce que l'analyseur envoie pour elle dans
    **Valeurs de l'analyseur**. Par exemple, saisir `POS, DETECTED` à côté de

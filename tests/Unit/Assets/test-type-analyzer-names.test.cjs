@@ -27,14 +27,33 @@ const problem = (groups) => {
 };
 
 test('a group without analyzer names can have any number of methods', () => {
-    assert.equal(problem([{ names: ' , ', methods: 3 }, { names: 'HPV16', methods: 1 }]), null);
+    assert.equal(problem([{ names: ' , ', methods: ['7', '8', '9'] }, { names: 'HPV16', methods: ['1'] }]), null);
 });
 
 test('a group with analyzer names needs exactly one method', () => {
-    assert.deepEqual(problem([{ names: '', methods: 2 }, { names: 'HPV16', methods: 2 }]), ['method', 1]);
+    assert.deepEqual(problem([{ names: '', methods: ['7', '8'] }, { names: 'HPV16', methods: ['1', '2'] }]), ['method', 1]);
 });
 
 test('a name is in one group only, whatever its case and spaces', () => {
-    assert.deepEqual(problem([{ names: 'A, HPV  16', methods: 1 }, { names: 'hpv 16', methods: 1 }]), ['name', 1]);
-    assert.equal(problem([{ names: 'A; a, constructor', methods: 1 }, { names: 'B', methods: 1 }]), null);
+    assert.deepEqual(problem([{ names: 'A, HPV  16', methods: ['1'] }, { names: 'hpv 16', methods: ['2'] }]), ['name', 1]);
+    assert.equal(problem([{ names: 'A; a, constructor', methods: ['1'] }, { names: 'B', methods: ['2'] }]), null);
+});
+
+test('a group with analyzer names shares its method with no other group', () => {
+    assert.deepEqual(problem([{ names: 'A', methods: ['1'] }, { names: 'B', methods: ['1'] }]), ['shared', 0]);
+    assert.deepEqual(problem([{ names: '', methods: ['1', '2'] }, { names: 'B', methods: ['2'] }]), ['shared', 1]);
+    assert.equal(problem([{ names: '', methods: ['1'] }, { names: '', methods: ['1'] }]), null);
+});
+
+test('a new result group takes a key no group on the page has', () => {
+    const code = page.match(/function nextResultGroup\(names\) \{[\s\S]*?\n\t\}\n/);
+    assert.ok(code, 'the page has nextResultGroup()');
+    const found = {};
+    vm.runInNewContext(code[0] + '\nthis.next = nextResultGroup;', found);
+    const field = (group) => `resultConfig[result_type][${group}]`;
+    assert.equal(found.next([field(1), field(2)]), 3);
+    assert.equal(found.next([field(4), field(2)]), 5);
+    assert.equal(found.next([]), 1);
+    const add = page.match(/function addTbRow\(obj\) \{[\s\S]*?\n\t\}\n/);
+    assert.match(add[0], /sampleCounter = nextResultGroup\(/);
 });

@@ -66,9 +66,15 @@ final readonly class CustomTestAnalyzerSetup
      */
     public function read(int|string $group, string $result, string $unit): array|string
     {
-        // The method is what the result form files a test under, so it has to be one.
-        $methods = array_values(array_unique(array_filter((array) ($this->config['methods'][$group] ?? []))));
-        $method = count($methods) === 1 ? trim($this->methods[(int) $methods[0]] ?? '') : '';
+        // The method is what the result form files a test under, so it has to be one,
+        // and no other group's: their results could not be told apart.
+        $methods = $this->methodsOf($group);
+        foreach (array_keys((array) ($this->config['sub_test_name'] ?? [])) as $other) {
+            if ((string) $other !== (string) $group && array_intersect($methods, $this->methodsOf($other)) !== []) {
+                return self::UNKNOWN_TEST;
+            }
+        }
+        $method = count($methods) === 1 ? trim($this->methods[$methods[0]] ?? '') : '';
         if ($method === '') {
             return self::UNKNOWN_TEST;
         }
@@ -82,6 +88,13 @@ final readonly class CustomTestAnalyzerSetup
         return $answer === null
             ? self::UNKNOWN_RESULT
             : ['method' => $method, 'result' => $answer, 'unit' => null];
+    }
+
+    /** @return list<int> */
+    private function methodsOf(int|string $group): array
+    {
+        $ids = array_map(intval(...), (array) ($this->config['methods'][$group] ?? []));
+        return array_values(array_unique(array_filter($ids)));
     }
 
     /** The answer this value stands for. None when two answers claim it. */
