@@ -72,6 +72,8 @@ final class FixedFilterReportSearchTest extends TestCase
                 ['form_hepatitis', ['hbv_vl_count' => 'positive'], [['hbv_vl_count' => 'negative'], $waiting]],
             '/hepatitis/management/get-result-not-available.php' =>
                 ['form_hepatitis', $waiting, [['hcv_vl_count' => 'positive'], $badStatus]],
+            '/tb/management/get-result-not-available.php' =>
+                ['form_tb', $waiting, [['result' => 'positive'], $badStatus]],
             '/vl/program-management/get-high-vl-result-details.php' =>
                 ['form_vl', ['result' => '5000', 'vl_result_category' => 'not suppressed'], [
                     ['vl_result_category' => 'suppressed'], ['reason_for_vl_testing' => 9999], $noLab, $noClinic,
