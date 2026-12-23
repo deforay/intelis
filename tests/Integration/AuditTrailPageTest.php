@@ -52,7 +52,8 @@ final class AuditTrailPageTest extends TestCase
             's_app_menu', 'track_api_requests', 'privileges', 'roles', 'roles_privileges_map', 'user_details',
             's_vlsm_instance', 'system_config', 'global_config', 'activity_log', 'audit_log', 'facility_details',
             'r_sample_status', 'r_vl_sample_type', 'r_vl_sample_rejection_reasons', 'batch_details', 'form_vl',
-            'form_eid', 'r_eid_sample_type', 'r_eid_sample_rejection_reasons',
+            'form_eid', 'r_eid_sample_type', 'r_eid_sample_rejection_reasons', 'r_vl_test_reasons',
+            'instrument_machines', 'instruments',
         ], ['modules' => ['vl' => true, 'eid' => true]]);
         LegacyAppHarness::seedDefaults('global_config');
         LegacyAppHarness::seedDefaults('r_sample_status');
@@ -250,6 +251,46 @@ final class AuditTrailPageTest extends TestCase
 
         self::assertStringContainsString('id="noHistory"', $page);
         self::assertStringNotContainsString('id="historyUnreadable"', $page);
+    }
+
+    public function testAReasonForTestingIsNamed(): void
+    {
+        LegacyAppHarness::db()->insert('r_vl_test_reasons', ['test_reason_id' => 16, 'test_reason_name' => 'Routine']);
+
+        self::assertSame(
+            ['reason_for_vl_testing' => ['16' => 'Routine (16)']],
+            self::view()->labels('vl', [['reason_for_vl_testing' => '16']])
+        );
+    }
+
+    /** Two labs both have a machine 1. Naming the wrong one is worse than the number. */
+    public function testAMachineIsNamedOnlyByItsOwnInstrument(): void
+    {
+        foreach (['inst-a' => 'Abbott A', 'inst-b' => 'Abbott B'] as $instrument => $name) {
+            LegacyAppHarness::db()->insert('instruments', [
+                'instrument_id' => $instrument, 'machine_name' => $name,
+                'lab_id' => $instrument === 'inst-a' ? self::LAB : self::OTHER_LAB,
+            ]);
+            LegacyAppHarness::db()->insert('instrument_machines', [
+                'instrument_id' => $instrument, 'config_machine_id' => 1, 'config_machine_name' => $name,
+            ]);
+        }
+        $labels = static fn(?string ...$instruments): array => self::view()->labels('vl', array_map(
+            static fn(?string $id): array => ['import_machine_name' => '1', 'instrument_id' => $id],
+            $instruments
+        ));
+
+        self::assertSame(['import_machine_name' => ['1' => 'Abbott B (1)']], $labels('inst-b', 'inst-b'));
+        self::assertSame([], $labels('inst-a', 'inst-b'), 'one number, two machines');
+        self::assertSame([], $labels(null), 'the instrument is not known');
+        self::assertSame([], $labels('inst-c'), 'no such machine');
+        self::assertSame(
+            ['import_machine_name' => ['1' => 'Abbott B (1)']],
+            array_intersect_key(self::view()->labels('vl', [
+                ['import_machine_name' => '1', 'instrument_id' => '', 'lab_id' => (string) self::OTHER_LAB],
+            ]), ['import_machine_name' => 0]),
+            'saved without its instrument, the lab says which machine it is'
+        );
     }
 
     public function testStoredTextIsNeverMarkupInThePage(): void

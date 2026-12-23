@@ -36,6 +36,16 @@ final readonly class AuditTrailViewService
     private const array TECHNICAL_ATTRIBUTES = ['ip_address', 'applicationVersion', 'mobileAppVersion', 'deviceId',
         'apiTransactionId', 'syncTransactionId', 'resultsFromLab', 'browser', 'fhir', 'trackedEntityInstance'];
 
+    /** Where the name for a reason for testing is, by the column that holds its id. */
+    private const array TEST_REASONS = [
+        'reason_for_vl_testing' => ['r_vl_test_reasons', 'test_reason_id', 'test_reason_name'],
+        'reason_for_cd4_testing' => ['r_cd4_test_reasons', 'test_reason_id', 'test_reason_name'],
+        'reason_for_eid_test' => ['r_eid_test_reasons', 'test_reason_id', 'test_reason_name'],
+        'reason_for_covid19_test' => ['r_covid19_test_reasons', 'test_reason_id', 'test_reason_name'],
+        'reason_for_hepatitis_test' => ['r_hepatitis_test_reasons', 'test_reason_id', 'test_reason_name'],
+        'reason_for_testing' => ['r_generic_test_reasons', 'test_reason_id', 'test_reason'],
+    ];
+
     public function __construct(
         private DatabaseService $db,
         private CommonService $general,
@@ -199,10 +209,21 @@ final readonly class AuditTrailViewService
         $words = str_replace('_', ' ', (string) preg_replace('/(lab|facility|batch)_id$/', '$1', $column));
 
         return _translate(ucfirst((string) preg_replace_callback(
-            '/\b(id|vl|hiv|art|tb|hcv|hbv|cd4|api|sms|ip)\b/',
+            '/\b(id|vl|hiv|art|tb|hcv|hbv|cd4|api|sms|ip|lis|sts)\b/',
             static fn(array $word): string => strtoupper($word[0]),
-            str_replace('datetime', 'date', $words)
+            str_replace(['datetime', 'gender'], ['date', 'sex'], $words)
         )));
+    }
+
+    /** What a change is listed under: the column, and for a JSON column which part of it. */
+    public static function changeTitle(string $column, string $key): string
+    {
+        return match (true) {
+            $key === '' => self::columnTitle($column),
+            $column === 'form_attributes' && $key === 'result_printed_lis_count' => _translate('Times printed on LIS'),
+            $column === 'form_attributes' && $key === 'result_printed_sts_count' => _translate('Times printed on STS'),
+            default => self::columnTitle($column) . ' › ' . $key,
+        };
     }
 
     /**
@@ -251,7 +272,7 @@ final readonly class AuditTrailViewService
 
     /**
      * Names for the ids in these rows: status, users, labs, facilities, batch,
-     * specimen type and rejection reason.
+     * specimen type, reason for testing, rejection reason and machine.
      *
      * @param list<array<string, mixed>> $rows
      * @return array<string, array<string, string>> column => stored value => text to show
@@ -295,6 +316,51 @@ final readonly class AuditTrailViewService
             }
         }
 
+        $machines = $this->machineLabels($rows);
+
+        return $machines === [] ? $labels : $labels + ['import_machine_name' => $machines];
+    }
+
+    /**
+     * Names for the machine numbers in these rows. Every lab numbers its machines
+     * from 1, so a number means something only with the row's instrument or, on a
+     * row saved without one, its lab. One that could be two machines stays a number.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return array<string, string>
+     */
+    private function machineLabels(array $rows): array
+    {
+        $owners = [];
+        foreach ($rows as $row) {
+            $machine = (string) ($row['import_machine_name'] ?? '');
+            if (ctype_digit($machine)) {
+                $instrument = (string) ($row['instrument_id'] ?? '');
+                $owner = $instrument !== '' ? ['m.instrument_id', $instrument] : ['i.lab_id', (string) ($row['lab_id'] ?? '')];
+                $owners[$machine][implode('|', $owner)] = $owner;
+            }
+        }
+
+        $labels = [];
+        foreach ($owners as $machine => $places) {
+            $names = [];
+            foreach ($places as [$column, $id]) {
+                $found = $id === '' ? [] : $this->db->rawQuery(
+                    "SELECT DISTINCT m.config_machine_name AS name
+                        FROM instrument_machines AS m
+                        INNER JOIN instruments AS i ON i.instrument_id = m.instrument_id
+                        WHERE m.config_machine_id = ? AND $column = ?",
+                    [(string) $machine, $id]
+                );
+                // No name here counts as another machine: it is not known to be the same one.
+                $names = [...$names, ...(array_column($found ?: [], 'name') ?: [''])];
+            }
+            $names = array_values(array_unique($names));
+            if (count($names) === 1 && $names[0] !== '') {
+                $labels[(string) $machine] = "{$names[0]} ($machine)";
+            }
+        }
+
         return $labels;
     }
 
@@ -316,6 +382,7 @@ final readonly class AuditTrailViewService
                 'rejection_reason_id',
                 'rejection_reason_name',
             ],
+            isset(self::TEST_REASONS[$column]) => self::TEST_REASONS[$column],
             preg_match('/(^|_)(lab|facility)_id$/', $column) === 1
                 => ['facility_details', 'facility_id', 'facility_name'],
             str_ends_with($column, '_by') => ['user_details', 'user_id', 'user_name'],
