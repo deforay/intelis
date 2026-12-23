@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=80
+SHARED_FN_VERSION=81
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3380,7 +3380,7 @@ setup_intelis_cron() {
     # of it yet, a line that runs them as root may be the only one that works. The
     # crontab then stays as it is, and the next update tries again.
     if ! tasks_can_run_as_web_user "$lis_path"; then
-        if [ -n "$(root_task_lines "$lis_path" <<<"$saved_crontab")" ]; then
+        if grep -qvE '^$|runuser|sudo -u www-data' <<<"$(scheduler_lines "$lis_path" <<<"$saved_crontab")"; then
             print warning "The scheduled tasks keep running as root, as before, until this is fixed. The next update tries again."
             log_action "The scheduled tasks still run as root: www-data cannot do all they do."
             return 0
@@ -3448,6 +3448,7 @@ crunz_lines_to_cron_sh() { # crunz_lines_to_cron_sh <install path>, crontab on s
         {
             schedule = substr($0, 1, RSTART - 1)
             rest = substr($0, RSTART + RLENGTH)
+            from_folder = substr($0, RSTART, 2) == "cd"
             # cron.sh takes no options. These change only what crunz prints.
             while (match(rest, /^[ \t]+(-[vqn]+|--(verbose|quiet|ansi|no-ansi|no-interaction))([ \t]|$)/)) {
                 rest = substr(rest, RSTART + RLENGTH - (substr(rest, RLENGTH, 1) ~ /[ \t]/))
@@ -3459,7 +3460,7 @@ crunz_lines_to_cron_sh() { # crunz_lines_to_cron_sh <install path>, crontab on s
             alone = rest ~ /^[ \t]*([0-9]*>>?[ \t]*(&[0-9]|[^ \t;&|]+)[ \t]*)*(#.*)?$/
             if (alone && has) next
             # The next command may depend on the folder that cron starts in
-            if (!alone && substr($0, RSTART, 2) != "cd") { print; next }
+            if (!alone && !from_folder) { print; next }
             print schedule "cd " path " && ./cron.sh" rest
             has = 1
         }'
