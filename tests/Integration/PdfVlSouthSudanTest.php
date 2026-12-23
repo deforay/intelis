@@ -186,22 +186,25 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         );
     }
 
-    /** @return array<string, array{?string, bool}> the date recorded for both, and whether the two sign */
+    /** @return array<string, array{?string, ?string, bool}> a signer, a date, and if the two sign */
     public static function instrumentSigners(): array
     {
-        return ['with a date' => ['2026-09-30 15:00:00', true], 'with no date' => [null, false]];
+        return [
+            'with a date' => [null, '2026-09-30 15:00:00', true], 'with no date' => [null, null, false],
+            'in place of a signer nobody here knows' => ['99', '2026-09-30 15:00:00', false],
+        ];
     }
 
-    /** The instrument's signers sign only a review and an approval that have a date. */
+    /** The instrument's signers sign only a review and an approval that have a date and no signer. */
     #[RunInSeparateProcess]
     #[DataProvider('instrumentSigners')]
-    public function testTheInstrumentsSignersNeedADate(?string $date, bool $sign): void
+    public function testTheInstrumentsSignersNeedADate(?string $recorded, ?string $date, bool $sign): void
     {
         $this->approvedStampReady();
         $this->formReady([
             'vl_test_platform' => 'GeneXpert', 'instrument_id' => 'signers-1',
-            'result_reviewed_by' => null, 'result_reviewed_datetime' => $date,
-            'result_approved_by' => null, 'result_approved_datetime' => $date,
+            'result_reviewed_by' => $recorded, 'result_reviewed_datetime' => $date,
+            'result_approved_by' => $recorded, 'result_approved_datetime' => $date,
         ]);
         $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
         LegacyAppHarness::db()->insert('instruments', [

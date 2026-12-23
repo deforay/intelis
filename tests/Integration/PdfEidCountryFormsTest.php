@@ -519,22 +519,45 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertSame(1, substr_count($text, 'Seen <twice>'), 'the comments print once');
     }
 
-    /** @return array<string, array{?string, bool}> the date recorded for both, and whether the two sign */
-    public static function instrumentSigners(): array
+    /** With no review or approval recorded, no form prints the ones the instrument names. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testNobodySignsAResultNobodySignedOff(int $form): void
     {
-        return ['with a date' => ['2026-09-30 15:00:00', true], 'with no date' => [null, false]];
+        $this->formReady($form, [
+            'result_reviewed_by' => null, 'result_reviewed_datetime' => null,
+            'result_approved_by' => null, 'result_approved_datetime' => null,
+        ]);
+        $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'eid-instrument', 'machine_name' => 'Platform A',
+            'reviewed_by' => '{"eid": "2"}', 'approved_by' => '{"eid": "3"}',
+        ]);
+        $pdf = $this->eidPdf();
+
+        self::assertStringNotContainsString('Usual', self::pageText($pdf, 1));
+        self::assertSame([], array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
     }
 
-    /** The instrument's signers sign only a review and an approval that have a date. */
+    /** @return array<string, array{?string, ?string, bool}> a signer, a date, and if the two sign */
+    public static function instrumentSigners(): array
+    {
+        return [
+            'with a date' => [null, '2026-09-30 15:00:00', true], 'with no date' => [null, null, false],
+            'in place of a signer nobody here knows' => ['99', '2026-09-30 15:00:00', false],
+        ];
+    }
+
+    /** The instrument's signers sign only a review and an approval that have a date and no signer. */
     #[RunInSeparateProcess]
     #[DataProvider('instrumentSigners')]
-    public function testSouthSudanInstrumentsSignersNeedADate(?string $date, bool $sign): void
+    public function testSouthSudanInstrumentsSignersNeedADate(?string $recorded, ?string $date, bool $sign): void
     {
         $this->approvedStampReady();
         $this->formReady(SOUTH_SUDAN, [
             'eid_test_platform' => 'GeneXpert', 'instrument_id' => 'signers-1',
-            'result_reviewed_by' => null, 'result_reviewed_datetime' => $date,
-            'result_approved_by' => null, 'result_approved_datetime' => $date,
+            'result_reviewed_by' => $recorded, 'result_reviewed_datetime' => $date,
+            'result_approved_by' => $recorded, 'result_approved_datetime' => $date,
         ]);
         $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
         LegacyAppHarness::db()->insert('instruments', [

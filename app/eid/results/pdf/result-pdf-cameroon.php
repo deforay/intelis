@@ -224,18 +224,18 @@ if ($showSignatures) {
     }
     // The reviewer and the approver, or else the ones the instrument names. A
     // date nobody recorded prints blank.
-    $reviewerId = $result['result_reviewed_by'];
-    $reviewedBy = $result['reviewedBy'];
-    if (empty($reviewedBy)) {
-        $reviewerId = $result['defaultReviewedBy'];
-        $reviewedBy = $usersService->getUserNameAndSignature($reviewerId)['user_name'];
-    }
-    $approverId = $result['result_approved_by'];
-    $approvedBy = $result['approvedBy'];
-    if (empty($approvedBy)) {
-        $approverId = $result['defaultApprovedBy'];
-        $approvedBy = $usersService->getUserNameAndSignature($approverId)['user_name'];
-    }
+    [$reviewerId, $reviewedBy] = $usersService->getResultSigner(
+        $result['result_reviewed_by'],
+        $result['reviewedBy'],
+        $result['defaultReviewedBy'],
+        $result['result_reviewed_datetime']
+    );
+    [$approverId, $approvedBy] = $usersService->getResultSigner(
+        $result['result_approved_by'],
+        $result['approvedBy'],
+        $result['defaultApprovedBy'],
+        $result['result_approved_datetime']
+    );
     $reviewedOn = $date($result['result_reviewed_datetime']);
     $approvedOn = $date($result['result_approved_datetime']);
     // One row for both, when the same person did both on the same day

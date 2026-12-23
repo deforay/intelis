@@ -42,8 +42,8 @@ final class VlResultDisplayUtility
     private const float LOWEST_ROUNDED = 10.0;
 
     /** The texts that say no virus was found, as the analyzers and VlService's list word them. */
-    private const string NOT_DETECTED = '/\bnot detected\b|^(?:tnd|bdl|negat(?:ive)?)$'
-        . '|^below detection (?:limit|level)$|< ?titer min/i';
+    private const string NOT_DETECTED = '/not\s*detected|^(?:tnd|bdl|negat(?:ive)?)$'
+        . '|^below detection (?:limit|level)$|titer min/i';
 
     /** An HIV viral load result in copies/mL. */
     public static function copies(mixed $result): string
@@ -80,12 +80,14 @@ final class VlResultDisplayUtility
         if (preg_match(self::NOT_DETECTED, $text) === 1 || (is_numeric($text) && (float) $text <= 0)) {
             return '';
         }
+        // GeneXpert puts the detection before the number.
+        $text = (string) preg_replace('/^HIV[\s-]*1?\s*Detected\s*/i', '', $text);
         if (preg_match('/^>\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $limit) === 1) {
             // A log stored with one decimal can be a little below the limit's own.
             $isBelow = (float) $limit[1] >= self::LOWEST_ROUNDED && (float) $stored < log10((float) $limit[1]) - 0.1;
             return $isBelow ? '' : $stored;
         }
-        if (preg_match('/^(?:HIV-?1 Detected\s*)?<?\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $number) !== 1) {
+        if (preg_match('/^<?\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $number) !== 1) {
             return $stored;
         }
         $copies = (float) $number[1];
