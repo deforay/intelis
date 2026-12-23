@@ -275,6 +275,16 @@ final class AuditTrailPageTest extends TestCase
                 'instrument_id' => $instrument, 'config_machine_id' => 1, 'config_machine_name' => $name,
             ]);
         }
+        // A second machine on the instrument, and one with the same name on another of the lab's.
+        LegacyAppHarness::db()->insert('instrument_machines', [
+            'instrument_id' => 'inst-b', 'config_machine_id' => 2, 'config_machine_name' => 'Abbott B two',
+        ]);
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'inst-d', 'machine_name' => 'D', 'lab_id' => self::OTHER_LAB,
+        ]);
+        LegacyAppHarness::db()->insert('instrument_machines', [
+            'instrument_id' => 'inst-d', 'config_machine_id' => 2, 'config_machine_name' => 'Abbott B two',
+        ]);
         $labels = static fn(?string ...$instruments): array => self::view()->labels('vl', array_map(
             static fn(?string $id): array => ['import_machine_name' => '1', 'instrument_id' => $id],
             $instruments
@@ -290,6 +300,26 @@ final class AuditTrailPageTest extends TestCase
                 ['import_machine_name' => '1', 'instrument_id' => '', 'lab_id' => (string) self::OTHER_LAB],
             ]), ['import_machine_name' => 0]),
             'saved without its instrument, the lab says which machine it is'
+        );
+        $machineTwo = static fn(array $row): ?string => self::view()->labels(
+            'vl',
+            [['import_machine_name' => '2'] + $row]
+        )['import_machine_name']['2'] ?? null;
+        self::assertSame('Abbott B two (2)', $machineTwo(['instrument_id' => 'inst-b']));
+        self::assertNull($machineTwo(['lab_id' => (string) self::OTHER_LAB]), 'two machines with one name');
+    }
+
+    /** The row is unchanged by a delete, so the step has nothing else to show. */
+    public function testADeletionIsNotHiddenAsTechnical(): void
+    {
+        $this->logTwoRevisions(2, 'Not detected');
+        $row = ['result' => 'Not detected', 'result_status' => 7, 'tested_by' => 'tech-1'];
+        $this->log(2, 3, $row);
+        LegacyAppHarness::db()->rawQuery("UPDATE audit_log SET action = 'delete' WHERE revision = 3");
+
+        self::assertStringContainsString(
+            '<div class="audit-change"><strong>The sample was deleted.</strong></div>',
+            $this->open(['uniqueId' => $this->uid(2)])
         );
     }
 
