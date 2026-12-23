@@ -26,7 +26,8 @@ Pour le fonctionnement du plan de commande et ses raisons, voir la
 - Le laboratoire est en ligne et se synchronise avec le STS.
 
 Un compte qui travaille pour un seul laboratoire ne peut envoyer des commandes
-qu'à ce laboratoire, et ne voit que les commandes de celui-ci.
+qu'à ce laboratoire. **Historique des commandes du laboratoire** ne liste que les
+commandes de celui-ci.
 
 ## Mettre une commande en file d'attente
 
