@@ -1043,6 +1043,56 @@ $remoteURL = $general->getRemoteURL();
         });
     }
 
+    // Lists of results not yet printed: a printed row leaves the page without a reload.
+    $(document).on('preXhr.dt', function (e, settings) {
+        settings.rowsLoading = true;
+    }).on('draw.dt', function (e, settings) {
+        settings.rowsLoading = false;
+        settings.printedRows = null;
+    }).on('page.dt', function (e, settings) {
+        // The server's list is shorter now. Without this, Next skips as many unprinted results.
+        var printed = settings.printedRows;
+        if (printed && settings._iDisplayStart > printed.start) {
+            settings._iDisplayStart -= printed.count;
+        }
+    });
+
+    /**
+     * After a print: takes the printed rows off the "not yet printed" list. It reloads the list
+     * only when the page cannot tell what is left: a printed row is on another page, the list is
+     * still loading, or no row is left here.
+     * The "already printed" list reloads when its tab opens. A second print changes no list.
+     *
+     * unprinted, printed: the two tables, null when not loaded yet or when its tab always reloads it
+     * ids: the printed samples, or none when the whole list was printed
+     */
+    function removePrintedRows(unprinted, printed, ids) {
+        if (printed) {
+            $('a[href="#printedData"]').off('shown.bs.tab.printed').one('shown.bs.tab.printed', function () {
+                printed.fnDraw();
+            });
+        }
+        if (!unprinted) {
+            return;
+        }
+        var settings = unprinted.fnSettings();
+        var boxes = $(settings.nTable).find('.checkRows');
+        var done = boxes.filter(function () {
+            return ids.indexOf(this.value) !== -1;
+        });
+        if (ids.length === 0 || done.length < ids.length || done.length === boxes.length || settings.rowsLoading) {
+            unprinted.fnDraw();
+            return;
+        }
+        // A single print of a ticked row: the click takes it out of the selection.
+        done.filter(':checked').trigger('click');
+        done.closest('tr').remove();
+        settings.printedRows = {
+            start: settings._iDisplayStart,
+            count: done.length + (settings.printedRows ? settings.printedRows.count : 0)
+        };
+    }
+
     // The readable message of a failed AJAX call. The server answers an error as
     // {"error":{"message":...}} (ErrorResponseGenerator); the raw body is never shown.
     function ajaxErrorMessage(xhr, fallback) {
