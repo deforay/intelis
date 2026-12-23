@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
@@ -45,7 +46,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-	$sWhere[] = $columnSearch;
+	$sWhere['search'] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.sample_code,
@@ -60,8 +61,13 @@ $sQuery = "SELECT vl.sample_code,
 				vl.request_created_by,
 				vl.result_printed_on_lis_datetime,
 				vl.result_printed_on_sts_datetime
-				FROM form_eid as vl INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-				WHERE " . implode(' AND ', TurnaroundTimeUtility::eligibilityConditions('vl', TestsService::getResultColumn('eid')));
+				FROM form_eid as vl INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
+
+array_push($sWhere, ...TurnaroundTimeUtility::eligibilityConditions('vl', TestsService::getResultColumn('eid')));
+// The list joins the status. The code lookup must leave out a sample whose status does not
+// exist too: an empty one can be stored as 0.
+$sWhere[] = ' vl.result_status IN (SELECT status_id FROM r_sample_status)';
+
 if ($general->isSTSInstance()) {
 	if (!empty($_SESSION['facilityMap'])) {
 		$sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
@@ -98,13 +104,12 @@ if (isset($_POST['labName']) && trim((string) $_POST['labName']) !== '') {
 	$sWhere[] = ' vl.lab_id = ' . (int) $_POST['labName'];
 }
 
-// Reset first so a filterless search does not export the previous
-// search's filters.
-$_SESSION['eidTatData'] = [];
-if (!empty($sWhere)) {
-	$_SESSION['eidTatData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
-	$sQuery = "$sQuery AND $sWhere";
-}
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+	->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
+
+// Set anew, so an unsorted list does not export in the order of the previous one.
+$_SESSION['eidTatData'] = ['sWhere' => implode(' AND ', $sWhere)];
+$sQuery .= ' WHERE ' . $_SESSION['eidTatData']['sWhere'];
 
 if (!empty($sOrder) && $sOrder !== '') {
 	$_SESSION['eidTatData']['sOrder'] = $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
