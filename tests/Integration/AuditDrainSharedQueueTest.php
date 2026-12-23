@@ -412,8 +412,8 @@ final class AuditDrainSharedQueueTest extends TestCase
         self::assertCount(5199, $rows);
     }
 
-    /** Whoever makes the lock file, the other account must be able to open it. */
-    public function testALockFileCanBeReadByOtherAccounts(): void
+    /** Root gives the file to the web server's account, which must then be able to open it. */
+    public function testALockFileIsReadByItsOwnerAndGroupOnly(): void
     {
         $path = VAR_PATH . "/{$this->prefix}-mode.lock";
         $umask = umask(0077);
@@ -423,7 +423,7 @@ final class AuditDrainSharedQueueTest extends TestCase
         } finally {
             umask($umask);
         }
-        self::assertSame(0644, fileperms($path) & 0777);
+        self::assertSame(0640, fileperms($path) & 0777);
         MiscUtility::deleteFile($path);
     }
 

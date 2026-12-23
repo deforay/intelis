@@ -380,7 +380,7 @@ final class AuditBundleService
         if (!is_dir($locks)) {
             MiscUtility::makeDirectory($locks);
             // Made by root, it would refuse the web server's lock files.
-            self::giveToOwnerOf(VAR_PATH, $locks);
+            MiscUtility::giveToOwnerOf(VAR_PATH, $locks);
         }
         $path = $locks . '/' . (crc32("$folder/$uniqueId") % self::FILE_LOCKS) . '.lock';
         return FileLock::take($path, wait: true) ?? throw new RuntimeException("The lock cannot be taken: $path");
@@ -412,7 +412,7 @@ final class AuditBundleService
         }
         $saved = fwrite($handle, $contents) === strlen($contents) && fsync($handle);
         fclose($handle);
-        self::giveToOwnerOf(self::archiveRoot(), $part);
+        MiscUtility::giveToOwnerOf(self::archiveRoot(), $part);
         if (!$saved || !rename($part, $target)) {
             @unlink($part);
             throw new RuntimeException("Could not save $target");
@@ -423,22 +423,6 @@ final class AuditBundleService
         if ($folder !== false) {
             @fsync($folder);
             fclose($folder);
-        }
-    }
-
-    /**
-     * As root, give a file to the account that owns the folder, the web server's.
-     * lchown never follows a link put in the file's place.
-     */
-    private static function giveToOwnerOf(string $folder, string $file): void
-    {
-        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
-            return;
-        }
-        $owner = @stat($folder);
-        if ($owner !== false) {
-            @lchown($file, $owner['uid']);
-            @lchgrp($file, $owner['gid']);
         }
     }
 

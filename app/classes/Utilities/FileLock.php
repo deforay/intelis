@@ -26,11 +26,16 @@ final class FileLock
      */
     public static function take(string $path, bool $wait = false): ?self
     {
-        // Mode x never follows a link. Whoever did not create the file (root or the
-        // web server) opens it to read, which is enough to lock it.
-        $umask = umask(0022);
-        $handle = @fopen($path, 'x') ?: (is_link($path) ? false : @fopen($path, 'r'));
+        // Mode x never follows a link. A file root makes goes to the web server's
+        // account, so both can open it. Opening it to read is enough to lock it.
+        $umask = umask(0027);
+        $handle = @fopen($path, 'x');
         umask($umask);
+        if ($handle !== false) {
+            MiscUtility::giveToOwnerOf(dirname($path), $path);
+        } elseif (!is_link($path)) {
+            $handle = @fopen($path, 'r');
+        }
         if ($handle === false) {
             throw new RuntimeException("The lock file cannot be opened: $path");
         }
