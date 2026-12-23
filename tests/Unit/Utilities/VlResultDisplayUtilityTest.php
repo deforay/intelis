@@ -124,4 +124,32 @@ final class VlResultDisplayUtilityTest extends TestCase
             basename($file) . ' still rounds the result itself'
         );
     }
+
+    /** @return array<string, array{?string, ?string, string}> the result, the stored log and the log printed */
+    public static function logs(): array
+    {
+        return [
+            'stored' => ['1250', '3.1', '3.1'],
+            'stored as 0' => ['1250', '0', '3.10'],
+            'stored as 0.0' => ['Target Not Detected', '0.0', ''],
+            'copies stored as the log' => ['< 40', '40', '1.60'],
+            'a number' => ['1250', null, '3.10'],
+            'below a limit' => ['< 40', null, '1.60'],
+            'filtered input' => ['&lt;40', '', '1.60'],
+            'a decimal limit' => ['< 40.0', null, '1.60'],
+            'an exponent' => ['< 4E1', null, '1.60'],
+            'above a limit' => ['> 10000000', null, ''],
+            'text' => ['Target Not Detected', null, ''],
+            'perhaps a log itself' => ['6.51', null, ''],
+            'zero' => ['0', null, ''],
+            'more than any assay reads' => ['100000000000', null, ''],
+            'no result' => [null, null, ''],
+        ];
+    }
+
+    #[DataProvider('logs')]
+    public function testLogIsTheStoredOneOrTheLogOfTheNumber(?string $result, ?string $stored, string $expected): void
+    {
+        $this->assertSame($expected, VlResultDisplayUtility::log($result, $stored));
+    }
 }

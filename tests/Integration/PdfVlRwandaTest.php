@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Services\CommonService;
-use App\Utilities\DownloadTokenUtility;
 use App\Utilities\MiscUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -14,6 +13,7 @@ use Tests\Support\KeepsTcpdfLayout;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
+use Tests\Support\PrintsVlResults;
 
 use const SAMPLE_STATUS\REJECTED;
 
@@ -27,6 +27,7 @@ use const SAMPLE_STATUS\REJECTED;
 final class PdfVlRwandaTest extends PdfOutputTestCase
 {
     use KeepsTcpdfLayout;
+    use PrintsVlResults;
 
     private const string TCPDF_LAYOUT = __DIR__ . '/../Fixtures/pdf-layout/vl-result-rwanda-tcpdf.json';
 
@@ -232,49 +233,5 @@ final class PdfVlRwandaTest extends PdfOutputTestCase
 
         self::assertMatchesRegularExpression('/APPROVED BY\s+:\s+Second Approver/', self::pageText($pdf, 1));
         self::assertSame(1, self::faces($pdf), 'the signature prints');
-    }
-
-    /** Runs $check with the faces where the app keeps them. The test's web folder has none. */
-    private function withFaces(callable $check): void
-    {
-        $folder = WEB_ROOT . '/assets/img';
-        MiscUtility::makeDirectory($folder, 0777, true);
-        $faces = ['smiley_frown.png', 'smiley_smile.png', 'cross.png'];
-        foreach ($faces as $name) {
-            copy(ROOT_PATH . "/public/assets/img/$name", "$folder/$name");
-        }
-        try {
-            $check();
-        } finally {
-            foreach ($faces as $name) {
-                if (is_file("$folder/$name")) {
-                    unlink("$folder/$name");
-                }
-            }
-        }
-    }
-
-    /** How many times the PDF prints a picture as wide as a face file. The test's logo and signature differ. */
-    private static function faces(string $pdf): int
-    {
-        $file = (string) tempnam(sys_get_temp_dir(), 'faces');
-        file_put_contents($file, $pdf);
-        $list = (string) shell_exec('pdfimages -list ' . escapeshellarg($file));
-        unlink($file);
-        $widths = [];
-        foreach (['smiley_frown.png', 'smiley_smile.png', 'cross.png'] as $name) {
-            $widths[] = (getimagesize(ROOT_PATH . "/public/assets/img/$name") ?: [0])[0];
-        }
-        preg_match_all('/^\s*\d+\s+\d+\s+image\s+(\d+)\s/m', $list, $found);
-        return count(array_filter($found[1], static fn(string $width): bool => in_array((int) $width, $widths, true)));
-    }
-
-    private function vlPdf(string $ids = '1,2'): string
-    {
-        $file = DownloadTokenUtility::resolve($this->resultPrint('vl', ids: $ids), $reason);
-        self::assertNotNull($file, "the print answered with a token ($reason)");
-        $pdf = (string) file_get_contents($file);
-        unlink($file);
-        return $pdf;
     }
 }

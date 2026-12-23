@@ -2,6 +2,8 @@
 
 namespace App\Utilities;
 
+use App\Services\VlService;
+
 /**
  * Formats a viral load result for people to read: HIV in copies/mL, hepatitis
  * B and C in IU/mL.
@@ -49,6 +51,30 @@ final class VlResultDisplayUtility
     public static function iuPerMl(mixed $result): string
     {
         return self::wholeNumber($result);
+    }
+
+    /**
+     * The log value to print with an HIV viral load result: the stored one, or
+     * else the log of the number the result holds. A result below a limit, such
+     * as "< 40", has the log of the limit. With no such number, it is ''.
+     *
+     * A plain number below 10 may itself be a log, so it has none. No log above
+     * the highest one VlService accepts prints, stored or not.
+     */
+    public static function log(mixed $result, mixed $storedLog): string
+    {
+        $stored = trim((string) $storedLog);
+        if (is_numeric($stored) && (float) $stored > 0 && (float) $stored <= VlService::MAX_PLAUSIBLE_VL_LOG) {
+            return $stored;
+        }
+        $text = trim(html_entity_decode((string) $result, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if (preg_match('/^<?\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $number) !== 1) {
+            return '';
+        }
+        $copies = (float) $number[1];
+        return $copies >= self::LOWEST_ROUNDED && log10($copies) <= VlService::MAX_PLAUSIBLE_VL_LOG
+            ? number_format(log10($copies), 2, '.', '')
+            : '';
     }
 
     private static function wholeNumber(mixed $result): string
