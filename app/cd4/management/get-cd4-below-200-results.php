@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
@@ -63,14 +64,16 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
 
-$sQuery = "SELECT vl.*,f.*,s.*,b.*,ts.*,fd.facility_name as labName FROM form_cd4 as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_cd4_sample_types as s ON s.sample_id=vl.specimen_type INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id where vl.result_status=7
-    AND " . Cd4ResultBandUtility::sqlBand('vl') . " = '" . Cd4ResultBandUtility::BELOW_200 . "'
-    AND " . SampleCountUtility::countableWhere('vl');
+$sQuery = "SELECT vl.*,f.*,s.*,b.*,ts.*,fd.facility_name as labName FROM form_cd4 as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_cd4_sample_types as s ON s.sample_id=vl.specimen_type INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
+
+$sWhere[] = ' vl.result_status = 7';
+$sWhere[] = Cd4ResultBandUtility::sqlBand('vl') . " = '" . Cd4ResultBandUtility::BELOW_200 . "'";
+$sWhere[] = SampleCountUtility::countableWhere('vl');
 $start_date = '';
 $end_date = '';
 
@@ -112,8 +115,9 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
-$sWhere = $sWhere === [] ? "" : ' AND ' . implode(' AND ', $sWhere);
-$sQuery .= $sWhere;
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_cd4');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 
 $sQuery .= ' group by vl.cd4_id';
 if (!empty($sOrder) && $sOrder !== '') {
