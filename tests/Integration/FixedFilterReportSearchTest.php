@@ -58,6 +58,10 @@ final class FixedFilterReportSearchTest extends TestCase
                 ['form_cd4', ['cd4_result' => '150'], [['cd4_result' => '600'], $waiting]],
             '/cd4/management/get-result-not-available.php' =>
                 ['form_cd4', $waiting, [['cd4_result' => '150'], $badStatus]],
+            '/covid-19/management/get-positive-covid-19-result-details.php' =>
+                ['form_covid19', ['result' => 'positive'], [$waiting]],
+            '/covid-19/management/get-result-not-available.php' =>
+                ['form_covid19', $waiting, [['result' => 'positive'], $badStatus]],
             '/eid/management/get-positive-eid-result-details.php' =>
                 ['form_eid', ['result' => 'positive'], [
                     ['result' => 'negative'], $noLab, $noClinic, $badLab, $badClinic,
