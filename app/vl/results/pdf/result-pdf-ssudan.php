@@ -228,15 +228,14 @@ if (!$rejected && !empty($result['testedBy']) && !empty($result['sample_tested_d
         $dateAndTime($result['sample_tested_datetime'])
     );
 }
-// The reviewer and the approver. With none recorded, the ones the instrument
-// names sign a review or an approval that has a date. Without a date, nobody is
-// known to have done it. A recorded signer's missing date prints blank.
-$reviewerId = $result['result_reviewed_by'];
-$reviewedBy = $result['reviewedBy'];
-if (empty($reviewedBy) && $date($result['result_reviewed_datetime']) !== '') {
-    $reviewerId = $result['defaultReviewedBy'];
-    $reviewedBy = $usersService->getUserNameAndSignature($reviewerId)['user_name'];
-}
+// The reviewer and the approver: see getResultSigner(). A date nobody recorded
+// prints blank.
+[$reviewerId, $reviewedBy] = $usersService->getResultSigner(
+    $result['result_reviewed_by'],
+    $result['reviewedBy'],
+    $result['defaultReviewedBy'],
+    $result['result_reviewed_datetime']
+);
 if (!empty($reviewedBy)) {
     $html .= $signer(
         _translate('REVIEWED BY'),
@@ -253,12 +252,12 @@ if (!empty($result['revisedBy'])) {
         $date($result['revised_on'])
     );
 }
-$approverId = $result['result_approved_by'];
-$approvedBy = $result['approvedBy'];
-if (empty($approvedBy) && $date($result['result_approved_datetime']) !== '') {
-    $approverId = $result['defaultApprovedBy'];
-    $approvedBy = $usersService->getUserNameAndSignature($approverId)['user_name'];
-}
+[$approverId, $approvedBy] = $usersService->getResultSigner(
+    $result['result_approved_by'],
+    $result['approvedBy'],
+    $result['defaultApprovedBy'],
+    $result['result_approved_datetime']
+);
 if (!empty($approvedBy)) {
     $html .= $signer(
         _translate('APPROVED BY'),

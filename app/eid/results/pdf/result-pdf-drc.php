@@ -123,12 +123,12 @@ if ($rejected && $rejectionReason !== '') {
 }
 
 // The approver, or else the one the instrument names
-$approverId = $result['result_approved_by'];
-$approvedBy = $result['approvedBy'];
-if (empty($approvedBy)) {
-    $approverId = $result['defaultApprovedBy'];
-    $approvedBy = $usersService->getUserNameAndSignature($approverId)['user_name'];
-}
+[$approverId, $approvedBy] = $usersService->getResultSigner(
+    $result['result_approved_by'],
+    $result['approvedBy'],
+    $result['defaultApprovedBy'],
+    $result['result_approved_datetime']
+);
 // A lab that lists its signatories prints them in place of the approver.
 $signatories = $db->rawQuery(
     "SELECT designation, name_of_signatory, signature FROM lab_report_signatories

@@ -175,12 +175,12 @@ if (trim($message) !== '') {
 
 // The approver, or else the one the instrument names. A signature is the
 // signer's own: see getSignerSignature().
-$approvedBy = $result['approvedBy'] ?? null;
-$approverId = $result['result_approved_by'] ?? null;
-if (empty($approvedBy)) {
-    $approverId = $result['defaultApprovedBy'] ?? null;
-    $approvedBy = $usersService->getUserNameAndSignature($approverId)['user_name'];
-}
+[$approverId, $approvedBy] = $usersService->getResultSigner(
+    $result['result_approved_by'],
+    $result['approvedBy'],
+    $result['defaultApprovedBy'],
+    $result['result_approved_datetime']
+);
 $signatureFile = $usersService->getSignerSignature($approverId);
 if ($signatureFile !== null) {
     $html .= $image(

@@ -180,12 +180,12 @@ if (!$rejected && !empty($result['testedBy']) && $dateAndTime($result['sample_te
     );
 }
 // The reviewer and the approver, or else the ones the instrument names
-$reviewerId = $result['result_reviewed_by'];
-$reviewedBy = $result['reviewedBy'];
-if (empty($reviewedBy)) {
-    $reviewerId = $result['defaultReviewedBy'];
-    $reviewedBy = $usersService->getUserNameAndSignature($reviewerId)['user_name'];
-}
+[$reviewerId, $reviewedBy] = $usersService->getResultSigner(
+    $result['result_reviewed_by'],
+    $result['reviewedBy'],
+    $result['defaultReviewedBy'],
+    $result['result_reviewed_datetime']
+);
 if (!empty($reviewedBy)) {
     $html .= $signer(
         _translate('REVIEWED BY'),
@@ -194,12 +194,12 @@ if (!empty($reviewedBy)) {
         $date($result['result_reviewed_datetime'] ?: $result['sample_tested_datetime'])
     );
 }
-$approverId = $result['result_approved_by'];
-$approvedBy = $result['approvedBy'];
-if (empty($approvedBy)) {
-    $approverId = $result['defaultApprovedBy'];
-    $approvedBy = $usersService->getUserNameAndSignature($approverId)['user_name'];
-}
+[$approverId, $approvedBy] = $usersService->getResultSigner(
+    $result['result_approved_by'],
+    $result['approvedBy'],
+    $result['defaultApprovedBy'],
+    $result['result_approved_datetime']
+);
 $approvedOn = $date($result['result_approved_datetime'] ?: $result['sample_tested_datetime']);
 if (!empty($approvedBy) && $approvedOn !== '') {
     $html .= $signer(_translate('APPROVED BY'), $approvedBy, $approverId, $approvedOn);

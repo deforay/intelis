@@ -674,6 +674,29 @@ final class UsersService
     }
 
     /**
+     * Who reviewed or approved a result, as [user ID, name], for its report. With
+     * no signer recorded, the one the instrument names signs, but only a review or
+     * an approval that has a date: without one, nobody is known to have done it.
+     * Nobody signs in place of a recorded signer this server does not know.
+     *
+     * @return array{?string, string}
+     */
+    public function getResultSigner(
+        ?string $recordedId,
+        ?string $recordedName,
+        ?string $defaultId,
+        ?string $signedOn
+    ): array {
+        if (!empty($recordedId)) {
+            return [$recordedId, (string) $recordedName];
+        }
+        if (empty($defaultId) || empty(DateUtility::humanReadableDateFormat($signedOn ?? ''))) {
+            return [null, ''];
+        }
+        return [$defaultId, (string) $this->getUserNameAndSignature($defaultId)['user_name']];
+    }
+
+    /**
      * The signature file of the user who signed a result, or null. The user
      * the result names prints, though they may have moved lab or left since,
      * as on every other test's report. The file is the user's signature now:
