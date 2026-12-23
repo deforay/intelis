@@ -1384,10 +1384,12 @@ final class DatabaseService extends MysqliDb
             $this->buildCountSql($sql, $statementForParsing, false) . json_encode($params)
         );
         $now = time();
+        if (ListTotal::again()) {
+            $this->forgetCachedCounts();
+        }
         $started = microtime(true);
 
         if (
-            !ListTotal::again() &&
             CommonService::isSessionActive() &&
             isset($_SESSION['queryCounters'][$countQuerySessionKey]['count']) &&
             isset($_SESSION['queryCounters'][$countQuerySessionKey]['timestamp']) &&
@@ -1448,6 +1450,10 @@ final class DatabaseService extends MysqliDb
                 }
             }
 
+            if (!$countResolved && ListTotal::only()) {
+                // The list shows its rows already. An old total, or 0, would close its pages.
+                throw $countException;
+            }
             if (!$countResolved) {
                 if (
                     CommonService::isSessionActive() &&

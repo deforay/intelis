@@ -41,6 +41,7 @@ function list({ later = true } = {}) {
     };
     settings.aoDrawCallback = [
         { sName: 'information', fn: footer },
+        { sName: 'pagination', fn: () => { info.pages = settings._iRecordsDisplay; } },
         { sName: 'user', fn: () => assert.fail('the total does not draw the page again') },
     ];
     const onDocument = { on: (name, fn) => { events[name] = fn; return onDocument; } };
@@ -89,7 +90,12 @@ function list({ later = true } = {}) {
             events['draw.dt']({}, settings);
             return { asked: request.countLater, again: request.countAgain, total: json.iTotalDisplayRecords, info: info.text };
         },
-        print: (count) => context.dtCountAgain(settings, count),
+        reload: () => context.dtForgetTotal(settings),
+        print(count) {
+            const before = (settings.printedRows || {})[settings._iDisplayStart] || 0;
+            settings.printedRows = { [settings._iDisplayStart]: before + count };
+            context.dtCountAgain(settings, count);
+        },
         counted(index, total) {
             counts[index].done({ iTotalDisplayRecords: total });
             counts[index].end();
@@ -160,17 +166,60 @@ test('a print during a count starts it again, and the first total after it is ne
     assert.equal(results.counts.length, 2);
     assert.match(results.counts[1].data, /&countAgain=1&countOnly=1$/);
     assert.equal(results.counted(0, 57), '1 to 10 of Counting...', 'the count from before the print');
-    assert.equal(results.counted(1, 55), '1 to 10 of 55');
+    assert.equal(results.counted(1, 55), '1 to 10 of 57', 'printed rows keep their place in the pages');
+    assert.deepEqual(results.told, [55], 'the page itself gets the real total');
     results.print(1);
     const next = results.load(10, 10);
     assert.deepEqual([next.again, next.total], [1, 54]);
     assert.equal(results.load(20, 10).again, undefined);
 });
 
-test('a page past the end goes to the last page once the total is known', () => {
+test('a reload after a print counts again, also while a count is running', () => {
+    const results = list();
+    results.load(0, 10);
+    results.reload();
+    assert.equal(results.load(0, 10).again, 1);
+    assert.equal(results.counts.length, 2);
+    assert.equal(results.counted(0, 57), '1 to 10 of Counting...');
+    assert.equal(results.counted(1, 47), '1 to 10 of 47');
+});
+
+test('a full last page offers one more until it is counted again', () => {
+    const results = list();
+    results.load(0, 10);
+    results.counted(0, 10);
+    assert.equal(results.load(0, 10).total, 11);
+    assert.equal(results.failed(1), '1 to 10 of 10+');
+});
+
+test('the total also reaches the page buttons', () => {
+    const results = list();
+    results.load(0, 10);
+    results.counted(0, 10);
+    assert.equal(results.info.pages, 10, 'Next closes after a full last page');
+});
+
+test('an empty page shows that the total from before is wrong', () => {
+    const results = list();
+    results.load(0, 10);
+    results.counted(0, 57);
+    assert.equal(results.load(10, 0).total, 10);
+    results.failed(1);
+    assert.equal(results.info.went, 'previous');
+});
+
+test('an empty page goes back when the count fails', () => {
     const results = list();
     results.load(0, 10);
     results.load(10, 0);
+    results.failed(0);
+    assert.equal(results.info.went, 'previous');
+});
+
+test('a page past the end goes to the last page once the total is known', () => {
+    const results = list();
+    results.load(0, 10);
+    assert.equal(results.load(10, 0).total, 10, 'Next is closed there, also when the count fails');
     results.counted(0, 10);
     assert.equal(results.info.went, 'last');
 });
@@ -185,6 +234,20 @@ test('a count that fails leaves the rows and says there are more', () => {
     const results = list();
     results.load(0, 10);
     assert.equal(results.failed(0), '1 to 10 of 10+');
+});
+
+test('a count without a total is a count that fails', () => {
+    for (const answer of [undefined, 'x']) {
+        const results = list();
+        results.load(0, 10);
+        assert.equal(results.counted(0, answer), '1 to 10 of 10+');
+    }
+});
+
+test('a page past the end goes to the last page also when the server knows the total', () => {
+    const results = list();
+    results.load(10, 0, { header: null, total: 10 });
+    assert.equal(results.info.went, 'last');
 });
 
 test('only a table that asks for it gets its total later', () => {

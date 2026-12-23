@@ -1237,6 +1237,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 		// Built once. Building it again with columns hidden sorts by the wrong column.
 		if (printedTable) {
+			// A print may have added results since the last count.
+			dtForgetTotal(printedTable.fnSettings());
 			printedTable.fnDraw();
 			return;
 		}
