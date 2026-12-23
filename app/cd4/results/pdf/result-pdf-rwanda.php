@@ -32,7 +32,13 @@ p { margin: 0 0 7.5pt 1.5pt; line-height: 9.6pt; }
 p.line { margin-bottom: 0; }
 hr.previous { margin-top: 14pt; }
 p.heading { font-weight: bold; margin-bottom: 7.5pt; }
-hr.end { margin-top: 78pt; }
+table.previous { width: 180mm; }
+table.previous td { padding: 0 1.5pt; line-height: 9.6pt; }
+table.previous td.heading { font-weight: bold; padding-bottom: 7.5pt; }
+table.previous td.last { height: 81.6pt; }
+table.previous td.qr { width: 60mm; padding: 13pt 0 0 15mm; }
+img.qr { width: 30mm; height: 30mm; }
+hr.end { margin-top: 6pt; }
 table.legend { width: 180mm; font-size: 7.5pt; }
 table.legend td.key { width: 108mm; }
 img.key { width: 7.5pt; height: 7.5pt; }
@@ -231,9 +237,20 @@ if (!empty($result)) {
           $html .= $line(_translate('LAB COMMENTS'), $result['lab_tech_comments']);
      }
      $html .= '<hr class="previous">';
-     $html .= '<p class="heading">' . $e(_translate('PREVIOUS RESULTS')) . '</p>';
-     $html .= $line(_translate('Date of Last CD4 Test'), $result['last_cd4_date']);
-     $html .= $line(_translate('Result of previous result value'), $result['last_cd4_result']);
+     // The QR code has the space beside the previous results, so no text can reach it.
+     // A sample with no unique ID has no view link, and prints without a QR code.
+     $qrCode = '';
+     if (($arr['vl_report_qr_code'] ?? '') == 'yes' && !empty($remoteURL) && !empty($result['unique_id'])) {
+          $viewId = CommonService::encryptViewQRCode($result['unique_id']);
+          $qrLink = $remoteURL . '/cd4/results/view.php?q=' . urlencode((string) $viewId);
+          $qrCode = '<img class="qr" src="' . QrCodeImage::dataUri($qrLink) . '" alt="">';
+     }
+     $html .= '<table class="previous">'
+          . '<tr><td class="heading">' . $e(_translate('PREVIOUS RESULTS')) . '</td>'
+          . '<td class="qr" rowspan="3">' . $qrCode . '</td></tr>'
+          . '<tr><td>' . $line(_translate('Date of Last CD4 Test'), $result['last_cd4_date']) . '</td></tr>'
+          . '<tr><td class="last">' . $line(_translate('Result of previous result value'), $result['last_cd4_result'])
+          . '</td></tr></table>';
      $html .= '<hr class="end">';
 
      $generatedAtTestingLab = $general->isLISInstance() && $result['data_sync'] == 0
@@ -246,23 +263,10 @@ if (!empty($result)) {
           . '<td>' . $e($generatedAtTestingLab) . '</td></tr>'
           . '</table>';
      if (!empty($result['cd4_result'])) {
-          $qrLink = null;
-          // A sample with no unique ID has no view link, and prints without a QR code.
-          if (
-               isset($arr['vl_report_qr_code']) && $arr['vl_report_qr_code'] == 'yes'
-               && !empty($remoteURL) && !empty($result['unique_id'])
-          ) {
-               $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-               $qrLink = $remoteURL . '/cd4/results/view.php?q=' . urlencode((string) $viewId);
-          }
           $filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
           // The report is the HTML above, and a PdfRenderer prints it.
-          $body = $html;
-          if ($qrLink !== null) {
-               $body .= QrCodeImage::html($qrLink, 150, 170, 30);
-          }
           $document = new PrintDocument(
-               body: $body,
+               body: $html,
                header: LogoReportHeader::html(
                     $logoPrintInPdf,
                     $arr['header'],

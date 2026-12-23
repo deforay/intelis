@@ -1052,8 +1052,8 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
 
     /**
      * The faintest ink in the middle of where the QR code prints: 150 to 180 mm
-     * from the left and 170 to 200 mm from the top, ink cells 22 to 24 of rows
-     * 24 to 27. A QR code darkens every one of them. It is drawn as vector
+     * from the left and 158.5 to 188.5 mm from the top, ink cells 22 to 24 of
+     * rows 23 to 25. A QR code darkens every one of them. It is drawn as vector
      * shapes, so its ink shows it.
      */
     private static function qrInk(string $pdf, int $page): int
@@ -1061,17 +1061,18 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         $cells = [];
         foreach (PdfFingerprint::of($pdf)['ink'] as $line) {
             [$onPage, $row, $digits] = explode(' ', $line);
-            if ((int) $onPage === $page && (int) $row >= 24 && (int) $row <= 27) {
+            if ((int) $onPage === $page && (int) $row >= 23 && (int) $row <= 25) {
                 array_push($cells, ...str_split(substr($digits, 22, 3)));
             }
         }
-        self::assertCount(12, $cells, "page $page has ink rows where the QR code prints");
+        self::assertCount(9, $cells, "page $page has ink rows where the QR code prints");
         return (int) min($cells);
     }
 
     /**
-     * Each page's QR code opens that page's own sample on the STS: the link it
-     * holds decrypts to the unique id of the sample whose code the page prints.
+     * Each page's QR code has no text on it, and opens that page's own sample
+     * on the STS: the link it holds decrypts to the unique id of the sample
+     * whose code the page prints.
      */
     #[RunInSeparateProcess]
     public function testCd4QrCodeOpensThePagesOwnSample(): void
@@ -1088,8 +1089,8 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
                 $found = preg_match('/CD4-TEST-000(\d)/', $text, $sample);
                 self::assertSame(1, $found, "page $page prints a sample code");
 
-                // At print resolution. The "Printed on" lines cross the code's corner, as
-                // they always have, and a coarse render loses it.
+                self::assertSame([], self::wordsInBox($file, $page, 150, 158.5, 30), 'no text crosses the code');
+                // At print resolution
                 $out = escapeshellarg("$file-p");
                 shell_exec("pdftoppm -f $page -l $page -r 300 -png " . escapeshellarg($file) . " $out");
                 $images = glob("$file-p*.png") ?: [];
@@ -1108,5 +1109,18 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         } finally {
             unlink($file);
         }
+    }
+
+    /** @return list<string> the words that touch a square of $size mm on the page, $left and $top mm from its corner */
+    private static function wordsInBox(string $file, int $page, float $left, float $top, float $size): array
+    {
+        $html = (string) shell_exec("pdftotext -bbox -f $page -l $page " . escapeshellarg($file) . ' -');
+        $word = '/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</';
+        preg_match_all($word, $html, $words, PREG_SET_ORDER);
+        self::assertNotSame([], $words, 'pdftotext reads the page');
+        $mm = 72 / 25.4;
+        $inside = array_filter($words, static fn(array $w): bool => $w[1] < ($left + $size) * $mm && $w[3] > $left * $mm
+            && $w[2] < ($top + $size) * $mm && $w[4] > $top * $mm);
+        return array_values(array_column($inside, 5));
     }
 }
