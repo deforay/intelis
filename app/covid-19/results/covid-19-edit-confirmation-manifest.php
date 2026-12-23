@@ -1,6 +1,8 @@
 <?php
 
 use App\Registries\AppRegistry;
+use App\Registries\ContainerRegistry;
+use App\Services\TestRequestsService;
 
 $title = "Covid-19 | Add Batch";
 
@@ -32,8 +34,9 @@ $query = "SELECT vl.sample_code,
         WHERE (vl.is_sample_rejected IS NULL OR vl.is_sample_rejected = '' OR vl.is_sample_rejected = 'no')
         AND (vl.reason_for_sample_rejection IS NULL OR vl.reason_for_sample_rejection ='' OR vl.reason_for_sample_rejection = 0)
         AND vl.result = 'positive'
-        AND (vl.positive_test_manifest_code IS NULL OR vl.positive_test_manifest_code = '' OR vl.positive_test_manifest_id = ?)
-        ORDER BY vl.request_created_datetime ASC";
+        AND (vl.positive_test_manifest_code IS NULL OR vl.positive_test_manifest_code = '' OR vl.positive_test_manifest_id = ?)"
+    . ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope()
+    . " ORDER BY vl.request_created_datetime ASC";
 
 $result = $db->rawQuery($query, [$id]);
 

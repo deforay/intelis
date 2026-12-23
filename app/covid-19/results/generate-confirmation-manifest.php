@@ -28,8 +28,7 @@ $manifest = $db->rawQueryOne(
     'SELECT manifest_id, manifest_code FROM covid19_positive_confirmation_manifest WHERE manifest_code = ?',
     [trim((string) base64_decode((string) ($_GET['id'] ?? '')))]
 );
-// A session acting as one lab prints only its own samples.
-$printScope = $testRequestsService->manifestPrintScope();
+$printScope = $testRequestsService->confirmationManifestScope();
 $samples = empty($manifest) ? [] : $db->rawQuery(
     "SELECT vl.sample_code as remote_sample_code,
             vl.patient_id, vl.patient_name, vl.patient_surname, vl.is_encrypted,
@@ -45,7 +44,7 @@ $samples = empty($manifest) ? [] : $db->rawQuery(
     [$manifest['manifest_id']]
 );
 if (empty($manifest) || ($samples === [] && $printScope !== '')) {
-    echo _translate('Unable to generate manifest PDF', true);
+    echo _htmlTranslate('Unable to generate manifest PDF');
     return;
 }
 

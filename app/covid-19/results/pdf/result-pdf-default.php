@@ -99,7 +99,7 @@ $html .= '<div class="line"></div>' . $fields([
     [_translate('Reason for Testing'), _translate($result['reasonForTesting'] ?? ''), true],
 ]) . '<div class="line"></div>';
 
-if ($covid19TestInfo !== [] && ($arr['covid19_tests_table_in_results_pdf'] ?? '') === 'yes') {
+if (!$rejected && $covid19TestInfo !== [] && ($arr['covid19_tests_table_in_results_pdf'] ?? '') === 'yes') {
     $html .= '<table class="tests"><tr><th style="width:15%;">' . $e(_translate('Test No.')) . '</th>'
         . '<th style="width:45%;">' . $e(_translate('Name of the Testkit (or) Test Method used')) . '</th>'
         . '<th style="width:25%;">' . $e(_translate('Date of Testing')) . '</th>'
