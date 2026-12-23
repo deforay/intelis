@@ -173,25 +173,33 @@ final class DoctorSchedulerRepairTest extends TestCase
 
     /** Setup and update go on without the tasks, so their last words have to say so. */
     #[DataProvider('scriptsThatAddTheTasks')]
-    public function testARunThatCouldNotAddTheTasksEndsBySayingSo(string $script, string $lastSuccess): void
+    public function testARunThatCouldNotAddTheTasksEndsBySayingSo(string $script, string $before, string $last): void
     {
         $code = (string) file_get_contents(dirname(__DIR__, 3) . "/scripts/$script");
+        self::assertSame(1, preg_match("/$before\\n *setup_intelis_cron .*\\n/", $code, $adding));
+        $end = substr($code, (int) strrpos($code, $last));
+        preg_match_all('/^(?:if [^\n]*\n(?:  [^\n]*\n)+fi|\$\w+ \|\| warn_[^\n]*)$/m', $end, $blocks);
+        $said = array_values(array_filter(
+            $blocks[0],
+            static fn(string $block): bool => str_contains($block, 'warn_scheduled_tasks_not_set_up')
+        ));
+        self::assertCount(1, $said, 'said after the last good news');
 
-        self::assertSame(1, preg_match('/^ *setup_intelis_cron "\$\{lis_path\}" \|\| (\w+)/m', $code, $found));
-        self::assertNotSame('true', $found[1], 'the failure is kept, not dropped');
-        $end = (int) strrpos($code, $lastSuccess);
-        self::assertGreaterThan(0, $end);
-        self::assertMatchesRegularExpression(
-            '/\b' . $found[1] . '\b.*warn_scheduled_tasks_off/s',
-            substr($code, $end),
-            'said after the last good news'
+        $run = fn(int $status): array => $this->inShell(
+            "declare -a instances_without_cron=()\nlis_path=/srv/lab\nprint() { echo \"\$2\"; }\n"
+            . "setup_intelis_cron() { return $status; }\n"
+            . self::functionOf('shared-functions.sh', 'warn_scheduled_tasks_not_set_up') . "$adding[0]\n$said[0]"
         );
+
+        self::assertStringContainsString('could not be set up for /srv/lab', $run(1)[1]);
+        self::assertStringContainsString('sudo intelis update -p /srv/lab', $run(1)[1]);
+        self::assertSame([0, ''], $run(0));
     }
 
-    /** @return array<string, array{string, string}> */
+    /** @return array<string, array{string, string, string}> */
     public static function scriptsThatAddTheTasks(): array
     {
-        return ['setup' => ['setup.sh', 'Setup is complete.'],
-            'update' => ['upgrade.sh', 'Total time:']];
+        return ['setup' => ['setup.sh', 'scheduled_tasks_on=true', 'Setup is complete.'],
+            'update' => ['upgrade.sh', '# Cron job setup', 'Total time:']];
     }
 }

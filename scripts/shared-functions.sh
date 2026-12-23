@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=57
+SHARED_FN_VERSION=58
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3223,13 +3223,14 @@ setup_intelis_cron() {
     log_action "Cron job for LIS added/replaced in root's crontab."
 }
 
-# The last lines of a setup or update that could not add the scheduled tasks.
+# The last lines of a setup or update that could not set up the scheduled tasks.
 # Everything else works, so nobody would notice until results stop syncing.
-warn_scheduled_tasks_off() {
-    print error "The scheduled tasks are OFF for $1."
-    print error "  Sync with the central server, sample codes and backups do not run."
-    print error "  Repair them with: sudo intelis doctor"
-    log_action "Finished with the scheduled tasks off for $1"
+# Names the update, not the doctor: the doctor looks at one install per machine.
+warn_scheduled_tasks_not_set_up() { # warn_scheduled_tasks_not_set_up <install path>
+    print error "The scheduled tasks could not be set up for $1."
+    print error "  Without them, sync with the central server, sample codes and backups do not run."
+    print error "  Try again with: sudo intelis update -p $1"
+    log_action "Finished without setting up the scheduled tasks for $1"
 }
 
 
