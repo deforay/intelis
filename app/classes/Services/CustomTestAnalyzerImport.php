@@ -42,28 +42,44 @@ final class CustomTestAnalyzerImport
      */
     public function testTypesNamed(array $names): array
     {
-        $ids = [];
-        foreach ($this->setups() as $id => $setup) {
-            if ($setup->groupsNamed($names) !== []) {
-                $ids[] = $id;
-            }
-        }
-        return $ids;
+        return array_values(array_unique(array_map(intval(...), $this->groupsNamed($names))));
     }
 
     /**
+     * The result groups of active Custom Tests that list one of these analyzer names.
+     *
+     * @param list<string> $names
+     * @return list<string> as "test type id:group"
+     */
+    public function groupsNamed(array $names): array
+    {
+        $groups = [];
+        foreach ($names === [] ? [] : $this->setups() as $id => $setup) {
+            foreach ($setup->groupsNamed($names) as $group) {
+                $groups[] = "$id:$group";
+            }
+        }
+        return $groups;
+    }
+
+    /**
+     * @param array<string, mixed>  $found  the sample, as the codes the analyzer sent matched it
      * @param list<string>          $names  the analyzer's names for the test it ran
+     * @param callable(): mixed     $testedBy the user id of the tester
      * @param array<string, mixed>  $run    columns of generic_test_results known from the run
      * @param array<string, mixed>  $sampleRun columns of form_generic, set when this is the sample's latest test
      * @param ?int $scopedLabId the only lab whose samples may change; null for any
      * @return string the outcome: 'updated' when recorded, otherwise the reason it was not
      */
     public function record(
-        int $sampleId,
+        array $found,
+        string $orderId,
+        string $testId,
         array $names,
         string $result,
         string $unit,
         ?string $testedAt,
+        callable $testedBy,
         array $run,
         array $sampleRun,
         int $labId,
@@ -71,11 +87,16 @@ final class CustomTestAnalyzerImport
         ?int $scopedLabId = null,
         bool $includeLocked = false
     ): string {
+        $sampleId = (int) $found['sample_id'];
         // Read again under a lock: the same result can arrive over the API and the
         // importer at once, and a user can be saving the sample.
         $sample = $this->db->rawQueryOne('SELECT * FROM form_generic WHERE sample_id = ? FOR UPDATE', [$sampleId]);
-        // It can have moved to another lab, or been locked, since it was looked up.
-        if (empty($sample) || ($scopedLabId !== null && (int) $sample['lab_id'] !== $scopedLabId)) {
+        // Its code, lab or lock can have changed since it was looked up.
+        if (
+            empty($sample)
+            || ($scopedLabId !== null && (int) $sample['lab_id'] !== $scopedLabId)
+            || !self::stillCarries($sample, $found, $orderId, $testId)
+        ) {
             return 'no_matching_sample';
         }
         if (!$includeLocked && ($sample['locked'] ?? '') === 'yes') {
@@ -140,6 +161,8 @@ final class CustomTestAnalyzerImport
             }
         }
 
+        $tester = $testedBy();
+        $run['tested_by'] = $tester === null ? null : (string) $tester;
         $row = [
             'lab_id' => $labId,
             'facility_id' => $labId,
@@ -193,6 +216,28 @@ final class CustomTestAnalyzerImport
             throw new RuntimeException("Recorded a test on Custom Test sample $sampleId but could not update the sample");
         }
         return 'updated';
+    }
+
+    /**
+     * Whether the sample still has the code it was found by, on the columns
+     * InterfacingService::findSample() matches.
+     *
+     * @param array<string, mixed> $sample
+     * @param array<string, mixed> $found
+     */
+    private static function stillCarries(array $sample, array $found, string $orderId, string $testId): bool
+    {
+        $columns = [
+            'sample_code' => [$orderId],
+            'remote_sample_code' => [$orderId, $testId],
+            'lab_assigned_code' => [$testId],
+        ];
+        if (array_all($columns, static fn(array $_, string $column): bool => $sample[$column] === $found[$column])) {
+            return true;
+        }
+        $key = static fn(mixed $code): string => mb_strtolower(trim((string) $code));
+        return array_any($columns, static fn(array $codes, string $column): bool => $key($sample[$column]) !== ''
+            && in_array($key($sample[$column]), array_map($key, $codes), true));
     }
 
     /** @return array<int, CustomTestAnalyzerSetup> */

@@ -176,6 +176,10 @@ le test indique ce que l'analyseur envoie. L'analyseur doit déjà être
    **Unité de résultat du test**. InteLIS ne convertit pas les unités.
 6. Sélectionner **Envoyer**.
 
+InteLIS cherche un résultat dont le nom est saisi uniquement parmi les
+échantillons de ce test personnalisé. Ne pas saisir le nom d'un test qu'un autre
+module, comme la charge virale, enregistre.
+
 Chaque résultat apparaît comme un test sur la page de résultat de
 l'échantillon. Le laboratoire le vérifie toujours et saisit l'interprétation
 finale.

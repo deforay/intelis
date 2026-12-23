@@ -168,9 +168,13 @@ final readonly class CustomTestAnalyzerSetup
         return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $value)));
     }
 
-    /** Units compared without spaces or case, and with either micro sign. */
+    /**
+     * Units compared without spaces or case, and with either micro sign. A leading
+     * capital M stays apart, because MIU is not mIU.
+     */
     private static function unitKey(string $unit): string
     {
-        return str_replace([' ', "\u{00B5}", "\u{03BC}"], ['', 'u', 'u'], self::normalized($unit));
+        $mega = preg_match('/^\s*M(?!ol)/', html_entity_decode($unit, ENT_QUOTES | ENT_HTML5)) === 1 ? 'mega:' : '';
+        return $mega . str_replace([' ', "\u{00B5}", "\u{03BC}"], ['', 'u', 'u'], self::normalized($unit));
     }
 }

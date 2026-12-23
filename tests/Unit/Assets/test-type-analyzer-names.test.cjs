@@ -57,3 +57,11 @@ test('a new result group takes a key no group on the page has', () => {
     const add = page.match(/function addTbRow\(obj\) \{[\s\S]*?\n\t\}\n/);
     assert.match(add[0], /sampleCounter = nextResultGroup\(/);
 });
+
+test('the form is not saved when the analyzer names are not clear', () => {
+    const body = (name) => page.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\t\\}\\n`))?.[0] ?? '';
+    assert.match(body('validateNow'), /if \(flag && !gtAnalyzerNamesAreClear\(\)\) \{ flag = false; \}/);
+    const gate = body('validateNow').indexOf('gtAnalyzerNamesAreClear()');
+    assert.ok(gate < body('validateNow').lastIndexOf('.submit()'), 'checked before the form is submitted');
+    assert.match(body('gtAnalyzerNamesAreClear'), /gtAnalyzerProblem\([\s\S]*return false;/);
+});

@@ -165,6 +165,10 @@ the analyzer sends. The analyzer must already be
    **Test Result Unit**. InteLIS does not convert units.
 6. Select **Submit**.
 
+InteLIS looks for a result with a listed name only among samples of that Custom
+Test. Do not list the name of a test that another module, such as Viral Load,
+records.
+
 Each result appears as a test on the sample's result page. The lab still
 reviews it and enters the final interpretation.
 
