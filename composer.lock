@@ -2516,16 +2516,16 @@
         },
         {
             "name": "openspout/openspout",
-            "version": "v5.16.0",
+            "version": "v5.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openspout/openspout.git",
-                "reference": "5320eff55d0b6c7153f6df261510a0a341541132"
+                "reference": "679d082c4ee657e73fe6f8fe153e04bbf5db9f00"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openspout/openspout/zipball/5320eff55d0b6c7153f6df261510a0a341541132",
-                "reference": "5320eff55d0b6c7153f6df261510a0a341541132",
+                "url": "https://api.github.com/repos/openspout/openspout/zipball/679d082c4ee657e73fe6f8fe153e04bbf5db9f00",
+                "reference": "679d082c4ee657e73fe6f8fe153e04bbf5db9f00",
                 "shasum": ""
             },
             "require": {
@@ -2542,12 +2542,12 @@
                 "ext-openssl": "*",
                 "ext-zlib": "*",
                 "friendsofphp/php-cs-fixer": "^3.95.33",
-                "infection/infection": "^0.35.15",
+                "infection/infection": "^0.35.16",
                 "phpbench/phpbench": "^1.7.1",
-                "phpstan/phpstan": "^2.4.0",
+                "phpstan/phpstan": "^2.4.1",
                 "phpstan/phpstan-phpunit": "^2.1.11",
                 "phpstan/phpstan-strict-rules": "^2.1.3",
-                "phpunit/phpunit": "^13.5.2"
+                "phpunit/phpunit": "^13.5.4"
             },
             "suggest": {
                 "ext-iconv": "To handle non UTF-8 CSV files (if \"php-mbstring\" is not already installed or is too limited)",
@@ -2596,7 +2596,7 @@
             ],
             "support": {
                 "issues": "https://github.com/openspout/openspout/issues",
-                "source": "https://github.com/openspout/openspout/tree/v5.16.0"
+                "source": "https://github.com/openspout/openspout/tree/v5.16.1"
             },
             "funding": [
                 {
@@ -2608,7 +2608,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-11T08:25:02+00:00"
+            "time": "2026-12-23T06:36:47+00:00"
         },
         {
             "name": "paragonie/random_compat",
