@@ -404,6 +404,8 @@ try {
 
                             <div class="tab-content">
                                 <div role="tabpanel" class="tab-pane active" id="tabTimeline">
+                                    <p class="text-muted"><?= _htmlTranslate("Oldest first. Each revision lists only what changed in it: the new value in green, the value it replaced crossed out."); ?></p>
+                                    <p class="text-muted" id="timelineHidden" style="display:none;"><span></span> <strong></strong></p>
                                     <?php foreach ($rows as $i => $row) {
                                         $previousRow = $rows[$i - 1] ?? null;
                                         $changes = AuditTrailViewService::mostImportantFirst($testType, AuditTrailViewService::changes($previousRow, $row));
@@ -411,7 +413,7 @@ try {
                                         $savedBy = ($row['last_modified_datetime'] ?? '') !== ($previousRow['last_modified_datetime'] ?? '')
                                             ? ($labels['last_modified_by'][(string) ($row['last_modified_by'] ?? '')] ?? '') : '';
                                         $revision = (string) ($row['revision'] ?? ''); ?>
-                                        <div class="audit-revision <?= htmlspecialchars((string) ($row['action'] ?? '')); ?>">
+                                        <div class="audit-revision <?= htmlspecialchars((string) ($row['action'] ?? '')); ?>" data-revision="<?= htmlspecialchars($revision); ?>">
                                             <h4>
                                                 <?= _htmlTranslate("Revision"); ?> <?= htmlspecialchars($revision); ?>: <?= htmlspecialchars($actionName($row['action'] ?? '')); ?>
                                                 <small><?= htmlspecialchars($when($row['dt_datetime'] ?? '') . ($savedBy === '' ? '' : ', ' . $savedBy)); ?></small>
@@ -421,10 +423,13 @@ try {
                                             </h4>
                                             <?php foreach ($changes as $change) { ?>
                                                 <div class="audit-change <?= AuditTrailViewService::isTechnical($change['column'], $change['key']) ? 'is-technical' : ''; ?>" data-column="<?= htmlspecialchars($change['column']); ?>">
-                                                    <span class="audit-field" title="<?= htmlspecialchars($change['column']); ?>"><?= htmlspecialchars(AuditTrailViewService::columnTitle($change['column']) . ($change['key'] === '' ? '' : ' › ' . $change['key'])); ?>:</span>
+                                                    <span class="audit-field" title="<?= htmlspecialchars($change['column'] . ($change['key'] === '' ? '' : ' › ' . $change['key'])); ?>"><?= htmlspecialchars(AuditTrailViewService::changeTitle($change['column'], $change['key'])); ?>:</span>
                                                     <?= $change['key'] === ''
                                                         ? $diff($show($change['column'], $change['from']), $show($change['column'], $change['to']))
                                                         : $diff($change['from'], $change['to']); ?>
+                                                    <?php if ($i > 0 && $change['from'] === '') { ?>
+                                                        <em class="text-muted audit-was-empty" style="display:none;"><?= _htmlTranslate("(empty before)"); ?></em>
+                                                    <?php } ?>
                                                 </div>
                                             <?php } ?>
                                             <?php if ($changes === []) { ?>
@@ -645,6 +650,7 @@ try {
                 const chosen = picker.getValue();
                 const technical = $('#showTechnical').is(':checked');
                 let any = false;
+                const hidden = [];
                 $('#tabTimeline .audit-revision').each(function() {
                     let here = false;
                     $(this).find('.audit-change').each(function() {
@@ -656,7 +662,18 @@ try {
                     });
                     $(this).toggle(here);
                     any = any || here;
+                    if (!here) {
+                        hidden.push($(this).attr('data-revision'));
+                    }
                 });
+                // Asked about one column, a value with nothing crossed out needs its reason.
+                $('#tabTimeline .audit-was-empty').toggle(chosen.length > 0);
+                // Says why the revision numbers skip.
+                $('#timelineHidden').toggle(any && hidden.length > 0);
+                $('#timelineHidden span').text(chosen.length ?
+                    <?= _jsEscape(_translate("Revisions not shown, where the chosen columns did not change:")); ?> :
+                    <?= _jsEscape(_translate("Revisions not shown, with only technical changes:")); ?>);
+                $('#timelineHidden strong').text(hidden.join(', '));
                 $('#timelineEmpty').toggle(!any);
             }
 

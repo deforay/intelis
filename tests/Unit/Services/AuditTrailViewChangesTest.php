@@ -121,5 +121,20 @@ final class AuditTrailViewChangesTest extends TestCase
         self::assertSame('Lab', AuditTrailViewService::columnTitle('lab_id'));
         self::assertSame('Unique ID', AuditTrailViewService::columnTitle('unique_id'));
         self::assertSame('Sample tested date', AuditTrailViewService::columnTitle('sample_tested_datetime'));
+        self::assertSame('Patient sex', AuditTrailViewService::columnTitle('patient_gender'));
+        self::assertSame(
+            'Result printed on LIS date',
+            AuditTrailViewService::columnTitle('result_printed_on_lis_datetime')
+        );
+    }
+
+    public function testAPartOfAJsonColumnIsNamed(): void
+    {
+        self::assertSame('Result', AuditTrailViewService::changeTitle('result', ''));
+        self::assertSame(
+            'Times printed on LIS',
+            AuditTrailViewService::changeTitle('form_attributes', 'result_printed_lis_count')
+        );
+        self::assertSame('Form attributes › storage', AuditTrailViewService::changeTitle('form_attributes', 'storage'));
     }
 }
