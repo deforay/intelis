@@ -48,7 +48,7 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         }
     }
 
-    /** A scanner reads the manifest's code and each sample's from the paper. */
+    /** A scanner reads the manifest's code, then each sample's beside its own row. */
     #[RunInSeparateProcess]
     #[DataProvider('manifests')]
     public function testEveryBarcodeOnAManifestReads(string $name): void
@@ -58,7 +58,6 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
 
         preg_match_all('/\b(?:MANIFEST|REFERRAL|R-\w+)-TEST-\d+\b/', self::pageText($pdf, 1), $printed);
         $codes = array_values(array_unique($printed[0]));
-        sort($codes);
         self::assertGreaterThan(2, count($codes));
         self::assertSame($codes, self::barcodes($pdf, 1));
     }
@@ -71,7 +70,8 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         $samples = [];
         for ($i = 1; $i <= 40; $i++) {
             $patient = $i === 7 ? '<b>A</b> & B' : "Patient $i";
-            $samples[] = [sprintf('VLRIV0926%05d', $i), ['Clinic', 'District'], $patient];
+            // Not in order, so a barcode on another sample's row shows
+            $samples[] = [sprintf('VLRIV0926%05d', $i * 7 % 41), ['Clinic', 'District'], $patient];
         }
         $pdf = $this->sheet($samples);
 
@@ -164,7 +164,7 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         return $pdf;
     }
 
-    /** @return list<string> what a scanner reads on the page, sorted */
+    /** @return list<string> what a scanner reads on the page, from top to bottom */
     private static function barcodes(string $pdf, int $page): array
     {
         if (trim((string) shell_exec('command -v zbarimg')) === '') {
@@ -175,11 +175,31 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         // At the resolution of an office printer
         shell_exec("pdftoppm -singlefile -f $page -l $page -r 300 -png " . escapeshellarg($file) . ' '
             . escapeshellarg($file));
-        $read = shell_exec('zbarimg --raw -q -Sdisable -Scode39.enable ' . escapeshellarg("$file.png"));
+        $read = shell_exec('zbarimg --raw --polygon -q -Sdisable -Scode39.enable ' . escapeshellarg("$file.png"));
         unlink($file);
         unlink("$file.png");
-        $codes = array_values(array_unique(preg_split('/\s+/', trim((string) $read)) ?: []));
-        sort($codes);
-        return $codes;
+        // "+1771,+1884 +1773,+2238 ...:R-VL-TEST-0001"
+        preg_match_all('/^\+?-?\d+,\+?(-?\d+)[^:]*:(.+)$/m', (string) $read, $found, PREG_SET_ORDER);
+        usort($found, static fn(array $a, array $b): int => (int) $a[1] <=> (int) $b[1]);
+        return array_column($found, 2);
+    }
+
+    /** A sample with no facility still prints, and the custody page keeps the count the manifest was made with. */
+    #[RunInSeparateProcess]
+    #[DataProvider('manifests')]
+    public function testASampleWithNoFacilityStillPrints(string $name): void
+    {
+        $this->bootForm(SIERRA_LEONE);
+        $db = LegacyAppHarness::db();
+        foreach (['vl', 'eid', 'tb', 'cd4', 'hepatitis', 'generic', 'covid19'] as $form) {
+            $db->rawQuery("UPDATE form_$form SET facility_id = NULL");
+        }
+        $db->rawQuery('UPDATE specimen_manifests SET number_of_samples = 9');
+        $pdf = $this->manifestPdf($name);
+
+        $first = self::pageText($pdf, 1);
+        if (str_contains($first, 'CHAIN OF CUSTODY')) {
+            self::assertStringContainsString('Number of specimen included : 9', $first);
+        }
     }
 }
