@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\ON_HOLD;
 use const SAMPLE_STATUS\LOST_OR_MISSING;
@@ -144,7 +145,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['cd4RequestSearchResultQueryCount'] = $resultCount;
+WebSession::keepCount('cd4RequestSearchResultQuery', $sQuery, $resultCount);
 
 $output = [
     "sEcho" => (int) $_POST['sEcho'],

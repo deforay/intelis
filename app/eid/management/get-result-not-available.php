@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use App\Utilities\SampleCountUtility;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
@@ -168,7 +169,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $iTotal] = $db->getDataAndCount($sQuery);
 $iFilteredTotal = $iTotal;
-$_SESSION['eidResultNotAvailableCount'] = $iTotal;
+WebSession::keepCount('eidResultNotAvailable', $sQuery, $iTotal);
 
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];

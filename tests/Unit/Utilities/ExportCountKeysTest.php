@@ -38,7 +38,17 @@ final class ExportCountKeysTest extends TestCase
         return dirname(__DIR__, 3) . '/app';
     }
 
-    /** @return list<string> app-relative paths of the files that assign $_SESSION[$key] */
+    /** Whether a file stores this session key: assigned, or a count through WebSession::keepCount(). */
+    private static function writes(string $source, string $key): bool
+    {
+        if (preg_match('/\$_SESSION\[\'' . preg_quote($key, '/') . '\'\]\s*=/', $source) === 1) {
+            return true;
+        }
+        return str_ends_with($key, 'Count')
+            && str_contains($source, "WebSession::keepCount('" . substr($key, 0, -strlen('Count')) . "',");
+    }
+
+    /** @return list<string> app-relative paths of the files that store $_SESSION[$key] */
     private static function writersOf(string $key): array
     {
         if (self::$sources === null) {
@@ -55,7 +65,7 @@ final class ExportCountKeysTest extends TestCase
 
         $writers = [];
         foreach (self::$sources as $relative => $source) {
-            if (preg_match('/\$_SESSION\[\'' . preg_quote($key, '/') . '\'\]\s*=/', $source)) {
+            if (self::writes($source, $key)) {
                 $writers[] = $relative;
             }
         }
@@ -101,7 +111,7 @@ final class ExportCountKeysTest extends TestCase
         $writers = [];
         foreach (glob(dirname($export) . '/*.php') ?: [] as $file) {
             $source = (string) file_get_contents($file);
-            if (preg_match('/\$_SESSION\[\'' . preg_quote($key, '/') . '\'\]\s*=/', $source)) {
+            if (self::writes($source, $key)) {
                 $writers[] = basename($file);
             }
         }
@@ -149,7 +159,7 @@ final class ExportCountKeysTest extends TestCase
                 continue;
             }
             $source = (string) file_get_contents($file->getPathname());
-            if (preg_match('/\$_SESSION\[\'' . preg_quote($key, '/') . '\'\]\s*=/', $source)) {
+            if (self::writes($source, $key)) {
                 $elsewhere[] = substr($file->getPathname(), strlen(self::appPath()) + 1);
             }
         }

@@ -137,6 +137,9 @@ final class ExportJobUtility
             return false;
         }
 
+        foreach (array_filter([$queryKey, ...$sessionKeys]) as $key) {
+            WebSession::dropOldCount($key);
+        }
         $countKey = $queryKey !== null ? $queryKey . 'Count' : null;
         foreach ($sessionKeys as $key) {
             $countKey ??= str_ends_with($key, 'Count') ? $key : null;

@@ -101,4 +101,105 @@ final class WebSessionTest extends TestCase
         );
         session_destroy();
     }
+
+    /** While slow work runs, another request of the user gets the session, and both keep what they store. */
+    #[RunInSeparateProcess]
+    public function testReleasedWorkLetsAnotherRequestUseTheSession(): void
+    {
+        $file = $this->startStoredSession();
+
+        $answer = WebSession::released(static function () use ($file): string {
+            self::assertTrue(self::isFree($file), 'the session is free during the work');
+            file_put_contents($file, file_get_contents($file) . 'other|s:5:"added";');
+            return 'rows';
+        });
+
+        self::assertSame('rows', $answer);
+        self::assertFalse(self::isFree($file), 'the session is held again after the work');
+        self::assertSame(['userId' => 'u1', 'other' => 'added'], $_SESSION);
+        $_SESSION['count'] = 5;
+        session_write_close();
+        self::assertStringContainsString('count|i:5;', (string) file_get_contents($file));
+        unlink($file);
+    }
+
+    /** Failed work gives the session back too. */
+    #[RunInSeparateProcess]
+    public function testTheSessionComesBackAfterAFailure(): void
+    {
+        $file = $this->startStoredSession();
+        try {
+            WebSession::released(static fn() => throw new \LogicException('slow query failed'));
+            self::fail('the failure reaches the caller');
+        } catch (\LogicException) {
+            self::assertSame(PHP_SESSION_ACTIVE, session_status());
+            self::assertSame(['userId' => 'u1'], $_SESSION);
+        }
+        session_destroy();
+        self::assertFileDoesNotExist($file);
+    }
+
+    /** A sign-out during the work stands: the request finishes, and stores no session. */
+    #[RunInSeparateProcess]
+    public function testASignOutDuringTheWorkStands(): void
+    {
+        $file = $this->startStoredSession();
+
+        WebSession::released(static fn(): bool => unlink($file));
+
+        self::assertSame(['userId' => 'u1'], $_SESSION);
+        self::assertSame(PHP_SESSION_NONE, session_status());
+        self::assertSame([], glob(dirname($file) . '/sess_*'));
+    }
+
+    /** A list that a newer search overtook leaves the newer search's count alone. */
+    public function testACountIsKeptOnlyForTheSavedQuery(): void
+    {
+        $_SESSION = ['list' => 'SELECT 1 WHERE a = 1'];
+        WebSession::keepCount('list', 'SELECT 1 WHERE a = 1 LIMIT 0,10', 5);
+        self::assertSame(5, $_SESSION['listCount']);
+        WebSession::keepCount('list', 'SELECT 1 WHERE a = 1 ORDER BY b LIMIT 0,10', 6);
+        self::assertSame(6, $_SESSION['listCount']);
+
+        WebSession::keepCount('list', 'SELECT 1 WHERE a = 2 LIMIT 0,10', 0);
+        WebSession::keepCount('list', 'SELECT 1 WHERE a = 12 LIMIT 0,10', 0);
+        WebSession::keepCount('list', 'SELECT 1 WHERE a = 1 AND b = 2 LIMIT 0,10', 0);
+        self::assertSame(6, $_SESSION['listCount']);
+
+        WebSession::dropOldCount('list');
+        self::assertSame(6, $_SESSION['listCount'], 'the count belongs to the saved query');
+        $_SESSION['list'] = 'SELECT 1 WHERE a = 2';
+        WebSession::dropOldCount('list');
+        self::assertArrayNotHasKey('listCount', $_SESSION, 'the new query is not counted yet');
+        $_SESSION = [];
+    }
+
+    public function testWorkRunsWithNoSessionOpen(): void
+    {
+        self::assertSame(7, WebSession::released(static fn(): int => 7));
+        self::assertSame(PHP_SESSION_NONE, session_status());
+    }
+
+    private function startStoredSession(): string
+    {
+        $dir = sys_get_temp_dir() . '/web-session-' . bin2hex(random_bytes(6));
+        mkdir($dir, 0700);
+        register_shutdown_function(static function () use ($dir): void {
+            array_map(unlink(...), glob("$dir/*") ?: []);
+            rmdir($dir);
+        });
+        ini_set('session.save_path', $dir);
+        ini_set('session.use_strict_mode', '1');
+        session_start();
+        $_SESSION = ['userId' => 'u1'];
+        return $dir . '/sess_' . session_id();
+    }
+
+    private static function isFree(string $file): bool
+    {
+        $handle = fopen($file, 'r');
+        $free = flock($handle, LOCK_EX | LOCK_NB);
+        fclose($handle);
+        return $free;
+    }
 }

@@ -119,7 +119,7 @@ $sampleIdList = implode(',', $sampleIds);
 </div>
 <script>
     function convertSearchResultToPdf() {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/vl/results/generate-result-pdf.php';

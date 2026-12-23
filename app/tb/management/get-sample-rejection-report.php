@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -147,7 +148,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['tbRejectedResultCount'] = $resultCount;
+WebSession::keepCount('tbRejectedResult', $sQuery, $resultCount);
 
 /*
  * Output

@@ -1056,7 +1056,11 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 	function unprintedResults() {
 
-		unprintedTable = null;
+		// Built once. Building it again with columns hidden sorts by the wrong column.
+		if (unprintedTable) {
+			unprintedTable.fnDraw();
+			return;
+		}
 		unprintedTable = $('#unprintedDataTable').dataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
@@ -1221,7 +1225,11 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 	function printedResults() {
 
-		printedTable = null;
+		// Built once. Building it again with columns hidden sorts by the wrong column.
+		if (printedTable) {
+			printedTable.fnDraw();
+			return;
+		}
 		printedTable = $('#printedDataTable').dataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
@@ -1398,7 +1406,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	}
 
 	function generateResultPDF(id, newData) {
-		$.blockUI();
+		blockForPdf();
 		<?php
 		$path = '';
 		$path = '/vl/results/generate-result-pdf.php';
@@ -1414,13 +1422,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					alert("<?= _translate("Unable to generate result PDF", true); ?>");
 				} else {
 					$.unblockUI();
+					window.open('/download.php?f=' + data, '_blank');
 					if (unprintedTable) {
 						unprintedResults()
 					}
 					if (printedTable) {
 						printedResults();
 					}
-					window.open('/download.php?f=' + data, '_blank');
 				}
 			}).fail(function(xhr) {
 			$.unblockUI();
@@ -1429,7 +1437,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	}
 
 	function printInBulk(id, newData = null) {
-		$.blockUI();
+		blockForPdf();
 		<?php
 		$path = '';
 		$path = '/vl/results/generate-result-pdf.php';
@@ -1468,6 +1476,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					alert("<?= _translate("Unable to generate download", true); ?>");
 				} else {
 					$.unblockUI();
+					window.open('/download.php?f=' + data, '_blank');
 					if (newData == null) {
 						selectedRows = [];
 						$(".checkRows").prop('checked', false);
@@ -1495,7 +1504,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					if (printedTable) {
 						printedResults();
 					}
-					window.open('/download.php?f=' + data, '_blank');
 				}
 			}).fail(function(xhr) {
 			$.unblockUI();

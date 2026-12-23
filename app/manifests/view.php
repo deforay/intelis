@@ -177,19 +177,23 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 		} else if (module == 'generic-tests') {
 			manifestFileName = "generate-generic.php";
 		}
-		//alert(manifestFileName);
+		blockForPdf();
 		$.post(manifestFileName, {
 			id: pId
 		},
 			function (data) {
+				$.unblockUI();
 				if (data == "" || data == null || data == undefined) {
-					alert('Unable to generate manifest PDF');
+					alert("<?= _jsTranslate('Unable to generate manifest PDF'); ?>");
 				} else {
 						// Serve through the masked, web-root-validated download handler
 						// instead of exposing the raw /temporary/ path.
 						window.open('/download.php?f=' + encodeURIComponent(btoa('sample-manifests/' + String(data).trim())), '_blank');
 				}
 
+			}).fail(function (xhr) {
+				$.unblockUI();
+				alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate manifest PDF'); ?>"));
 			});
 	}
 </script>

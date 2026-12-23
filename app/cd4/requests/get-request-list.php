@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
@@ -278,7 +279,7 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['cd4RequestQueryCount'] = $resultCount;
+WebSession::keepCount('cd4RequestQuery', $sQuery, $resultCount);
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
 $editRequest = $syncRequest = false;

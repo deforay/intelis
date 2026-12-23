@@ -991,7 +991,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     }
 
     function resultPDF(id, newData) {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/eid/results/generate-result-pdf.php';
@@ -1007,13 +1007,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
+                    window.open('/download.php?f=' + data, '_blank');
                     if (oTable) {
                         oTable.fnDraw();
                     }
                     if (opTable) {
                         opTable.fnDraw();
                     }
-                    window.open('/download.php?f=' + data, '_blank');
                 }
             }).fail(function(xhr) {
             $.unblockUI();
@@ -1022,7 +1022,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     }
 
     function convertSearchResultToPdf(id, newData = null) {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/eid/results/generate-result-pdf.php';
@@ -1058,6 +1058,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
+                    window.open('/download.php?f=' + data, '_blank');
                     if (newData == null) {
                         selectedRows = [];
                         $(".checkRows").prop('checked', false);
@@ -1083,7 +1084,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                     if (opTable) {
                         opTable.fnDraw();
                     }
-                    window.open('/download.php?f=' + data, '_blank');
                 }
             }).fail(function(xhr) {
             $.unblockUI();

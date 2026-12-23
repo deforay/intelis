@@ -40,7 +40,7 @@ final class ResultPrintFailureTest extends TestCase
                     $prints++;
                     // It tells the user, and lifts the "please wait" the page put up.
                     $handler = $post[2][0] ?? '';
-                    $waits = str_contains($page, '$.blockUI()');
+                    $waits = str_contains($page, '$.blockUI()') || str_contains($page, 'blockForPdf()');
                     if (!str_contains($handler, 'alert(') || ($waits && !str_contains($handler, '$.unblockUI()'))) {
                         $silent[] = substr($file->getPathname(), strlen($app)) . ':'
                             . (substr_count($page, "\n", 0, $at) + 1);
@@ -51,5 +51,47 @@ final class ResultPrintFailureTest extends TestCase
 
         self::assertGreaterThan(30, $prints, 'the print requests are found');
         self::assertSame([], $silent, 'these print requests need a .fail() that tells the user');
+    }
+
+    /** The finished PDF opens first. The lists of a print page can take long to reload. */
+    public function testAPrintPageOpensThePdfBeforeItReloadsItsLists(): void
+    {
+        $prints = 0;
+        foreach (glob(dirname(__DIR__, 3) . '/app/*/results/*print-result*.php') ?: [] as $file) {
+            $page = (string) file_get_contents($file);
+            preg_match_all(self::POST, $page, $posts, PREG_OFFSET_CAPTURE);
+            foreach ($posts[0] as [$post, $at]) {
+                $open = strpos($post, "window.open('/download.php");
+                if ($open === false) {
+                    continue;
+                }
+                $prints++;
+                $before = substr($page, 0, $at);
+                self::assertMatchesRegularExpression(
+                    '/^\s*blockForPdf\(\);/m',
+                    substr($before, (int) strrpos($before, 'function ')),
+                    basename($file) . ' says it is preparing the PDF'
+                );
+                $reload = preg_match('/fnDraw\(|printedResults\(/', $post, $m, PREG_OFFSET_CAPTURE) ? $m[0][1] : null;
+                self::assertNotNull($reload, basename($file) . ' reloads its lists');
+                self::assertLessThan($reload, $open, basename($file) . ' opens the PDF first');
+            }
+        }
+        self::assertSame(14, $prints, 'one print and one bulk print for each test');
+    }
+
+    /** A manifest print covers the page while it works, and says when it fails. */
+    public function testAManifestPrintShowsThatItWorks(): void
+    {
+        foreach (['view.php', '_referral-list-body.php'] as $page) {
+            $source = (string) file_get_contents(dirname(__DIR__, 3) . "/app/manifests/$page");
+            $print = substr($source, (int) strpos($source, 'function generateManifestPDF('));
+            preg_match(self::POST, $print, $post);
+            self::assertLessThan(strpos($print, '$.post('), strpos($print, 'blockForPdf();') ?: PHP_INT_MAX, $page);
+            self::assertStringContainsString('$.unblockUI();', $post[1] ?? '', $page);
+            self::assertStringContainsString('alert(', $post[1] ?? '', $page . ' says when no PDF came');
+            self::assertStringContainsString('$.unblockUI();', $post[2] ?? '', $page);
+            self::assertStringContainsString('alert(', $post[2] ?? '', $page);
+        }
     }
 }

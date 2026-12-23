@@ -4,6 +4,7 @@
 use const SAMPLE_STATUS\ON_HOLD;
 use const SAMPLE_STATUS\LOST_OR_MISSING;
 use const SAMPLE_STATUS\TEST_FAILED;
+use App\Utilities\WebSession;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Services\CommonService;
@@ -162,7 +163,7 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 // die($sQuery);
 [$rResult, $iTotal] = $db->getDataAndCount($sQuery);
-$_SESSION['genericFailedResultsQueryCount'] = $iTotal;
+WebSession::keepCount('genericFailedResultsQuery', $sQuery, $iTotal);
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iTotal, "aaData" => []];
 $editRequest = false;

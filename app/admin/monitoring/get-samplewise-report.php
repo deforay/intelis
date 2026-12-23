@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use App\Utilities\DataTableUtility;
 use App\Utilities\SourcesOfRequestsReportUtility;
 use Psr\Http\Message\ServerRequestInterface;
@@ -119,7 +120,7 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-$_SESSION['samplewiseReportsQueryCount'] = $resultCount;
+WebSession::keepCount('samplewiseReportsQuery', $sQuery, $resultCount);
 
 $output = [
     "sEcho" => (int) $_POST['sEcho'],

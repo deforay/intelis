@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -133,7 +134,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $iTotal] = $db->getDataAndCount($sQuery);
 $iFilteredTotal = $iTotal;
-$_SESSION['covid19PositiveResultCount'] = $iTotal;
+WebSession::keepCount('covid19PositiveResult', $sQuery, $iTotal);
 
 /*
  * Output

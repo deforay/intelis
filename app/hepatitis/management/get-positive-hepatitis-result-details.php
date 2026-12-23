@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
 use App\Utilities\VlResultDisplayUtility;
@@ -128,7 +129,7 @@ if (isset($sLimit) && isset($sOffset)) {
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
 
-$_SESSION['hepatitisPositiveResultCount'] = $resultCount;
+WebSession::keepCount('hepatitisPositiveResult', $sQuery, $resultCount);
 
 $output = [
     "sEcho" => (int) $_POST['sEcho'],

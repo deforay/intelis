@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
@@ -155,7 +156,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 // The other modules' result listings share this key, so the export must not
 // read a count one of them left behind
-$_SESSION['highViralResultCount'] = $resultCount;
+WebSession::keepCount('highViralResult', $sQuery, $resultCount);
 
 /*
  * Output

@@ -110,7 +110,7 @@ $_SESSION['hepatitisPrintSearchResultQuery'] = $samplePrintQuery;
 
 <script>
     function convertSearchResultToPdf() {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/hepatitis/results/generate-result-pdf.php';

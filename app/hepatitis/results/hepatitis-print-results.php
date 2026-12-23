@@ -1088,7 +1088,7 @@ $state = $geolocationService->getProvinces("yes");
     }
 
     function resultPDF(id, newData) {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/hepatitis/results/generate-result-pdf.php';
@@ -1104,13 +1104,13 @@ $state = $geolocationService->getProvinces("yes");
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
+                    window.open('/download.php?f=' + data, '_blank');
                     if (oTable) {
                         oTable.fnDraw();
                     }
                     if (opTable) {
                         opTable.fnDraw();
                     }
-                    window.open('/download.php?f=' + data, '_blank');
                 }
             }).fail(function(xhr) {
             $.unblockUI();
@@ -1119,7 +1119,7 @@ $state = $geolocationService->getProvinces("yes");
     }
 
     function convertSearchResultToPdf(id, newData = null) {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/hepatitis/results/generate-result-pdf.php';
@@ -1155,6 +1155,7 @@ $state = $geolocationService->getProvinces("yes");
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
+                    window.open('/download.php?f=' + data, '_blank');
                     if (newData == null) {
                         selectedRows = [];
                         $(".checkRows").prop('checked', false);
@@ -1180,7 +1181,6 @@ $state = $geolocationService->getProvinces("yes");
                     if (opTable) {
                         opTable.fnDraw();
                     }
-                    window.open('/download.php?f=' + data, '_blank');
                 }
             }).fail(function(xhr) {
             $.unblockUI();

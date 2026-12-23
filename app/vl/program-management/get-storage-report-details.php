@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -61,7 +62,7 @@ if ($_POST['reportType'] == 'storageData') {
           $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
      }
      [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-     $_SESSION['storageDataQueryCount'] = $resultCount;
+     WebSession::keepCount('storageDataQuery', $sQuery, $resultCount);
      $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
      foreach ($rResult as $aRow) {
           $row = [];
@@ -112,7 +113,7 @@ if ($_POST['reportType'] == 'storageData') {
           $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
      }
      [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-     $_SESSION['storageHistoryDataQueryCount'] = $resultCount;
+     WebSession::keepCount('storageHistoryDataQuery', $sQuery, $resultCount);
      $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
      foreach ($rResult as $aRow) {
           $row = [];

@@ -130,7 +130,7 @@ $_SESSION['eidPrintSearchResultQuery'] = $samplePrintQuery;
 </div>
 <script>
     function convertSearchResultToPdf() {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/eid/results/generate-result-pdf.php';
