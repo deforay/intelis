@@ -32,10 +32,17 @@ final class SampleCodeSearchTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         $db = LegacyAppHarness::boot(TestRun::database('intelis_sample_code_search_test'), [
-            'r_sample_status', 'instruments', 'batch_details', 'form_vl', 'global_config', 'system_config',
+            'r_sample_status', 'instruments', 'facility_details', 'batch_details', 'form_vl',
+            'global_config', 'system_config',
         ]);
         LegacyAppHarness::seedDefaults('r_sample_status');
         $db->insert('batch_details', ['batch_id' => 7, 'batch_code' => 'BT2026', 'test_type' => 'vl']);
+        foreach ([1, 2] as $facility) {
+            $db->insert('facility_details', [
+                'facility_id' => $facility, 'facility_name' => "Site $facility",
+                'facility_type' => 1, 'status' => 'active',
+            ]);
+        }
         foreach (
             [
                 1 => ['sample_code' => 'VL0001', 'facility_id' => 1],
@@ -91,7 +98,9 @@ final class SampleCodeSearchTest extends TestCase
         return [
             'a list of the user\'s facilities' => [['vl.facility_id IN (2)'], null],
             'a list of other statuses' => [['vl.result_status = 4'], null],
-            'a list the samples are in' => [['vl.result_status = 7', "f.facility_state = 'North'"], [1, 2]],
+            'a list of another facility' => [['f.facility_id IN (2)'], null],
+            'a list the samples are in' => [['vl.result_status = 7', 'f.facility_id IN (1)'], [1, 2]],
+            'a condition the lookup cannot check' => [["s.sample_name = 'Plasma'"], null],
         ];
     }
 
@@ -110,7 +119,7 @@ final class SampleCodeSearchTest extends TestCase
 
     public function testTheOtherConditionsOfTheListStay(): void
     {
-        $where = ['search' => 'slow', 'vl.result_status = 7', "f.facility_state = 'North'"];
+        $where = ['search' => 'slow', 'vl.result_status = 7', 'f.facility_id IN (1)'];
         $search = ContainerRegistry::get(SampleCodeSearch::class);
 
         $quick = $search->apply($where, 'VL0001', self::COLUMNS, 'form_vl');

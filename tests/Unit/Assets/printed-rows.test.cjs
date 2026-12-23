@@ -16,7 +16,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js.php'), 'utf8');
-const start = page.indexOf('// Lists of results not yet printed');
+const start = page.indexOf('// Until the first page loads again');
 const end = page.indexOf('// The readable message of a failed AJAX call');
 assert.ok(start > 0 && end > start, 'the block is found');
 const source = page.slice(start, end);
@@ -43,12 +43,14 @@ function list() {
         off: (name) => { delete tab[name]; return onTab; },
         one: (name, fn) => { tab[name] = fn; return onTab; },
     };
+    const each = (object, fn) => Object.entries(object).forEach(([key, value]) => fn(key, value));
     const $ = (target) => {
         if (target === document) {
             return onDocument;
         }
         return target === settings.nTable ? { find: () => boxes([...rows]) } : onTab;
     };
+    $.each = each;
     const context = vm.createContext({ $, document });
     vm.runInContext(source, context);
 
@@ -59,10 +61,15 @@ function list() {
         print: (...ids) => context.removePrintedRows(unprinted, printed, ids),
         fire: (name) => events[name]({}, settings),
         openPrintedTab: () => Object.values(tab).forEach((fn) => fn()),
-        goTo(first) {
+        /** The first row asked of the server, and the total the pager then shows. */
+        goTo(first, total) {
             settings._iDisplayStart = first;
-            events['page.dt']({}, settings);
-            return settings._iDisplayStart;
+            const request = { iDisplayStart: first };
+            events['preXhr.dt']({}, settings, request);
+            const answer = { iTotalDisplayRecords: String(total) };
+            events['xhr.dt']({}, settings, answer);
+            events['draw.dt']({}, settings);
+            return [request.iDisplayStart, Number(answer.iTotalDisplayRecords)];
         },
     });
 }
@@ -75,19 +82,21 @@ test('printed rows leave the page without a reload', () => {
     assert.deepEqual([...results.rows], ['11', '15', '16', '17', '18', '19', '20']);
 });
 
-test('the next page starts at the first result not seen yet', () => {
+test('the next page starts at the first result not seen yet, and the last page stays in reach', () => {
     const results = list();
     results.print('12');
     results.print('13', '14');
-    assert.equal(results.goTo(20), 17);
+    // 31 results, 3 of them printed: the third page still holds the last one.
+    assert.deepEqual(results.goTo(20, 28), [17, 31]);
+    assert.deepEqual(results.goTo(30, 28), [27, 31]);
 });
 
-test('the page before stays where it was, and a reload starts the count again', () => {
+test('no result is skipped on the way back, and the first page starts the count again', () => {
     const results = list();
     results.print('12');
-    assert.equal(results.goTo(0), 0);
-    results.fire('draw.dt');
-    assert.equal(results.goTo(20), 20);
+    assert.deepEqual(results.goTo(10, 30), [10, 31]);
+    assert.deepEqual(results.goTo(0, 30), [0, 30]);
+    assert.deepEqual(results.goTo(20, 30), [20, 30]);
 });
 
 test('the list reloads when the page cannot tell what is left', () => {
@@ -104,7 +113,7 @@ test('the list reloads when the page cannot tell what is left', () => {
     assert.equal(wholePage.reloads, 1);
 
     const loading = list();
-    loading.fire('preXhr.dt');
+    loading.settings.rowsLoading = true;
     loading.print('12');
     assert.equal(loading.reloads, 1);
     loading.fire('draw.dt');
