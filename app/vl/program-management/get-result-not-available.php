@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\TEST_FAILED;
 use const SAMPLE_STATUS\EXPIRED;
@@ -46,7 +47,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.*,
@@ -63,13 +64,17 @@ $sQuery = "SELECT vl.*,
             LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
             LEFT JOIN r_vl_art_regimen as art ON vl.current_regimen=art.art_id
             LEFT JOIN r_implementation_partners as r_i_p ON r_i_p.i_partner_id=vl.implementing_partner
-            INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
-            WHERE vl.result_status != " . REJECTED . "
-            AND vl.sample_code is NOT NULL
-            -- A Failed sample was tested and failed, so it is not a sample still
-            -- awaiting a result, even when its result field is empty.
-            AND (vl.result IS NULL OR vl.result='')
-            AND vl.result_status != " . TEST_FAILED;
+            INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status";
+
+$sWhere[] = ' vl.result_status != ' . REJECTED;
+$sWhere[] = ' vl.sample_code IS NOT NULL';
+// A Failed sample was tested and failed, so it is not a sample still
+// awaiting a result, even when its result field is empty.
+$sWhere[] = " (vl.result IS NULL OR vl.result='')";
+$sWhere[] = ' vl.result_status != ' . TEST_FAILED;
+// The report joins the lab. The code lookup must leave out a sample whose lab does not
+// exist too: an empty one can be stored as 0.
+$sWhere[] = ' vl.lab_id IN (SELECT facility_id FROM facility_details)';
 
 if (isset($_POST['noResultBatchCode']) && trim((string) $_POST['noResultBatchCode']) !== '') {
     // The filter is fed by a dropdown of exact batch codes; LIKE made
@@ -82,7 +87,7 @@ if (isset($_POST['noResultSampleTestDate']) && trim((string) $_POST['noResultSam
     $sWhere[] = " vl.sample_collection_date BETWEEN '$start_date' AND '$end_date'";
 }
 if (isset($_POST['noResultSampleType']) && $_POST['noResultSampleType'] != '') {
-    $sWhere[] = ' s.sample_id = ' . (int) $_POST['noResultSampleType'];
+    $sWhere[] = ' vl.specimen_type = ' . (int) $_POST['noResultSampleType'];
 }
 if (isset($_POST['noResultState']) && trim((string) $_POST['noResultState']) !== '') {
     $sWhere[] = ' f.facility_state_id = ' . (int) $_POST['noResultState'];
@@ -124,7 +129,10 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // A cancelled sample was called off before testing, so it is not work
 // this report should count.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
-$sQuery = $sQuery . ' AND ' . implode(" AND ", $sWhere);
+
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 $sQuery .= ' group by vl.vl_sample_id';
 if (!empty($sOrder) && $sOrder !== '') {
     $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
