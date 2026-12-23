@@ -69,7 +69,7 @@ final class VlMonitoringExportAgeRowsTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'r_sample_status', 'form_vl', 'facility_details', 'r_vl_sample_type', 'instruments',
-            'roles', 'user_details', 'system_config', 'global_config',
+            'roles', 'user_details', 'geographical_divisions', 'system_config', 'global_config',
         ]);
         try {
             LegacyAppHarness::seedDefaults('r_sample_status');
