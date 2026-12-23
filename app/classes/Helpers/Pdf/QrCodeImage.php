@@ -19,16 +19,14 @@ use RuntimeException;
 final class QrCodeImage
 {
     /**
-     * An <img> of the QR code for $text, $sizeMm square, placed on the page
-     * $leftMm and $topMm from its top left corner. Error correction H, as the
-     * reports have always printed it.
+     * An <img> of the QR code for $text, $sizeMm square. Error correction H, as
+     * the reports have always printed it. Put it in the page's layout, with a
+     * space of its own: text printed over a code can make it unreadable.
      */
-    public static function html(string $text, float $leftMm, float $topMm, float $sizeMm): string
+    public static function html(string $text, float $sizeMm): string
     {
-        $size = $sizeMm . 'mm';
-        return '<div style="position:absolute;left:' . $leftMm . 'mm;top:' . $topMm . 'mm;width:' . $size
-            . ';height:' . $size . ';"><img src="' . self::dataUri($text) . '" style="width:' . $size
-            . ';height:' . $size . ';" alt="" /></div>';
+        return '<img src="' . self::dataUri($text) . '" style="width:' . $sizeMm . 'mm;height:' . $sizeMm
+            . 'mm;" alt="">';
     }
 
     /** The SVG as a data: URI. */

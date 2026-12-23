@@ -47,6 +47,8 @@ final class PdfFingerprint
     private const INK_DPI = 18;
     private const INK_CELL = 5;
     private const INK_TOLERANCE = 2;
+    /** Darker than text: a QR code, whose random pattern moves such a cell by more than the tolerance. */
+    private const INK_DENSE = 4;
 
     /**
      * The oldest poppler the snapshots are known to match. An older one draws
@@ -252,7 +254,8 @@ final class PdfFingerprint
     /**
      * Every cell within INK_TOLERANCE of the snapshot. Renderers anti-alias text
      * differently, so a cell may shift by a level or two; a QR code that is
-     * missing or moved changes its cells by more.
+     * missing or moved changes its cells by more. A cell dense on both sides is
+     * covered on both, and that is all a QR code's random pattern can show.
      *
      * @param list<string> $expected
      * @param list<string> $actual
@@ -265,7 +268,8 @@ final class PdfFingerprint
             [$page, $row, $want] = explode(' ', $line);
             $have = explode(' ', $actual[$index])[2] ?? '';
             for ($column = 0; $column < strlen($want); $column++) {
-                if (abs((int) $want[$column] - (int) ($have[$column] ?? 0)) > self::INK_TOLERANCE) {
+                $levels = [(int) $want[$column], (int) ($have[$column] ?? 0)];
+                if (max($levels) - min($levels) > self::INK_TOLERANCE && min($levels) < self::INK_DENSE) {
                     $now = $have[$column] ?? '-';
                     $differences[] = "page $page row $row column $column: {$want[$column]} -> $now";
                 }

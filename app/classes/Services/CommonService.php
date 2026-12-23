@@ -2443,6 +2443,22 @@ final class CommonService
         }
     }
 
+    /**
+     * The STS page that shows a result, for the QR code on its report: see
+     * _view-result-by-qr.php. Null with no STS address, or for a sample with no
+     * unique ID, and the report then prints without a code.
+     *
+     * @param string $test the test's folder under app/, such as "vl"
+     */
+    public function getResultViewLink(string $test, ?string $uniqueId): ?string
+    {
+        $url = $this->getRemoteURL();
+        if (empty($url) || empty($uniqueId)) {
+            return null;
+        }
+        return "$url/$test/results/view.php?q=" . urlencode(self::encryptViewQRCode($uniqueId));
+    }
+
     public static function encryptViewQRCode(string $uniqueId): string
     {
         $ciphering = "AES-128-CTR";
@@ -2458,6 +2474,7 @@ final class CommonService
             $encryption_iv
         ) . '#' . bin2hex($encryption_iv);
     }
+
     /**
      * The sample unique_id a result QR code points to, or null.
      *

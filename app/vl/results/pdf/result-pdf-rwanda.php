@@ -43,7 +43,6 @@ table.previous td { padding: 0 1.5pt; line-height: 9.6pt; vertical-align: top; }
 table.previous td.heading { font-weight: bold; padding-bottom: 7.5pt; }
 table.previous td.last { height: 27mm; }
 table.previous td.qr { width: 45mm; padding: 0; }
-img.qr { width: 30mm; height: 30mm; }
 hr.end { margin: 19pt 0 3pt 0; }
 table.key { width: 180mm; font-size: 7.5pt; }
 table.key td { padding-left: 3pt; line-height: 9.6pt; }
@@ -195,13 +194,10 @@ if (trim((string) ($result['lab_tech_comments'] ?? '')) !== '') {
 $html .= '<hr>';
 // The QR code has the space beside the previous results, so no text can reach it.
 // A sample with no unique ID has no view link, and prints without a QR code.
-$qrCode = '';
-if (($arr['vl_report_qr_code'] ?? '') === 'yes' && !empty($general->getRemoteURL()) && !empty($result['unique_id'])) {
-    // The link view.php opens: see _view-result-by-qr.php.
-    $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-    $link = $general->getRemoteURL() . '/vl/results/view.php?q=' . urlencode($viewId);
-    $qrCode = '<img class="qr" src="' . QrCodeImage::dataUri($link) . '" alt="">';
-}
+$qrLink = ($arr['vl_report_qr_code'] ?? '') === 'yes'
+    ? $general->getResultViewLink('vl', $result['unique_id'])
+    : null;
+$qrCode = $qrLink === null ? '' : QrCodeImage::html($qrLink, 30);
 $html .= '<table class="previous">'
     . '<tr><td class="heading">' . $e(_translate('PREVIOUS RESULTS')) . '</td>'
     . '<td class="qr" rowspan="3">' . $qrCode . '</td></tr>'

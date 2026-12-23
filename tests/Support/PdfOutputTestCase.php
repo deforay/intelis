@@ -862,7 +862,8 @@ abstract class PdfOutputTestCase extends TestCase
     }
 
     /**
-     * What a QR reader finds on each page, read at print resolution.
+     * What a QR reader finds on each page, read at print resolution. No text
+     * may touch a code: it can make a reader miss the code, or misread it.
      *
      * @return array<int, string> by page
      */
@@ -879,13 +880,39 @@ abstract class PdfOutputTestCase extends TestCase
                 $render = "pdftoppm -f $page -l $page -r 300 -png ";
                 shell_exec($render . escapeshellarg($file) . ' ' . escapeshellarg("$file-p"));
                 $images = glob("$file-p*.png") ?: [];
-                $codes[$page] = trim((string) shell_exec('zbarimg --raw -q ' . escapeshellarg((string) end($images))));
+                $read = shell_exec('zbarimg --raw --polygon -q -Sdisable -Sqrcode.enable '
+                    . escapeshellarg((string) end($images)));
                 array_map('unlink', $images);
+                // The code's corners, then what it holds: "+1771,+1884 +1773,+2238 ...:https://..."
+                [$corners, $codes[$page]] = array_pad(explode(':', trim((string) $read), 2), 2, '');
+                self::assertSame([], self::wordsTouching($file, $page, $corners), "page $page: no text on the code");
             }
         } finally {
             unlink($file);
         }
         return $codes;
+    }
+
+    /**
+     * The words that touch the area with these corners, in pixels at 300 dpi.
+     *
+     * @return list<string>
+     */
+    private static function wordsTouching(string $file, int $page, string $corners): array
+    {
+        preg_match_all('/\+?(-?\d+),\+?(-?\d+)/', $corners, $points);
+        if ($points[0] === []) {
+            return [];
+        }
+        $pt = static fn(string $pixels): float => (int) $pixels * 72 / 300;
+        [$xs, $ys] = [array_map($pt, $points[1]), array_map($pt, $points[2])];
+        $html = (string) shell_exec("pdftotext -bbox -f $page -l $page " . escapeshellarg($file) . ' -');
+        $word = '/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</';
+        preg_match_all($word, $html, $words, PREG_SET_ORDER);
+        self::assertNotSame([], $words, 'pdftotext reads the page');
+        $touching = array_filter($words, static fn(array $w): bool => $w[1] < max($xs) && $w[3] > min($xs)
+            && $w[2] < max($ys) && $w[4] > min($ys));
+        return array_values(array_column($touching, 5));
     }
 
     /**
