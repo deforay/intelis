@@ -132,7 +132,9 @@ final class SampleCodeSearchTest extends TestCase
     {
         self::assertSame($expected, $this->matching($this->ownSearch($text)), 'the list itself');
         self::assertSame($expected, $this->found($text));
-        self::assertDoesNotMatchRegularExpression('/\b(f|testingLab|b|s|ts)\./', $this->search($text));
+        // The samples are looked up once, so the list gets their ids, or nothing to look for.
+        $ids = $expected === [] ? ' FALSE ' : ' vl.vl_sample_id IN (' . implode(',', $expected) . ') ';
+        self::assertSame($ids, $this->search($text));
     }
 
     /** The first step answers a word. Without it, the middle of a name would be found too. */

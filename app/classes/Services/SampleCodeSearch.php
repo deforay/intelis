@@ -67,6 +67,18 @@ final readonly class SampleCodeSearch
     {
     }
 
+    /** The rejection reasons of each test, joined as "rsrr" by the rejection reports. */
+    private const array REJECTION_REASONS = [
+        'form_vl' => ['reason_for_sample_rejection', 'r_vl_sample_rejection_reasons', 'rejection_reason_id'],
+        'form_cd4' => ['reason_for_sample_rejection', 'r_cd4_sample_rejection_reasons', 'rejection_reason_id'],
+        'form_eid' => ['reason_for_sample_rejection', 'r_eid_sample_rejection_reasons', 'rejection_reason_id'],
+        'form_covid19' => ['reason_for_sample_rejection', 'r_covid19_sample_rejection_reasons', 'rejection_reason_id'],
+        'form_hepatitis' => [
+            'reason_for_sample_rejection', 'r_hepatitis_sample_rejection_reasons', 'rejection_reason_id',
+        ],
+        'form_tb' => ['reason_for_sample_rejection', 'r_tb_sample_rejection_reasons', 'rejection_reason_id'],
+    ];
+
     /**
      * The list's conditions, with its search replaced by a quicker one.
      *
@@ -195,7 +207,11 @@ final readonly class SampleCodeSearch
      */
     private function withNamesLookedUp(string $search, array $columns, string $table): string
     {
-        $joined = [...self::JOINED, 's' => self::SAMPLE_TYPES[$table] ?? null];
+        $joined = [
+            ...self::JOINED,
+            's' => self::SAMPLE_TYPES[$table] ?? null,
+            'rsrr' => self::REJECTION_REASONS[$table] ?? null,
+        ];
         foreach (array_unique($columns) as $column) {
             [$alias, $name] = isset(self::BARE[$column])
                 ? [self::BARE[$column], $column]
