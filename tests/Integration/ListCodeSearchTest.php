@@ -44,9 +44,12 @@ final class ListCodeSearchTest extends TestCase
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($app, FilesystemIterator::SKIP_DOTS));
         $pages = [];
         foreach ($files as $file) {
+            $source = $file->isFile() ? (string) file_get_contents($file->getPathname()) : '';
             if (
                 $file->getExtension() === 'php'
-                && str_contains((string) file_get_contents($file->getPathname()), 'get(SampleCodeSearch::class)')
+                && str_contains($source, 'get(SampleCodeSearch::class)')
+                // An export searches as its list does, but answers with a file.
+                && str_contains($source, 'sEcho')
             ) {
                 $pages[] = substr($file->getPathname(), strlen($app));
             }
@@ -62,7 +65,7 @@ final class ListCodeSearchTest extends TestCase
     {
         $lists = iterator_to_array(self::lists());
 
-        self::assertCount(62, $lists);
+        self::assertCount(63, $lists);
         foreach ($lists as [$page]) {
             $source = (string) file_get_contents(dirname(__DIR__, 2) . '/app' . $page);
             self::assertStringContainsString("\$sWhere['search'] = ", $source, $page);

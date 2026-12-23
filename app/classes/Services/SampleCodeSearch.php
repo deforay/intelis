@@ -89,9 +89,10 @@ final readonly class SampleCodeSearch
      * @param array<int|string, string> $where the list's conditions, its search under "search"
      * @param list<string> $columns the columns the list searches, with samples as "vl"
      * @param string $table the list's sample table, such as form_vl
+     * @param list<scalar> $params the values of the "?" in $where, in order; its search has none
      * @return array<int|string, string>
      */
-    public function apply(array $where, ?string $text, array $columns, string $table): array
+    public function apply(array $where, ?string $text, array $columns, string $table, array $params = []): array
     {
         if (!isset($where['search'])) {
             return $where;
@@ -107,8 +108,8 @@ final readonly class SampleCodeSearch
             if (!$this->onlySamples($within, 'vl|f|b')) {
                 return $where;
             }
-            $quick = $this->quick(trim((string) $text), $columns, $test, $within)
-                ?? $this->anywhere($where['search'], $test, $within);
+            $quick = $this->quick(trim((string) $text), $columns, $test, $within, $params)
+                ?? $this->anywhere($where['search'], $test, $within, $params);
         } catch (Throwable $e) {
             // Too slow or refused: the list's own search still answers.
             LoggerUtility::logWarning('Quick search failed on ' . $table . ': ' . $e->getMessage());
@@ -123,8 +124,9 @@ final readonly class SampleCodeSearch
      * @param list<string> $columns
      * @param array<string, mixed> $test
      * @param array<int|string, string> $within
+     * @param list<scalar> $params
      */
-    private function quick(string $text, array $columns, array $test, array $within): ?string
+    private function quick(string $text, array $columns, array $test, array $within, array $params): ?string
     {
         // One or two characters start too many codes.
         if (mb_strlen($text) < 3) {
@@ -154,7 +156,7 @@ final readonly class SampleCodeSearch
         $within[] = $this->commonService->labScopeWhere('vl');
         $ids = [];
         foreach ($conditions as $condition) {
-            $ids += $this->ids($condition, $test, $within, self::MAX_QUICK);
+            $ids += $this->ids($condition, $test, $within, $params, self::MAX_QUICK);
             if (count($ids) > self::MAX_IDS) {
                 return ' (' . implode(' OR ', $conditions) . ') ';
             }
@@ -187,14 +189,15 @@ final readonly class SampleCodeSearch
      *
      * @param array<string, mixed> $test
      * @param array<int|string, string> $within
+     * @param list<scalar> $params
      */
-    private function anywhere(string $search, array $test, array $within): ?string
+    private function anywhere(string $search, array $test, array $within, array $params): ?string
     {
         // cd and cp are the districts and provinces CollectionArea looks up in a subquery of its own.
         if (!$this->onlySamples([$search], 'vl|f|b|cd|cp')) {
             return null;
         }
-        $ids = $this->ids($search, $test, $within, self::MAX_ANYWHERE);
+        $ids = $this->ids($search, $test, $within, $params, self::MAX_ANYWHERE);
         return match (true) {
             $ids === [] => ' FALSE ',
             count($ids) <= self::MAX_IDS => $this->isOneOf($ids, $test),
@@ -266,17 +269,24 @@ final readonly class SampleCodeSearch
      *
      * @param array<string, mixed> $test
      * @param array<int|string, string> $within
+     * @param list<scalar> $params
      * @return array<int, true>
      */
-    private function ids(string $condition, array $test, array $within, int $milliseconds): array
-    {
+    private function ids(
+        string $condition,
+        array $test,
+        array $within,
+        array $params,
+        int $milliseconds
+    ): array {
         $scope = array_filter([$condition, ...array_values($within)], trim(...));
         $rows = $this->db->rawQuery(
             "SELECT /*+ MAX_EXECUTION_TIME($milliseconds) */ vl.{$test['primaryKey']} AS id
                 FROM {$test['tableName']} AS vl
                 LEFT JOIN facility_details AS f ON f.facility_id = vl.facility_id
                 LEFT JOIN batch_details AS b ON b.batch_id = vl.sample_batch_id
-                WHERE (" . implode(') AND (', $scope) . ') LIMIT ' . (self::MAX_IDS + 1)
+                WHERE (" . implode(') AND (', $scope) . ') LIMIT ' . (self::MAX_IDS + 1),
+            $params
         ) ?: [];
         return array_fill_keys(array_map(intval(...), array_column($rows, 'id')), true);
     }

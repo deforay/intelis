@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use OpenSpout\Reader\XLSX\Reader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -22,6 +23,9 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
  */
 final class FixedFilterReportSearchTest extends TestCase
 {
+    private const string VL_TAT = '/vl/program-management/get-vl-sample-tat-details.php';
+    private const string VL_TAT_EXPORT = '/vl/program-management/vl-sample-tat-details-export-in-excel.php';
+
     private const int LAB = 801;
     private const int CLINIC = 802;
 
@@ -87,6 +91,8 @@ final class FixedFilterReportSearchTest extends TestCase
                 ['form_vl', $waiting, [['result' => '5000'], $noLab, $badLab]],
             '/vl/program-management/get-vl-monitoring-result-details.php' =>
                 ['form_vl', ['result' => '5000'], [['result' => ''], ['reason_for_vl_testing' => 9999]]],
+            self::VL_TAT =>
+                ['form_vl', ['result' => '5000'], [['result' => ''], ['sample_tested_datetime' => null]]],
         ];
         foreach ($reports as $page => $report) {
             yield $page => [$page, ...$report];
@@ -118,7 +124,7 @@ final class FixedFilterReportSearchTest extends TestCase
     public static function turnaroundLists(): iterable
     {
         yield 'EID' => ['/eid/management/get-eid-sample-tat-details.php', 'form_eid'];
-        yield 'VL' => ['/vl/program-management/get-vl-sample-tat-details.php', 'form_vl'];
+        yield 'VL' => [self::VL_TAT, 'form_vl'];
     }
 
     /**
@@ -134,6 +140,63 @@ final class FixedFilterReportSearchTest extends TestCase
         self::sample($table, '100257', ['result' => '5000']);
 
         self::assertEqualsCanonicalizing(['S1', '100257'], self::found($page, '10025'));
+    }
+
+    /** @return iterable<string, array{array<string, array<string, mixed>>, string}> */
+    public static function turnaroundExports(): iterable
+    {
+        $noBatch = ['sample_batch_id' => null];
+        $notTestedYet = ['sample_tested_datetime' => '2099-01-01 00:00:00'];
+        yield 'found by the start of its code' => [['12345' => [], 'X123' => [], '12346' => $noBatch], '12345'];
+        yield 'a date the table leaves out' => [['12345' => $notTestedYet, 'X123' => []], 'X123'];
+    }
+
+    /**
+     * The table binds the values of its filters, and the quick search needs them too.
+     * Its export has the sample the table shows.
+     *
+     * @param array<string, array<string, mixed>> $samples
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('turnaroundExports')]
+    public function testTheVlTurnaroundExportHasTheSampleOnTheScreen(array $samples, string $shown): void
+    {
+        self::boot(self::VL_TAT);
+        LegacyAppHarness::db()->insert('batch_details', [
+            'batch_id' => 7, 'batch_code' => 'BT2026', 'test_type' => 'vl', 'machine' => '',
+            'request_created_datetime' => '2026-03-02 09:00:00',
+        ]);
+        foreach ($samples as $code => $columns) {
+            self::sample('form_vl', (string) $code, $columns + ['result' => '5000', 'sample_batch_id' => 7]);
+        }
+        $filters = [
+            'batchCode' => 'BT2026', 'labName' => self::LAB, 'sampleCollectionDate' => '01-Mar-2026 to 31-Mar-2026',
+        ];
+
+        self::assertSame([$shown], self::found(self::VL_TAT, '123', $filters));
+
+        [, $file] = ListingSortProbe::post(self::VL_TAT_EXPORT, ['sSearch' => '123'] + $filters);
+        self::assertSame([$shown], self::codesIn(TEMP_PATH . '/' . urldecode($file), array_keys($samples)));
+    }
+
+    /**
+     * @param list<int|string> $codes
+     * @return list<string> those of the codes in the first column of the workbook
+     */
+    private static function codesIn(string $file, array $codes): array
+    {
+        self::assertFileExists($file);
+        $reader = new Reader();
+        $reader->open($file);
+        $column = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $column[] = (string) ($row->toArray()[0] ?? '');
+            }
+        }
+        $reader->close();
+        unlink($file);
+        return array_values(array_intersect($column, array_map(strval(...), $codes)));
     }
 
     private static function boot(string $page): void
@@ -162,12 +225,15 @@ final class FixedFilterReportSearchTest extends TestCase
         ]);
     }
 
-    /** @return list<string> the codes the report lists */
-    private static function found(string $page, string $text): array
+    /**
+     * @param array<string, mixed> $filters
+     * @return list<string> the codes the report lists
+     */
+    private static function found(string $page, string $text, array $filters = []): array
     {
         [$json, $body] = ListingSortProbe::post(
             $page,
-            ['sSearch' => $text] + ListingSortProbe::FIRST_COLUMN_SORT
+            ['sSearch' => $text] + $filters + ListingSortProbe::FIRST_COLUMN_SORT
         );
         self::assertIsArray($json, "Page did not return JSON: $body");
         return array_column($json['aaData'], 0);
