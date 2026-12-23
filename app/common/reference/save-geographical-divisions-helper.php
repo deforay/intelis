@@ -1,9 +1,11 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
+use App\Services\OutreachService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\ActivityLogService;
+use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -15,6 +17,13 @@ $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
+
+// Districts are shared by every lab, so a lab's own operator on the STS does not change them.
+if (ContainerRegistry::get(CommonService::class)->isCloudLisNonAdmin()) {
+	$_SESSION['alertMsg'] = _translate("Changing geographical divisions is not allowed for this account.");
+	header("Location: geographical-divisions.php");
+	exit;
+}
 
 
 
@@ -159,6 +168,7 @@ if (!empty($_POST['geoName'])) {
 							'facility_state' => $targetDistrict['province_name'],
 							'updated_datetime' => $currentDateTime
 						]);
+						ContainerRegistry::get(OutreachService::class)->moveDistrict([$geoId], $targetDistrictId);
 					}
 				}
 			}

@@ -347,9 +347,10 @@ final class SampleExportUtility
      *
      * @return array{select: string, joins: string}
      */
-    public static function sharedDetailsSql(string $alias): array
+    public static function sharedDetailsSql(string $alias, string $testType = ''): array
     {
         $a = $alias;
+        $area = CollectionArea::columns($a, 'f', $testType);
         // In days, to one decimal: the old exports gave hours under a day and
         // days above it in the same column, so 23 and 2 could not be compared.
         $tat = static fn(string $from, string $to): string =>
@@ -359,7 +360,8 @@ final class SampleExportUtility
             'select' => "{$tat('sample_collection_date', 'result_approved_datetime')} AS turnaround_collection,
                 {$tat('sample_received_at_lab_datetime', 'result_approved_datetime')} AS turnaround_reception,
                 {$tat('sample_collection_date', 'sample_received_at_lab_datetime')} AS collection_lab_reception_delay,
-                f.facility_name, f.facility_code, f.facility_state, f.facility_district,
+                {$area['facility']} AS facility_name, f.facility_code,
+                {$area['province']} AS facility_state, {$area['district']} AS facility_district,
                 lab.facility_name AS lab_name,
                 ts.status_name,
                 b.batch_code,

@@ -156,6 +156,33 @@ modules intégrés. Il se définit sous **ADMIN → Paramètres des tests**,
    **Importer un type de test** pour charger un test exporté d'une autre
    installation.
 
+### Autoriser les échantillons prélevés hors de toute clinique
+
+Les échantillons Outreach viennent d'une école, d'un village ou d'une campagne.
+Ils ont une province et un district, mais pas de clinique. Chaque test
+personnalisé les autorise ou non.
+
+1. Sur le STS, ou sur une installation autonome, aller à **ADMIN → Paramètres
+   des tests**, sélectionner **Tests personnalisés**, puis **Configuration du
+   type de test**.
+2. Sélectionner **Modifier** sur le test.
+3. Mettre **Allow Outreach samples (no clinic)** sur **Oui**.
+4. Enregistrer la page.
+
+InteLIS ajoute une seule structure nommée **Outreach** pour tout le pays. Ne pas
+ajouter une structure Outreach par district. Chaque échantillon garde son propre
+district. Chaque laboratoire reçoit l'option et la structure à sa prochaine
+synchronisation.
+
+??? info "Pour les utilisateurs du STS limités à certaines structures"
+
+    Ajouter **Outreach** aux structures de chaque utilisateur qui enregistre ces
+    échantillons. L'utilisateur voit alors les échantillons Outreach de tous les
+    districts.
+
+Pour enregistrer un échantillon, voir
+[Enregistrer un échantillon Outreach](register-a-request.md#enregistrer-un-echantillon-outreach).
+
 ### Enregistrer les résultats d'un analyseur
 
 InteLIS enregistre les résultats d'un analyseur sur un test personnalisé quand

@@ -47,6 +47,7 @@ final class TestRowsSavedInPlaceTest extends TestCase
         }
 
         LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'facility_details', 'geographical_divisions',
             'r_sample_status', 'form_tb', 'tb_tests', 'form_generic', 'generic_test_results',
             'audit_log', 'test_result_attempts', 'activity_log', 'system_config', 'global_config',
         ]);

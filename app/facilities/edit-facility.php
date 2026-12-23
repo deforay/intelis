@@ -1245,6 +1245,11 @@ if ($showInterfaceConnections) {
 	});
 	var first = 0;
 
+	<?php if ((json_decode((string) $facilityInfo['facility_attributes'], true)['outreach'] ?? '') === 'yes') { ?>
+		// Outreach serves every district, so it has no province or district of its own.
+		$('#stateId, #districtId, #oldState, #oldDistrict').removeClass('isRequired').closest('.form-group').parent().hide();
+	<?php } ?>
+
 	function validateNow() {
 		$('.selectize-control, .selectize-dropdown').removeClass('isRequired');
 		$('#state').val($("#stateId option:selected").text());

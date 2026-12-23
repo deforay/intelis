@@ -31,7 +31,8 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
-$sWhere = [];
+// The Outreach facility has no district, so the upload would refuse its row.
+$sWhere = ["IFNULL(f_d.facility_attributes->>'$.outreach', '') <> 'yes'"];
 $params = [];
 $joins = '';
 

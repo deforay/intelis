@@ -290,10 +290,10 @@ final class ClinicReportUtility
         $a = self::type($type)['alias'];
         $where = [];
         if (trim((string) ($filters['state'] ?? '')) !== '') {
-            $where[] = 'f.facility_state_id = ' . (int) $filters['state'];
+            $where[] = CollectionArea::provinceId($a, 'f', $type) . ' = ' . (int) $filters['state'];
         }
         if (trim((string) ($filters['district'] ?? '')) !== '') {
-            $where[] = 'f.facility_district_id = ' . (int) $filters['district'];
+            $where[] = CollectionArea::districtId($a, 'f', $type) . ' = ' . (int) $filters['district'];
         }
         if (!empty($filters['facilityName'])) {
             $where[] = 'f.facility_id IN (' . $db->inIntList($filters['facilityName']) . ')';

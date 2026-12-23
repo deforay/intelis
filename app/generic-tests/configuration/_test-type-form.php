@@ -74,7 +74,7 @@ $formHeading         = $formHeading ?? _translate("Edit Test Type");
 $formAction          = $formAction ?? 'edit-test-type-helper.php';
 
 $testTypeInfo = array_merge(
-    ['test_type_id' => 0, 'test_type_uuid' => '', 'test_category' => '', 'test_status' => 'active',
+    ['test_type_id' => 0, 'test_type_uuid' => '', 'test_category' => '', 'test_status' => 'active', 'allow_outreach' => 'no',
      'test_standard_name' => '', 'test_generic_name' => '', 'test_short_code' => '', 'test_loinc_code' => ''],
     is_array($testTypeInfo ?? null) ? $testTypeInfo : []
 );
@@ -471,6 +471,24 @@ $i = 1;
 								</div>
 							</div>
 						</div>
+
+						<?php if (!$general->isLISInstance()) { ?>
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label for="allowOutreach"
+											class="col-lg-4 control-label"><?php echo _translate("Allow Outreach samples (no clinic)"); ?></label>
+										<div class="col-lg-7">
+											<select class="form-control" name="allowOutreach" id="allowOutreach"
+												title="<?php echo _htmlTranslate('Select whether samples for this test can be collected outside any clinic'); ?>">
+												<option value="no"><?php echo _translate("No"); ?></option>
+												<option value="yes" <?php echo ($testTypeInfo['allow_outreach'] ?? '') === 'yes' ? "selected='selected'" : ''; ?>><?php echo _translate("Yes"); ?></option>
+											</select>
+										</div>
+									</div>
+								</div>
+							</div>
+						<?php } ?>
 
 						<div class="box-header">
 							<h3 class="box-title "><?php echo _translate("Form Configuration"); ?></h3>

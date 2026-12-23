@@ -3,6 +3,7 @@
 use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\WebSession;
+use App\Utilities\CollectionArea;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Services\CommonService;
@@ -29,8 +30,11 @@ $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 $barCodePrinting = $general->getGlobalConfig('bar_code_printing');
 
 
-$aColumns = ['vl.sample_code', 'ty.test_standard_name', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'l.facility_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'ty.test_standard_name', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'l.facility_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_type_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// An Outreach sample has its own province, district and place.
+$area = CollectionArea::columns();
+
+$aColumns = ['vl.sample_code', 'ty.test_standard_name', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'l.facility_name', $area['facility'], $area['province'], $area['district'], 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
+$orderColumns = ['vl.sample_code', 'ty.test_standard_name', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'l.facility_name', $area['facility'], $area['province'], $area['district'], 's.sample_type_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
 if ($_SESSION['instance']['type'] !=  'standalone') {
      array_splice($aColumns, 1, 0, ['vl.remote_sample_code']);
      array_splice($orderColumns, 1, 0, ['vl.remote_sample_code']);
@@ -73,11 +77,11 @@ $sQuery = "SELECT /*+ NO_BNL() */ vl.*,
           s.sample_type_name,
           b.batch_code,
           ts.status_name,
-          f.facility_name,
+          {$area['facility']} AS facility_name,
           l.facility_name as lab_name,
           f.facility_code,
-          f.facility_state,
-          f.facility_district,
+          {$area['province']} AS facility_state,
+          {$area['district']} AS facility_district,
           fs.funding_source_name,
           i.i_partner_name,
           rr.rejection_reason_name

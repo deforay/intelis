@@ -2196,6 +2196,29 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame([self::TYPED], array_column($row['genericTests'], 'test_name'));
     }
 
+    /** The sample still holds the province it was first saved with; its district has moved to another one. */
+    #[RunInSeparateProcess]
+    public function testAnOutreachSampleReturnsTheProvinceOfItsDistrict(): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([[801, 'Old Province', '0'], [802, 'New Province', '0'], [812, 'Lakeside', '802']] as $area) {
+            $db->insert('geographical_divisions', array_combine(['geo_id', 'geo_name', 'geo_parent'], $area));
+        }
+        $id = $this->seedGeneric('PT-1', 1);
+        $db->rawQuery(
+            'UPDATE form_generic SET province_id = 801, collection_district_id = 812 WHERE sample_id = ?',
+            [$id]
+        );
+        $db->rawQuery('UPDATE facility_details SET facility_district_id = NULL, facility_state_id = NULL,
+            facility_district = NULL, facility_state = NULL');
+
+        $row = self::firstRow($this->drive('/api/v1.1/generic-tests/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]));
+
+        self::assertSame(['New Province', 'Lakeside'], [$row['province'], $row['district']]);
+    }
+
     /**
      * get-request selects every column, so the keys are the column names. The
      * nested test rows are this sample's only.

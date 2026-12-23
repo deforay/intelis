@@ -2,6 +2,7 @@
 
 use App\Utilities\MiscUtility;
 use App\Utilities\DateUtility;
+use App\Services\OutreachService;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -13,6 +14,13 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+// Every lab shares the Custom Tests, so a lab's own operator on the STS does not change them.
+if ($general->isCloudLisNonAdmin()) {
+    $_SESSION['alertMsg'] = _translate("Changing Custom Tests is not allowed for this account.");
+    header("Location: test-type.php");
+    exit;
+}
 
 /** @var GenericTestsService $generic */
 $generic = ContainerRegistry::get(GenericTestsService::class);
@@ -127,6 +135,13 @@ if (!empty($_POST['testStandardName'])) {
     }
 
     $data = ['test_type_uuid' => $testTypeUuid, 'test_standard_name' => $_POST['testStandardName'], 'test_generic_name' => $_POST['testGenericName'], 'test_short_code' => $shortCode, 'test_loinc_code' => empty($_POST['testLoincCode']) ? null : $_POST['testLoincCode'], 'test_category' => empty($_POST['testCategory']) ? null : $_POST['testCategory'], 'test_form_config' => json_encode($testAttribute), 'test_results_config' => json_encode($_POST['resultConfig']), 'test_status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
+    if (isset($_POST['allowOutreach'])) {
+        $data['allow_outreach'] = $_POST['allowOutreach'] === 'yes' ? 'yes' : 'no';
+        if ($data['allow_outreach'] === 'yes') {
+            // Made here, not on a request, so labs receive the facility with the test.
+            ContainerRegistry::get(OutreachService::class)->setUp('generic-tests');
+        }
+    }
 
     $id = $db->insert($tableName, $data);
     $lastId = $db->getInsertId();

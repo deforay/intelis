@@ -1,5 +1,6 @@
 <?php
 // get-smart-dashboard-alerts.php
+use App\Utilities\CollectionArea;
 use App\Utilities\AdminFilterClauseBuilder;
 use App\Services\TestsService;
 use App\Utilities\MiscUtility;
@@ -48,12 +49,12 @@ try {
         $duplicatesFacilityJoin = ' LEFT JOIN facility_details as f1 ON t1.facility_id = f1.facility_id ';
 
         $sWhere = array_merge($sWhere, AdminFilterClauseBuilder::buildStandardFilters($_POST, [
-            'stateColumn' => 'f.facility_state_id',
-            'districtColumn' => 'f.facility_district_id',
+            'stateColumn' => CollectionArea::provinceId('t', 'f', $testType),
+            'districtColumn' => CollectionArea::districtId('t', 'f', $testType),
         ]));
         $duplicatesWhere = array_merge($duplicatesWhere, AdminFilterClauseBuilder::buildStandardFilters($_POST, [
-            'stateColumn' => 'f1.facility_state_id',
-            'districtColumn' => 'f1.facility_district_id',
+            'stateColumn' => CollectionArea::provinceId('t1', 'f1', $testType),
+            'districtColumn' => CollectionArea::districtId('t1', 'f1', $testType),
         ]));
     }
 

@@ -338,6 +338,7 @@ final class ResultsService
 
                     $resultFromLab = $this->keepTestingLab($resultFromLab, $localRecord, $labId);
                     $resultFromLab = self::keepWhatAWholeNumberLost($resultFromLab, $localRecord ?: []);
+                    $resultFromLab = $this->keepOutreachDistrict($resultFromLab, $localRecord ?: []);
                     // This country's labs counted the infant's age to the day of typing before
                     // 5.9.30, and a lab can send such an age long after. See
                     // run-once/recalculate-infant-ages-at-collection.php.
@@ -636,6 +637,45 @@ final class ResultsService
         sort($a);
         sort($b);
         return $a === $b;
+    }
+
+    /**
+     * A lab that received an Outreach sample before 5.9.32 had no column for its
+     * district, and after its upgrade sends an empty one. That is no change by the
+     * lab. A lab that gives the sample a clinic does send another facility. The
+     * district and place are cleared then, also when an older lab sends neither.
+     *
+     * A lab that has not yet received a merge of districts still sends the merged one.
+     * That one is inactive here, so it does not replace the district the sample moved to.
+     *
+     * @param array<string, mixed> $incoming
+     * @param array<string, mixed> $localRecord
+     * @return array<string, mixed>
+     */
+    private function keepOutreachDistrict(array $incoming, array $localRecord): array
+    {
+        if ($this->testType !== 'generic-tests' || $localRecord === []) {
+            return $incoming;
+        }
+        // Before the stored district is looked at: $localRecord holds only the columns the lab sent.
+        $facilityId = (int) ($localRecord['facility_id'] ?? 0);
+        if ((int) ($incoming['facility_id'] ?? $facilityId) !== $facilityId) {
+            return $incoming + ['collection_district_id' => null, 'collection_place' => null];
+        }
+        $stored = (int) ($localRecord['collection_district_id'] ?? 0);
+        $sent = (int) ($incoming['collection_district_id'] ?? 0);
+        if ($stored === 0 || $sent === $stored) {
+            return $incoming;
+        }
+        if ($sent === 0) {
+            unset($incoming['collection_district_id'], $incoming['collection_place']);
+        } elseif (!empty($this->db->rawQueryOne(
+            "SELECT geo_id FROM geographical_divisions WHERE geo_id = ? AND geo_status = 'inactive'",
+            [$sent]
+        ))) {
+            unset($incoming['collection_district_id']);
+        }
+        return $incoming;
     }
 
     /**

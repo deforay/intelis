@@ -16,6 +16,7 @@ use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
 use App\Services\GenericTestsService;
+use App\Services\OutreachService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -74,6 +75,10 @@ try {
      // The sample id is posted, so the save checks it again: the user's
      // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
      ContainerRegistry::get(SampleAccessService::class)->assertCanEdit('generic-tests', (int) ($_POST['requestSampleId'] ?? 0));
+     $_POST = ContainerRegistry::get(OutreachService::class)->applyToPost('generic-tests', $_POST, $db->rawQueryOne(
+          'SELECT facility_id, test_type, collection_district_id FROM form_generic WHERE sample_id = ?',
+          [(int) ($_POST['requestSampleId'] ?? 0)]
+     ) ?: null);
      if (!empty($_POST['facilityId'])) {
           $general->assertFacilityAllowed((int) $_POST['facilityId']);
      }
@@ -263,6 +268,8 @@ try {
           'sample_reordered' => $_POST['sampleReordered'] ?? 'no',
           'external_sample_code' => (isset($_POST['serialNo']) && $_POST['serialNo'] != '' ? $_POST['serialNo'] : null),
           'facility_id' => (isset($_POST['facilityId']) && $_POST['facilityId'] != '') ? $_POST['facilityId'] : null,
+          'collection_district_id' => $_POST['collectionDistrictId'],
+          'collection_place' => $_POST['collectionPlace'],
           'sample_collection_date' => $_POST['sampleCollectionDate'],
           'sample_dispatched_datetime' => $_POST['sampleDispatchedDate'],
           'patient_gender' => (isset($_POST['gender']) && $_POST['gender'] != '') ? $_POST['gender'] : null,

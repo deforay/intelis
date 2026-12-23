@@ -1278,6 +1278,8 @@ CREATE TABLE `form_generic` (
   `data_sync` varchar(10) NOT NULL DEFAULT '0',
   `result_status` int NOT NULL,
   `reason_for_failure` int DEFAULT NULL,
+  `collection_district_id` int DEFAULT NULL,
+  `collection_place` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`sample_id`),
   UNIQUE KEY `lab_id` (`lab_id`,`app_sample_code`),
   KEY `idx_sample_code_facility` (`sample_code`,`facility_id`),
@@ -4176,6 +4178,7 @@ CREATE TABLE `r_test_types` (
   `test_results_config` text,
   `test_status` varchar(100) DEFAULT NULL,
   `updated_datetime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `allow_outreach` varchar(3) NOT NULL DEFAULT 'no',
   PRIMARY KEY (`test_type_id`),
   UNIQUE KEY `idx_r_test_types_uuid` (`test_type_uuid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -5104,7 +5107,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.31');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.32');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

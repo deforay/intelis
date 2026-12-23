@@ -7,6 +7,7 @@ use const COUNTRY\CAMEROON;
 use COUNTRY;
 use Exception;
 use Throwable;
+use App\Utilities\OutputEscapeUtility;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MemoUtility;
@@ -621,7 +622,12 @@ final class CommonService
                 $result = $this->db->rawQuery($query);
             }
 
-            $options = array_map(fn($row): string => "<option data-code='{$row['geo_code']}' data-province-id='{$row['geo_id']}' data-name='{$row['geo_name']}' value='{$row['geo_id']}##{$row['geo_code']}'> {$row['geo_name']} </option>", $result);
+            $options = array_map(static function (array $row): string {
+                $id = (int) $row['geo_id'];
+                $code = OutputEscapeUtility::requestValue($row['geo_code']);
+                $name = OutputEscapeUtility::requestValue($row['geo_name']);
+                return "<option data-code='$code' data-province-id='$id' data-name='$name' value='$id##$code'> $name </option>";
+            }, $result);
 
             array_unshift($options, "<option value=''>" . _translate("-- Select --") . " </option>");
 

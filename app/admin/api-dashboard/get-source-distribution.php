@@ -1,5 +1,6 @@
 <?php
 // get-source-distribution.php
+use App\Utilities\CollectionArea;
 use App\Utilities\AdminFilterClauseBuilder;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\TestsService;
@@ -32,8 +33,8 @@ try {
     $sWhere = array_merge($sWhere, AdminFilterClauseBuilder::buildStandardFilters($_POST, [
         'dateColumn' => 't.request_created_datetime',
         'labColumn' => 't.lab_id',
-        'stateColumn' => 'f.facility_state_id',
-        'districtColumn' => 'f.facility_district_id',
+        'stateColumn' => CollectionArea::provinceId('t', 'f', $testType),
+        'districtColumn' => CollectionArea::districtId('t', 'f', $testType),
         'facilityColumn' => 't.facility_id',
     ]));
 

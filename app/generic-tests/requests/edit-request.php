@@ -5,6 +5,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\FacilitiesService;
 use App\Services\UsersService;
 use App\Services\GenericTestsService;
+use App\Services\OutreachService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
@@ -81,6 +82,10 @@ $vlTestReasonQuery = "SELECT * FROM r_generic_test_reasons WHERE test_reason_sta
 $testReason = $db->query($vlTestReasonQuery);
 
 $genericResultInfo = $sampleAccess->load('generic-tests', $_GET['id'] ?? null);
+
+// The tick box stands for the Outreach facility, so the clinic list leaves it out.
+$outreach = ContainerRegistry::get(OutreachService::class)->formState('generic-tests', $genericResultInfo ?: null);
+unset($healthFacilities[$outreach['facilityId']]);
 $id = (int) $genericResultInfo['sample_id'];
 
 // Re-resolve now the record is known, so a lab that has since been deactivated

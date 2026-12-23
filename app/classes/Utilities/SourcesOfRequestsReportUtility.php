@@ -75,8 +75,8 @@ final class SourcesOfRequestsReportUtility
             ...AdminFilterClauseBuilder::buildStandardFilters($post, [
                 'dateColumn' => 'vl.request_created_datetime',
                 'labColumn' => 'vl.lab_id',
-                'stateColumn' => 'f.facility_state_id',
-                'districtColumn' => 'f.facility_district_id',
+                'stateColumn' => CollectionArea::provinceId('vl', 'f', $testType),
+                'districtColumn' => CollectionArea::districtId('vl', 'f', $testType),
                 'facilityColumn' => 'vl.facility_id',
             ]),
         ];

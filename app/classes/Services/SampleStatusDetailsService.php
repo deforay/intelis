@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Utilities\CollectionArea;
 use App\Exceptions\SystemException;
 use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\DateUtility;
@@ -477,7 +478,8 @@ final class SampleStatusDetailsService
         if ($search !== '') {
             $like = "'%" . $this->db->escapeLike($search) . "%'";
             $searchSql = " AND (sample.sample_code LIKE $like OR sample.remote_sample_code LIKE $like
-                           OR sample.{$config['patientId']} LIKE $like OR f.facility_name LIKE $like)";
+                           OR sample.{$config['patientId']} LIKE $like OR "
+                . CollectionArea::facilityName('sample', 'f', $req['testType']) . " LIKE $like)";
         }
 
         $filtered = $total;
@@ -597,8 +599,8 @@ final class SampleStatusDetailsService
                        sample.last_modified_datetime,
                        COALESCE(" . implode(', ', $releaseChannels) . ") AS released_datetime,
                        batch.batch_code,
-                       f.facility_name,
-                       f.facility_district,
+                       " . CollectionArea::facilityName('sample', 'f', $testType) . " AS facility_name,
+                       " . CollectionArea::district('sample', 'f', $testType) . " AS facility_district,
                        l.facility_name AS lab_name,
                        st.$sampleTypeName AS sample_type_name,
                        (SELECT rr.rejection_reason_name FROM {$config['rejectionReasons']} AS rr
@@ -620,7 +622,7 @@ final class SampleStatusDetailsService
         'sampleCode' => 'sample.sample_code',
         'remoteSampleCode' => 'sample.remote_sample_code',
         'facility' => 'f.facility_name',
-        'district' => 'f.facility_district',
+        'district' => 'facility_district',
         'lab' => 'l.facility_name',
         'sampleType' => 'sample_type_name',
         'collected' => 'sample.sample_collection_date',

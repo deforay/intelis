@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
+use App\Utilities\CollectionArea;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -34,7 +35,7 @@ if (trim((string) $id) !== '') {
     // A session acting as one lab prints only its own samples.
     $printScope = $testRequestsService->manifestPrintScope();
 
-    $sQuery = "SELECT remote_sample_code,fd.facility_name as clinic_name,fd.facility_district,vl.patient_first_name,vl.patient_last_name,vl.is_encrypted,patient_dob,patient_age_in_years,sample_collection_date,patient_gender,patient_id,pd.manifest_code, l.facility_name as lab_name from specimen_manifests as pd Join form_generic as vl ON vl.sample_package_id=pd.manifest_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.lab_id, pd.lab_id) where pd.manifest_id IN(" . $db->inIntList($id) . ")" . $printScope . " ORDER BY remote_sample_code ASC";
+    $sQuery = "SELECT remote_sample_code," . CollectionArea::facilityName('vl', 'fd') . " as clinic_name, " . CollectionArea::district('vl', 'fd') . " as facility_district,vl.patient_first_name,vl.patient_last_name,vl.is_encrypted,patient_dob,patient_age_in_years,sample_collection_date,patient_gender,patient_id,pd.manifest_code, l.facility_name as lab_name from specimen_manifests as pd Join form_generic as vl ON vl.sample_package_id=pd.manifest_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.lab_id, pd.lab_id) where pd.manifest_id IN(" . $db->inIntList($id) . ")" . $printScope . " ORDER BY remote_sample_code ASC";
     $result = $testRequestsService->decryptManifestRows(
         $db->query($sQuery) ?: [],
         ['patient_id', 'patient_first_name', 'patient_last_name'],

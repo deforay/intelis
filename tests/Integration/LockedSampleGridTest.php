@@ -57,6 +57,7 @@ final class LockedSampleGridTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'geographical_divisions',
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_vl_sample_type', 'r_vl_sample_rejection_reasons', 'r_vl_test_reasons', 'r_vl_art_regimen',
             'r_generic_sample_types', 'r_generic_sample_rejection_reasons', 'r_generic_test_reasons',

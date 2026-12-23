@@ -106,6 +106,11 @@ final class ListingSortProbe
             static fn(string $t): bool => preg_match('/\\b' . preg_quote($t, '/') . '\\b/', $source) === 1
         ));
         $tables = array_merge(self::BASE_TABLES, $named);
+        if (str_contains($source, 'CollectionArea')) {
+            // Named in CollectionArea, not in the page.
+            $tables[] = 'facility_details';
+            $tables[] = 'geographical_divisions';
+        }
         foreach (self::MODULE_TABLES as $prefix => $moduleTables) {
             if (str_starts_with($page, $prefix)) {
                 $tables = array_merge($tables, $moduleTables);

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Utilities\CollectionArea;
 use App\Services\TestsService;
 use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
@@ -52,7 +53,7 @@ final class ReferralNetworkService
     /** Resolve a caller-supplied date basis to a real column, falling back to the default. */
     public static function dateColumn(?string $basis): string
     {
-        return self::DATE_FIELDS[$basis] ?? self::DATE_FIELDS[self::DEFAULT_DATE_FIELD];
+        return self::DATE_FIELDS[$basis ?? self::DEFAULT_DATE_FIELD] ?? self::DATE_FIELDS[self::DEFAULT_DATE_FIELD];
     }
 
     public function __construct(private DatabaseService $db, private FileCacheUtility $fileCache) {}
@@ -153,7 +154,6 @@ final class ReferralNetworkService
             $params[] = $sampleCode;
         }
 
-        $where = $this->buildWhere($dateClause, $labIds, $facilityIds, $provinceIds, $districtIds);
         $join = $needsFacilityJoin
             ? 'JOIN facility_details f ON t.facility_id = f.facility_id'
             : '';
@@ -166,6 +166,8 @@ final class ReferralNetworkService
             } catch (\Throwable) {
                 continue; // unknown / non-table test type
             }
+
+            $where = $this->buildWhere($testType, $dateClause, $labIds, $facilityIds, $provinceIds, $districtIds);
 
             // "Latest" tracks whichever date the user is counting on, so the
             // column and the timestamp beside it always tell the same story.
@@ -200,7 +202,7 @@ final class ReferralNetworkService
      * @param int[] $provinceIds
      * @param int[] $districtIds
      */
-    private function buildWhere(string $dateClause, array $labIds, array $facilityIds, array $provinceIds, array $districtIds): string
+    private function buildWhere(string $testType, string $dateClause, array $labIds, array $facilityIds, array $provinceIds, array $districtIds): string
     {
         // A cancelled sample was called off before it was ever work, so it is not
         // a referral either. Shared predicate, not a hand-written one -- see
@@ -218,10 +220,10 @@ final class ReferralNetworkService
             $where[] = 't.facility_id IN (' . implode(',', $facilityIds) . ')';
         }
         if ($provinceIds !== []) {
-            $where[] = 'f.facility_state_id IN (' . implode(',', $provinceIds) . ')';
+            $where[] = CollectionArea::provinceId('t', 'f', $testType) . ' IN (' . implode(',', $provinceIds) . ')';
         }
         if ($districtIds !== []) {
-            $where[] = 'f.facility_district_id IN (' . implode(',', $districtIds) . ')';
+            $where[] = CollectionArea::districtId('t', 'f', $testType) . ' IN (' . implode(',', $districtIds) . ')';
         }
         return implode(' AND ', $where);
     }

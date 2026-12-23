@@ -17,7 +17,7 @@ $_POST = _sanitizeInput($request->getParsedBody());
 $list = [];
 if (isset($_POST['districtId'])) {
     $districtId = $_POST['districtId'];
-    $result = $geolocationService->getByDistrictId($districtId, true, true);
+    $result = $geolocationService->getByDistrictId($districtId, true, true, isset($_POST['outreach']));
 
     //Get Facilities by district
     if (isset($_POST['facilities'])) {

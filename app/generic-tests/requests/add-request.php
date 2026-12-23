@@ -6,6 +6,7 @@ use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Services\GenericTestsService;
+use App\Services\OutreachService;
 
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
@@ -42,6 +43,9 @@ $implementingPartnerList = $general->getImplementationPartners();
 $arr = $general->getGlobalConfig();
 
 $healthFacilities = $facilitiesService->getHealthFacilities('generic-tests');
+// The tick box stands for the Outreach facility, so the clinic list leaves it out.
+$outreach = ContainerRegistry::get(OutreachService::class)->formState('generic-tests');
+unset($healthFacilities[$outreach['facilityId']]);
 $testingLabs = $facilitiesService->getTestingLabs('generic-tests');
 
 // get instruments
@@ -663,8 +667,8 @@ $multiTestResults = $general->treatAsLIS();
                ($(this).val() == '') ? $(this).css('background-color', '#FFFF99') : $(this).css('background-color', '#FFFFFF')
           });
           if (flag) {
-               $('.btn-disabled').attr('disabled', 'yes');
-               $(".btn-disabled").prop("onclick", null).off("click");
+               $("#saveNext").val('');
+               saveButtons(false);
                $.blockUI();
                var provinceCode = ($("#province").find(":selected").attr("data-code") == null || $("#province").find(":selected").attr("data-code") == '') ? $("#province").find(":selected").attr("data-name") : $("#province").find(":selected").attr("data-code");
                <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'auto2' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
@@ -691,8 +695,7 @@ $multiTestResults = $general->treatAsLIS();
           });
           $("#saveNext").val(option);
           if (flag) {
-               $('.btn-disabled').attr('disabled', 'yes');
-               $(".btn-disabled").prop("onclick", null).off("click");
+               saveButtons(false);
                $.blockUI();
                var provinceCode = ($("#province").find(":selected").attr("data-code") == null || $("#province").find(":selected").attr("data-code") == '') ? $("#province").find(":selected").attr("data-name") : $("#province").find(":selected").attr("data-code");
                <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'auto2' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
@@ -816,13 +819,27 @@ $multiTestResults = $general->treatAsLIS();
           }
      }
 
+     // Off while a save runs, so that a second click saves nothing. On again when it failed.
+     function saveButtons(on) {
+          $('.btn-disabled').each(function () {
+               if (on) {
+                    this.onclick = $(this).data('save');
+                    $(this).removeAttr('disabled');
+               } else {
+                    $(this).data('save', this.onclick).attr('disabled', 'yes');
+                    this.onclick = null;
+               }
+          });
+     }
+
      function insertSampleCode(formId, requestSampleId = null, sampleCode = null, sampleCodeKey = null, sampleCodeFormat = null, countryId = null, sampleCollectionDate = null, provinceCode = null, provinceId = null) {
           $.blockUI();
           let formData = $("#" + formId).serialize();
           formData += "&provinceCode=" + encodeURIComponent(provinceCode);
           formData += "&provinceId=" + encodeURIComponent(provinceId);
           formData += "&countryId=" + encodeURIComponent(countryId);
-          formData += "&testType=" + encodeURIComponent($('#testType').find(':selected').data('short'))
+          // The Sample ID starts with the test's short code. The form itself posts the test's id.
+          formData += "&prefix=" + encodeURIComponent($('#testType').find(':selected').data('short'));
           $.post("/generic-tests/requests/insert-sample.php", formData,
                function (data) {
                     //alert(data);
@@ -832,10 +849,19 @@ $multiTestResults = $general->treatAsLIS();
                          document.getElementById(formId).submit();
                     } else {
                          $.unblockUI();
+                         saveButtons(true);
+                         if ($.trim(data) !== '' && $.trim(data) !== '0') {
+                              alert($.trim(data));
+                              return;
+                         }
                          $("#sampleCollectionDate").val('');
                          generateSampleCode();
                          alert("<?= _jsTranslate("Could not save this form. Please try again."); ?>");
                     }
+               }).fail(function () {
+                    $.unblockUI();
+                    saveButtons(true);
+                    alert("<?= _jsTranslate("Could not save this form. Please try again."); ?>");
                });
      }
 

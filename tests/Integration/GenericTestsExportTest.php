@@ -37,6 +37,7 @@ final class GenericTestsExportTest extends TestCase
         }
 
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'geographical_divisions',
             'system_config', 'global_config', 'facility_details', 'r_sample_status', 'batch_details',
             'r_funding_sources', 'r_implementation_partners', 'instruments', 'roles', 'user_details',
             'r_test_types', 'r_generic_sample_types', 'r_generic_test_reasons',

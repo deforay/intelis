@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
+use App\Services\OutreachService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -18,7 +19,8 @@ $db = ContainerRegistry::get(DatabaseService::class);
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
-if ($general->isSTSInstance() === false) {
+// Districts are shared by every lab, so a lab's own operator on the STS does not merge them.
+if ($general->isSTSInstance() === false || $general->isCloudLisNonAdmin()) {
     $_SESSION['alertMsg'] = _translate("Merging geographical divisions is not allowed on this instance.");
     header("Location: geographical-divisions.php");
     exit;
@@ -96,6 +98,8 @@ try {
                         'facility_state' => $primaryProvinceInfo['geo_name'],
                         'updated_datetime' => $currentDateTime
                     ]);
+
+                    ContainerRegistry::get(OutreachService::class)->moveDistrict([$district['geo_id']], $targetDistrictId);
 
                     $db->whereEq('geo_id', (int) $district['geo_id']);
                     $db->update('geographical_divisions', [
@@ -187,6 +191,8 @@ try {
             'facility_state' => $primaryDistrictInfo['province_name'],
             'updated_datetime' => $currentDateTime
         ]);
+
+        ContainerRegistry::get(OutreachService::class)->moveDistrict($otherDistrictIds, $primaryDistrict);
 
         $db->whereIn('geo_id', $otherDistrictIds);
         $db->update('geographical_divisions', [

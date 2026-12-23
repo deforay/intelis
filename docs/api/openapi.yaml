@@ -1613,6 +1613,19 @@ paths:
                     type: array
                     items:
                       type: object
+                      properties:
+                        collection_district_id:
+                          type: integer
+                          nullable: true
+                          description: District id of an Outreach sample, which is collected
+                            outside any clinic. Null for a clinic's sample. Absent on servers
+                            before 5.9.32.
+                        collection_place:
+                          type: string
+                          nullable: true
+                          description: Place where an Outreach sample was collected, such as a
+                            school. Null when none was entered, and for a clinic's sample. Absent
+                            on servers before 5.9.32.
                       additionalProperties: true
         '500':
           description: Response 500

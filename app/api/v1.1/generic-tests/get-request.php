@@ -1,6 +1,7 @@
 <?php
 
 use Slim\Psr7\Request;
+use App\Utilities\CollectionArea;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\UsersService;
@@ -66,7 +67,7 @@ try {
     $sQuery = "SELECT* FROM form_generic as vl
         LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
         LEFT JOIN facility_details as l_f ON vl.lab_id=l_f.facility_id
-        LEFT JOIN geographical_divisions as gdd ON f.facility_district_id=gdd.geo_id
+        LEFT JOIN geographical_divisions as gdd ON gdd.geo_id = " . CollectionArea::districtId() . "
         LEFT JOIN geographical_divisions as gdp ON vl.province_id=gdp.geo_id
         LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status
         LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id

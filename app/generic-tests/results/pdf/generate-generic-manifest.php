@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
+use App\Utilities\CollectionArea;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -31,7 +32,7 @@ if (trim((string) $id) !== '') {
     // A session acting as one lab prints only its own samples.
     $printScope = $testRequestsService->manifestPrintScope(referral: true);
 
-    $sQuery = "SELECT vl.sample_id, rtt.test_standard_name as test_name, COALESCE(NULLIF(vl.remote_sample_code, ''), vl.sample_code) as remote_sample_code, fd.facility_name as clinic_name, fd.facility_district,
+    $sQuery = "SELECT vl.sample_id, rtt.test_standard_name as test_name, COALESCE(NULLIF(vl.remote_sample_code, ''), vl.sample_code) as remote_sample_code, " . CollectionArea::facilityName('vl', 'fd') . " as clinic_name, " . CollectionArea::district('vl', 'fd') . " as facility_district,
                 vl.patient_first_name, vl.patient_last_name, vl.is_encrypted,
                 patient_dob, patient_age_in_years, sample_collection_date, patient_gender, patient_id, 
                 pd.manifest_code, l.facility_name as lab_name 

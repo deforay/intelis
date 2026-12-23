@@ -264,7 +264,13 @@ final class GeoLocationsService
         return $this->db->getValue('geographical_divisions', "geo_id");
     }
 
-    public function getByProvinceId($provinceId, $districts = true, $facilities = false, $labs = false): array
+    /** The Outreach facility has no district, and has samples from all of them. */
+    private static function orOutreach(bool $outreach): string
+    {
+        return $outreach ? " OR facility_attributes->>'$.outreach' = 'yes'" : '';
+    }
+
+    public function getByProvinceId($provinceId, $districts = true, $facilities = false, $labs = false, bool $outreach = false): array
     {
 
         $response = [];
@@ -277,7 +283,7 @@ final class GeoLocationsService
         }
 
         if ($facilities === true) {
-            $facilitySql = "SELECT facility_id, facility_name, facility_code from facility_details WHERE facility_state_id IN (" . $this->db->inIntList($provinceId) . ") AND status='active' ORDER BY facility_name";
+            $facilitySql = "SELECT facility_id, facility_name, facility_code from facility_details WHERE (facility_state_id IN (" . $this->db->inIntList($provinceId) . ")" . self::orOutreach($outreach) . ") AND status='active' ORDER BY facility_name";
             $response['facilities'] = $this->db->rawQuery($facilitySql);
         }
 
@@ -289,13 +295,13 @@ final class GeoLocationsService
         return $response;
     }
 
-    public function getByDistrictId($districtId, $facilities = true, $labs = false): array
+    public function getByDistrictId($districtId, $facilities = true, $labs = false, bool $outreach = false): array
     {
 
         $response = [];
 
         if ($facilities === true) {
-            $facilitySql = "SELECT facility_id, facility_name, facility_code from facility_details WHERE facility_district_id = " . (int) $districtId . " AND status='active' ORDER BY facility_name";
+            $facilitySql = "SELECT facility_id, facility_name, facility_code from facility_details WHERE (facility_district_id = " . (int) $districtId . self::orOutreach($outreach) . ") AND status='active' ORDER BY facility_name";
             $response['facilities'] = $this->db->rawQuery($facilitySql);
         }
 
@@ -323,12 +329,16 @@ final class GeoLocationsService
             $this->db->orderBy("geo_name", "ASC");
 
             $districtInfo = $this->db->setQueryOption('DISTINCT')
-                ->get('geographical_divisions', null, 'geo_id, geo_name');
+                ->get('geographical_divisions', null, 'geo_id, geo_name, geo_status');
             $district = (string) $option;
             foreach ($districtInfo as $dRow) {
                 $selected = '';
                 if ($selectedDistrict == $dRow['geo_id']) {
                     $selected = "selected='selected'";
+                }
+                if ($dRow['geo_status'] === 'inactive') {
+                    // outreach.js takes these out of the list for an Outreach sample
+                    $selected .= " data-retired='yes'";
                 }
                 $district .= "<option $selected value='" . (int) $dRow['geo_id'] . "'>" . OutputEscapeUtility::requestValue($dRow['geo_name']) . "</option>";
             }
@@ -353,9 +363,15 @@ final class GeoLocationsService
         return $district;
     }
 
-    public function getProvinceDropdown($selectedProvince = null, $option = null)
+    /**
+     * With $everyProvince the list is not limited to the user's facilities: every
+     * active province, and the selected one even when it is inactive.
+     */
+    public function getProvinceDropdown($selectedProvince = null, $option = null, bool $everyProvince = false)
     {
-        if (!empty($_SESSION['facilityMap'])) {
+        if ($everyProvince) {
+            $this->db->whereRaw("(p.geo_status = 'active' OR p.geo_id = ?)", [(int) $selectedProvince]);
+        } elseif (!empty($_SESSION['facilityMap'])) {
             $this->db->innerJoin("facility_details f", "f.facility_state_id=p.geo_id");
             $this->db->whereRaw("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
         }

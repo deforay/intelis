@@ -1,6 +1,7 @@
 <?php
 // get-duplicates-detail.php
 use Psr\Http\Message\ServerRequestInterface;
+use App\Utilities\CollectionArea;
 use App\Services\TestsService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -127,12 +128,12 @@ try {
 
     // State filter
     if (!empty($_POST['state']) && ($provinceId = $intIdList($_POST['state'])) !== '') {
-        $sWhere[] = " f1.facility_state_id IN ($provinceId)";  // Fixed: f1 instead of f
+        $sWhere[] = ' ' . CollectionArea::provinceId('t1', 'f1', $testType) . " IN ($provinceId)";
     }
 
     // District filter
     if (!empty($_POST['district']) && ($districtId = $intIdList($_POST['district'])) !== '') {
-        $sWhere[] = " f1.facility_district_id IN ($districtId)";  // Fixed: f1 instead of f
+        $sWhere[] = ' ' . CollectionArea::districtId('t1', 'f1', $testType) . " IN ($districtId)";
     }
 
     // Facility filter

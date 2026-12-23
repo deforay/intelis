@@ -15,6 +15,7 @@ use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
 use App\Services\GenericTestsService;
+use App\Services\OutreachService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -56,6 +57,7 @@ try {
     }
 
 
+    $_POST = ContainerRegistry::get(OutreachService::class)->applyToPost('generic-tests', $_POST);
     $general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
     // The add page reserved a row for this user and posts its id. Only that
     // row is filled in: any other id would overwrite an existing request.
@@ -223,6 +225,8 @@ try {
         'sample_reordered' => $_POST['sampleReordered'] ?? 'no',
         'external_sample_code' => $_POST['serialNo'] ?? null,
         'facility_id' => $_POST['facilityId'] ?? null,
+        'collection_district_id' => $_POST['collectionDistrictId'],
+        'collection_place' => $_POST['collectionPlace'],
         'sample_collection_date' => $_POST['sampleCollectionDate'],
         'sample_dispatched_datetime' => $_POST['sampleDispatchedDate'],
         'patient_gender' => (isset($_POST['gender']) && $_POST['gender'] != '') ? $_POST['gender'] : null,

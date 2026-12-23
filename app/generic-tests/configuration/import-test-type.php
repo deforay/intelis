@@ -29,6 +29,13 @@ $db = ContainerRegistry::get(DatabaseService::class);
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
+// Every lab shares the Custom Tests, so a lab's own operator on the STS does not change them.
+if ($general->isCloudLisNonAdmin()) {
+    $_SESSION['alertMsg'] = _translate("Changing Custom Tests is not allowed for this account.");
+    header("Location: test-type.php");
+    exit;
+}
+
 require_once APPLICATION_PATH . '/header.php';
 
 // Importing creates configuration, so it is not available on a pure LIS instance
@@ -307,7 +314,7 @@ if ($test === null) {
 // code (same-instance only). No match at all -> import as a brand-new test.
 // ---------------------------------------------------------------
 $normShort = static fn($v): string => (string) preg_replace('/[^A-Z0-9-]/', '', strtoupper(trim((string) $v)));
-$selectCols = "test_type_id, test_type_uuid, test_short_code, test_standard_name";
+$selectCols = "test_type_id, test_type_uuid, test_short_code, test_standard_name, allow_outreach";
 
 $existingTest = null;
 $matchBy = null;                 // 'uuid' | 'legacy' | 'short_code'
@@ -655,6 +662,7 @@ $testTypeInfo = [
     'test_type_uuid' => $isUpdate ? (string) $existingTest['test_type_uuid'] : $exportUuid,
     'test_category' => $categoryId,
     'test_status' => $status,
+    'allow_outreach' => $test['allow_outreach'] ?? ($isUpdate ? $existingTest['allow_outreach'] : 'no'),
 ];
 
 $testAttr = (!empty($test['test_form_config']) && is_array($test['test_form_config'])) ? $test['test_form_config'] : [];

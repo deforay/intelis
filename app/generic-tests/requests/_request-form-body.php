@@ -19,6 +19,9 @@
  *   $showSubTestPicker show the "Tests Performed" multiselect   (default true)
  *   $showChangeReason  show the "Reason for Result Changes" row (default false)
  *   $disableNonResult  render non-result sections read-only     (default false)
+ *
+ * It must set $outreach to OutreachService::formState(), and leave the Outreach
+ * facility out of $healthFacilities.
  */
 $genericResultInfo = $genericResultInfo ?? null;
 $formMode          = $formMode ?? 'add';
@@ -46,6 +49,22 @@ $onSampleCollectionChange = $onSampleCollectionChange ?? "checkSampleTestingDate
 
 // Prefill helpers — resolve from the source row in clone/edit/result, blank in add.
 $gri   = is_array($genericResultInfo) ? $genericResultInfo : [];
+// Outreach samples come from every province, also for a user limited to some
+// facilities. The clinics a province lists stay limited to that user's.
+// An Outreach sample has its own province and district. A clinic's sample gets them
+// from the facility, once the page has loaded.
+$districtOptions = '';
+$geoLocations = \App\Registries\ContainerRegistry::get(\App\Services\GeoLocationsService::class);
+if ($outreach['districtId'] !== null || ($outreach['shown'] && !empty($_SESSION['facilityMap']))) {
+     $province = $geoLocations->getProvinceDropdown(
+          selectedProvince: $outreach['provinceId'],
+          option: '<option value=""> ' . _translate("-- Select --") . ' </option>',
+          everyProvince: true
+     );
+}
+if ($outreach['districtId'] !== null) {
+     $districtOptions = $geoLocations->getDistrictDropdown(selectedProvince: $outreach['provinceId'], selectedDistrict: $outreach['districtId']);
+}
 $pf    = static fn(string $k): string => htmlspecialchars((string) ($gri[$k] ?? ''), ENT_QUOTES, 'UTF-8'); // value="..."
 $pfRaw = static fn(string $k) => $gri[$k] ?? null;                                                          // for generateSelectOptions / comparisons
 $pfSel = static fn(string $k, $v): string => ((string) ($gri[$k] ?? '') === (string) $v) ? "selected='selected'" : ''; // <option>
@@ -155,7 +174,8 @@ if ($general->hasNoAssignedLab()) {
                                                        <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                        <?php foreach ($testTypeResult as $testType) { ?>
                                                             <option value="<?= _escapeRequestValue($testType['test_type_id']); ?>" <?= $pfSel('test_type', $testType['test_type_id']) ?>
-                                                                 data-short="<?= _escapeRequestValue($testType['test_short_code']); ?>">
+                                                                 data-short="<?= _escapeRequestValue($testType['test_short_code']); ?>"
+                                                                 data-outreach="<?= ($testType['allow_outreach'] ?? '') === 'yes' ? 'yes' : 'no' ?>">
                                                                  <?= $e(\App\Services\GenericTestsService::testTypeLabel($testType)) ?>
                                                             </option>
                                                        <?php } ?>
@@ -242,12 +262,14 @@ if ($general->hasNoAssignedLab()) {
                                                             style="width:100%;" onchange="getFacilities(this);">
                                                             <option value=""> <?= _translate("-- Select --"); ?>
                                                             </option>
+                                                            <?= $districtOptions ?>
                                                        </select>
                                                   </div>
                                              </div>
+                                             <?php require APPLICATION_PATH . '/includes/outreach-fields.php'; ?>
                                         </div>
                                         <div class="row">
-                                             <div class="col-md-4">
+                                             <div class="col-md-4 outreachClinic">
                                                   <label class="col-lg-5"
                                                        for="facilityId"><?= _translate("Clinic/Health Center"); ?> <span
                                                             class="mandatory">*</span></label>

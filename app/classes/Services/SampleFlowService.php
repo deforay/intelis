@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Utilities\CollectionArea;
 use App\Exceptions\SystemException;
 use App\Utilities\DateUtility;
 use App\Utilities\SampleCountUtility;
@@ -285,6 +286,10 @@ final class SampleFlowService
         $primaryKey = TestsService::getPrimaryColumn($f['testKey']);
         $patientId = TestsService::getTestTypes()[$f['testKey']]['patientId'] ?? 'patient_id';
 
+        $area = CollectionArea::supports($f['testKey'])
+            ? 't.collection_district_id, t.collection_place'
+            : 'NULL AS collection_district_id, NULL AS collection_place';
+
         $detail = '';
         if ($withDetail) {
             $detail = ",
@@ -305,6 +310,7 @@ final class SampleFlowService
                        t.facility_id,
                        t.lab_id,
                        t.implementing_partner,
+                       $area,
                        t.result_status$detail
                   FROM $table AS t
                 " . $this->buildWhere($f);
@@ -332,8 +338,8 @@ final class SampleFlowService
         return match ($groupBy) {
             'lab' => "COALESCE(l.facility_name, '$notAssigned')",
             'facility' => "COALESCE(f.facility_name, '$unknownFacility')",
-            'province' => "COALESCE(NULLIF(TRIM(f.facility_state), ''), '$notSpecified')",
-            'district' => "COALESCE(NULLIF(TRIM(f.facility_district), ''), '$notSpecified')",
+            'province' => "COALESCE(NULLIF(TRIM(" . CollectionArea::province('placed') . "), ''), '$notSpecified')",
+            'district' => "COALESCE(NULLIF(TRIM(" . CollectionArea::district('placed') . "), ''), '$notSpecified')",
             'partner' => "COALESCE(p.i_partner_name, '$notSpecified')",
         };
     }
@@ -571,13 +577,13 @@ final class SampleFlowService
         if ($search !== '') {
             $like = "'%" . $this->db->escapeLike($search) . "%'";
             $where[] = "(placed.sample_code LIKE $like OR placed.remote_sample_code LIKE $like
-                         OR placed.patient_id LIKE $like OR f.facility_name LIKE $like OR l.facility_name LIKE $like)";
+                         OR placed.patient_id LIKE $like OR " . CollectionArea::facilityName('placed') . " LIKE $like OR l.facility_name LIKE $like)";
         }
 
         return "SELECT placed.*,
-                       f.facility_name AS facility_name,
-                       f.facility_state,
-                       f.facility_district,
+                       " . CollectionArea::facilityName('placed') . " AS facility_name,
+                       " . CollectionArea::province('placed') . " AS facility_state,
+                       " . CollectionArea::district('placed') . " AS facility_district,
                        l.facility_name AS lab_name,
                        p.i_partner_name,
                        ts.status_name

@@ -105,6 +105,10 @@ try {
 			header("Location:/facilities/edit-facility.php?id=" . base64_encode((string) $facilityId));
 			exit;
 		}
+		// The Outreach facility serves every district, so it never has one of its own.
+		if (($facilityAttributes['outreach'] ?? '') === 'yes') {
+			$location = ['stateId' => null, 'state' => null, 'districtId' => null, 'district' => null];
+		}
 		$_POST['stateId'] = $location['stateId'];
 		$_POST['state'] = $location['state'];
 		$_POST['districtId'] = $location['districtId'];

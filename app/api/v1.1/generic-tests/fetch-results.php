@@ -1,6 +1,7 @@
 <?php
 
 use Slim\Psr7\Request;
+use App\Utilities\CollectionArea;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\TestsService;
@@ -188,8 +189,9 @@ try {
         FROM form_generic as vl
         LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
         LEFT JOIN facility_details as l_f ON vl.lab_id=l_f.facility_id
-        LEFT JOIN geographical_divisions as gdd ON f.facility_district_id=gdd.geo_id
-        LEFT JOIN geographical_divisions as gdp ON vl.province_id=gdp.geo_id
+        LEFT JOIN geographical_divisions as gdd ON gdd.geo_id = " . CollectionArea::districtId() . "
+        LEFT JOIN geographical_divisions as gdp ON gdp.geo_id = IF(vl.collection_district_id IS NOT NULL
+            AND f.facility_district_id IS NULL, " . CollectionArea::provinceId() . ", vl.province_id)
         LEFT JOIN geographical_divisions as pgdp ON vl.patient_district=pgdp.geo_id
         LEFT JOIN geographical_divisions as pgdd ON vl.patient_province=pgdd.geo_id
         LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status

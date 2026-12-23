@@ -146,6 +146,29 @@ defined under **ADMIN → Test Settings**, **Custom Tests**, under
 4. Select **Add Test Type** and define the test, or select **Import Test
    Type** to load one exported from another installation.
 
+### Allow samples collected outside any clinic
+
+Outreach samples come from a school, a village or a campaign. They have a
+province and a district, but no clinic. Each Custom Test allows them or not.
+
+1. On the STS, or on a standalone installation, go to **ADMIN → Test
+   Settings**, select **Custom Tests**, then **Test Type Configuration**.
+2. Select **Edit** on the test.
+3. Set **Allow Outreach samples (no clinic)** to **Yes**.
+4. Select **Submit**.
+
+InteLIS adds one facility named **Outreach** for the whole country. Do not add
+an Outreach facility for each district. Each sample keeps its own district.
+Each lab receives the option and the facility at its next sync.
+
+??? info "For STS users limited to some facilities"
+
+    Add **Outreach** to the facilities of each user who registers these
+    samples. The user then sees the Outreach samples of every district.
+
+To register a sample, see
+[Register an Outreach sample](register-a-request.md#register-an-outreach-sample).
+
 ### Record results from an analyzer
 
 InteLIS records an analyzer's results on a Custom Test when the test says what
