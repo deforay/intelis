@@ -256,18 +256,25 @@ final class DoctorSchedulerRepairTest extends TestCase
         }
     }
 
+    /** While www-data cannot run the tasks, the line that runs as root can be the only one that works. */
     #[DataProvider('crunzLines')]
-    public function testTheTasksStartOnceWhileTheyStillNeedRoot(string $crunz): void
+    public function testNothingChangesWhileTheTasksStillNeedRoot(string $crunz): void
     {
         touch("$this->dir/not-ready");
-        // With the line of www-data, crunz was the only one that worked
-        foreach (['', self::LINE_AS_ROOT . "\n", self::LINE . "\n"] as $cronSh) {
-            $lines = "$crunz\n$cronSh";
-            file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, $lines));
-            self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
-            $asRoot = '~^\*(/5)?( \*){4}\scd DIR/intelis && \./cron\.sh[^\n]*\n$~';
-            self::assertMatchesRegularExpression($asRoot, $this->tab());
+        $others = ['', self::LINE_AS_ROOT . "\n", self::LINE . "\n", self::LINE . " >/dev/null 2>&1\n"];
+        foreach ([...$others, "0 1 * * * cd DIR/intelis && ./cron.sh staging\n" . self::LINE . "\n"] as $cronSh) {
+            file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$crunz\n$cronSh"));
+            [$status, $said] = $this->inShell('print() { echo "$2"; }; setup_intelis_cron "$INSTALL_PATH"');
+            self::assertSame(0, $status);
+            self::assertStringNotContainsString('remove', $said, 'the line to remove can be the one that works');
+            self::assertSame("$crunz\n$cronSh", $this->tab());
         }
+
+        // The next update, when www-data can
+        unlink("$this->dir/not-ready");
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$crunz\n" . self::LINE . "\n"));
+        $this->inShell('setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame(self::LINE . "\n", $this->tab());
     }
 
     /** @return array<string, array{string}> */
@@ -276,6 +283,10 @@ final class DoctorSchedulerRepairTest extends TestCase
         return [
             'inside a lock' => [
                 "* * * * * flock -n /tmp/x bash -c 'cd DIR/intelis && ./vendor/bin/crunz schedule:run'",
+            ],
+            'one task only' => ['0 1 * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --task 3'],
+            'a command that depends on the folder' => [
+                '* * * * * DIR/intelis/vendor/bin/crunz schedule:run && ./report',
             ],
             'with an unknown option' => ['* * * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --force'],
         ];
@@ -303,7 +314,8 @@ final class DoctorSchedulerRepairTest extends TestCase
             'one more in the crontab of www-data' => [self::LINE, '* * * * * DIR/intelis/cron.sh >> /tmp/log 2>&1', 2],
             'scripts with a similar name' => [
                 self::LINE . "\n* * * * * cd DIR/intelis && ./other-cron.sh\n* * * * * DIR/intelis/cron.sh.old\n"
-                    . '* * * * * cd DIR/intelis && DIR/dash/cron.sh',
+                    . "* * * * * cd DIR/intelis && DIR/dash/cron.sh\n"
+                    . '* * * * * cd DIR/intelis && cd DIR/dash && ./cron.sh',
                 '', 1,
             ],
             'one task only' => [
