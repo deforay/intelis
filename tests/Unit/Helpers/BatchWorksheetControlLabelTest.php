@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Helpers;
 
-use App\Helpers\BatchPdfHelper;
-use App\Services\CommonService;
+use App\Helpers\BatchWorksheet;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * A control on the pooled TB worksheet is labelled as on the other worksheets: by
  * the name the lab gave it, or else by its kind, translated, never by its key.
  */
-final class BatchPdfHelperControlLabelTest extends TestCase
+final class BatchWorksheetControlLabelTest extends TestCase
 {
     public function testAControlIsLabelledAsTheOtherWorksheetsLabelIt(): void
     {
@@ -28,7 +26,7 @@ final class BatchPdfHelperControlLabelTest extends TestCase
             'calibrators_1' => 'Cal <A>',
         ];
 
-        $html = BatchPdfHelper::buildTbCartridgesTable($this->general(), $cartridges, $names, 'C39');
+        $html = BatchWorksheet::cartridges($cartridges, $names, 'C39');
 
         $this->assertStringContainsString('>In-House Control 1<', $html);
         $this->assertStringContainsString('>Manufacturer Control 1<', $html);
@@ -50,7 +48,7 @@ final class BatchPdfHelperControlLabelTest extends TestCase
             'Calibrator' => 'Calibrateur',
         ];
         try {
-            $html = BatchPdfHelper::buildTbCartridgesTable($this->general(), $cartridges, [], 'C39');
+            $html = BatchWorksheet::cartridges($cartridges, [], 'C39');
         } finally {
             unset($GLOBALS['testTranslations']);
         }
@@ -58,11 +56,5 @@ final class BatchPdfHelperControlLabelTest extends TestCase
         foreach (['Contrôle interne 1', 'Contrôle du fabricant 1', 'Calibrateur 1'] as $label) {
             $this->assertStringContainsString('>' . $label . '<', $html);
         }
-    }
-
-    private function general(): CommonService
-    {
-        // A control has no barcode, so nothing here reaches the service.
-        return (new ReflectionClass(CommonService::class))->newInstanceWithoutConstructor();
     }
 }
