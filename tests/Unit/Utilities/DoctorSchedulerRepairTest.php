@@ -159,5 +159,39 @@ final class DoctorSchedulerRepairTest extends TestCase
         unlink("$this->dir/intelis/cron.sh");
 
         self::assertSame([1, ''], $this->inShell('fix_scheduler'));
+        self::assertSame(self::OTHERS . "\n", file_get_contents("$this->dir/tab"), 'no line that can only fail');
+    }
+
+    public function testALineThatWasNotKeptIsNotCalledRepaired(): void
+    {
+        file_put_contents("$this->dir/tab", self::OTHERS . "\n");
+        touch("$this->dir/running");
+        $this->stub('crontab', 'if [ "$1" = -l ]; then cat "$DIR/tab"; else cat > /dev/null; fi');
+
+        self::assertSame([1, ''], $this->inShell('fix_scheduler'));
+    }
+
+    /** Setup and update go on without the tasks, so their last words have to say so. */
+    #[DataProvider('scriptsThatAddTheTasks')]
+    public function testARunThatCouldNotAddTheTasksEndsBySayingSo(string $script, string $lastSuccess): void
+    {
+        $code = (string) file_get_contents(dirname(__DIR__, 3) . "/scripts/$script");
+
+        self::assertSame(1, preg_match('/^ *setup_intelis_cron "\$\{lis_path\}" \|\| (\w+)/m', $code, $found));
+        self::assertNotSame('true', $found[1], 'the failure is kept, not dropped');
+        $end = (int) strrpos($code, $lastSuccess);
+        self::assertGreaterThan(0, $end);
+        self::assertMatchesRegularExpression(
+            '/\b' . $found[1] . '\b.*warn_scheduled_tasks_off/s',
+            substr($code, $end),
+            'said after the last good news'
+        );
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function scriptsThatAddTheTasks(): array
+    {
+        return ['setup' => ['setup.sh', 'Setup is complete.'],
+            'update' => ['upgrade.sh', 'Total time:']];
     }
 }

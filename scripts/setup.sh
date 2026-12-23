@@ -210,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 56
+intelis_require_shared_fn_version 57
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -2573,7 +2573,8 @@ permissions_pid=$!
 
 # The database is restored and migrated: the cron jobs and the site can run
 # against it now.
-setup_intelis_cron "${lis_path}" || true
+scheduled_tasks_on=true
+setup_intelis_cron "${lis_path}" || scheduled_tasks_on=false
 if ! $is_lis; then
     a2ensite -q "${hostname}.conf"
 fi
@@ -2666,4 +2667,5 @@ fi
 if ${is_lis:-false} && [ -n "${remote_sts_url:-}" ] && [ -z "$intelis_sql_file" ]; then
     print info "The web setup asks for the lab's setup key. Get it from the STS administrator."
 fi
+$scheduled_tasks_on || warn_scheduled_tasks_off "${lis_path}"
 log_action "Setup complete."

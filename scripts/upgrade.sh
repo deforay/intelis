@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 56
+intelis_require_shared_fn_version 57
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -2395,6 +2395,8 @@ declare -a updated_instances=()
 # post-upgrade check so it reports settled ownership rather than a moving target.
 declare -a permission_pids=()
 declare -a failed_instances=()
+# Instances whose scheduled tasks could not be added, named again at the very end.
+declare -a instances_without_cron=()
 # Per-instance commit-to-commit change, keyed by lis_path (set in upgrade_instance).
 declare -A instance_commit_change=()
 # How long each instance took, keyed by lis_path. Recorded for failures too --
@@ -2934,7 +2936,7 @@ upgrade_instance() {
 
     phase_mark "cron + smoke check"
     # Cron job setup
-    setup_intelis_cron "${lis_path}" || true
+    setup_intelis_cron "${lis_path}" || instances_without_cron+=("${lis_path}")
 
     # Smoke check BEFORE we disable maintenance so users never see a broken app.
     if ! smoke_check "${lis_path}"; then
@@ -3401,6 +3403,12 @@ _total_seconds=$(( $(date +%s) - upgrade_started_at ))
 
 print info "Total time: $(format_duration "${_total_seconds}")"
 log_action "Upgrade finished in $(format_duration "${_total_seconds}")"
+
+if [ ${#instances_without_cron[@]} -gt 0 ]; then
+    for p in "${instances_without_cron[@]}"; do
+        warn_scheduled_tasks_off "$p"
+    done
+fi
 
 # A copy that does not end with this line was cut short: refresh_installed_intelis_update refuses it.
 # intelis-update ends here
