@@ -76,7 +76,7 @@ abstract class PdfOutputTestCase extends TestCase
         'r_generic_sample_rejection_reasons', 'r_generic_test_methods', 'r_generic_test_result_units',
         'generic_test_result_units_map', 'generic_test_methods_map',
         'form_covid19', 'covid19_tests', 'r_covid19_results', 'r_covid19_test_reasons',
-        'r_covid19_sample_rejection_reasons', 'r_covid19_sample_type',
+        'r_covid19_sample_rejection_reasons', 'r_covid19_sample_type', 'covid19_positive_confirmation_manifest',
     ];
 
     /** The one Custom Test type: a malaria test with a qualitative result. */
@@ -138,20 +138,18 @@ abstract class PdfOutputTestCase extends TestCase
         'hepatitis-result-rwanda' => ['hepatitis', RWANDA],
         'generic-tests-result' => ['generic-tests', RWANDA],
         'covid-19-result-south-sudan' => ['covid-19', SOUTH_SUDAN],
-        'covid-19-result-sierra-leone' => ['covid-19', SIERRA_LEONE],
-        'covid-19-result-drc-1' => ['covid-19', DRC],
+        'covid-19-result-drc-1' => ['covid-19', DRC, 'pdf/result-pdf-drc-1.php'],
         'covid-19-result-cameroon' => ['covid-19', CAMEROON],
-        'covid-19-result-png' => ['covid-19', PNG],
         'covid-19-result-rwanda' => ['covid-19', RWANDA],
-        'covid-19-result-drc' => ['covid-19', DRC, 'pdf/result-pdf-drc.php'],
-        'covid-19-result-drc-2' => ['covid-19', DRC, 'pdf/result-pdf-drc-2.php'],
+        'covid-19-result-drc' => ['covid-19', DRC],
         'covid-19-result-drc-3' => ['covid-19', DRC, 'pdf/result-pdf-drc-3.php'],
         'covid-19-result-drc-4' => ['covid-19', DRC, 'pdf/result-pdf-drc-4.php'],
         'covid-19-result-drc-5' => ['covid-19', DRC, 'pdf/result-pdf-drc-5.php'],
         'covid-19-result-drc-6' => ['covid-19', DRC, 'pdf/result-pdf-drc-6.php'],
         'covid-19-result-drc-7' => ['covid-19', DRC, 'pdf/result-pdf-drc-7.php'],
         'covid-19-result-drc-8' => ['covid-19', DRC, 'pdf/result-pdf-drc-8.php'],
-        'covid-19-result-ssudan-default' => ['covid-19', SOUTH_SUDAN, 'pdf/result-pdf-ssudan-default.php'],
+        // A format that no longer exists: the lab gets the default
+        'covid-19-result-removed-format' => ['covid-19', SOUTH_SUDAN, 'pdf/result-pdf-ssudan-default.php'],
     ];
 
     /**
@@ -1215,7 +1213,7 @@ abstract class PdfOutputTestCase extends TestCase
     }
 
     /** @param array<string, string> $query */
-    private function get(string $path, array $query): ServerRequestInterface
+    protected function get(string $path, array $query): ServerRequestInterface
     {
         return (new ServerRequestFactory())
             ->createServerRequest('GET', $path)
@@ -1224,7 +1222,7 @@ abstract class PdfOutputTestCase extends TestCase
             ->withHeader('X-Forwarded-For', '127.0.0.1');
     }
 
-    private function body(ServerRequestInterface $request): string
+    protected function body(ServerRequestInterface $request): string
     {
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return (string) $handler->handle($request)->getBody();
