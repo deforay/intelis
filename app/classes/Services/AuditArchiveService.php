@@ -45,16 +45,14 @@ final readonly class AuditArchiveService
     private const DRAIN_BATCH = 500;
 
     /**
-     * Later rows of the batch's records the drain reads with it, at most.
+     * The most audit_log rows the drain holds at once.
      *
-     * Filing a sample reads, merges and rewrites its whole archive file. Rows
-     * are read in id order, so a sample whose revisions are spread over the
-     * queue was rewritten once per batch it appeared in, its file larger each
-     * time: one lab's drain fell 24 GB behind on samples with 200 to 550
-     * revisions each. Taking the record's later rows along files most samples
-     * in one rewrite per run. The cap bounds memory: a row holds a whole form row.
+     * Filing a sample reads, merges and rewrites its whole archive file, so the
+     * drain takes every row of a sample at once and writes its file once. It
+     * takes as many samples as fit here. The cap bounds memory: a row holds a
+     * whole form row. One lab had 376 samples with 5,100 rows each.
      */
-    private const DRAIN_FOLLOW_ROWS = 5000;
+    private const DRAIN_ROWS = 5000;
 
     /**
      * No escape character: archives are written and read as RFC 4180.
@@ -312,6 +310,7 @@ final readonly class AuditArchiveService
         int $idxDtDatetime,
         ?callable $progress
     ): void {
+        $fileLock = AuditBundleService::lockHistory(basename($targetDir), $uniqueId);
         $existing = $this->resolveExistingCompressed($targetDir, $uniqueId);
 
         $headers = $currentHeaders;
@@ -382,15 +381,15 @@ final readonly class AuditArchiveService
             return;
         }
 
-        // Normalize to preferred compression:
-        // Remove old files (any extension), then write fresh compressed file.
-        $dstBaseNoExt = $targetDir . DIRECTORY_SEPARATOR . $uniqueId;
-        MiscUtility::deleteFile($targetDir . DIRECTORY_SEPARATOR . "$uniqueId.csv.zst");
-        MiscUtility::deleteFile($targetDir . DIRECTORY_SEPARATOR . "$uniqueId.csv.gz");
-        MiscUtility::deleteFile($targetDir . DIRECTORY_SEPARATOR . "$uniqueId.csv.zip");
-        MiscUtility::deleteFile($targetDir . DIRECTORY_SEPARATOR . "$uniqueId.csv"); // legacy plain
-
-        $out = $this->writeCompressedCsv($dstBaseNoExt, $headers, $rows);
+        // Write first, then remove the file in any other format.
+        $out = $this->writeCompressedCsv($targetDir . DIRECTORY_SEPARATOR . $uniqueId, $headers, $rows);
+        foreach (['.csv.zst', '.csv.gz', '.csv.zip', '.csv'] as $extension) {
+            $leftover = $targetDir . DIRECTORY_SEPARATOR . $uniqueId . $extension;
+            if ($leftover !== $out) {
+                MiscUtility::deleteFile($leftover);
+            }
+        }
+        $fileLock?->release();
         $this->log($progress, 'Wrote ' . basename($out));
     }
 
@@ -768,11 +767,12 @@ final readonly class AuditArchiveService
             // Their rows stay in audit_log; we skip re-attempting them on later
             // batches so one bad sample can't slow or spam the whole drain.
             $failedUids = [];
-            // Ascending id cursor. It advances past every fetched batch whether
-            // or not those rows were deleted, so skipped/failed samples are never
-            // re-fetched within a run — guaranteeing forward progress and loop
-            // termination even if an entire batch fails to archive.
+            // Ascending id cursor. Every row before it is filed, or belongs to a
+            // record in $leftAlone, so the loop always moves on and ends.
             $afterId = 0;
+            // Records with rows this run could not file: a sample that threw, or a
+            // test row whose sample cannot be found. The next run tries them again.
+            $leftAlone = [];
             while (true) {
                 // Build the batch query, walking strictly forward by id.
                 $where  = 'id > ?';
@@ -785,27 +785,21 @@ final readonly class AuditArchiveService
                     $where  .= ' AND record_id = ?';
                     $params[] = $recordIdFilter;
                 }
-                $batch = $this->db->rawQuery(
-                    "SELECT id, form_table, record_id, revision, action, dt_datetime, row_data
+                $front = $this->db->rawQuery(
+                    "SELECT id, form_table, record_id
                        FROM audit_log
                       WHERE $where
                       ORDER BY id ASC
                       LIMIT $batchSize",
                     $params
                 );
-                if (!$batch || count($batch) === 0) {
+                if (!$front) {
                     break;
                 }
-
-                // Advance the cursor past the highest id in this batch up front,
-                // so a batch that fails wholesale still moves the loop forward.
-                foreach ($batch as $br) {
-                    $afterId = max($afterId, (int) $br['id']);
-                }
-                $batchCount = count($batch);
-                // Past the cursor, so a later batch reads them only if they were
-                // not filed: a sample that failed is skipped there too.
-                $batch = [...$batch, ...$this->laterRowsOfTheSameRecords($batch, $afterId)];
+                [$ids, $nextId] = $this->wholeRecords($front, $leftAlone);
+                $more = $nextId !== null || count($front) === $batchSize;
+                $afterId = $nextId ?? (int) end($front)['id'];
+                $batch = $this->auditRows($ids);
                 $filesWritten = 0;
 
                 // Group rows by (folder, uniqueId-from-row_data). Rows without a
@@ -850,6 +844,9 @@ final readonly class AuditArchiveService
                     $uids = $this->parentUniqueIds($child['parentTable'], $child['parentKey'], array_keys($byParent));
                     foreach ($byParent as $parentId => $entries) {
                         if (!isset($uids[$parentId])) {
+                            foreach ($byParent[$parentId] as $entry) {
+                                $leftAlone[self::recordKey($entry['row'])] = true;
+                            }
                             continue;
                         }
                         foreach ($entries as $entry) {
@@ -858,7 +855,7 @@ final readonly class AuditArchiveService
                     }
                 }
 
-                $archivedIds = [];
+                $archived = 0;
                 foreach ($groups as $folder => $byUid) {
                     $targetDir = $this->archiveRoot . DIRECTORY_SEPARATOR . $folder;
                     MiscUtility::makeDirectory($targetDir);
@@ -869,9 +866,22 @@ final readonly class AuditArchiveService
                         // Already failed earlier this run — leave its rows in
                         // audit_log and don't retry until the next run.
                         if (isset($failedUids[$uniqueId])) {
+                            foreach ($entries as $entry) {
+                                $leftAlone[self::recordKey($entry['row'])] = true;
+                            }
                             continue;
                         }
+                        // One writer at a time for each file: the scheduled run and someone
+                        // opening the sample's audit trail both file its rows.
+                        $fileLock = null;
                         try {
+                            $fileLock = AuditBundleService::lockHistory($folder, $uniqueId);
+                            // Another writer may have filed these rows since they were read.
+                            $entries = $this->stillWaiting($entries);
+                            if ($entries === []) {
+                                continue;
+                            }
+
                             // Derive a "current" header set: standards first, then the
                             // union of all columns we have on hand (existing file
                             // headers ∪ row_data keys from new entries). Union semantics
@@ -969,7 +979,8 @@ final readonly class AuditArchiveService
 
                             if ($newRows === [] && $newIds !== []) {
                                 // Every row was already in the file: drain them, write nothing.
-                                array_push($archivedIds, ...$newIds);
+                                $this->deleteAuditRows($newIds);
+                                $archived += count($newIds);
                             }
 
                             if ($newRows !== []) {
@@ -997,19 +1008,21 @@ final readonly class AuditArchiveService
                                         MiscUtility::deleteFile($lf);
                                     }
                                 }
-                                // Write succeeded — now safe to drain these rows.
-                                foreach ($newIds as $id) {
-                                    $archivedIds[] = $id;
-                                }
+                                // Write succeeded — now safe to drain these rows, before the
+                                // lock goes: the next writer must not find them again.
+                                $this->deleteAuditRows($newIds);
+                                $archived += count($newIds);
                                 $filesWritten++;
                             }
                         } catch (Throwable $e) {
                             // One sample failing (corrupt .zst, bad read, disk error)
                             // must NOT wedge the whole drain. Log and skip: this
-                            // sample's rows stay in audit_log (never added to
-                            // $archivedIds) so they retry on a later run, while the
-                            // rest of the batch and queue keep draining.
+                            // sample's rows stay in audit_log so they retry on a later
+                            // run, while the rest of the batch and queue keep draining.
                             $failedUids[$uniqueId] = true;
+                            foreach ($entries as $entry) {
+                                $leftAlone[self::recordKey($entry['row'])] = true;
+                            }
                             $this->log($progress, "audit_log drain: skipping sample '$uniqueId' in '$folder': " . $e->getMessage());
                             LoggerUtility::logError('audit_log drain: sample skipped: ' . $e->getMessage(), [
                                 'uniqueId' => $uniqueId,
@@ -1017,24 +1030,20 @@ final readonly class AuditArchiveService
                                 'file'     => $e->getFile(),
                                 'line'     => $e->getLine(),
                             ]);
+                        } finally {
+                            $fileLock?->release();
                         }
                     }
                 }
 
-                // DELETE everything we processed in this batch. Files were
-                // synced to disk above, so this is the point of no return for
-                // these rows. Orphans (unreadable, or a table nothing files) are
-                // dropped too so the queue keeps draining. Test rows and user
-                // accounts are filed above, not dropped: they used to be.
-                $toDelete = array_merge($archivedIds, $orphanIds);
-                if ($toDelete !== []) {
-                    $placeholders = implode(',', array_fill(0, count($toDelete), '?'));
-                    $this->db->rawQuery("DELETE FROM audit_log WHERE id IN ($placeholders)", $toDelete);
-                }
+                // Orphans (unreadable, or a table nothing files) are dropped so the
+                // queue keeps draining. Test rows and user accounts are filed above,
+                // not dropped: they used to be.
+                $this->deleteAuditRows($orphanIds);
 
                 $this->log($progress, sprintf(
                     'audit_log drain: %d row(s) filed into %d file(s), %d dropped.',
-                    count($archivedIds),
+                    $archived,
                     $filesWritten,
                     count($orphanIds)
                 ));
@@ -1042,7 +1051,7 @@ final readonly class AuditArchiveService
                 if ($useLock) {
                     MiscUtility::touchLockFile($lockFile);
                 }
-                if ($batchCount < $batchSize) {
+                if (!$more) {
                     break;
                 }
             }
@@ -1065,54 +1074,92 @@ final readonly class AuditArchiveService
     }
 
     /**
-     * The rows after $afterId of every record in the batch, up to DRAIN_FOLLOW_ROWS,
-     * in id order.
+     * The rows to file next: every waiting row of the records at the front of the
+     * queue, for as many records as fit in DRAIN_ROWS.
      *
-     * The ids are read first, from u_rec_rev alone (the primary key is part of
-     * every secondary index), then the rows by id. record_id is a varchar and is
-     * bound as a string, or MySQL cannot use the index.
+     * Only u_rec_rev is read (the primary key is part of every secondary index).
+     * record_id is a varchar and is bound as a string, or MySQL cannot use it.
      *
-     * @param list<array<string, mixed>> $batch
-     * @return list<array<string, mixed>>
+     * @param list<array<string, mixed>> $front the first rows of the queue, in id order
+     * @param array<string, true> $leftAlone records to pass over
+     * @return array{list<int>, ?int} the row ids, and the id to read on after, or
+     *                                null when every record of the front is in
      */
-    private function laterRowsOfTheSameRecords(array $batch, int $afterId): array
+    private function wholeRecords(array $front, array $leftAlone): array
     {
-        $byTable = [];
-        foreach ($batch as $r) {
-            $byTable[(string) $r['form_table']][(string) $r['record_id']] = true;
-        }
-
         $ids = [];
-        foreach ($byTable as $table => $records) {
-            $room = self::DRAIN_FOLLOW_ROWS - count($ids);
-            if ($room <= 0) {
-                break;
+        $seen = [];
+        foreach ($front as $row) {
+            $record = self::recordKey($row);
+            if (isset($seen[$record]) || isset($leftAlone[$record])) {
+                continue;
             }
-            $recordIds = array_map('strval', array_keys($records));
-            $placeholders = implode(',', array_fill(0, count($recordIds), '?'));
-            $found = $this->db->rawQuery(
-                "SELECT id FROM audit_log
-                  WHERE form_table = ? AND record_id IN ($placeholders) AND id > ?
-                  ORDER BY record_id, revision
-                  LIMIT $room",
-                [$table, ...$recordIds, $afterId]
-            );
-            foreach ($found ?: [] as $f) {
-                $ids[] = (int) $f['id'];
+            $seen[$record] = true;
+            $room = self::DRAIN_ROWS - count($ids);
+            $found = $room <= 0 ? [] : array_column($this->db->rawQuery(
+                'SELECT id FROM audit_log WHERE form_table = ? AND record_id = ?
+                  ORDER BY revision LIMIT ' . ($room + 1),
+                [(string) $row['form_table'], (string) $row['record_id']]
+            ) ?: [], 'id');
+            if ($room > 0 && count($found) <= $room) {
+                array_push($ids, ...array_map(intval(...), $found));
+                continue;
             }
+            if ($ids === []) {
+                // One record that fills a batch by itself is filed in parts.
+                $ids = array_map(intval(...), array_slice($found, 0, $room));
+            }
+            // Read on from this record. The ones before it are gone by then.
+            return [$ids, (int) $row['id'] - 1];
         }
+        return [$ids, null];
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return list<array<string, mixed>> in the order they were written
+     */
+    private function auditRows(array $ids): array
+    {
         if ($ids === []) {
             return [];
         }
-
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
         return $this->db->rawQuery(
-            "SELECT id, form_table, record_id, revision, action, dt_datetime, row_data
+            'SELECT id, form_table, record_id, revision, action, dt_datetime, row_data
                FROM audit_log
-              WHERE id IN ($placeholders)
-              ORDER BY id ASC",
-            $ids
+              WHERE id IN (' . implode(',', $ids) . ')
+              ORDER BY id ASC'
         ) ?: [];
+    }
+
+    /**
+     * @param list<array{row: array<string, mixed>, data: array<string, mixed>}> $entries
+     * @return list<array{row: array<string, mixed>, data: array<string, mixed>}> those still in audit_log
+     */
+    private function stillWaiting(array $entries): array
+    {
+        $ids = array_map(static fn(array $entry): int => (int) $entry['row']['id'], $entries);
+        $waiting = array_flip(array_map(intval(...), array_column($this->db->rawQuery(
+            'SELECT id FROM audit_log WHERE id IN (' . implode(',', $ids) . ')'
+        ) ?: [], 'id')));
+        return array_values(array_filter(
+            $entries,
+            static fn(array $entry): bool => isset($waiting[(int) $entry['row']['id']])
+        ));
+    }
+
+    /** @param list<int> $ids */
+    private function deleteAuditRows(array $ids): void
+    {
+        if ($ids !== []) {
+            $this->db->rawQuery('DELETE FROM audit_log WHERE id IN (' . implode(',', $ids) . ')');
+        }
+    }
+
+    /** @param array<string, mixed> $row an audit_log row */
+    private static function recordKey(array $row): string
+    {
+        return $row['form_table'] . ':' . $row['record_id'];
     }
 
     /** The latest dt_datetime the legacy archive has written to files for this table. */
@@ -1452,11 +1499,24 @@ final readonly class AuditArchiveService
         // The other compressors make a new file, whose mode comes from the umask.
         $umask = umask(~self::FILE_MODE & 0777);
 
-        // Target without compression ext; ArchiveUtility appends .zst/.gz/.zip
-        $target = $dstBaseNoExt . '.csv';
+        // Written beside the history file, then moved over it, so a reader or a
+        // crash finds the old file or the new one, never half of one. The name has
+        // no ".csv", so nothing takes an unfinished file for a history.
+        // ArchiveUtility appends .zst/.gz/.zip.
+        $part = dirname($dstBaseNoExt) . DIRECTORY_SEPARATOR . '.' . basename($dstBaseNoExt) . '.part';
         try {
-            $out = ArchiveUtility::compressFile($tmpCsv, $target, $backend);
-            $this->giveToTrailOwner($out);
+            $written = ArchiveUtility::compressFile($tmpCsv, $part, $backend);
+            $this->giveToTrailOwner($written);
+            // The rows leave the database next, so the file must be on the disk by then.
+            $handle = fopen($written, 'r');
+            if ($handle === false || !fsync($handle)) {
+                throw new RuntimeException("Could not save $written to the disk");
+            }
+            fclose($handle);
+            $out = $dstBaseNoExt . '.csv' . substr($written, strlen($part));
+            if (!rename($written, $out)) {
+                throw new RuntimeException("Could not move $written to $out");
+            }
         } finally {
             umask($umask);
             MiscUtility::deleteFile($tmpCsv);

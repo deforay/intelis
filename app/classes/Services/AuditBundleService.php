@@ -7,7 +7,9 @@ namespace App\Services;
 use Generator;
 use RuntimeException;
 use ZipArchive;
+use App\Utilities\FileLock;
 use App\Utilities\LoggerUtility;
+use App\Utilities\MiscUtility;
 
 /**
  * Rolls settled per-sample audit files into one archive per test type per month.
@@ -50,6 +52,9 @@ use App\Utilities\LoggerUtility;
  */
 final class AuditBundleService
 {
+    /** How many locks the history files share. */
+    private const FILE_LOCKS = 64;
+
     /**
      * How long a sample's audit file must go untouched before it is bundled.
      *
@@ -281,6 +286,7 @@ final class AuditBundleService
         }
 
         $staged = [];
+        $packed = [];
         foreach ($paths as $path) {
             $member = basename($path);
 
@@ -295,6 +301,9 @@ final class AuditBundleService
                 $zip->deleteName($member);
             }
 
+            // Taken before the file is read, to tell below whether it changed since.
+            clearstatcache(true, $path);
+            $packed[$member] = self::version($path);
             if ($zip->addFile($path, $member) === false) {
                 LoggerUtility::logError('Could not add file to audit bundle', [
                     'bundle' => $bundlePath,
@@ -336,13 +345,45 @@ final class AuditBundleService
                 ]);
                 continue;
             }
-            if (@unlink($path)) {
+            // New history may have been filed since the file was packed. Then the
+            // loose file stays, and a later run packs it again.
+            $fileLock = self::lockHistory(basename($dir), (string) preg_replace('/\.csv\.\w+$/', '', $member));
+            clearstatcache(true, $path);
+            if (self::version($path) === $packed[$member] && @unlink($path)) {
                 $removed++;
             }
+            $fileLock?->release();
         }
         $check->close();
 
         return $removed;
+    }
+
+    /** Which version of a file this is: a history file is replaced whole, never changed in place. */
+    private static function version(string $path): string
+    {
+        $stat = @stat($path);
+        return $stat === false ? '' : "{$stat['ino']}:{$stat['mtime']}:{$stat['size']}";
+    }
+
+    /**
+     * Waits until no other process is writing or removing this history file.
+     *
+     * The files share a fixed number of locks, so there is not one for each sample.
+     */
+    public static function lockHistory(string $folder, string $uniqueId): ?FileLock
+    {
+        $locks = VAR_PATH . '/.audit-trail-locks';
+        if (!is_dir($locks)) {
+            MiscUtility::makeDirectory($locks);
+            // Made by root, it would refuse the web server's lock files.
+            $owner = @stat(VAR_PATH);
+            if ($owner !== false && function_exists('posix_geteuid') && posix_geteuid() === 0) {
+                @lchown($locks, $owner['uid']);
+                @lchgrp($locks, $owner['gid']);
+            }
+        }
+        return FileLock::take($locks . '/' . (crc32("$folder/$uniqueId") % self::FILE_LOCKS) . '.lock', wait: true);
     }
 
     /**
@@ -381,7 +422,8 @@ final class AuditBundleService
                 }
 
                 $loose = $dir . DIRECTORY_SEPARATOR . $member;
-                if (file_put_contents($loose, $contents) === false) {
+                $part = $dir . DIRECTORY_SEPARATOR . ".$uniqueId.part";
+                if (file_put_contents($part, $contents) !== strlen($contents) || !rename($part, $loose)) {
                     LoggerUtility::logError('Could not restore audit file from bundle', [
                         'bundle' => $bundlePath,
                         'member' => $member,
