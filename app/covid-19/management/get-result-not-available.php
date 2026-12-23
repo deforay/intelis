@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
 use App\Utilities\SampleCountUtility;
@@ -135,7 +136,7 @@ if (isset($sLimit) && isset($sOffset)) {
 //  echo $sQuery;die;
 [$rResult, $iTotal] = $db->getDataAndCount($sQuery);
 $iFilteredTotal = $iTotal;
-$_SESSION['covid19ResultNotAvailableCount'] = $iTotal;
+WebSession::keepCount('covid19ResultNotAvailable', $sQuery, $iTotal);
 
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];

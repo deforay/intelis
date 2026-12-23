@@ -11,6 +11,7 @@ use Throwable;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\WebSession;
 use PhpMyAdmin\SqlParser\Parser;
 use App\Services\Database\UnusedJoinPruner;
 use PhpMyAdmin\SqlParser\Statements\SelectStatement;
@@ -446,10 +447,13 @@ final class DatabaseService extends MysqliDb
      * small, and a connection of its own for every grid request would cost more than it
      * saves.
      */
-    private function bufferedQueryGenerator(string $query, $bindParams = null): Generator
-    {
+    private function bufferedQueryGenerator(
+        string $query,
+        $bindParams = null,
+        bool $releaseSession = false
+    ): Generator {
         try {
-            return yield from $this->bufferedRows($query, $bindParams);
+            return yield from $this->bufferedRows($query, $bindParams, $releaseSession);
         } catch (\mysqli_sql_exception $e) {
             // For the error log, as the other queries record it: the SQL, no values.
             $this->lastFailedQuery = $query;
@@ -457,7 +461,7 @@ final class DatabaseService extends MysqliDb
         }
     }
 
-    private function bufferedRows(string $query, $bindParams = null): Generator
+    private function bufferedRows(string $query, $bindParams, bool $releaseSession): Generator
     {
         $this->_query = $query;
         $stmt = $this->_prepareQuery();
@@ -469,8 +473,11 @@ final class DatabaseService extends MysqliDb
         try {
             $this->bindGeneratorParams($stmt, $bindParams);
 
-            $stmt->execute();
-            $result = $stmt->get_result();
+            $run = static function () use ($stmt) {
+                $stmt->execute();
+                return $stmt->get_result();
+            };
+            $result = $releaseSession ? WebSession::released($run) : $run();
 
             if ($result === false) { // Only false indicates failure
                 LoggerUtility::logError('DB Result Error: ' . $this->mysqli()->error);
@@ -1229,6 +1236,8 @@ final class DatabaseService extends MysqliDb
     {
         if (CommonService::isSessionActive()) {
             unset($_SESSION['queryCounters']);
+            // A count that is running now read the rows from before the change.
+            $_SESSION['countsForgottenAt'] = microtime(true);
         }
     }
 
@@ -1251,8 +1260,8 @@ final class DatabaseService extends MysqliDb
             );
 
             $queryResult = $returnGenerator
-                ? $this->bufferedQueryGenerator($querySql, $params)
-                : $this->rawQuery($querySql, $params);
+                ? $this->bufferedQueryGenerator($querySql, $params, releaseSession: true)
+                : WebSession::released(fn() => $this->rawQuery($querySql, $params));
 
             $count = $this->resolveCount(
                 $sql,
@@ -1369,6 +1378,7 @@ final class DatabaseService extends MysqliDb
             $this->buildCountSql($sql, $statementForParsing, false) . json_encode($params)
         );
         $now = time();
+        $started = microtime(true);
 
         if (
             CommonService::isSessionActive() &&
@@ -1387,9 +1397,15 @@ final class DatabaseService extends MysqliDb
         }
 
         $useMaxExecutionHint = $this->countQueryMaxExecutionMs > 0;
-        $updateCachedCount = function (int $value) use (&$countResolved, $countQuerySessionKey, $now): void {
+        $updateCachedCount = function (int $value) use (
+            &$countResolved,
+            $countQuerySessionKey,
+            $now,
+            $started
+        ): void {
             $countResolved = true;
-            if (CommonService::isSessionActive()) {
+            // Not kept when another request forgot the counts while this one ran.
+            if (CommonService::isSessionActive() && ($_SESSION['countsForgottenAt'] ?? 0) < $started) {
                 if (!isset($_SESSION['queryCounters']) || !is_array($_SESSION['queryCounters'])) {
                     $_SESSION['queryCounters'] = [];
                 }
@@ -1401,14 +1417,18 @@ final class DatabaseService extends MysqliDb
         };
 
         try {
-            $count = $this->countRows($sql, $params, $statementForParsing, $useMaxExecutionHint);
+            $count = WebSession::released(
+                fn() => $this->countRows($sql, $params, $statementForParsing, $useMaxExecutionHint)
+            );
             $updateCachedCount($count);
         } catch (Throwable $countException) {
             $maxExecutionExceeded = $this->isMaxExecutionTimeError($countException);
 
             if ($useMaxExecutionHint && $maxExecutionExceeded) {
                 try {
-                    $count = $this->countRows($sql, $params, $statementForParsing, false);
+                    $count = WebSession::released(
+                        fn() => $this->countRows($sql, $params, $statementForParsing, false)
+                    );
                     $updateCachedCount($count);
                     LoggerUtility::log('warning', 'Count query exceeded MAX_EXECUTION_TIME hint; retried without limit.');
                 } catch (Throwable $retryException) {

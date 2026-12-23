@@ -165,5 +165,8 @@ $filename = preg_replace('/[^a-zA-Z0-9_\-.]/', '', $filename);
 // Check if the file should be forced to download or can be viewed inline
 $forceDownload = $mimeType === 'text/plain' || $mimeType === 'text/csv' || (isset($_GET['d']) && $_GET['d'] === 'a');
 
+// A large file on a slow line must not hold up the user's other pages.
+session_write_close();
+
 // Serve the file
 _serveSecureFile($file, $filename, $mimeType, $forceDownload);

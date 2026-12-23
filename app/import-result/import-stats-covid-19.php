@@ -133,7 +133,7 @@ $_SESSION['covid19PrintSearchResultQuery'] = $samplePrintQuery;
 </div>
 <script>
     function convertSearchResultToPdf() {
-        $.blockUI();
+        blockForPdf();
         <?php
         $path = '';
         $path = '/covid-19/results/generate-result-pdf.php';

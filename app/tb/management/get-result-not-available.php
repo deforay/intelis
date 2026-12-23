@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\TEST_FAILED;
@@ -143,7 +144,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['tbResultNotAvailableCount'] = $resultCount;
+WebSession::keepCount('tbResultNotAvailable', $sQuery, $resultCount);
 
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];

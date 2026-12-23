@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
 use App\Utilities\Cd4ResultBandUtility;
@@ -126,7 +127,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $iTotal] = $db->getDataAndCount($sQuery);
 $iFilteredTotal = $iTotal;
-$_SESSION['cd4Below200ResultsCount'] = $iTotal;
+WebSession::keepCount('cd4Below200Results', $sQuery, $iTotal);
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 

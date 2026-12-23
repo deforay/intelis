@@ -11,11 +11,10 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MemoUtility;
 use App\Utilities\RenamedPages;
 
-// Reset query counters on page reload
-unset($_SESSION['queryCounters']);
-
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
+// Reset query counters on page reload
+$db->forgetCachedCounts();
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);

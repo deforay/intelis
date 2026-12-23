@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use App\Utilities\SampleCountUtility;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -143,7 +144,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['highTbResultCount'] = $resultCount;
+WebSession::keepCount('highTbResult', $sQuery, $resultCount);
 
 
 /*

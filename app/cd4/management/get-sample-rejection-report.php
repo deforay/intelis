@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
@@ -131,7 +132,7 @@ $output = [
     "aaData" => []
 ];
 
-$_SESSION['cd4RejectionReportCount'] = $resultCount;
+WebSession::keepCount('cd4RejectionReport', $sQuery, $resultCount);
 
 
 foreach ($rResult as $aRow) {

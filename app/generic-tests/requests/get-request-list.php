@@ -1,6 +1,7 @@
 <?php
 
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
+use App\Utilities\WebSession;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Services\CommonService;
@@ -119,7 +120,7 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['genericRequestQueryCount'] = $resultCount;
+WebSession::keepCount('genericRequestQuery', $sQuery, $resultCount);
 
 $output = [
      "sEcho" => (int) $_POST['sEcho'],

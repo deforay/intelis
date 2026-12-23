@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
@@ -233,7 +234,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['hepatitisRequestSearchResultQueryCount'] = $resultCount;
+WebSession::keepCount('hepatitisRequestSearchResultQuery', $sQuery, $resultCount);
 
 
 $output = [

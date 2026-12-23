@@ -1,6 +1,7 @@
 <?php
 
 use const COUNTRY\CAMEROON;
+use App\Utilities\WebSession;
 use App\Services\VlService;
 use App\Utilities\VlResultDisplayUtility;
 use App\Services\UsersService;
@@ -325,7 +326,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['vlRequestQueryCount'] = $resultCount;
+WebSession::keepCount('vlRequestQuery', $sQuery, $resultCount);
 
 $output = [
      "sEcho" => (int) $_POST['sEcho'],

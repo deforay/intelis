@@ -3,6 +3,7 @@
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\TEST_FAILED;
 use const SAMPLE_STATUS\EXPIRED;
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -137,7 +138,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-$_SESSION['resultNotAvailableCount'] = $resultCount;
+WebSession::keepCount('resultNotAvailable', $sQuery, $resultCount);
 
 
 $output = [

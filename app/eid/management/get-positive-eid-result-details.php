@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\DRC;
 use App\Utilities\DateUtility;
@@ -143,7 +144,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['eidPositiveResultCount'] = $resultCount;
+WebSession::keepCount('eidPositiveResult', $sQuery, $resultCount);
 
 /*
  * Output

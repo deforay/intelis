@@ -1002,6 +1002,15 @@ $remoteURL = $general->getRemoteURL();
         removeDeforayModal('dDiv');
     }
 
+    // Covers the page while the server makes a PDF, and says so.
+    function blockForPdf() {
+        $.blockUI({
+            message: '<h3><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
+                + <?= _jsEscape(htmlspecialchars(_translate("Preparing the PDF"))); ?> + '...</h3><p>'
+                + <?= _jsEscape(htmlspecialchars(_translate("It opens in a new tab when it is ready."))); ?> + '</p>'
+        });
+    }
+
     // The readable message of a failed AJAX call. The server answers an error as
     // {"error":{"message":...}} (ErrorResponseGenerator); the raw body is never shown.
     function ajaxErrorMessage(xhr, fallback) {

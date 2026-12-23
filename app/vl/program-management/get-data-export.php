@@ -2,6 +2,7 @@
 
 use const COUNTRY\CAMEROON;
 use const SAMPLE_STATUS\CANCELLED;
+use App\Utilities\WebSession;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
@@ -312,7 +313,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['vlResultQueryCount'] = $resultCount;
+WebSession::keepCount('vlResultQuery', $sQuery, $resultCount);
 
 $output = [
      "sEcho" => (int) $_POST['sEcho'],

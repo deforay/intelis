@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use App\Services\TbService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -235,7 +236,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['tbRequestSearchResultQueryCount'] = $resultCount;
+WebSession::keepCount('tbRequestSearchResultQuery', $sQuery, $resultCount);
 
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
@@ -253,7 +254,7 @@ if (isset($sLimit) && isset($sOffset)) {
 [$rResult, $iTotal] = $db->getDataAndCount($sQuery);
 $iFilteredTotal = $iTotal;
 
-$_SESSION['eidExportResultQueryCount'] = $iTotal;
+WebSession::keepCount('eidExportResultQuery', $sQuery, $iTotal);
 
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];

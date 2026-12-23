@@ -62,7 +62,7 @@ $manifestCode = trim((string) $_POST['manifestCode']);
 
 // Clear the query count cache for this manifest
 if (CommonService::isSessionActive()) {
-    unset($_SESSION['queryCounters']);
+    $db->forgetCachedCounts();
 }
 
 $aColumns = $cfg['aColumns'];

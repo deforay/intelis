@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\CD4Service;
 use App\Utilities\DateUtility;
@@ -219,7 +220,7 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['cd4ResultQueryCount'] = $resultCount;
+WebSession::keepCount('cd4ResultQuery', $sQuery, $resultCount);
 
 /*
  * Output

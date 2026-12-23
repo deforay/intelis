@@ -71,4 +71,72 @@ final class WebSession
             throw new RuntimeException('Failed to start session');
         }
     }
+
+    /**
+     * Runs slow work without holding the session, then opens the session again.
+     *
+     * PHP gives a session to one request at a time. A list that kept it during a slow
+     * query made every other request of that user wait, a finished PDF too.
+     *
+     * @template T
+     * @param callable(): T $work must not use $_SESSION for writing
+     * @return T
+     */
+    public static function released(callable $work): mixed
+    {
+        // Once output has started, PHP cannot open the session again.
+        if (session_status() !== PHP_SESSION_ACTIVE || headers_sent()) {
+            return $work();
+        }
+        $id = session_id();
+        $before = $_SESSION;
+        session_write_close();
+        try {
+            return $work();
+        } finally {
+            self::reopen((string) $id, $before);
+        }
+    }
+
+    /**
+     * Keeps a list's row count for its export, under the name of its saved query plus "Count".
+     *
+     * The session is free while the rows are counted, so a newer search may have saved its
+     * own query by now. That one keeps its own count.
+     */
+    public static function keepCount(string $queryKey, string $query, int $count): void
+    {
+        $saved = (string) ($_SESSION[$queryKey] ?? '');
+        // The list runs the saved query with the page's LIMIT added, or its sort too.
+        $added = str_starts_with($query, $saved) ? substr($query, strlen($saved)) : null;
+        if ($added !== null && preg_match('/\A\s*(\z|ORDER\s+BY\s|LIMIT\s)/i', $added) === 1) {
+            $_SESSION[$queryKey . 'Count'] = $count;
+            $_SESSION[$queryKey . 'Counted'] = hash('sha256', $saved);
+        }
+    }
+
+    /** Drops a row count that belongs to an earlier query: the newer list is still being counted. */
+    public static function dropOldCount(string $queryKey): void
+    {
+        $counted = $_SESSION[$queryKey . 'Counted'] ?? null;
+        if ($counted !== null && $counted !== hash('sha256', (string) ($_SESSION[$queryKey] ?? ''))) {
+            unset($_SESSION[$queryKey . 'Count'], $_SESSION[$queryKey . 'Counted']);
+        }
+    }
+
+    /** @param array<string, mixed> $before the session when it was released */
+    private static function reopen(string $id, array $before): void
+    {
+        // No cookie: the browser may hold a newer one by now.
+        $opened = session_start(['use_cookies' => 0, 'cache_limiter' => '']);
+        if ($opened && session_id() === $id) {
+            return;
+        }
+        // The user signed out meanwhile. Finish this request with what it had, and
+        // store nothing.
+        if ($opened) {
+            session_destroy();
+        }
+        $_SESSION = $before;
+    }
 }
