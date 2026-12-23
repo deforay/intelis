@@ -46382,6 +46382,9 @@ msgstr "Ce que l'analyseur envoie pour cette réponse. Séparez plusieurs valeur
 msgid "A result group with Analyzer Test Names can have only one Test Method. Put each method in its own result group."
 msgstr "Un groupe de résultats avec des noms du test sur l'analyseur ne peut avoir qu'une seule méthode de test. Placez chaque méthode dans son propre groupe de résultats."
 
+msgid "Another result group has the same Test Method. A result group with Analyzer Test Names needs a Test Method of its own."
+msgstr "Un autre groupe de résultats a la même méthode de test. Un groupe de résultats avec des noms du test sur l'analyseur doit avoir sa propre méthode de test."
+
 msgid "Two result groups have the same Analyzer Test Name. Each name can be in only one group."
 msgstr "Deux groupes de résultats ont le même nom du test sur l'analyseur. Chaque nom ne peut figurer que dans un seul groupe."
 

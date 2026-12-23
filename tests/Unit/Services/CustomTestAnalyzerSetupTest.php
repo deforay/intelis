@@ -110,4 +110,14 @@ final class CustomTestAnalyzerSetupTest extends TestCase
             self::customTest(['methods' => ['1' => [7, 8]]])->read(1, 'POS', '')
         );
     }
+
+    public function testAMethodAnotherGroupAlsoHasIsNotRead(): void
+    {
+        $setup = self::customTest(['sub_test_name' => ['3' => 'HPV 18'], 'methods' => ['3' => ['7']]]);
+        self::assertSame(CustomTestAnalyzerSetup::UNKNOWN_TEST, $setup->read(1, 'POS', ''));
+        self::assertIsArray($setup->read(2, '3', ''));
+
+        // Left behind by a group that was removed from the test.
+        self::assertIsArray(self::customTest(['methods' => ['3' => ['7']]])->read(1, 'POS', ''));
+    }
 }

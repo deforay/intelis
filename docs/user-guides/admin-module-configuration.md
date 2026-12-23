@@ -155,7 +155,8 @@ the analyzer sends. The analyzer must already be
 1. Under **Test Type Configuration**, edit the test.
 2. In the result group, enter the name the analyzer gives the test in
    **Analyzer Test Names**. Separate several names with commas.
-3. Select one test method in that group. A panel, such as HPV 16 and
+3. Select one test method in that group. No other group can have the same
+   method. A panel, such as HPV 16 and
    HPV 18/45, needs one result group for each result.
 4. Next to each answer, enter what the analyzer sends for it in
    **Analyzer Values**. For example, enter `POS, DETECTED` next to Positive.

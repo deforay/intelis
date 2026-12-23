@@ -429,6 +429,21 @@ paths:
                         nullable: true
                         maxLength: 255
                         description: Preferred over machine_used for instrument resolution when present.
+                      test_type:
+                        type: string
+                        nullable: true
+                        maxLength: 255
+                        description: >
+                          The analyzer's name for the test. Names one result of a panel, so
+                          send it for Custom Tests, where it is matched against the test's
+                          Analyzer Test Names.
+                      analysed_date_time:
+                        type: string
+                        nullable: true
+                        description: >
+                          When the analyzer ran the test. Used as the tested time of a TB or
+                          Custom Test result when result_accepted_date_time is empty.
+                          ISO 8601 or 'Y-m-d H:i:s'.
                       tested_by:
                         type: string
                         nullable: true
