@@ -69,7 +69,7 @@ try {
         's_lis_remote_commands',
         'command_id, lab_id, command, params, status, requested_by, requested_at, picked_at, picked_by_instance, completed_at, not_before, expires_at, depends_on, result, last_error, nonce'
     );
-    if (empty($row)) {
+    if (empty($row) || !ContainerRegistry::get(SampleSnapshotService::class)->mayReadLab((int) $row['lab_id'])) {
         echo '<p class="text-danger">Command not found.</p>';
         exit;
     }
@@ -229,6 +229,12 @@ if (!empty($post['dateFrom'])) {
 if (!empty($post['dateTo'])) {
     $conditions[] = 'c.requested_at <= ?';
     $params[] = $post['dateTo'] . ' 23:59:59';
+}
+
+// Commands name samples and hold results: someone who works as one lab sees only its own.
+$labScope = trim($general->labAdminScopeWhere('lab_id', 'c'));
+if ($labScope !== '') {
+    $conditions[] = $labScope;
 }
 
 $whereClause = $conditions ? (' WHERE ' . implode(' AND ', $conditions)) : '';

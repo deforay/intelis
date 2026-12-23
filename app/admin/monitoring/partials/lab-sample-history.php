@@ -52,6 +52,9 @@ foreach ($labSamples as $sample) {
     $codes = array_unique(array_filter([$text($sample['sampleCode'] ?? ''), $text($sample['remoteSampleCode'] ?? '')]));
     ?>
     <h5><strong><?= implode(' / ', $codes); ?></strong></h5>
+    <?php if ((int) ($sample['omitted'] ?? 0) > 0) { ?>
+        <p class="text-warning"><?= sprintf(_translate('%d older results are left out.'), (int) $sample['omitted']); ?></p>
+    <?php } ?>
     <?php if (count($versions) === 1) { ?>
         <p class="text-muted"><?= _translate('The lab has kept no earlier result for this sample.'); ?></p>
     <?php } ?>

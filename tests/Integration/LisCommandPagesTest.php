@@ -311,6 +311,59 @@ final class LisCommandPagesTest extends TestCase
         );
     }
 
+    /** Someone who works as one lab, with every command privilege. */
+    private static function asOperatorOf(int $lab, string $page, array $post): array
+    {
+        $pages = [];
+        foreach (['queue-lis-command', 'lis-command-history', 'replay-lis-command'] as $name) {
+            $pages["/admin/monitoring/$name.php"] = "/admin/monitoring/$name.php";
+        }
+        return LegacyAppHarness::runPageInProcess("/admin/monitoring/$page", $post, [
+            'userId' => 'c-user', 'roleId' => 2, 'userName' => 'Operator', 'labId' => $lab,
+            'accessType' => 'testing-lab', 'privileges' => $pages, 'instance' => ['type' => 'remoteuser'],
+        ]);
+    }
+
+    public function testAnOperatorOfOneLabReadsNoOtherLabsSamples(): void
+    {
+        self::vlSample('VL1', 'RVL1', self::LAB);
+        $ask = ['labId' => self::LAB, 'command' => 'sample-history', 'testType' => 'vl', 'sampleCodes' => 'VL1'];
+        self::assertSame(403, self::asOperatorOf(self::OTHER_LAB, 'queue-lis-command.php', $ask)['status']);
+        self::assertSame(0, self::pendingFor(self::LAB, 'sample-history'));
+        self::assertSame(200, self::asOperatorOf(self::LAB, 'queue-lis-command.php', $ask)['status']);
+
+        $id = self::command(1, self::LAB, 'sample-history', 'completed', [
+            'params' => json_encode(['testType' => 'vl', 'codes' => ['VL1']]),
+            'result' => json_encode(['samples' => [[
+                'sampleCode' => 'VL1', 'versions' => [['fields' => ['result' => 'the-result']]],
+            ]]]),
+        ]);
+        foreach ([['detailFor' => $id], []] as $post) {
+            $other = self::asOperatorOf(self::OTHER_LAB, 'get-lis-command-history.php', $post);
+            self::assertSame(200, $other['status'], $other['body']);
+            self::assertStringNotContainsString('VL1', $other['body']);
+            self::assertStringNotContainsString('the-result', $other['body']);
+            $own = self::asOperatorOf(self::LAB, 'get-lis-command-history.php', $post);
+            self::assertStringContainsString('VL1', $own['body']);
+        }
+    }
+
+    public function testASampleHistoryIsReplayedOnlyWhileTheLabHasTheSample(): void
+    {
+        self::vlSample('VL1', 'RVL1', self::LAB);
+        $params = ['params' => json_encode(['testType' => 'vl', 'codes' => ['VL1', 'RVL1']])];
+        $first = self::command(1, self::LAB, 'sample-history', 'completed', $params);
+        $replay = self::post('replay-lis-command.php', ['commandId' => $first]);
+        self::assertSame(200, $replay['status'], $replay['body']);
+        LegacyAppHarness::db()->rawQuery("UPDATE s_lis_remote_commands SET status = 'completed'");
+
+        LegacyAppHarness::db()->rawQuery('UPDATE form_vl SET lab_id = ?', [self::OTHER_LAB]);
+        $replay = self::post('replay-lis-command.php', ['commandId' => $first]);
+
+        self::assertSame(409, $replay['status'], $replay['body']);
+        self::assertSame(0, self::pendingFor(self::LAB, 'sample-history'));
+    }
+
     public function testASampleIsAskedAboutOnceWhileAnotherIsWaiting(): void
     {
         self::vlSample('VL1', 'RVL1', self::LAB);

@@ -7,6 +7,8 @@ namespace Tests\Integration;
 use App\Services\DatabaseService;
 use App\Services\SampleSnapshotService;
 use App\Services\TestAttemptService;
+use App\Services\TestsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -29,7 +31,7 @@ final class SampleSnapshotServiceTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         $this->db = LegacyAppHarness::boot(TestRun::database('intelis_sample_snapshot_test'), [
-            'system_config', 'global_config', 'roles', 'user_details', 'r_sample_status',
+            'system_config', 'global_config', 'facility_details', 'roles', 'user_details', 'r_sample_status',
             'form_vl', 'form_eid', 'form_cd4',
             'form_covid19', 'form_hepatitis', 'form_tb', 'form_generic', 'test_result_attempts',
         ]);
@@ -147,15 +149,52 @@ final class SampleSnapshotServiceTest extends TestCase
         self::assertSame([], self::answer(['testType' => 'vl', 'codes' => ['VL1']])['samples']);
     }
 
-    public function testEveryTestTypeCanBeAsked(): void
+    /** @return iterable<string, array{string, string, string}> test type, table, result column */
+    public static function eachTestType(): iterable
     {
-        foreach (['vl', 'eid', 'covid19', 'hepatitis', 'tb', 'cd4', 'generic-tests'] as $testType) {
-            self::assertSame(
-                ['status' => 'completed', 'samples' => []],
-                self::answer(['testType' => $testType, 'codes' => ['none']]),
-                $testType
-            );
+        yield 'VL' => ['vl', 'form_vl', 'result'];
+        yield 'EID' => ['eid', 'form_eid', 'result'];
+        yield 'COVID-19' => ['covid19', 'form_covid19', 'result'];
+        yield 'Hepatitis' => ['hepatitis', 'form_hepatitis', 'hbv_vl_count'];
+        yield 'TB' => ['tb', 'form_tb', 'result'];
+        yield 'CD4' => ['cd4', 'form_cd4', 'cd4_result'];
+        yield 'Custom Tests' => ['generic-tests', 'form_generic', 'result'];
+    }
+
+    #[DataProvider('eachTestType')]
+    public function testEveryTestTypeAnswersWithBothResults(string $testType, string $table, string $column): void
+    {
+        $this->db->insert($table, [
+            'unique_id' => 'u-1', 'sample_code' => 'S1', 'lab_id' => self::LAB, 'vlsm_instance_id' => 'i',
+            'vlsm_country_id' => 1, 'result_status' => 7, $column => '500',
+        ]);
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        $id = (int) $this->db->rawQueryOne("SELECT $primaryKey AS id FROM $table")['id'];
+        $this->db->insert('test_result_attempts', [
+            'test_type' => $testType, 'form_table' => $table, 'record_id' => $id, 'attempt_number' => 1,
+            'superseded_by' => 'retest', 'attempt_data' => json_encode(['row' => [$column => '40']]),
+        ]);
+
+        $versions = self::answer(['testType' => $testType, 'codes' => ['S1']])['samples'][0]['versions'];
+
+        self::assertSame(['40', '500'], array_column(array_column($versions, 'fields'), $column));
+    }
+
+    public function testResultsLeftOutAreCounted(): void
+    {
+        $id = $this->sample('VL1');
+        foreach (range(1, 22) as $number) {
+            $this->db->insert('test_result_attempts', [
+                'test_type' => 'vl', 'form_table' => 'form_vl', 'record_id' => $id, 'attempt_number' => $number,
+                'superseded_by' => 'interface', 'attempt_data' => json_encode(['row' => ['result' => "r$number"]]),
+            ]);
         }
+
+        $sample = self::answer(['testType' => 'vl', 'codes' => ['VL1']])['samples'][0];
+
+        self::assertSame(2, $sample['omitted']);
+        self::assertCount(21, $sample['versions']);
+        self::assertSame('r3', $sample['versions'][0]['fields']['result']);
     }
 
     public function testABadRequestIsRefused(): void

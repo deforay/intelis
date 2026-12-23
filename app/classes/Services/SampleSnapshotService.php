@@ -46,8 +46,20 @@ final class SampleSnapshotService
         'tested_by', 'result_reviewed_by', 'result_approved_by', 'revised_by', 'last_modified_by',
     ];
 
-    public function __construct(private readonly DatabaseService $db)
+    public function __construct(
+        private readonly DatabaseService $db,
+        private readonly CommonService $general
+    ) {
+    }
+
+    /** Whether the signed-in user may read this lab's samples. Someone who works as one lab reads only its own. */
+    public function mayReadLab(int $labId): bool
     {
+        $scope = trim($this->general->labAdminScopeWhere('facility_id'));
+        return $scope === '' || $this->db->rawQueryOne(
+            "SELECT facility_id FROM facility_details WHERE facility_id = ? AND $scope",
+            [$labId]
+        ) !== null;
     }
 
     /**
@@ -66,12 +78,13 @@ final class SampleSnapshotService
      * The STS asks a lab only about samples it already has from that lab.
      *
      * @param list<string> $codes
-     * @return array{codes: list<string>, unknown: list<string>}
+     * @return array{codes: list<string>, unknown: list<string>, samples: int} samples: how many the codes stand for
      */
     public function codesOfLab(string $testType, array $codes, int $labId): array
     {
         $known = [];
-        foreach ($this->samples($testType, $codes, $labId, false) as $row) {
+        $rows = $this->samples($testType, $codes, $labId, false);
+        foreach ($rows as $row) {
             $known[] = (string) $row['sample_code'];
             $known[] = (string) $row['remote_sample_code'];
         }
@@ -80,6 +93,7 @@ final class SampleSnapshotService
 
         return [
             'codes' => $known,
+            'samples' => count($rows),
             'unknown' => array_values(array_filter(
                 $codes,
                 static fn(string $code): bool => !in_array(mb_strtolower($code), $lower, true)
@@ -89,9 +103,10 @@ final class SampleSnapshotService
 
     /**
      * @param list<string> $codes Lab sample codes, STS sample codes, or both.
-     * @return list<array{sampleCode: string, remoteSampleCode: string, versions: list<array{
+     * @return list<array{sampleCode: string, remoteSampleCode: string, omitted: int, versions: list<array{
      *     replacedOn: ?string, replacedBy: ?string, fields: array<string, string>}>}>
      *         Versions run from the oldest to the record as it is now, which was not replaced.
+     *         omitted is how many still older ones were left out.
      */
     public function snapshots(string $testType, array $codes, int $labId): array
     {
@@ -100,6 +115,9 @@ final class SampleSnapshotService
         $rows = $this->samples($testType, $codes, $labId, true);
         if ($rows === []) {
             return [];
+        }
+        if (count($rows) > self::MAX_SAMPLES) {
+            throw new SystemException('These codes stand for more than ' . self::MAX_SAMPLES . ' samples');
         }
 
         $ids = array_map(static fn(array $row): int => (int) $row[$primaryKey], $rows);
@@ -124,11 +142,13 @@ final class SampleSnapshotService
 
         $samples = [];
         foreach ($rows as $row) {
+            $kept = $earlier[(int) $row[$primaryKey]] ?? [];
             $samples[] = [
                 'sampleCode' => (string) $row['sample_code'],
                 'remoteSampleCode' => (string) $row['remote_sample_code'],
+                'omitted' => max(0, count($kept) - self::MAX_EARLIER),
                 'versions' => [
-                    ...array_slice($earlier[(int) $row[$primaryKey]] ?? [], -self::MAX_EARLIER),
+                    ...array_slice($kept, -self::MAX_EARLIER),
                     ['replacedOn' => null, 'replacedBy' => null, 'fields' => $row],
                 ],
             ];
@@ -161,20 +181,22 @@ final class SampleSnapshotService
         );
         $result = JsonUtility::decodeJson((string) ($answered['result'] ?? ''), true);
 
-        // One request can name many samples, and only this one was opened. The lab code
-        // decides only when a side has no STS code: a lab can use one code twice.
-        $isThisSample = static function (mixed $sample) use ($sampleCode, $remoteSampleCode): bool {
-            $labsRemoteCode = is_array($sample) ? (string) ($sample['remoteSampleCode'] ?? '') : '';
-            return is_array($sample) && ($remoteSampleCode !== '' && $labsRemoteCode !== ''
-                ? $labsRemoteCode === $remoteSampleCode
-                : $sampleCode !== '' && ($sample['sampleCode'] ?? '') === $sampleCode);
-        };
+        // One request can name many samples, and only this one was opened. A lab can use one
+        // lab code twice, so the lab code decides only when nothing has the STS code, and
+        // then only when a single sample without one could be meant.
+        $samples = array_filter((array) ($result['samples'] ?? []), is_array(...));
+        $exact = array_filter($samples, static fn(array $sample): bool => $remoteSampleCode !== ''
+            && ($sample['remoteSampleCode'] ?? '') === $remoteSampleCode);
+        $byLabCode = array_filter($samples, static fn(array $sample): bool => $sampleCode !== ''
+            && ($sample['sampleCode'] ?? '') === $sampleCode
+            && ($remoteSampleCode === '' || ($sample['remoteSampleCode'] ?? '') === ''));
+        $thisSample = $exact !== [] ? $exact : (count($byLabCode) === 1 ? $byLabCode : []);
 
         return [
             'asked' => $asked ?: null,
             'answer' => $answered ? [
                 'completedAt' => (string) $answered['completed_at'],
-                'samples' => array_values(array_filter((array) ($result['samples'] ?? []), $isThisSample)),
+                'samples' => array_values($thisSample),
             ] : null,
         ];
     }

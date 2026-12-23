@@ -167,6 +167,13 @@ if ($command === SampleSnapshotService::COMMAND) {
         exit;
     };
 
+    $snapshots = ContainerRegistry::get(SampleSnapshotService::class);
+    if (!$snapshots->mayReadLab($labId)) {
+        http_response_code(403);
+        echo json_encode(['status' => 'error', 'error' => _translate('You can ask only about your own lab.')]);
+        exit;
+    }
+
     $testType = is_string($post['testType'] ?? null) ? $post['testType'] : '';
     if (!in_array($testType, ['vl', 'eid', 'covid19', 'hepatitis', 'tb', 'cd4', 'generic-tests'], true)) {
         $refuse(_translate('Select a test type.'));
@@ -185,7 +192,7 @@ if ($command === SampleSnapshotService::COMMAND) {
 
     // Only samples the STS already has from this lab. Both codes of each are sent,
     // because either may be the one the lab's copy is found by.
-    $found = ContainerRegistry::get(SampleSnapshotService::class)->codesOfLab($testType, $codes, $labId);
+    $found = $snapshots->codesOfLab($testType, $codes, $labId);
     if ($found['unknown'] !== []) {
         $refuse(
             _translate('These Sample IDs are not on the STS for this lab and test type:') . ' '
@@ -194,7 +201,7 @@ if ($command === SampleSnapshotService::COMMAND) {
         );
     }
     // A code shared by several of the lab's samples brings in all of them.
-    if (count($found['codes']) > SampleSnapshotService::MAX_SAMPLES * 2) {
+    if ($found['samples'] > SampleSnapshotService::MAX_SAMPLES) {
         $refuse(sprintf(_translate('Enter at most %d Sample IDs at a time.'), SampleSnapshotService::MAX_SAMPLES));
     }
     $params = ['testType' => $testType, 'codes' => $found['codes']];
