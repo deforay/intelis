@@ -53,7 +53,7 @@ final class AuditTrailPageTest extends TestCase
             's_vlsm_instance', 'system_config', 'global_config', 'activity_log', 'audit_log', 'facility_details',
             'r_sample_status', 'r_vl_sample_type', 'r_vl_sample_rejection_reasons', 'batch_details', 'form_vl',
             'form_eid', 'r_eid_sample_type', 'r_eid_sample_rejection_reasons', 'r_vl_test_reasons',
-            'instrument_machines', 'instruments',
+            'instrument_machines', 'instruments', 's_lis_remote_commands',
         ], ['modules' => ['vl' => true, 'eid' => true]]);
         LegacyAppHarness::seedDefaults('global_config');
         LegacyAppHarness::seedDefaults('r_sample_status');
@@ -457,6 +457,106 @@ final class AuditTrailPageTest extends TestCase
     }
 
     /** The nightly drain runs as root. A file only its owner can read is closed to the web server. */
+    /** @param list<string> $supports The commands the lab says it can run. */
+    private static function labChecksIn(array $supports): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE facility_details SET facility_attributes = JSON_OBJECT('capabilities',
+                JSON_OBJECT('commandPlane', true, 'supports', CAST(? AS JSON)), 'capabilitiesSeenAt', ?)
+              WHERE facility_id = ?",
+            [json_encode($supports), date('c'), self::LAB]
+        );
+    }
+
+    /** @param list<array<string, mixed>> $samples What the lab answered. */
+    private static function askedLab(int $n, int $lab, string $code, string $status, array $samples = []): void
+    {
+        LegacyAppHarness::db()->insert('s_lis_remote_commands', [
+            'command_id' => "c-$n", 'lab_id' => $lab, 'command' => 'sample-history', 'status' => $status,
+            'nonce' => "n-$n", 'params' => json_encode(['testType' => 'vl', 'codes' => [$code]]),
+            'requested_at' => "2026-12-0$n 09:00:00",
+            'completed_at' => $status === 'completed' ? "2026-12-0$n 09:10:00" : null,
+            'result' => $samples === [] ? null : json_encode(['samples' => $samples]),
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function heldByLab(string $code, string $remoteCode, string $result): array
+    {
+        return ['sampleCode' => $code, 'remoteSampleCode' => $remoteCode, 'versions' => [
+            ['replacedOn' => null, 'replacedBy' => null, 'fields' => ['result' => $result]],
+        ]];
+    }
+
+    public function testTheLabsLastAnswerIsShownForThisSampleOnly(): void
+    {
+        self::labChecksIn(['sample-history']);
+        self::askedLab(1, self::LAB, 'R-ALPHA', 'completed', [self::heldByLab(self::CODE, 'R-ALPHA', 'older-answer')]);
+        self::askedLab(2, self::LAB, 'R-ALPHA', 'completed', [
+            self::heldByLab(self::CODE, 'R-ALPHA', 'newest-answer'),
+            self::heldByLab('VL-ELSE', 'R-ELSE', 'other-sample'),
+        ]);
+        self::askedLab(3, self::OTHER_LAB, 'R-ALPHA', 'completed', [
+            self::heldByLab(self::CODE, 'R-ALPHA', 'other-lab'),
+        ]);
+        self::askedLab(4, self::LAB, 'R-ALPHA', 'failed');
+
+        $page = $this->open(['uniqueId' => $this->uid(2)]);
+
+        self::assertStringContainsString('newest-answer', $page);
+        self::assertStringContainsString('id="labCopyAsk"', $page);
+        self::assertStringContainsString('id="labCopyFailed"', $page);
+        foreach (['older-answer', 'other-sample', 'other-lab'] as $notThis) {
+            self::assertStringNotContainsString($notThis, $page);
+        }
+    }
+
+    public function testWhileTheLabIsAskedItIsNotAskedAgain(): void
+    {
+        self::labChecksIn(['sample-history']);
+        self::askedLab(1, self::LAB, 'R-ALPHA', 'pending');
+
+        $page = $this->open(['uniqueId' => $this->uid(2)]);
+
+        self::assertStringContainsString('id="labCopyWaiting"', $page);
+        self::assertStringNotContainsString('id="labCopyAsk"', $page);
+    }
+
+    public function testALabThatCannotAnswerIsNotAsked(): void
+    {
+        self::labChecksIn(['ping']);
+        $older = $this->open(['uniqueId' => $this->uid(2)]);
+        self::assertStringContainsString('must be updated', $older);
+        self::assertStringNotContainsString('id="labCopyAsk"', $older);
+
+        // The other lab has never checked in.
+        $silent = $this->open(['uniqueId' => $this->uid(1)]);
+        self::assertStringContainsString('has not checked in', $silent);
+        self::assertStringNotContainsString('id="labCopyAsk"', $silent);
+    }
+
+    public function testAUserWhoMayNotQueueCommandsReadsAnAnswerButCannotAsk(): void
+    {
+        self::labChecksIn(['sample-history']);
+        $session = ['roleId' => 2, 'accessType' => 'collection-site', 'privileges' => [self::PAGE => self::PAGE]];
+        self::assertStringNotContainsString('id="labCopy"', $this->open(['uniqueId' => $this->uid(2)], $session));
+
+        self::askedLab(1, self::LAB, 'R-ALPHA', 'completed', [self::heldByLab(self::CODE, 'R-ALPHA', 'the-answer')]);
+        $page = $this->open(['uniqueId' => $this->uid(2)], $session);
+
+        self::assertStringContainsString('the-answer', $page);
+        self::assertStringNotContainsString('id="labCopyAsk"', $page);
+    }
+
+    public function testALabsOwnInstallationHasNobodyToAsk(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = 'vluser' WHERE name = 'sc_user_type'");
+
+        $page = $this->open(['uniqueId' => $this->uid(2)], ['instance' => ['type' => 'vluser']]);
+
+        self::assertStringNotContainsString('id="labCopy"', $page);
+    }
+
     public function testAHistoryFileIsOpenToItsGroupAndToNobodyElse(): void
     {
         $this->logTwoRevisions(2, 'alpha-history');

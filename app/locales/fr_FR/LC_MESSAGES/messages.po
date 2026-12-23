@@ -48591,6 +48591,36 @@ msgstr "Charge virale VHC"
 msgid "Cv number"
 msgstr "Numéro CV"
 
+msgid "The lab's copy"
+msgstr "La copie du laboratoire"
+
+msgid "The history above is what the STS recorded. The lab can also send what it holds itself, with each earlier result it kept."
+msgstr "L'historique ci-dessus est ce que le STS a enregistré. Le laboratoire peut aussi envoyer ce qu'il détient lui-même, avec chaque résultat antérieur conservé."
+
+msgid "Waiting for the lab. Most labs answer within 10 minutes. Asked on:"
+msgstr "En attente du laboratoire. La plupart des laboratoires répondent dans les 10 minutes. Demandé le :"
+
+msgid "Check for the answer"
+msgstr "Vérifier la réponse"
+
+msgid "The lab did not answer the last request."
+msgstr "Le laboratoire n'a pas répondu à la dernière demande."
+
+msgid "The lab has not checked in during the last 24 hours, so it cannot be asked now."
+msgstr "Le laboratoire ne s'est pas connecté au cours des dernières 24 heures ; il ne peut donc pas être interrogé maintenant."
+
+msgid "This lab must be updated before it can be asked."
+msgstr "Ce laboratoire doit être mis à jour avant de pouvoir être interrogé."
+
+msgid "Ask the lab"
+msgstr "Demander au laboratoire"
+
+msgid "Ask again"
+msgstr "Demander à nouveau"
+
+msgid "Answered on:"
+msgstr "Réponse reçue le :"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

@@ -401,6 +401,13 @@ une version corrigée.
 | `expired` | A dépassé son délai avant que le laboratoire ne l'exécute. |
 | `cancelled` | Annulée pendant qu'elle était `pending`. |
 
+??? tip "Pour demander un seul échantillon"
+
+    Ouvrir l'échantillon dans **ADMIN → Surveillance → Piste d'audit** et sélectionner **Demander au laboratoire** sous **La copie du
+    laboratoire**. La réponse y apparaît après la synchronisation du
+    laboratoire, en général dans les 10 minutes. Le privilège **Mettre une commande
+    de laboratoire en file d'attente** est aussi nécessaire.
+
 ??? info "Comment lire l'historique des échantillons d'un laboratoire"
 
     **Détails** affiche un tableau par échantillon. Les colonnes sont les

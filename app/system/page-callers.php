@@ -132,6 +132,7 @@ return [
         '/admin/monitoring/get-lis-command-history.php',
         '/admin/monitoring/get-sync-status.php',
         '/admin/monitoring/lis-command-history.php',
+        '/admin/monitoring/partials/audit-trail-lab-copy.php',
         '/admin/monitoring/replay-lis-command.php',
         '/admin/monitoring/sync-status.php',
     ],

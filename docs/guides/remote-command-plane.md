@@ -355,6 +355,13 @@ After a rollback, fix the cause, then upgrade again with a corrected release.
 | `expired` | Passed its deadline before the lab ran it. |
 | `cancelled` | Cancelled while `pending`. |
 
+??? tip "To ask about one sample"
+
+    Open the sample on **Admin → Monitoring → Audit Trail** and select
+    **Ask the lab** under **The lab's copy**. The answer appears there once the
+    lab has synced, usually within 10 minutes. This also needs the
+    **Queue Lab Command** privilege.
+
 ??? info "How to read a lab's sample history"
 
     **Details** shows one table for each sample. The columns are the results the

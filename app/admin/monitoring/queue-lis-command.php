@@ -171,7 +171,11 @@ if ($command === SampleSnapshotService::COMMAND) {
     if (!in_array($testType, ['vl', 'eid', 'covid19', 'hepatitis', 'tb', 'cd4', 'generic-tests'], true)) {
         $refuse(_translate('Select a test type.'));
     }
-    $codes = SampleSnapshotService::codesIn(is_string($post['sampleCodes'] ?? null) ? $post['sampleCodes'] : '');
+    // Pasted text from the queue dialog, or a list holding one sample's code from the Audit Trail page.
+    $asked = $post['sampleCodes'] ?? '';
+    $codes = is_array($asked)
+        ? array_values(array_unique(array_filter($asked, static fn(mixed $code): bool => is_string($code) && $code !== '')))
+        : SampleSnapshotService::codesIn((string) $asked);
     if ($codes === []) {
         $refuse(_translate('Enter at least one Sample ID.'));
     }
@@ -253,6 +257,10 @@ $db->reset();
 $db->whereEq('lab_id', $labId);
 $db->whereEq('command', (string) $command);
 $db->whereIn('status', ['pending', 'picked', 'running', 'preparing', 'applying']);
+// Reading one sample does not stand in the way of reading another.
+if ($command === SampleSnapshotService::COMMAND) {
+    $db->whereRaw('params = CAST(? AS JSON)', [json_encode($params)]);
+}
 $existing = $db->getValue('s_lis_remote_commands', 'command_id');
 
 if (!empty($existing)) {
