@@ -63,7 +63,6 @@ final class CustomTestAnalyzerImport
     }
 
     /**
-     * @param array<string, mixed>  $found  the sample, as the codes the analyzer sent matched it
      * @param list<string>          $names  the analyzer's names for the test it ran
      * @param callable(): mixed     $testedBy the user id of the tester
      * @param array<string, mixed>  $run    columns of generic_test_results known from the run
@@ -72,7 +71,7 @@ final class CustomTestAnalyzerImport
      * @return string the outcome: 'updated' when recorded, otherwise the reason it was not
      */
     public function record(
-        array $found,
+        int $sampleId,
         string $orderId,
         string $testId,
         array $names,
@@ -87,15 +86,23 @@ final class CustomTestAnalyzerImport
         ?int $scopedLabId = null,
         bool $includeLocked = false
     ): string {
-        $sampleId = (int) $found['sample_id'];
         // Read again under a lock: the same result can arrive over the API and the
         // importer at once, and a user can be saving the sample.
-        $sample = $this->db->rawQueryOne('SELECT * FROM form_generic WHERE sample_id = ? FOR UPDATE', [$sampleId]);
+        // The codes are matched as InterfacingService::findSample() matches them.
+        $sample = $this->db->rawQueryOne(
+            "SELECT *, (
+                    sample_code = NULLIF(?, '')
+                    OR remote_sample_code IN (NULLIF(?, ''), NULLIF(?, ''))
+                    OR lab_assigned_code = NULLIF(?, '')
+                ) AS has_code
+               FROM form_generic WHERE sample_id = ? FOR UPDATE",
+            [$orderId, $orderId, $testId, $testId, $sampleId]
+        );
         // Its code, lab or lock can have changed since it was looked up.
         if (
             empty($sample)
             || ($scopedLabId !== null && (int) $sample['lab_id'] !== $scopedLabId)
-            || !self::stillCarries($sample, $found, $orderId, $testId)
+            || (int) $sample['has_code'] !== 1
         ) {
             return 'no_matching_sample';
         }
@@ -216,28 +223,6 @@ final class CustomTestAnalyzerImport
             throw new RuntimeException("Recorded a test on Custom Test sample $sampleId but could not update the sample");
         }
         return 'updated';
-    }
-
-    /**
-     * Whether the sample still has the code it was found by, on the columns
-     * InterfacingService::findSample() matches.
-     *
-     * @param array<string, mixed> $sample
-     * @param array<string, mixed> $found
-     */
-    private static function stillCarries(array $sample, array $found, string $orderId, string $testId): bool
-    {
-        $columns = [
-            'sample_code' => [$orderId],
-            'remote_sample_code' => [$orderId, $testId],
-            'lab_assigned_code' => [$testId],
-        ];
-        if (array_all($columns, static fn(array $_, string $column): bool => $sample[$column] === $found[$column])) {
-            return true;
-        }
-        $key = static fn(mixed $code): string => mb_strtolower(trim((string) $code));
-        return array_any($columns, static fn(array $codes, string $column): bool => $key($sample[$column]) !== ''
-            && in_array($key($sample[$column]), array_map($key, $codes), true));
     }
 
     /** @return array<int, CustomTestAnalyzerSetup> */

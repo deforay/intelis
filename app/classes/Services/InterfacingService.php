@@ -112,9 +112,12 @@ final class InterfacingService
                 }
             }
 
+            $inCopies = array_merge(...array_map($this->testsOf(...), $copies));
             foreach ($group as $row) {
                 if (
-                    $copies !== [] && str_contains($this->unit($row), 'log') && $this->sameTestAsAny($row, $copies)
+                    $copies !== []
+                    && str_contains($this->unit($row), 'log')
+                    && array_intersect($this->testsOf($row), $inCopies) !== []
                 ) {
                     continue;
                 }
@@ -126,17 +129,15 @@ final class InterfacingService
     }
 
     /**
-     * Whether one of these rows is the same test as this row. Rows of an order are,
-     * except when a Custom Test lists them as different ones.
+     * What the rows of one order are told apart by: the Custom Test result groups that
+     * list the row's test, or one shared key for every other row.
      *
-     * @param array<string, mixed>       $row
-     * @param list<array<string, mixed>> $others
+     * @param array<string, mixed> $row
+     * @return non-empty-list<string>
      */
-    private function sameTestAsAny(array $row, array $others): bool
+    private function testsOf(array $row): array
     {
-        $testsOf = fn(array $of): array => $this->customTests()->groupsNamed($this->customTestNames($of)) ?: ['none'];
-        $tests = $testsOf($row);
-        return array_any($others, static fn(array $other): bool => array_intersect($tests, $testsOf($other)) !== []);
+        return $this->customTests()->groupsNamed($this->customTestNames($row)) ?: ['none'];
     }
 
     /**
@@ -391,14 +392,19 @@ final class InterfacingService
         // whether a sample code exists anywhere in the fleet, which is enough to
         // enumerate another lab's workload one guess at a time.
         if ($scopedLabId !== null && $this->findSample($orderId, $testId, true, null, null, $skipTables) !== null) {
-            LoggerUtility::logWarning('Interface result rejected: sample belongs to another lab', [
-                'submittingLabId' => $scopedLabId,
-                'orderId' => $orderId,
-                'testId' => $testId,
-            ]);
+            $this->logOtherLabsSample($orderId, $testId, $scopedLabId);
         }
 
         return 'no_matching_sample';
+    }
+
+    private function logOtherLabsSample(string $orderId, string $testId, int $submittingLabId): void
+    {
+        LoggerUtility::logWarning('Interface result rejected: sample belongs to another lab', [
+            'submittingLabId' => $submittingLabId,
+            'orderId' => $orderId,
+            'testId' => $testId,
+        ]);
     }
 
     /** @param array<string, mixed> $row */
@@ -1317,10 +1323,13 @@ final class InterfacingService
             customTestTypes: $testTypes
         );
         if ($sample === null) {
-            // Also logs a sample of another lab. Locked ones were looked for above.
-            return $this->outcome(false, false, null, $scopedLabId === null
-                ? 'no_matching_sample'
-                : $this->explainMiss($orderId, $testId, true, $scopedLabId));
+            if (
+                $scopedLabId !== null
+                && $this->findSample($orderId, $testId, true, null, 'form_generic', customTestTypes: $testTypes)
+            ) {
+                $this->logOtherLabsSample($orderId, $testId, $scopedLabId);
+            }
+            return $this->outcome(false, false, null, 'no_matching_sample');
         }
         if ($sample['row'] === null) {
             return $this->outcome(false, false, 'form_generic', 'ambiguous_sample');
@@ -1335,7 +1344,7 @@ final class InterfacingService
         // Called once the result can be recorded, so a refused one adds no user.
         $testedBy = fn(): mixed => $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
         $reason = $this->customTests()->record(
-            $sample['row'],
+            $sampleId,
             $orderId,
             $testId,
             $names,
