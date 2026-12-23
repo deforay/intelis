@@ -1,357 +1,240 @@
 <?php
 
-// This file is included in /vl/results/generate-result-pdf.php
-use const SAMPLE_STATUS\REJECTED;
-use App\Services\UsersService;
+// This file is included in /vl/results/generate-result-pdf.php, once per sample.
+use App\Helpers\Pdf\PdfRenderer;
+use App\Helpers\Pdf\PrintDocument;
+use App\Helpers\PdfImagePolicy;
+use App\Registries\ContainerRegistry;
+use App\Services\ResultPdfService;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
-use App\Utilities\MiscUtility;
-use App\Services\ResultPdfService;
-use App\Helpers\PdfWatermarkHelper;
-use App\Registries\ContainerRegistry;
-use App\Helpers\ResultPDFHelpers\VLResultPDFHelper;
 
-/** @var UsersService $usersService */
-$usersService = ContainerRegistry::get(UsersService::class);
+use const SAMPLE_STATUS\REJECTED;
 
-/** @var ResultPdfService $resultPdfService */
-$resultPdfService = ContainerRegistry::get(ResultPdfService::class);
-
-if (!empty($result)) {
-
-     $currentTime = DateUtility::getCurrentDateTime();
-
-     $reportTemplatePath = $resultPdfService->getReportTemplate($result['lab_id']);
-
-
-     $reviewedBy = $result['reviewedBy'] ?? null;
-     if (empty($reviewedBy)) {
-          $reviwerInfo = $usersService->getUserNameAndSignature($result['defaultReviewedBy']);
-          $reviewedBy = $reviwerInfo['user_name'];
-          $result['reviewedBySignature'] = $reviwerInfo['user_signature'];
-     }
-
-     $resultApprovedBy = $result['approvedBy'] ?? null;
-     if (empty($resultApprovedBy)) {
-          $approvedByInfo = $usersService->getUserNameAndSignature($result['defaultApprovedBy']);
-          $resultApprovedBy = $approvedByInfo['user_name'];
-          $result['approvedBySignature'] = $approvedByInfo['user_signature'];
-     }
-
-     if (empty($result['result_approved_datetime']) && !empty($result['sample_tested_datetime'])) {
-          $result['result_approved_datetime'] = $result['sample_tested_datetime'];
-     }
-
-     if (empty($result['result_reviewed_datetime']) && !empty($result['sample_tested_datetime'])) {
-          $result['result_reviewed_datetime'] = $result['sample_tested_datetime'];
-     }
-
-     $reviewedBySignaturePath = $approvedBySignaturePath = null;
-     if (!empty($result['approvedBySignature'])) {
-          $approvedBySignaturePath = MiscUtility::getFullImagePath($result['approvedBySignature'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature");
-     }
-     if (!empty($result['reviewedBySignature'])) {
-          $reviewedBySignaturePath = MiscUtility::getFullImagePath($result['reviewedBySignature'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature");
-     }
-     $_SESSION['aliasPage'] = $page;
-     if (empty($result['labName'])) {
-          $result['labName'] = '';
-     }
-     $draftTextShow = false;
-     //Set watermark text
-     if (!empty($mFieldArray)) {
-          $counter = count($mFieldArray);
-          for ($m = 0; $m < $counter; $m++) {
-               if (!isset($result[$mFieldArray[$m]]) || trim((string) $result[$mFieldArray[$m]]) === '' || $result[$mFieldArray[$m]] == null || $result[$mFieldArray[$m]] == '0000-00-00 00:00:00') {
-                    $draftTextShow = true;
-                    break;
-               }
-          }
-     }
-
-     $pdf = new VLResultPDFHelper(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false, $reportTemplatePath, false);
-
-     if (empty($reportTemplatePath)) {
-          if (MiscUtility::isImageValid(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $result['lab_id'] . DIRECTORY_SEPARATOR . $result['facilityLogo'])) {
-               $logoPrintInPdf = UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $result['lab_id'] . DIRECTORY_SEPARATOR . $result['facilityLogo'];
-          } else {
-               $logoPrintInPdf = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo' . DIRECTORY_SEPARATOR . $arr['logo'];
-          }
-     }
-     $arr['training_mode_text'] = (isset($arr['training_mode']) && $arr['training_mode'] == 'yes') ? $arr['training_mode_text'] : null;
-
-
-     $pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
-
-     // set default monospaced font
-     $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-     // set margins
-     $pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP - 12, PDF_MARGIN_RIGHT);
-
-     $pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-     // set auto page breaks
-     $pdf->SetAutoPageBreak(true, PDF_MARGIN_BOTTOM);
-
-     // set image scale factor
-     $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-     // set font
-     $pdf->SetFont('helvetica', '', 16);
-
-
-     $pdf->AddPage();
-     $pdf->SetY(55);
-
-     if (!isset($result['facility_code']) || trim((string) $result['facility_code']) === '') {
-          $result['facility_code'] = '';
-     }
-     if (!isset($result['facility_state']) || trim((string) $result['facility_state']) === '') {
-          $result['facility_state'] = '';
-     }
-     if (!isset($result['facility_district']) || trim((string) $result['facility_district']) === '') {
-          $result['facility_district'] = '';
-     }
-     if (!isset($result['facility_name']) || trim((string) $result['facility_name']) === '') {
-          $result['facility_name'] = '';
-     }
-
-     $age = DateUtility::calculatePatientAge($result);
-
-     $result['result_printed_datetime'] = DateUtility::humanReadableDateFormat($result['result_printed_datetime'] ?? $currentTime);
-     $result['sample_collection_date'] = DateUtility::humanReadableDateFormat($result['sample_collection_date'] ?? '');
-     $result['sample_received_at_lab_datetime'] = DateUtility::humanReadableDateFormat($result['sample_received_at_lab_datetime'] ?? '');
-     $result['sample_tested_datetime'] = DateUtility::humanReadableDateFormat($result['sample_tested_datetime'] ?? '');
-     $result['result_reviewed_datetime'] = DateUtility::humanReadableDateFormat($result['result_reviewed_datetime'] ?? $result['sample_tested_datetime']);
-     $result['result_approved_datetime'] = DateUtility::humanReadableDateFormat($result['result_approved_datetime'] ?? '');
-     $result['last_viral_load_date'] = DateUtility::humanReadableDateFormat($result['last_viral_load_date'] ?? '');
-
-     $modified = _translate("No");
-     $modificationDate = "";
-     if ($result['result_modified'] == "yes") {
-          $modified = _translate("Yes");
-          $modificationDate = _translate('Modification date') . " : " . DateUtility::humanReadableDateFormat($result['last_modified_datetime']);
-     }
-
-     // A sample with no test date, such as a rejected one, has no result date
-     $finalDate = empty($result['sample_tested_datetime'])
-          ? ''
-          : date('d-m-Y', strtotime('+1 day', strtotime((string) $result['sample_tested_datetime'])));
-
-
-     if (!isset($result['patient_gender']) || trim((string) $result['patient_gender']) === '') {
-          $result['patient_gender'] = 'Unreported';
-     }
-
-     $smileyContent = '';
-     $showMessage = '';
-     $tndMessage = '';
-     $messageTextSize = '15px';
-
-
-     if (!empty($result['vl_result_category']) && $result['vl_result_category'] == 'suppressed') {
-          $smileyContent = '<img src="/assets/img/smiley_smile.png" style="width:50px;" alt="smile_face"/>';
-          $showMessage = ($arr['l_vl_msg']);
-     } elseif (!empty($result['vl_result_category']) && $result['vl_result_category'] == 'not suppressed') {
-          $smileyContent = '<img src="/assets/img/smiley_frown.png" style="width:50px;" alt="frown_face"/>';
-          $showMessage = ($arr['h_vl_msg']);
-     } elseif ($result['result_status'] == REJECTED || $result['is_sample_rejected'] == 'yes') {
-          $smileyContent = '<img src="/assets/img/cross.png" style="width:50px;" alt="rejected"/>';
-     }
-
-     if (isset($arr['show_smiley']) && trim((string) $arr['show_smiley']) === "no") {
-          $smileyContent = '';
-     } else {
-          $smileyContent = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' . $smileyContent;
-     }
-
-     $html = '<table style="padding:4px 2px 2px 2px;width:100%;">';
-     $html .= '<tr>';
-
-     $html .= '<tr>';
-
-     $html .= '<td colspan="3">';
-     if (!empty($result['is_encrypted']) && $result['is_encrypted'] == 'yes') {
-          $key = (string) $general->getGlobalConfig('key');
-          $result['patient_art_no'] = $general->crypto('decrypt', $result['patient_art_no'], $key);
-          foreach (['patient_first_name', 'patient_middle_name', 'patient_last_name'] as $nameField) {
-               $result[$nameField] = $general->crypto('decrypt', $result[$nameField], $key);
-          }
-     }
-     $patientFname = trim(preg_replace('/\s+/', ' ', ($result['patient_first_name'] ?? '') . ' ' . ($result['patient_middle_name'] ?? '') . ' ' . ($result['patient_last_name'] ?? '')));
-
-
-     $logValue = '';
-     if ($result['result_value_log'] != '' && $result['result_value_log'] != null && ($result['reason_for_sample_rejection'] == '' || $result['reason_for_sample_rejection'] == null)) {
-          $logValue = '&nbsp;' . $result['result_value_log'];
-     } else {
-          $isResultNumeric = is_numeric($result['result']) && (float) $result['result'] > 0;
-          if ($isResultNumeric) {
-               $logV = round(log10($result['result']), 2);
-               $logValue = '&nbsp;&nbsp;' . $logV;
-          } else {
-               $logValue = '';
-          }
-     }
-
-     $html = '<h5 align="center"><u>' . _translate('HIV VIRAL LOAD RESULT SHEET') . '</u></h5>';
-     $html .= '<p><u>' . _translate("Patient Information") . '</u></p>';
-     $html .= '<table style="width:100%;">';
-     $html .= '<tr>';
-     $html .= '<td colspan="3">';
-     $html .= '<table border="1" cellpadding="8" cellspacing="0">';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Patient ART Code") . " : " . $result['patient_art_no'] . '</td>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Region") . " : " . $result['facility_state'] . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Patient Name") . " : " . _sanitizeOutput($patientFname) . '</td>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Age") . " : " . $age . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' . _translate("Sex : ") . _translate(str_replace("_", " ", (string) _capitalizeFirstLetter($result['patient_gender']))) . '</td>';
-     $html .= '</tr>';
-
-     if ($result['health_insurance_code'] != "" || $result['health_insurance_code'] != null) {
-          $html .= '<tr>';
-          $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Health Insurance Code") . " : " . $result['health_insurance_code'] . '</td>';
-          $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">&nbsp;</td>';
-          $html .= '</tr>';
-     }
-
-     $html .= '<tr>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Type of Sample") . " : " . _translate($result['sample_name']) . '</td>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Contact") . " : " . $result['patient_mobile_number'] . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Date of Sample Collection") . " : " . $result['sample_collection_date'] . '</td>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Collected By") . " : " . $result['facility_name'] . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Name of Requester") . " : " . $result['request_clinician_name'] . '</td>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate("Contact of Requester") . " : " . $result['request_clinician_phone_number'] . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate('Treatment center') . " : " . ($result['facility_name']) . '</td>';
-     $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate('ARV initiation date') . " : " . ($result['treatment_initiated_date']) . '</td>';
-     $html .= '</tr>';
-
-     if (!empty($result['result_modified']) && $result['result_modified'] == 'yes') {
-          $html .= '<tr>';
-          $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . _translate('Modified') . " : " . ($modified) . '</td>';
-          $html .= '<td style="line-height:8px;font-size:10px;text-align:left;">' . $modificationDate . '</td>';
-          $html .= '</tr>';
-     }
-     $html .= '</table>';
-
-     $html .= '<br><br>';
-
-     $html .= '<table border="0">';
-     $html .= '<tr>';
-     $html .= '<td width="18%" style="line-height:18px;font-size:10px;text-align:left;">' . _translate('Sample Received Date') . ' : </td>';
-     $html .= '<td width="30%" style="line-height:18px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . $result['sample_received_at_lab_datetime'] . '</td>';
-     $html .= '<td width="20%" style="line-height:18px;font-size:10px;text-align:right;">' . _translate('CV Number') . ' : &nbsp;</td>';
-     $html .= '<td width="30%" style="line-height:18px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . ($result['cv_number']) . '</td>';
-
-     $html .= '</tr>';
-     $html .= '<tr><td></td></tr>';
-     $html .= '<tr>';
-     $html .= '<td width="10%" style="line-height:18px;font-size:10px;text-align:left;">' . _translate('Test Name') . ' : </td>';
-     $html .= '<td width="50%" style="line-height:18px;font-size:10px;text-align:left; border: 1px solid black;">&nbsp;' . ($result['instrument_machine_name'] ?? $result['vl_test_platform'] ?? '') . '</td>';
-     $html .= '<td width="10%" style="line-height:18px;font-size:10px;text-align:right;">' . _translate('Test Date') . ' : &nbsp;</td>';
-     $html .= '<td width="30%" style="line-height:18px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . $result['sample_tested_datetime'] . '</td>';
-     $html .= '</tr>';
-
-     $html .= '<tr><td></td></tr>';
-     $html .= '<tr>';
-     $html .= '<td width="15%" style="line-height:15px;font-size:10px;text-align:left;">' . _translate('Result (copies/mL)') . ' : </td>';
-     $displayResult = html_entity_decode(VlResultDisplayUtility::copies($result['result'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-     $html .= '<td width="25%" style="line-height:15px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' .
-          htmlspecialchars((string) $displayResult, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '</td>';
-     $html .= '<td width="12%" style="line-height:15px;font-size:10px;text-align:right;">' . _translate('Results (log)') . ' : &nbsp;</td>';
-     $html .= '<td width="10%" style="line-height:15px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . $logValue . '</td>';
-     $html .= '<td width="13%" style="line-height:15px;font-size:10px;text-align:right;">' . _translate('Tested By') . ' : &nbsp;</td>';
-     $html .= '<td width="25%" style="line-height:15px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . $result['labName'] . '</td>';
-
-     $html .= '</tr>';
-     if (!empty($result['reason_for_sample_rejection'])) {
-          $html .= '<tr><td></td></tr>';
-          $html .= '<tr><td width="100%" style="line-height:15px;font-size:10px;text-align:left;">' . _translate('Rejection Reason') . ' : ' . _sanitizeOutput($result['rejection_reason_name']) . '</td></tr>';
-     }
-     $html .= '<tr><td width="100%" style="line-height:17px;font-size:10px;">';
-     $html .= '<br>';
-     $html .= '<p>' . "N.B : Le test Abbott 0.6ml a une limite inférieure de quantification de 40 copies/mL et une limite supérieure de quantification de 10.000.000 copies/mL. Pour tout résultat entre ces limites, le nombre de copies par ml est signalé. Lorsque le virus est détecté au dessus ou en dessous des limites de quantification, ceci est signalé. Si le test est réussi et qu'aucun virus n'est détecté, le résultat est signalé comme cible non détectée. Pour qu'une variation de la charge virale soit significative, il faut que la différence entre deux mesures soit d'au moins 0.5 Log10 soit une réduction ou une augmentation d'un facteur de 3 du nombre de copies/mL" . '</p>';
-     $html .= '<table border="0">';
-     $html .= '<tr>';
-     $html .= '<td width="20%" style="line-height:18px;font-size:10px;text-align:left;">' . _translate('Comment, if applicable') . ' : </td>';
-     $html .= '<td width="60%" style="line-height:18px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . $result['lab_tech_comments'] . '</td>';
-     $html .= '<td width="10%" style="line-height:18px;font-size:10px;text-align:right;">' . _translate('Date') . ' :  </td>';
-     $html .= '<td width="12%" style="line-height:18px;font-size:10px;text-align:left; border: 1px solid black">&nbsp;' . $finalDate . '</td>';
-
-     $html .= '</tr>';
-     $html .= '<tr><td></td></tr>';
-
-     if ($reviewedBySignaturePath !== null && $reviewedBySignaturePath !== '' && $reviewedBySignaturePath !== '0' && MiscUtility::isImageValid($reviewedBySignaturePath)) {
-          $signImg = '<img src="' . $reviewedBySignaturePath . '" style="width:50px;" />';
-     } else {
-          $signImg = '';
-     }
-
-     if ($approvedBySignaturePath !== null && $approvedBySignaturePath !== '' && $approvedBySignaturePath !== '0' && MiscUtility::isImageValid($approvedBySignaturePath)) {
-          $signImgApproved = '<img src="' . $approvedBySignaturePath . '" style="width:50px;" />';
-     } else {
-          $signImgApproved = '';
-     }
-
-     if ($reviewedBy != $resultApprovedBy) {
-          $html .= '<tr><td width="40%" style="line-height:8px;font-size:10px;text-align:left;">' . _translate('Validated by') . ' : ' . $reviewedBy . '</td>';
-          $html .= '<td width="40%" style="line-height:10px;font-size:10px;text-align:right;">' . _translate('Authorized by') . ' : ' . $resultApprovedBy . '</td></tr>';
-          $html .= '<tr><td></td></tr>';
-          $html .= '<tr>';
-          if ($signImg !== '' && $signImg !== '0') {
-               $html .= '<td style="text-align:left;">' . _translate('Signature') . ' : ' . $signImg . '</td>';
-          } else {
-               $html .= '<td style="text-align:left;"></td>';
-          }
-
-          if ($signImgApproved !== '' && $signImgApproved !== '0') {
-               $html .= '<td style="text-align:right;">' . _translate('Signature') . ' : ' . $signImgApproved . '</td>';
-          } else {
-               $html .= '<td style="text-align:right;"></td>';
-          }
-          $html .= '</tr>';
-     } else {
-          $html .= '<tr><td width="40%" style="line-height:8px;font-size:10px;text-align:left;">' . _translate('Authorized and Validated by') . ' : ' . $reviewedBy . '</td></tr>';
-          $html .= '<tr><td></td></tr>';
-          $html .= '<tr>';
-          if ($signImg !== '' && $signImg !== '0') {
-               $html .= '<td style="text-align:left;">' . _translate('Signature') . ' : ' . $signImg . '</td>';
-          } else {
-               $html .= '<td style="text-align:left;"></td>';
-          }
-          $html .= '</tr>';
-     }
-
-     $html .= '</table>';
-
-     $html .= '</td></tr>';
-     $html .= '</table>';
-
-     $html .= '</td>';
-     $html .= '</tr>';
-     $html .= '</table>';
-
-
-     $pdf->writeHTML($html);
-     $pdf->lastPage();
-     $filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
-     $pdf->Output($filename, "F");
-     if ($draftTextShow) {
-          //Watermark section
-          $watermark = new PdfWatermarkHelper();
-          $watermark->setFullPathToFile($filename);
-          $fullPathToFile = $filename;
-          $watermark->Output($filename, "F");
-     }
-     $pages[] = $filename;
-     $page++;
-
+// A sample prints a page when it has a result, or when it is rejected. "0" is a result.
+$rejected = ($result['is_sample_rejected'] ?? '') === 'yes' || ($result['result_status'] ?? null) == REJECTED;
+if ((string) ($result['result'] ?? '') === '' && !$rejected) {
+    return;
 }
+
+// The lab keeps this layout as it is: a test holds each line in its place. The
+// sheet is 16 mm from the left edge, and its last box ends 197.6 mm from it.
+$vlResultCss = <<<'CSS'
+body { font-size: 7.5pt; }
+table { border-collapse: collapse; }
+td { text-align: left; vertical-align: middle; padding: 0; line-height: 9pt; }
+h1 { font-size: 15.5pt; font-weight: normal; text-decoration: underline; text-align: center; line-height: 5mm;
+    width: 176mm; margin: 1.4mm 0 7.8mm 0; }
+h2 { font-size: 15.5pt; font-weight: normal; text-decoration: underline; line-height: 6mm; margin: 0 0 7.8mm -1mm; }
+table.patient { width: 178mm; margin-bottom: 7.2mm; }
+table.patient td { border: 0.75pt solid #000; width: 89mm; height: 6.35mm; padding: 0 2mm; }
+table.wide { margin-bottom: 6.6mm; }
+table.test td { height: 5mm; }
+table.test td.box { border: 0.75pt solid #000; padding: 0 0.8mm; }
+table.test td.right { text-align: right; padding-right: 0.7mm; }
+table.last td { height: 4.1mm; }
+p { margin: 0; }
+p.reason { margin-top: 7.4mm; line-height: 3.4mm; }
+p.note { font-size: 7.3pt; line-height: 4.5mm; margin: 8.4mm 0 4.2mm 0; }
+table.signers { margin-top: 3.6mm; }
+table.signers td { width: 71.2mm; vertical-align: top; }
+table.signers td.right { text-align: right; }
+table.signers td.name { height: 7.8mm; }
+img.signature { width: 13.2mm; vertical-align: top; }
+CSS;
+
+// Every value is escaped where it goes into the page. An entity a value already
+// holds, such as the &lt; the input filter stores for "<", stays as it is.
+$e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8', false);
+// A cell with a label and its value
+$cell = static fn(string $label, $value): string => '<td>' . $e($label) . ' : ' . $e($value) . '</td>';
+// A row of labels, each with its value in a box. Each field is a label, its width
+// in mm, a value and the box's width.
+$boxes = static function (string $class, array $cells) use ($e): string {
+    $row = '';
+    foreach ($cells as $i => [$label, $labelWidth, $value, $boxWidth]) {
+        $row .= '<td class="' . ($i === 0 ? 'left' : 'right') . '" style="width:' . $labelWidth . 'mm;">'
+            . $e($label) . ' :</td><td class="box" style="width:' . $boxWidth . 'mm;">' . $e($value) . '</td>';
+    }
+    return '<table class="test ' . $class . '"><tr>' . $row . '</tr></table>';
+};
+// An image prints only when it is a raster file inside the web root.
+$image = static function (string $src, string $class) use ($e): string {
+    $file = PdfImagePolicy::rasterFile($src);
+    return $file === null ? '' : '<img class="' . $class . '" src="' . $e($file) . '" alt="">';
+};
+// A signer's own signature: see getSignerSignature().
+$signature = static function (?string $userId) use ($usersService, $image): string {
+    $file = $usersService->getSignerSignature($userId);
+    return $file === null ? '' : $image(
+        UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature' . DIRECTORY_SEPARATOR . $file,
+        'signature'
+    );
+};
+$date = static fn(?string $value): string => DateUtility::humanReadableDateFormat($value ?? '') ?: '';
+// A stored code, such as "not_reported", as words
+$words = static fn($value): string => trim((string) $value) === ''
+    ? ''
+    : _translate(ucwords(str_replace('_', ' ', trim((string) $value))));
+
+$draft = false;
+foreach ($mFieldArray as $field) {
+    $value = $result[$field] ?? null;
+    if ($value === null || trim((string) $value) === '' || $value == '0000-00-00 00:00:00') {
+        $draft = true;
+        break;
+    }
+}
+
+$patient = array_map(
+    static fn(string $column): string => (string) ($result[$column] ?? ''),
+    [
+        'id' => 'patient_art_no', 'first' => 'patient_first_name',
+        'middle' => 'patient_middle_name', 'last' => 'patient_last_name',
+    ]
+);
+if (($result['is_encrypted'] ?? '') === 'yes') {
+    $key = (string) $general->getGlobalConfig('key');
+    $patient = array_map(
+        static fn(string $value): string => (string) $general->crypto('decrypt', $value, $key),
+        $patient
+    );
+}
+$patientName = trim((string) preg_replace(
+    '/\s+/u',
+    ' ',
+    $patient['first'] . ' ' . $patient['middle'] . ' ' . $patient['last']
+));
+// The reviewer and the approver: see getResultSigner()
+[$reviewerId, $reviewedBy] = $usersService->getResultSigner(
+    $result['result_reviewed_by'],
+    $result['reviewedBy'],
+    $result['defaultReviewedBy'],
+    $result['result_reviewed_datetime']
+);
+[$approverId, $approvedBy] = $usersService->getResultSigner(
+    $result['result_approved_by'],
+    $result['approvedBy'],
+    $result['defaultApprovedBy'],
+    $result['result_approved_datetime']
+);
+$samePerson = $reviewedBy !== '' && $reviewerId === $approverId;
+
+
+$rows = [
+    [
+        $cell(_translate('Patient ART Code'), $patient['id']),
+        $cell(_translate('Region'), $result['facility_state']),
+    ],
+    [
+        $cell(_translate('Patient Name'), $patientName),
+        '<td>' . $e(_translate('Age')) . ' : ' . $e(DateUtility::calculatePatientAge($result))
+            . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' . $e(_translate('Sex : '))
+            . $e($words($result['patient_gender']) ?: _translate('Unreported')) . '</td>',
+    ],
+];
+if (trim((string) $result['health_insurance_code']) !== '') {
+    $rows[] = [$cell(_translate('Health Insurance Code'), $result['health_insurance_code']), '<td>&nbsp;</td>'];
+}
+array_push($rows, [
+    $cell(_translate('Type of Sample'), _translate($result['sample_name'] ?? '')),
+    $cell(_translate('Contact'), $result['patient_mobile_number']),
+], [
+    $cell(_translate('Date of Sample Collection'), $date($result['sample_collection_date'])),
+    $cell(_translate('Collected By'), $result['facility_name']),
+], [
+    $cell(_translate('Name of Requester'), $result['request_clinician_name']),
+    $cell(_translate('Contact of Requester'), $result['request_clinician_phone_number']),
+], [
+    $cell(_translate('Treatment center'), $result['facility_name']),
+    $cell(_translate('ARV initiation date'), $result['treatment_initiated_date']),
+]);
+if ($result['result_modified'] === 'yes') {
+    $rows[] = [
+        $cell(_translate('Modified'), _translate('Yes')),
+        $cell(_translate('Modification date'), $date($result['last_modified_datetime'])),
+    ];
+}
+$html = '<h1>' . $e(_translate('HIV VIRAL LOAD RESULT SHEET')) . '</h1>'
+    . '<h2>' . $e(_translate('Patient Information')) . '</h2><table class="patient">';
+foreach ($rows as $cells) {
+    $html .= '<tr>' . implode('', $cells) . '</tr>';
+}
+$html .= '</table>';
+
+$html .= $boxes('wide', [
+    [_translate('Sample Received Date'), 32, $date($result['sample_received_at_lab_datetime']), 53.6],
+    [_translate('CV Number'), 35.3, $result['cv_number'], 53.6],
+]);
+$html .= $boxes('wide', [
+    [_translate('Test Name'), 17.8, $result['instrument_machine_name'] ?? $result['vl_test_platform'], 89.1],
+    [_translate('Test Date'), 17.6, $date($result['sample_tested_datetime']), 53.5],
+]);
+// A rejected sample has no result: its box stays empty, and the reason prints
+// below. With no reason recorded, the line still says the sample is rejected.
+$value = $rejected ? '' : VlResultDisplayUtility::copies($result['result'] ?? '');
+$logValue = $rejected
+    ? ''
+    : VlResultDisplayUtility::log($result['result'] ?? '', $result['result_value_log'] ?? null);
+$html .= $boxes('last', [
+    [_translate('Result (copies/mL)'), 26.7, $value, 44.7],
+    [_translate('Results (log)'), 21.1, $logValue, 18],
+    [_translate('Tested By'), 22.9, $result['labName'], 44.6],
+]);
+if ($rejected) {
+    $reason = trim((string) $result['rejection_reason_name']);
+    $html .= '<p class="reason">' . $e(_translate('Rejection Reason')) . ' : '
+        . $e($reason === '' ? _translate('Rejected') : _translate($reason)) . '</p>';
+}
+$html .= '<p class="note">N.B : Le test Abbott 0.6ml a une limite inférieure de quantification de 40 copies/mL '
+    . 'et une limite supérieure de quantification de 10.000.000 copies/mL.<br>'
+    . 'Pour tout résultat entre ces limites, le nombre de copies par ml est signalé. Lorsque le virus est détecté '
+    . 'au dessus ou en dessous des limites de<br>'
+    . "quantification, ceci est signalé. Si le test est réussi et qu'aucun virus n'est détecté, le résultat est "
+    . "signalé comme cible non détectée. Pour qu'une<br>"
+    . "variation de la charge virale soit significative, il faut que la différence entre deux mesures soit d'au "
+    . 'moins 0.5 Log10 soit une réduction ou une<br>'
+    . "augmentation d'un facteur de 3 du nombre de copies/mL</p>";
+// The sheet is dated the day after the test. A sample with no test date, such as
+// a rejected one, has none.
+$tested = $date($result['sample_tested_datetime']);
+$html .= $boxes('comment', [
+    [_translate('Comment, if applicable'), 35.6, $result['lab_tech_comments'], 106.9],
+    [_translate('Date'), 17.5, $tested === '' ? '' : date('d-m-Y', strtotime($tested . ' +1 day')), 21.6],
+]);
+
+// Each signer, with their own signature below. One for both, when the same person did both
+$signers = $samePerson || $reviewedBy . $approvedBy === ''
+    ? [[_translate('Authorized and Validated by'), $reviewedBy, $reviewerId]]
+    : [
+        [_translate('Validated by'), $reviewedBy, $reviewerId],
+        [_translate('Authorized by'), $approvedBy, $approverId],
+    ];
+$names = $signatures = '';
+foreach ($signers as $i => [$title, $name, $userId]) {
+    $side = $i === 0 ? 'left' : 'right';
+    $mark = $name === '' ? '' : $signature($userId);
+    $names .= '<td class="name ' . $side . '">' . $e($title) . ' : ' . $e($name) . '</td>';
+    $signatures .= '<td class="' . $side . '">'
+        . ($mark === '' ? '' : $e(_translate('Signature')) . ' : ' . $mark) . '</td>';
+}
+$html .= '<table class="signers"><tr>' . $names . '</tr><tr>' . $signatures . '</tr></table>';
+
+// The lab's letterhead has the header and the footer of this sheet.
+$document = new PrintDocument(
+    body: $html,
+    title: 'HIV Viral Load Result Sheet',
+    css: $vlResultCss,
+    marginTop: 55,
+    marginRight: 12,
+    marginLeft: 16,
+    watermark: $draft ? _translate('DRAFT') : null,
+    letterhead: ContainerRegistry::get(ResultPdfService::class)->getReportTemplate((string) $result['lab_id']),
+);
+$filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
+$bytes = ContainerRegistry::get(PdfRenderer::class)->render($document);
+if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
+    throw new RuntimeException('Could not write the result PDF');
+}
+$pages[] = $filename;
+$page++;

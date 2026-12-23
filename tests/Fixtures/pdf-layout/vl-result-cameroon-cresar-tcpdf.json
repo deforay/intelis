@@ -1,0 +1,1044 @@
+[
+    [
+        {
+            "text": "[HIV VIRAL LOAD RESULT SHEET]",
+            "y": 159.741512,
+            "cells": [
+                [
+                    183.181,
+                    406.425
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Information]",
+            "y": 197.565513,
+            "cells": [
+                [
+                    42.519685,
+                    176.807685
+                ]
+            ]
+        },
+        {
+            "text": "[Patient ART Code : PT-0001] [Region : North]",
+            "y": 239.668016,
+            "cells": [
+                [
+                    51.354685,
+                    146.814685
+                ],
+                [
+                    303.638,
+                    351.9905
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Name : Amina Kamara] [Age : 36 years] [Sex : Female]",
+            "y": 257.668017,
+            "cells": [
+                [
+                    51.354685,
+                    152.642185
+                ],
+                [
+                    303.638,
+                    351.998
+                ],
+                [
+                    368.678,
+                    412.8605
+                ]
+            ]
+        },
+        {
+            "text": "[Health Insurance Code : HI-7]",
+            "y": 275.668018,
+            "cells": [
+                [
+                    51.354685,
+                    148.479685
+                ]
+            ]
+        },
+        {
+            "text": "[Type of Sample :] [Contact : 555 0100]",
+            "y": 293.668019,
+            "cells": [
+                [
+                    51.354685,
+                    108.047185
+                ],
+                [
+                    303.638,
+                    367.013
+                ]
+            ]
+        },
+        {
+            "text": "[Date of Sample Collection : 20-Sep-2026] [Collected By : Hillside Clinic]",
+            "y": 311.66802,
+            "cells": [
+                [
+                    51.354685,
+                    187.667185
+                ],
+                [
+                    303.638,
+                    396.5705
+                ]
+            ]
+        },
+        {
+            "text": "[Name of Requester : Dr Example] [Contact of Requester : 555 0111]",
+            "y": 329.66802,
+            "cells": [
+                [
+                    51.354685,
+                    161.807185
+                ],
+                [
+                    303.638,
+                    412.0355
+                ]
+            ]
+        },
+        {
+            "text": "[Treatment center : Hillside Clinic] [ARV initiation date : 2020-02-03]",
+            "y": 347.668021,
+            "cells": [
+                [
+                    51.354685,
+                    159.294685
+                ],
+                [
+                    303.638,
+                    409.943
+                ]
+            ]
+        },
+        {
+            "text": "[Modified : Yes] [Modification date : 01-Oct-2026]",
+            "y": 365.668022,
+            "cells": [
+                [
+                    51.354685,
+                    98.874685
+                ],
+                [
+                    303.638,
+                    408.2705
+                ]
+            ]
+        },
+        {
+            "text": "[Sample Received Date :] [29-Sep-2026] [CV Number : CV-12]",
+            "y": 401.418023,
+            "cells": [
+                [
+                    45.354685,
+                    126.219685
+                ],
+                [
+                    138.261678,
+                    181.619178
+                ],
+                [
+                    343.032493,
+                    411.799993
+                ]
+            ]
+        },
+        {
+            "text": "[Test Name :] [Platform A] [Test Date : 30-Sep-2026]",
+            "y": 434.918024,
+            "cells": [
+                [
+                    45.354685,
+                    86.199685
+                ],
+                [
+                    97.896348,
+                    132.906348
+                ],
+                [
+                    359.783826,
+                    443.993826
+                ]
+            ]
+        },
+        {
+            "text": "[Result (copies/mL) :] [1250] [Results (log) : 3.10] [Tested By : Central Lab]",
+            "y": 467.293025,
+            "cells": [
+                [
+                    45.354685,
+                    112.037185
+                ],
+                [
+                    123.12468,
+                    139.80468
+                ],
+                [
+                    259.384333,
+                    326.494333
+                ],
+                [
+                    383.759658,
+                    464.632157
+                ]
+            ]
+        },
+        {
+            "text": "[N.B : Le test Abbott 0.6ml a une limite inf\u00e9rieure de quantification de 40 copies/mL et une limite sup\u00e9rieure de quantification de 10.000.000 copies/mL.]",
+            "y": 504.793027,
+            "cells": [
+                [
+                    45.354685,
+                    543.527185
+                ]
+            ]
+        },
+        {
+            "text": "[Pour tout r\u00e9sultat entre ces limites, le nombre de copies par ml est signal\u00e9. Lorsque le virus est d\u00e9tect\u00e9 au dessus ou en dessous des limites de]",
+            "y": 517.543028,
+            "cells": [
+                [
+                    45.354685,
+                    522.234685
+                ]
+            ]
+        },
+        {
+            "text": "[quantification, ceci est signal\u00e9. Si le test est r\u00e9ussi et qu'aucun virus n'est d\u00e9tect\u00e9, le r\u00e9sultat est signal\u00e9 comme cible non d\u00e9tect\u00e9e. Pour qu'une]",
+            "y": 530.293029,
+            "cells": [
+                [
+                    45.354685,
+                    523.637185
+                ]
+            ]
+        },
+        {
+            "text": "[variation de la charge virale soit significative, il faut que la diff\u00e9rence entre deux mesures soit d'au moins 0.5 Log10 soit une r\u00e9duction ou une]",
+            "y": 543.04303,
+            "cells": [
+                [
+                    45.354685,
+                    513.264685
+                ]
+            ]
+        },
+        {
+            "text": "[augmentation d'un facteur de 3 du nombre de copies/mL]",
+            "y": 555.793031,
+            "cells": [
+                [
+                    45.354685,
+                    233.139685
+                ]
+            ]
+        },
+        {
+            "text": "[Comment, if applicable :] [Seen twice] [Date : 01-10-2026]",
+            "y": 581.668032,
+            "cells": [
+                [
+                    45.354685,
+                    125.799685
+                ],
+                [
+                    148.353011,
+                    185.035511
+                ],
+                [
+                    479.454652,
+                    539.904652
+                ]
+            ]
+        },
+        {
+            "text": "[Validated by : A Reviewer] [Authorized by : An Approver]",
+            "y": 604.168033,
+            "cells": [
+                [
+                    45.354685,
+                    131.222185
+                ],
+                [
+                    355.212989,
+                    449.007989
+                ]
+            ]
+        },
+        {
+            "text": "[Signature :] [Signature :]",
+            "y": 627.793033,
+            "cells": [
+                [
+                    45.354685,
+                    81.624685
+                ],
+                [
+                    375.237989,
+                    411.507989
+                ]
+            ]
+        }
+    ],
+    [
+        {
+            "text": "[HIV VIRAL LOAD RESULT SHEET]",
+            "y": 159.741512,
+            "cells": [
+                [
+                    183.181,
+                    406.425
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Information]",
+            "y": 197.565513,
+            "cells": [
+                [
+                    42.519685,
+                    176.807685
+                ]
+            ]
+        },
+        {
+            "text": "[Patient ART Code : PT-0002] [Region : North]",
+            "y": 239.668016,
+            "cells": [
+                [
+                    51.354685,
+                    146.814685
+                ],
+                [
+                    303.638,
+                    351.9905
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Name : Jean Mukendi] [Age : 36 years] [Sex : Male]",
+            "y": 257.668017,
+            "cells": [
+                [
+                    51.354685,
+                    149.732185
+                ],
+                [
+                    303.638,
+                    351.998
+                ],
+                [
+                    368.678,
+                    404.108
+                ]
+            ]
+        },
+        {
+            "text": "[Type of Sample :] [Contact :]",
+            "y": 275.668018,
+            "cells": [
+                [
+                    51.354685,
+                    108.047185
+                ],
+                [
+                    303.638,
+                    333.653
+                ]
+            ]
+        },
+        {
+            "text": "[Date of Sample Collection : 21-Sep-2026] [Collected By : Hillside Clinic]",
+            "y": 293.668019,
+            "cells": [
+                [
+                    51.354685,
+                    187.667185
+                ],
+                [
+                    303.638,
+                    396.5705
+                ]
+            ]
+        },
+        {
+            "text": "[Name of Requester :] [Contact of Requester :]",
+            "y": 311.66802,
+            "cells": [
+                [
+                    51.354685,
+                    120.549685
+                ],
+                [
+                    303.638,
+                    378.6755
+                ]
+            ]
+        },
+        {
+            "text": "[Treatment center : Hillside Clinic] [ARV initiation date :]",
+            "y": 329.66802,
+            "cells": [
+                [
+                    51.354685,
+                    159.294685
+                ],
+                [
+                    303.638,
+                    369.503
+                ]
+            ]
+        },
+        {
+            "text": "[Sample Received Date :] [29-Sep-2026] [CV Number :]",
+            "y": 365.418021,
+            "cells": [
+                [
+                    45.354685,
+                    126.219685
+                ],
+                [
+                    138.261678,
+                    181.619178
+                ],
+                [
+                    343.032493,
+                    386.374993
+                ]
+            ]
+        },
+        {
+            "text": "[Test Name :] [Test Date : 30-Sep-2026]",
+            "y": 398.918022,
+            "cells": [
+                [
+                    45.354685,
+                    86.199685
+                ],
+                [
+                    359.783826,
+                    443.993826
+                ]
+            ]
+        },
+        {
+            "text": "[Result (copies/mL) :] [Target Not Detected] [Results (log) :] [Tested By : Central Lab]",
+            "y": 431.293023,
+            "cells": [
+                [
+                    45.354685,
+                    112.037185
+                ],
+                [
+                    123.12468,
+                    190.65468
+                ],
+                [
+                    259.384333,
+                    305.644333
+                ],
+                [
+                    383.759658,
+                    464.632157
+                ]
+            ]
+        },
+        {
+            "text": "[N.B : Le test Abbott 0.6ml a une limite inf\u00e9rieure de quantification de 40 copies/mL et une limite sup\u00e9rieure de quantification de 10.000.000 copies/mL.]",
+            "y": 468.793025,
+            "cells": [
+                [
+                    45.354685,
+                    543.527185
+                ]
+            ]
+        },
+        {
+            "text": "[Pour tout r\u00e9sultat entre ces limites, le nombre de copies par ml est signal\u00e9. Lorsque le virus est d\u00e9tect\u00e9 au dessus ou en dessous des limites de]",
+            "y": 481.543026,
+            "cells": [
+                [
+                    45.354685,
+                    522.234685
+                ]
+            ]
+        },
+        {
+            "text": "[quantification, ceci est signal\u00e9. Si le test est r\u00e9ussi et qu'aucun virus n'est d\u00e9tect\u00e9, le r\u00e9sultat est signal\u00e9 comme cible non d\u00e9tect\u00e9e. Pour qu'une]",
+            "y": 494.293027,
+            "cells": [
+                [
+                    45.354685,
+                    523.637185
+                ]
+            ]
+        },
+        {
+            "text": "[variation de la charge virale soit significative, il faut que la diff\u00e9rence entre deux mesures soit d'au moins 0.5 Log10 soit une r\u00e9duction ou une]",
+            "y": 507.043028,
+            "cells": [
+                [
+                    45.354685,
+                    513.264685
+                ]
+            ]
+        },
+        {
+            "text": "[augmentation d'un facteur de 3 du nombre de copies/mL]",
+            "y": 519.793029,
+            "cells": [
+                [
+                    45.354685,
+                    233.139685
+                ]
+            ]
+        },
+        {
+            "text": "[Comment, if applicable :] [Date : 01-10-2026]",
+            "y": 545.66803,
+            "cells": [
+                [
+                    45.354685,
+                    125.799685
+                ],
+                [
+                    479.454652,
+                    539.904652
+                ]
+            ]
+        },
+        {
+            "text": "[Authorized and Validated by : Test User]",
+            "y": 568.168031,
+            "cells": [
+                [
+                    45.354685,
+                    177.917185
+                ]
+            ]
+        },
+        {
+            "text": "[Signature :]",
+            "y": 590.293033,
+            "cells": [
+                [
+                    45.354685,
+                    81.624685
+                ]
+            ]
+        }
+    ],
+    [
+        {
+            "text": "[HIV VIRAL LOAD RESULT SHEET]",
+            "y": 159.741512,
+            "cells": [
+                [
+                    183.181,
+                    406.425
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Information]",
+            "y": 197.565513,
+            "cells": [
+                [
+                    42.519685,
+                    176.807685
+                ]
+            ]
+        },
+        {
+            "text": "[Patient ART Code : PT-0004] [Region : North]",
+            "y": 239.668016,
+            "cells": [
+                [
+                    51.354685,
+                    146.814685
+                ],
+                [
+                    303.638,
+                    351.9905
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Name : Esther Banda] [Age : 41 years] [Sex : Female]",
+            "y": 257.668017,
+            "cells": [
+                [
+                    51.354685,
+                    148.487185
+                ],
+                [
+                    303.638,
+                    351.998
+                ],
+                [
+                    368.678,
+                    412.8605
+                ]
+            ]
+        },
+        {
+            "text": "[Type of Sample :] [Contact :]",
+            "y": 275.668018,
+            "cells": [
+                [
+                    51.354685,
+                    108.047185
+                ],
+                [
+                    303.638,
+                    333.653
+                ]
+            ]
+        },
+        {
+            "text": "[Date of Sample Collection : 23-Sep-2026] [Collected By : Hillside Clinic]",
+            "y": 293.668019,
+            "cells": [
+                [
+                    51.354685,
+                    187.667185
+                ],
+                [
+                    303.638,
+                    396.5705
+                ]
+            ]
+        },
+        {
+            "text": "[Name of Requester :] [Contact of Requester :]",
+            "y": 311.66802,
+            "cells": [
+                [
+                    51.354685,
+                    120.549685
+                ],
+                [
+                    303.638,
+                    378.6755
+                ]
+            ]
+        },
+        {
+            "text": "[Treatment center : Hillside Clinic] [ARV initiation date :]",
+            "y": 329.66802,
+            "cells": [
+                [
+                    51.354685,
+                    159.294685
+                ],
+                [
+                    303.638,
+                    369.503
+                ]
+            ]
+        },
+        {
+            "text": "[Sample Received Date :] [29-Sep-2026] [CV Number :]",
+            "y": 365.418021,
+            "cells": [
+                [
+                    45.354685,
+                    126.219685
+                ],
+                [
+                    138.261678,
+                    181.619178
+                ],
+                [
+                    343.032493,
+                    386.374993
+                ]
+            ]
+        },
+        {
+            "text": "[Test Name :] [Test Date : 30-Sep-2026]",
+            "y": 398.918022,
+            "cells": [
+                [
+                    45.354685,
+                    86.199685
+                ],
+                [
+                    359.783826,
+                    443.993826
+                ]
+            ]
+        },
+        {
+            "text": "[Result (copies/mL) :] [0] [Results (log) :] [Tested By : Central Lab]",
+            "y": 431.293023,
+            "cells": [
+                [
+                    45.354685,
+                    112.037185
+                ],
+                [
+                    123.12468,
+                    127.29468
+                ],
+                [
+                    259.384333,
+                    305.644333
+                ],
+                [
+                    383.759658,
+                    464.632157
+                ]
+            ]
+        },
+        {
+            "text": "[N.B : Le test Abbott 0.6ml a une limite inf\u00e9rieure de quantification de 40 copies/mL et une limite sup\u00e9rieure de quantification de 10.000.000 copies/mL.]",
+            "y": 468.793025,
+            "cells": [
+                [
+                    45.354685,
+                    543.527185
+                ]
+            ]
+        },
+        {
+            "text": "[Pour tout r\u00e9sultat entre ces limites, le nombre de copies par ml est signal\u00e9. Lorsque le virus est d\u00e9tect\u00e9 au dessus ou en dessous des limites de]",
+            "y": 481.543026,
+            "cells": [
+                [
+                    45.354685,
+                    522.234685
+                ]
+            ]
+        },
+        {
+            "text": "[quantification, ceci est signal\u00e9. Si le test est r\u00e9ussi et qu'aucun virus n'est d\u00e9tect\u00e9, le r\u00e9sultat est signal\u00e9 comme cible non d\u00e9tect\u00e9e. Pour qu'une]",
+            "y": 494.293027,
+            "cells": [
+                [
+                    45.354685,
+                    523.637185
+                ]
+            ]
+        },
+        {
+            "text": "[variation de la charge virale soit significative, il faut que la diff\u00e9rence entre deux mesures soit d'au moins 0.5 Log10 soit une r\u00e9duction ou une]",
+            "y": 507.043028,
+            "cells": [
+                [
+                    45.354685,
+                    513.264685
+                ]
+            ]
+        },
+        {
+            "text": "[augmentation d'un facteur de 3 du nombre de copies/mL]",
+            "y": 519.793029,
+            "cells": [
+                [
+                    45.354685,
+                    233.139685
+                ]
+            ]
+        },
+        {
+            "text": "[Comment, if applicable :] [Date : 01-10-2026]",
+            "y": 545.66803,
+            "cells": [
+                [
+                    45.354685,
+                    125.799685
+                ],
+                [
+                    479.454652,
+                    539.904652
+                ]
+            ]
+        },
+        {
+            "text": "[Authorized and Validated by : Test User]",
+            "y": 568.168031,
+            "cells": [
+                [
+                    45.354685,
+                    177.917185
+                ]
+            ]
+        },
+        {
+            "text": "[Signature :]",
+            "y": 590.293033,
+            "cells": [
+                [
+                    45.354685,
+                    81.624685
+                ]
+            ]
+        }
+    ],
+    [
+        {
+            "text": "[HIV VIRAL LOAD RESULT SHEET]",
+            "y": 159.741512,
+            "cells": [
+                [
+                    183.181,
+                    406.425
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Information]",
+            "y": 197.565513,
+            "cells": [
+                [
+                    42.519685,
+                    176.807685
+                ]
+            ]
+        },
+        {
+            "text": "[Patient ART Code : PT-0005] [Region : North]",
+            "y": 239.668016,
+            "cells": [
+                [
+                    51.354685,
+                    146.814685
+                ],
+                [
+                    303.638,
+                    351.9905
+                ]
+            ]
+        },
+        {
+            "text": "[Patient Name : Joseph Phiri] [Age : 47 years] [Sex : Male]",
+            "y": 257.668017,
+            "cells": [
+                [
+                    51.354685,
+                    144.309685
+                ],
+                [
+                    303.638,
+                    351.998
+                ],
+                [
+                    368.678,
+                    404.108
+                ]
+            ]
+        },
+        {
+            "text": "[Type of Sample :] [Contact :]",
+            "y": 275.668018,
+            "cells": [
+                [
+                    51.354685,
+                    108.047185
+                ],
+                [
+                    303.638,
+                    333.653
+                ]
+            ]
+        },
+        {
+            "text": "[Date of Sample Collection : 24-Sep-2026] [Collected By : Hillside Clinic]",
+            "y": 293.668019,
+            "cells": [
+                [
+                    51.354685,
+                    187.667185
+                ],
+                [
+                    303.638,
+                    396.5705
+                ]
+            ]
+        },
+        {
+            "text": "[Name of Requester :] [Contact of Requester :]",
+            "y": 311.66802,
+            "cells": [
+                [
+                    51.354685,
+                    120.549685
+                ],
+                [
+                    303.638,
+                    378.6755
+                ]
+            ]
+        },
+        {
+            "text": "[Treatment center : Hillside Clinic] [ARV initiation date :]",
+            "y": 329.66802,
+            "cells": [
+                [
+                    51.354685,
+                    159.294685
+                ],
+                [
+                    303.638,
+                    369.503
+                ]
+            ]
+        },
+        {
+            "text": "[Sample Received Date :] [29-Sep-2026] [CV Number :]",
+            "y": 365.418021,
+            "cells": [
+                [
+                    45.354685,
+                    126.219685
+                ],
+                [
+                    138.261678,
+                    181.619178
+                ],
+                [
+                    343.032493,
+                    386.374993
+                ]
+            ]
+        },
+        {
+            "text": "[Test Name :] [Test Date :]",
+            "y": 398.918022,
+            "cells": [
+                [
+                    45.354685,
+                    86.199685
+                ],
+                [
+                    359.783826,
+                    396.466326
+                ]
+            ]
+        },
+        {
+            "text": "[Result (copies/mL) :] [Results (log) :] [Tested By : Central Lab]",
+            "y": 431.293023,
+            "cells": [
+                [
+                    45.354685,
+                    112.037185
+                ],
+                [
+                    259.384333,
+                    305.644333
+                ],
+                [
+                    383.759658,
+                    464.632157
+                ]
+            ]
+        },
+        {
+            "text": "[Rejection Reason : Volume <1ml]",
+            "y": 462.543025,
+            "cells": [
+                [
+                    45.354685,
+                    154.772185
+                ]
+            ]
+        },
+        {
+            "text": "[N.B : Le test Abbott 0.6ml a une limite inf\u00e9rieure de quantification de 40 copies/mL et une limite sup\u00e9rieure de quantification de 10.000.000 copies/mL.]",
+            "y": 500.043026,
+            "cells": [
+                [
+                    45.354685,
+                    543.527185
+                ]
+            ]
+        },
+        {
+            "text": "[Pour tout r\u00e9sultat entre ces limites, le nombre de copies par ml est signal\u00e9. Lorsque le virus est d\u00e9tect\u00e9 au dessus ou en dessous des limites de]",
+            "y": 512.793027,
+            "cells": [
+                [
+                    45.354685,
+                    522.234685
+                ]
+            ]
+        },
+        {
+            "text": "[quantification, ceci est signal\u00e9. Si le test est r\u00e9ussi et qu'aucun virus n'est d\u00e9tect\u00e9, le r\u00e9sultat est signal\u00e9 comme cible non d\u00e9tect\u00e9e. Pour qu'une]",
+            "y": 525.543028,
+            "cells": [
+                [
+                    45.354685,
+                    523.637185
+                ]
+            ]
+        },
+        {
+            "text": "[variation de la charge virale soit significative, il faut que la diff\u00e9rence entre deux mesures soit d'au moins 0.5 Log10 soit une r\u00e9duction ou une]",
+            "y": 538.293029,
+            "cells": [
+                [
+                    45.354685,
+                    513.264685
+                ]
+            ]
+        },
+        {
+            "text": "[augmentation d'un facteur de 3 du nombre de copies/mL]",
+            "y": 551.04303,
+            "cells": [
+                [
+                    45.354685,
+                    233.139685
+                ]
+            ]
+        },
+        {
+            "text": "[Comment, if applicable :] [Date :]",
+            "y": 576.918031,
+            "cells": [
+                [
+                    45.354685,
+                    125.799685
+                ],
+                [
+                    479.454652,
+                    499.464652
+                ]
+            ]
+        },
+        {
+            "text": "[Validated by :] [Authorized by : Test User]",
+            "y": 599.418033,
+            "cells": [
+                [
+                    45.354685,
+                    90.797185
+                ],
+                [
+                    364.392989,
+                    449.007989
+                ]
+            ]
+        },
+        {
+            "text": "[Signature :]",
+            "y": 623.043033,
+            "cells": [
+                [
+                    375.237989,
+                    411.507989
+                ]
+            ]
+        }
+    ]
+]
