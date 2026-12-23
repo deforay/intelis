@@ -81,6 +81,17 @@ final class AuditBundleService
 
     private const BUNDLE_PATTERN = '/^\d{4}-\d{2}\.zip$/';
 
+    /** Its text changes each time a bundle does. */
+    private const BUNDLES_CHANGED = '.bundles-changed';
+
+    private static bool $keepOpen = false;
+
+    /** @var array<string, array{ZipArchive, string}> the bundles that are open, and which version each one is */
+    private static array $openBundles = [];
+
+    /** @var array<string, array{string, array<string>}> the bundles of each directory, and the text of its marker */
+    private static array $listed = [];
+
     private static function archiveRoot(): string
     {
         return VAR_PATH . '/audit-trail';
@@ -339,6 +350,16 @@ final class AuditBundleService
             return -1;
         }
 
+        // A run that archives new changes keeps the bundles open. It must hear of this
+        // one before a loose file goes, or it finds no history and starts a new file.
+        try {
+            self::publish($dir . DIRECTORY_SEPARATOR . self::BUNDLES_CHANGED, bin2hex(random_bytes(8)));
+        } catch (RuntimeException $e) {
+            LoggerUtility::logError('Could not mark the audit bundles as changed: ' . $e->getMessage(), ['folder' => $dir]);
+            $check->close();
+            return -1;
+        }
+
         $removed = 0;
         foreach ($staged as $member => $path) {
             if ($check->locateName($member) === false) {
@@ -458,7 +479,8 @@ final class AuditBundleService
      * extension, exactly as it would for a loose file.
      *
      * @return array{name:string, contents:string}|null
-     * @throws RuntimeException when a bundle that may hold the sample, or a newer copy of it, could not be read
+     * @throws RuntimeException when a bundle that may hold the sample, or a newer copy of it, could not be read,
+     *                          or the bundles could not be listed
      */
     public static function readSample(string $testType, string $uniqueId): ?array
     {
@@ -471,8 +493,8 @@ final class AuditBundleService
         // Newest bundle first: a sample that was recently active is far likelier
         // to sit in a recent month than in one years old.
         foreach (self::bundles($dir) as $bundlePath) {
-            $zip = new ZipArchive();
-            if ($zip->open($bundlePath) !== true) {
+            $zip = self::openBundle($bundlePath);
+            if ($zip === null) {
                 $unreadable = $bundlePath;
                 continue;
             }
@@ -486,14 +508,11 @@ final class AuditBundleService
                     break 2;
                 }
                 $contents = @$zip->getFromName($member);
-                $zip->close();
                 if ($contents === false) {
                     throw new RuntimeException("Could not read $member in audit bundle $bundlePath");
                 }
                 return ['name' => $member, 'contents' => $contents];
             }
-
-            $zip->close();
         }
 
         if ($unreadable !== null) {
@@ -516,17 +535,81 @@ final class AuditBundleService
     }
 
     /**
+     * Runs $work, which reads the history of many samples, with the bundles kept open.
+     *
+     * Without this, each sample lists a directory of hundreds of thousands of
+     * files, and opens every bundle, which reads the list of all its members.
+     */
+    public static function withBundlesOpen(callable $work): mixed
+    {
+        $before = self::$keepOpen;
+        self::$keepOpen = true;
+        try {
+            return $work();
+        } finally {
+            self::$keepOpen = $before;
+            self::$openBundles = [];
+            self::$listed = [];
+        }
+    }
+
+    private static function openBundle(string $bundlePath): ?ZipArchive
+    {
+        clearstatcache(true, $bundlePath);
+        $version = self::version($bundlePath);
+        [$zip, $opened] = self::$openBundles[$bundlePath] ?? [null, ''];
+        if ($zip === null || $version !== $opened) {
+            unset(self::$openBundles[$bundlePath]);
+            $zip = new ZipArchive();
+            if ($zip->open($bundlePath) !== true) {
+                return null;
+            }
+            if (self::$keepOpen) {
+                self::$openBundles[$bundlePath] = [$zip, $version];
+            }
+        }
+        return $zip;
+    }
+
+    /**
      * Month archives in a directory, newest first.
+     *
+     * In a run that keeps them open, the directory is listed again when the
+     * bundler has made or changed a bundle.
      */
     private static function bundles(string $dir): array
     {
+        // Read before the directory is, so a change while it is listed is seen next time
+        $marker = '';
+        if (self::$keepOpen) {
+            $path = $dir . DIRECTORY_SEPARATOR . self::BUNDLES_CHANGED;
+            clearstatcache(true, $path);
+            $marker = @file_get_contents($path);
+            if ($marker === false && file_exists($path)) {
+                throw new RuntimeException("Could not read $path");
+            }
+            $marker = (string) $marker;
+        }
+        if (self::$keepOpen && isset(self::$listed[$dir]) && self::$listed[$dir][0] === $marker) {
+            return self::$listed[$dir][1];
+        }
+
+        $entries = @scandir($dir);
+        if ($entries === false) {
+            throw new RuntimeException("Could not list the audit bundles in $dir");
+        }
         $found = [];
-        foreach ((array) @scandir($dir) as $entry) {
-            if (is_string($entry) && preg_match(self::BUNDLE_PATTERN, $entry) === 1) {
+        foreach ($entries as $entry) {
+            if (preg_match(self::BUNDLE_PATTERN, $entry) === 1) {
                 $found[] = $dir . DIRECTORY_SEPARATOR . $entry;
             }
         }
         rsort($found, SORT_STRING);
+
+        if (self::$keepOpen) {
+            self::$listed[$dir] = [$marker, $found];
+            self::$openBundles = [];
+        }
         return $found;
     }
 
