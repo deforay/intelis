@@ -449,17 +449,7 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
     #[DataProvider('scopedUsers')]
     public function testTheConfirmationManifestStaysInTheUsersScope(string $instance, string $other): void
     {
-        $this->formReady(RWANDA);
-        $this->addManifests('C19-7', 'C19-8');
-        $db = LegacyAppHarness::db();
-        $db->rawQuery('UPDATE form_covid19 SET positive_test_manifest_id = 1 WHERE covid19_id = 1');
-        $db->rawQuery("UPDATE form_covid19 SET positive_test_manifest_id = 1, $other WHERE covid19_id = 2");
-        $db->rawQuery("UPDATE form_covid19 SET positive_test_manifest_id = 2, $other WHERE covid19_id = 3");
-        $clinic = $db->rawQueryOne('SELECT facility_id FROM form_covid19 WHERE covid19_id = 1')['facility_id'];
-        LegacyAppHarness::withSession(['instance' => ['type' => $instance], 'APP_TIMEZONE' => 'UTC'] + (
-            $instance === 'vluser' ? ['labId' => self::LAB_ID]
-                : ['accessType' => 'collection-site', 'facilityMap' => (string) $clinic]
-        ));
+        $this->scopedManifestsReady($instance, $other);
         $list = $this->body(LegacyAppHarness::withPost(
             ['sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '10', 'sSearch' => ''],
             '/covid-19/results/get-confirm-manifest-in-grid-helper.php'
@@ -468,8 +458,67 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
 
         self::assertStringContainsString('"C19-7"', $list);
         self::assertStringNotContainsString('C19-8', $list);
+        self::assertStringNotContainsString('C19-9', $list, 'a manifest with no samples');
         self::assertStringContainsString('COV-TEST-0001', $text);
         self::assertStringNotContainsString('COV-TEST-0002', $text);
+    }
+
+    /** A user who knows the id of a manifest with none of their samples gets nothing. */
+    #[RunInSeparateProcess]
+    #[DataProvider('scopedUsers')]
+    public function testAnotherLabsConfirmationManifestPrintsNothing(string $instance, string $other): void
+    {
+        $this->scopedManifestsReady($instance, $other);
+
+        self::assertStringStartsNotWith('%PDF', $this->confirmationManifest(2));
+    }
+
+    /** The save takes off each sample the form does not post, so the form lists every one the manifest holds. */
+    #[RunInSeparateProcess]
+    #[DataProvider('scopedUsers')]
+    public function testTheEditFormKeepsEverySampleOfTheManifest(string $instance, string $other): void
+    {
+        $this->scopedManifestsReady($instance, $other);
+        LegacyAppHarness::db()->rawQuery("UPDATE form_covid19 SET result = 'positive',
+            positive_test_manifest_id = IF(covid19_id = 3, NULL, 1)");
+        if (!defined('VERSION')) {
+            define('VERSION', 'test');
+        }
+        // The page's footer loads shared scripts from WEB_ROOT, which has none in tests
+        MiscUtility::makeDirectory(WEB_ROOT . '/assets/js', 0777, true);
+        foreach (['main.js.php', 'smart-date-format.js.php'] as $script) {
+            if (!is_file(WEB_ROOT . "/assets/js/$script")) {
+                file_put_contents(WEB_ROOT . "/assets/js/$script", '');
+                $this->files[] = WEB_ROOT . "/assets/js/$script";
+            }
+        }
+        $form = $this->body($this->get(
+            '/covid-19/results/covid-19-edit-confirmation-manifest.php',
+            ['id' => base64_encode('1')]
+        ));
+
+        self::assertStringContainsString('COV-TEST-0001', $form);
+        self::assertStringContainsString('COV-TEST-0002', $form);
+        self::assertStringNotContainsString('COV-TEST-0003', $form, 'a sample out of reach is not offered');
+    }
+
+    /** Manifest 1 holds one sample the user sees and one they do not. Manifest 2 holds one they do not, and 3 none. */
+    private function scopedManifestsReady(string $instance, string $other): void
+    {
+        $this->formReady(RWANDA);
+        $this->addManifests('C19-7', 'C19-8', 'C19-9');
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE form_covid19 SET positive_test_manifest_id = 1 WHERE covid19_id = 1');
+        $db->rawQuery("UPDATE form_covid19 SET positive_test_manifest_id = 1, $other WHERE covid19_id = 2");
+        $db->rawQuery("UPDATE form_covid19 SET positive_test_manifest_id = 2, $other WHERE covid19_id = 3");
+        $clinic = $db->rawQueryOne('SELECT facility_id FROM form_covid19 WHERE covid19_id = 1')['facility_id'];
+        LegacyAppHarness::withSession([
+            'instance' => ['type' => $instance], 'APP_TIMEZONE' => 'UTC',
+            'instance-name' => 'Test', 'landingPage' => '/',
+        ] + (
+            $instance === 'vluser' ? ['labId' => self::LAB_ID]
+                : ['accessType' => 'collection-site', 'facilityMap' => (string) $clinic]
+        ));
     }
 
     #[RunInSeparateProcess]
