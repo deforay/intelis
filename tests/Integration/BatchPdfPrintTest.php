@@ -17,6 +17,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\PdfFingerprint;
+use Tests\Support\ReadsBarcodes;
 use Tests\Support\TestRun;
 
 use const SAMPLE_STATUS\ACCEPTED;
@@ -36,6 +38,8 @@ use const SAMPLE_STATUS\ACCEPTED;
  */
 final class BatchPdfPrintTest extends TestCase
 {
+    use ReadsBarcodes;
+
     private const DATABASE = 'intelis_batch_pdf_print_test';
 
     private const BATCH_ID = 3;
@@ -45,7 +49,8 @@ final class BatchPdfPrintTest extends TestCase
         's_vlsm_instance', 'system_config', 'global_config', 'activity_log',
         'roles', 'user_details', 'facility_details', 'geographical_divisions', 'instruments', 'instrument_controls',
         'batch_details', 'r_sample_status', 'r_funding_sources', 'r_implementation_partners',
-        'form_vl', 'form_tb', 'r_vl_sample_rejection_reasons', 'r_vl_sample_type', 'r_vl_test_reasons',
+        'form_vl', 'form_tb', 'form_covid19', 'covid19_tests',
+        'r_vl_sample_rejection_reasons', 'r_vl_sample_type', 'r_vl_test_reasons',
     ];
 
     private static function booted(): bool
@@ -486,16 +491,13 @@ final class BatchPdfPrintTest extends TestCase
         if ($text === null) {
             self::markTestSkipped('pdftotext is needed to read the worksheet.');
         }
-        // The pool code wraps in its cell, so a row is matched by its start and contents.
-        $rows = [
-            1 => ['POOL-BATCH-', 'Pool of 2'],
-            2 => ['Positive QC', 'Control'],
-            3 => ['TB-TEST-0003', 'Single sample'],
-        ];
-        foreach ($rows as $number => [$cartridge, $contents]) {
-            $line = '~^\s*' . $number . '\s+' . preg_quote($cartridge, '~') . '\s.*'
-                . preg_quote($contents, '~') . '~m';
+        $cartridges = [1 => $pool, 2 => 'Positive QC', 3 => 'TB-TEST-0003'];
+        foreach ($cartridges as $number => $cartridge) {
+            $line = '~^\s*' . $number . '\s+' . preg_quote($cartridge, '~') . '(\s|$)~m';
             self::assertMatchesRegularExpression($line, $text, "cartridge $number is $cartridge");
+        }
+        foreach (['Pool of 2', 'Control', 'Single sample'] as $contents) {
+            self::assertSame(1, substr_count($text, $contents), $contents);
         }
     }
 
@@ -601,6 +603,90 @@ final class BatchPdfPrintTest extends TestCase
             $cases["$name, a user and a creator with no lab"] = [$path, 0, null, false];
         }
         return $cases;
+    }
+
+    public static function barcodeFormats(): array
+    {
+        $cases = [];
+        foreach (self::printProvider() as $name => [$path]) {
+            $cases["$name, Code 39"] = [$path, 'C39', 'code39'];
+            $cases["$name, Code 39 with a check character"] = [$path, 'C39+', 'code39'];
+            $cases["$name, Code 128"] = [$path, 'C128', 'code128'];
+            $cases["$name, QR code"] = [$path, 'QRCODE', 'qrcode'];
+        }
+        return $cases;
+    }
+
+    /**
+     * Every sample of a long batch prints once, in its place, with a barcode a
+     * scanner reads, in the lab's barcode format.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('barcodeFormats')]
+    public function testEveryBarcodeOfALongBatchReads(string $path, string $format, string $scanner): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'barcode_format'", [$format]);
+        $order = ['s_1'];
+        for ($i = 2; $i <= 45; $i++) {
+            $db->insert('form_vl', [
+                'vl_sample_id' => $i, 'unique_id' => "batch-pdf-test-$i", 'lab_id' => 5,
+                'sample_code' => sprintf('VL-TEST-%04d', $i), 'sample_batch_id' => self::BATCH_ID,
+                'patient_art_no' => $i === 2 ? 'A <b> & C' : "PT-$i", 'result_status' => ACCEPTED,
+            ]);
+            $order[] = "s_$i";
+        }
+        $db->rawQuery('UPDATE batch_details SET label_order = ?', [json_encode($order)]);
+
+        $pdf = $this->print($path, MiscUtility::sqid(self::BATCH_ID));
+
+        $read = [];
+        $pages = PdfFingerprint::of($pdf)['pages'];
+        self::assertGreaterThan(1, $pages);
+        for ($page = 1; $page <= $pages; $page++) {
+            array_push($read, ...self::barcodes($pdf, $page, $scanner));
+        }
+        $codes = array_map(static fn(int $i): string => sprintf('VL-TEST-%04d', $i), range(1, 45));
+        self::assertSame($format === 'C39+' ? array_map(self::withCheckCharacter(...), $codes) : $codes, $read);
+        $text = (string) self::pdfText($pdf);
+        self::assertStringContainsString('A <b> & C', $text, 'a value prints as text');
+        if ($path === '/batch/generate-batch-pdf.php') {
+            self::assertSame($pages, substr_count($text, 'BARCODE'), 'the labels print on each page');
+        }
+    }
+
+    /** Code 39's check character: the sum of the characters' places in its alphabet, modulo 43. */
+    private static function withCheckCharacter(string $code): string
+    {
+        $alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
+        $sum = array_sum(array_map(static fn(string $c): int => (int) strpos($alphabet, $c), str_split($code)));
+        return $code . $alphabet[$sum % 43];
+    }
+
+    /** A COVID-19 worksheet names its kit and each sample's remote ID. */
+    #[RunInSeparateProcess]
+    #[DataProvider('printProvider')]
+    public function testCovid19WorksheetNamesItsKit(string $path): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->insert('form_covid19', [
+            'covid19_id' => 1, 'unique_id' => 'batch-pdf-covid-1', 'sample_code' => 'COV-TEST-0001',
+            'remote_sample_code' => 'R-COV-0001', 'patient_id' => 'PT-COV-1', 'lab_id' => 5,
+            'sample_batch_id' => self::BATCH_ID, 'result' => 'negative', 'result_status' => ACCEPTED,
+        ]);
+        $db->insert('covid19_tests', [
+            'covid19_id' => 1, 'test_name' => 'Kit A', 'kit_lot_no' => 'LOT-9', 'kit_expiry_date' => '2027-01-31',
+            'sample_tested_datetime' => '2026-10-01 10:00:00', 'result' => 'negative',
+        ]);
+        $db->rawQuery("UPDATE batch_details SET test_type = 'covid19'");
+
+        $text = (string) self::pdfText($this->print($path, MiscUtility::sqid(self::BATCH_ID), 'covid19'));
+
+        foreach (['Kit A', 'LOT-9', '31-Jan-2027', 'COV-TEST-0001', 'R-COV-0001', 'PT-COV-1', 'Negative'] as $item) {
+            self::assertStringContainsString($item, $text);
+        }
     }
 
     #[RunInSeparateProcess]

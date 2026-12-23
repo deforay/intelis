@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
+use Tests\Support\ReadsBarcodes;
 
 use const COUNTRY\DRC;
 use const COUNTRY\RWANDA;
@@ -21,6 +22,8 @@ use const COUNTRY\SIERRA_LEONE;
  */
 final class PdfManifestOutputTest extends PdfOutputTestCase
 {
+    use ReadsBarcodes;
+
     public static function pdfProvider(): array
     {
         return [
@@ -162,26 +165,6 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         $pdf = (string) file_get_contents($path);
         unlink($path);
         return $pdf;
-    }
-
-    /** @return list<string> what a scanner reads on the page, from top to bottom */
-    private static function barcodes(string $pdf, int $page): array
-    {
-        if (trim((string) shell_exec('command -v zbarimg')) === '') {
-            self::markTestSkipped('Install zbar (zbarimg) to read the barcodes.');
-        }
-        $file = tempnam(sys_get_temp_dir(), 'manifest');
-        file_put_contents($file, $pdf);
-        // At the resolution of an office printer
-        shell_exec("pdftoppm -singlefile -f $page -l $page -r 300 -png " . escapeshellarg($file) . ' '
-            . escapeshellarg($file));
-        $read = shell_exec('zbarimg --raw --polygon -q -Sdisable -Scode39.enable ' . escapeshellarg("$file.png"));
-        unlink($file);
-        unlink("$file.png");
-        // "+1771,+1884 +1773,+2238 ...:R-VL-TEST-0001"
-        preg_match_all('/^\+?-?\d+,\+?(-?\d+)[^:]*:(.+)$/m', (string) $read, $found, PREG_SET_ORDER);
-        usort($found, static fn(array $a, array $b): int => (int) $a[1] <=> (int) $b[1]);
-        return array_column($found, 2);
     }
 
     /** @return iterable<string, array{string, string}> */
