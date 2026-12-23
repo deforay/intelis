@@ -101,7 +101,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<!-- /.box-header -->
 					<div class="box-body">
 						<table aria-describedby="table" id="batchCodeDataTable"
-							class="table table-bordered table-striped" aria-hidden="true">
+							class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<th scope="col"><?= _translate("Batch Code"); ?></th>

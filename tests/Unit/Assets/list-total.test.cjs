@@ -49,9 +49,12 @@ function list({ later = true } = {}) {
         if (target === document) {
             return onDocument;
         }
+        if (target === '#total') {
+            return { val: (total) => { info.field = total; if (total !== '') { told.push(total); } } };
+        }
         return target === info
             ? { text: (text) => { info.text = text; } }
-            : { hasClass: () => later, trigger: (name, [, total]) => told.push(total) };
+            : { hasClass: () => later, data: () => 'total' };
     };
     $.each = (all, fn) => Object.entries(all).forEach(([key, value]) => fn(key, value));
     $.ajax = (options) => {

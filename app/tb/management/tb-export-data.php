@@ -265,7 +265,7 @@ $state = $geolocationService->getProvinces("yes");
 
 					<!-- /.box-header -->
 					<div class="box-body">
-						<table aria-describedby="table" id="tbRequestDataTable" class="table table-bordered table-striped" aria-hidden="true">
+						<table aria-describedby="table" id="tbRequestDataTable" class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>

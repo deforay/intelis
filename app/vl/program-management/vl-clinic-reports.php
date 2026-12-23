@@ -356,7 +356,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 											</div>
 
 											<table aria-describedby="table" id="highViralLoadReportTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+												class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 												<thead>
 													<tr>
 														<th>
@@ -818,7 +818,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 												</div>
 											</div>
 											<table aria-describedby="table" id="sampleRjtReportTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+												class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 												<thead>
 													<tr>
 														<th>
@@ -1099,7 +1099,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 												</div>
 											</div>
 											<table aria-describedby="table" id="notAvailReportTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+												class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 												<thead>
 													<tr>
 														<th>

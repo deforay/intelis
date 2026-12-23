@@ -141,8 +141,8 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 												</div>
 											</span>
 
-											<table aria-describedby="table" id="storageDataTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+											<table aria-describedby="table" id="storageDataTable" data-total-field="totalSamplesList"
+												class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 												<thead>
 													<tr>
 														<th>
@@ -243,8 +243,8 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 													</div>
 												</div>
 											</span>
-											<table aria-describedby="table" id="storageHistoryDataTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+											<table aria-describedby="table" id="storageHistoryDataTable" data-total-field="totalSamplesPrintedList"
+												class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 												<thead>
 													<tr>
 														<th>
@@ -387,7 +387,6 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 					"url": sSource,
 					"data": aoData,
 					"success": function (json) {
-						$("#totalSamplesList").val(json.iTotalDisplayRecords);
 						fnCallback(json);
 					}
 				});
@@ -464,7 +463,6 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 					"url": sSource,
 					"data": aoData,
 					"success": function (json) {
-						$("#totalSamplesPrintedList").val(json.iTotalDisplayRecords);
 						fnCallback(json);
 					}
 				});

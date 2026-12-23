@@ -777,7 +777,7 @@ if ($formId == COUNTRY\CAMEROON) {
 					<div class="box-body">
 						<input type="hidden" id="dataIssue" value="" />
 						<table aria-describedby="table" id="vlRequestDataTable"
-							class="table table-bordered table-striped" aria-hidden="true">
+							class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<!--<th><input type="checkbox" id="checkTestsData" onclick="toggleAllVisible()"/></th>-->

@@ -1262,6 +1262,9 @@ final class DatabaseService extends MysqliDb
 
             $queryResult = match (true) {
                 ListTotal::only() => [],
+                // One page of rows, counted below: a page that is not full gives the total.
+                ListTotal::comesLater() && self::pageOf($sql) !== null =>
+                    WebSession::released(fn() => $this->rawQuery($sql, $params)),
                 $returnGenerator => $this->bufferedQueryGenerator($querySql, $params, releaseSession: true),
                 default => WebSession::released(fn() => $this->rawQuery($querySql, $params)),
             };
@@ -1283,6 +1286,22 @@ final class DatabaseService extends MysqliDb
             // The error handler logs the statement, without its values.
             throw new SystemException('Query Execution Failed: ' . $e->getMessage(), 500, $e);
         }
+    }
+
+    /** @return array{int, int}|null the first row and the most rows of the page this list asks for */
+    private static function pageOf(string $sql): ?array
+    {
+        return preg_match('/\bLIMIT\s+(\d+)\s*,\s*(\d+)\s*\z/i', $sql, $limit) === 1
+            ? [(int) $limit[1], (int) $limit[2]]
+            : null;
+    }
+
+    /** A page that is not full is the last one: its last row is the total. */
+    private static function totalOfLastPage(string $sql, int $rows): ?int
+    {
+        [$first, $most] = self::pageOf($sql) ?? [0, 0];
+        // An empty page past the end does not say where the list ends.
+        return $rows < $most && ($rows > 0 || $first === 0) ? $first + $rows : null;
     }
 
     private function sanitizeSqlForSelect(string $sql): string
@@ -1399,6 +1418,10 @@ final class DatabaseService extends MysqliDb
         }
 
         if (ListTotal::comesLater()) {
+            $total = is_array($queryResult) ? self::totalOfLastPage($sql, count($queryResult)) : null;
+            if ($total !== null) {
+                return $total;
+            }
             ListTotal::announce();
             return 0;
         }

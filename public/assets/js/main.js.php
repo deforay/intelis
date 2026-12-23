@@ -1051,6 +1051,11 @@ $remoteURL = $general->getRemoteURL();
         return $(settings.nTable).hasClass('dt-count-later');
     }
 
+    // The print checks read the total from the field named in the table's data-total-field.
+    function dtTellTotal(settings, total) {
+        $('#' + $(settings.nTable).data('total-field')).val(total);
+    }
+
     // The same list on another page, or in another order, has the same total.
     function dtListKey(request) {
         return request.url + '?' + String(request.data)
@@ -1125,7 +1130,7 @@ $remoteURL = $general->getRemoteURL();
             }
             state.total = { key: key, rows: total };
             if (state.uncounted === key) {
-                $(settings.nTable).trigger('total.dt', [settings, total]);
+                dtTellTotal(settings, total);
                 dtShowTotal(settings, total);
             }
         }).fail(failed).always(function() {
@@ -1177,8 +1182,9 @@ $remoteURL = $general->getRemoteURL();
         }
         state.uncounted = null;
         settings.totalText = null;
+        dtTellTotal(settings, '');
         if (state.xhr.getResponseHeader('X-List-Total') !== 'later') {
-            $(settings.nTable).trigger('total.dt', [settings, Number(json.iTotalDisplayRecords)]);
+            dtTellTotal(settings, Number(json.iTotalDisplayRecords));
             return;
         }
         var start = Number(state.request.iDisplayStart);
@@ -1187,7 +1193,7 @@ $remoteURL = $general->getRemoteURL();
         if ((length < 0 || json.aaData.length < length) && (json.aaData.length > 0 || start === 0)) {
             // The last page: its last row is the total.
             json.iTotalRecords = json.iTotalDisplayRecords = end;
-            $(settings.nTable).trigger('total.dt', [settings, end]);
+            dtTellTotal(settings, end);
             return;
         }
         var key = dtListKey(state.xhr.dtRequest);

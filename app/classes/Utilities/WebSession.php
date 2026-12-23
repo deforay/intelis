@@ -102,10 +102,14 @@ final class WebSession
      * Keeps a list's row count for its export, under the name of its saved query plus "Count".
      *
      * The session is free while the rows are counted, so a newer search may have saved its
-     * own query by now. That one keeps its own count.
+     * own query by now. That one keeps its own count. A total that comes later is kept by the
+     * request that counts it.
      */
     public static function keepCount(string $queryKey, string $query, int $count): void
     {
+        if (ListTotal::pending()) {
+            return;
+        }
         $saved = (string) ($_SESSION[$queryKey] ?? '');
         // The list runs the saved query with the page's LIMIT added, or its sort too.
         $added = str_starts_with($query, $saved) ? substr($query, strlen($saved)) : null;

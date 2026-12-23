@@ -137,14 +137,11 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
-if ($sWhere !== []) {
-  // A cancelled sample was called off before testing, so it is not work
-  // this report should count.
-  $sWhere[] = SampleCountUtility::countableWhere('vl');
-  $sWhere = implode(' AND ', $sWhere);
-}
+// A cancelled sample was called off before testing, so it is not work
+// this report should count.
+$sWhere[] = SampleCountUtility::countableWhere('vl');
 
-$sQuery = $sQuery . ' AND ' . $sWhere;
+$sQuery = $sQuery . ' AND ' . implode(' AND ', $sWhere);
 $sQuery .= ' GROUP BY vl.facility_id';
 
 

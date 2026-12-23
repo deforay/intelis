@@ -64,7 +64,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 					<!-- /.box-header -->
 					<div class="box-body">
 						<table aria-describedby="table" id="specimenReferralManifestDataTable"
-							class="table table-bordered table-striped" aria-hidden="true">
+							class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<th><?= _translate("Manifest Code"); ?></th>

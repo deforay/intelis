@@ -108,7 +108,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                           </td>
                         </tr>
                       </table>
-                      <table aria-describedby="table" id="vlWeeklyReportDataTable" class="table table-bordered table-striped" aria-hidden="true">
+                      <table aria-describedby="table" id="vlWeeklyReportDataTable" class="table table-bordered table-striped dt-count-later" aria-hidden="true">
                         <thead>
                           <tr>
                             <th scope="col" rowspan="2">
@@ -236,7 +236,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                           </td>
                         </tr>
                       </table>
-                      <table aria-describedby="table" id="vlWeeklyFemaleReportDataTable" class="table table-bordered table-striped" aria-hidden="true">
+                      <table aria-describedby="table" id="vlWeeklyFemaleReportDataTable" class="table table-bordered table-striped dt-count-later" aria-hidden="true">
                         <thead>
                           <tr>
                             <th scope="col">

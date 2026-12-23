@@ -431,7 +431,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													</span></button></div>
 
 
-											<table aria-describedby="table" id="unprintedDataTable"
+											<table aria-describedby="table" id="unprintedDataTable" data-total-field="totalSamplesList"
 												class="dt-count-later table table-bordered table-striped" aria-hidden="true">
 												<thead>
 													<tr>
@@ -818,7 +818,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 														class="fa-solid fa-print"></em><span>
 														<?php echo _translate("Print Selected Results PDF"); ?>
 													</span></button></div>
-											<table aria-describedby="table" id="printedDataTable"
+											<table aria-describedby="table" id="printedDataTable" data-total-field="totalSamplesPrintedList"
 												class="dt-count-later table table-bordered table-striped" aria-hidden="true">
 												<thead>
 													<tr>
@@ -925,17 +925,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			loadUnPrintedData();
 		}
 
-
-		$('#unprintedDataTable').on('xhr.dt', function () {
-			$("#totalSamplesList").val('');
-		}).on('total.dt', function (e, settings, total) {
-			$("#totalSamplesList").val(total);
-		});
-		$('#printedDataTable').on('xhr.dt', function () {
-			$("#totalSamplesPrintedList").val('');
-		}).on('total.dt', function (e, settings, total) {
-			$("#totalSamplesPrintedList").val(total);
-		});
 
 		// Update URL hash when switching tabs
 		$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {

@@ -288,7 +288,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 							</select>
 						</div>
 						<table aria-describedby="table" id="vlRequestDataTable"
-							class="table table-bordered table-striped" aria-hidden="true">
+							class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<th data-name="sample_code">

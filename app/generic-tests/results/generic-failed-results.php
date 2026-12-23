@@ -190,7 +190,7 @@ $state = $geolocationService->getProvinces("yes");
                     <!-- /.box-header -->
                     <div class="box-body">
                         <input type="hidden" name="checkedTests" id="checkedTests" />
-                        <table aria-describedby="table" id="genericFailedResultDataTable" class="table table-bordered table-striped" aria-hidden="true">
+                        <table aria-describedby="table" id="genericFailedResultDataTable" class="table table-bordered table-striped dt-count-later" aria-hidden="true">
                             <thead>
                                 <tr>
                                     <th><input type="checkbox" id="checkTestsData" onclick="toggleAllVisible()" /></th>

@@ -41,7 +41,7 @@ use App\Services\CommonService;
 					<!-- /.box-header -->
 					<div class="box-body table-responsive">
 						<table aria-describedby="table" id="covid19ManifestDataTable"
-							class="table table-bordered table-striped table-vcenter">
+							class="table table-bordered table-striped table-vcenter dt-count-later">
 							<thead>
 								<tr>
 									<th>Manifest Code</th>

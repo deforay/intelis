@@ -196,7 +196,7 @@ $sampleStatusData = $general->getSampleStatus();
 					<div class="box-body">
 						<table class="table pull-right" aria-hidden="true" style="margin-right:5px;">
 						</table>
-						<table aria-describedby="table" id="RequestDataTable" class="table table-bordered table-striped"
+						<table aria-describedby="table" id="RequestDataTable" class="table table-bordered table-striped dt-count-later"
 							aria-hidden="true">
 							<thead>
 								<tr>
