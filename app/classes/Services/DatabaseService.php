@@ -10,6 +10,7 @@ use mysqli;
 use Throwable;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
+use App\Utilities\ListTotal;
 use App\Utilities\LoggerUtility;
 use App\Utilities\WebSession;
 use PhpMyAdmin\SqlParser\Parser;
@@ -1259,9 +1260,11 @@ final class DatabaseService extends MysqliDb
                 $returnGenerator
             );
 
-            $queryResult = $returnGenerator
-                ? $this->bufferedQueryGenerator($querySql, $params, releaseSession: true)
-                : WebSession::released(fn() => $this->rawQuery($querySql, $params));
+            $queryResult = match (true) {
+                ListTotal::only() => [],
+                $returnGenerator => $this->bufferedQueryGenerator($querySql, $params, releaseSession: true),
+                default => WebSession::released(fn() => $this->rawQuery($querySql, $params)),
+            };
 
             $count = $this->resolveCount(
                 $sql,
@@ -1358,7 +1361,10 @@ final class DatabaseService extends MysqliDb
         $count = 0;
         $countResolved = false;
 
-        if ($limitOffsetSet && $appliedLimitToQuery && $returnGenerator === false && is_array($queryResult)) {
+        if (
+            $limitOffsetSet && $appliedLimitToQuery && $returnGenerator === false && is_array($queryResult)
+            && !ListTotal::only()
+        ) {
             $fetchedRows = count($queryResult);
 
             if ($fetchedRows < (int) $limit) {
@@ -1381,12 +1387,18 @@ final class DatabaseService extends MysqliDb
         $started = microtime(true);
 
         if (
+            !ListTotal::again() &&
             CommonService::isSessionActive() &&
             isset($_SESSION['queryCounters'][$countQuerySessionKey]['count']) &&
             isset($_SESSION['queryCounters'][$countQuerySessionKey]['timestamp']) &&
             ($now - (int) $_SESSION['queryCounters'][$countQuerySessionKey]['timestamp']) < self::COUNT_CACHE_TTL
         ) {
             return (int) $_SESSION['queryCounters'][$countQuerySessionKey]['count'];
+        }
+
+        if (ListTotal::comesLater()) {
+            ListTotal::announce();
+            return 0;
         }
 
         $originalIsolationLevel = $this->getSessionIsolationLevel();

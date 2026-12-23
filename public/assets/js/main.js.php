@@ -326,6 +326,7 @@ $remoteURL = $general->getRemoteURL();
         var settings = dtSending;
         dtSending = null;
         xhr.dtSettings = settings;
+        xhr.dtRequest = { url: options.url, data: options.data };
         dtState(settings.nTable).xhr = xhr;
         // An answer the table cannot use (JSON null, a bare string, an error
         // object with no rows) must not reach the grid's success code. That
@@ -1043,6 +1044,140 @@ $remoteURL = $general->getRemoteURL();
         });
     }
 
+    // The total comes later: a table with the class "dt-count-later" shows its rows as soon
+    // as they arrive, and asks for their total in a second request (App\Utilities\ListTotal).
+    // Until then the pager offers one more page, and the text below the table says "Counting".
+    function dtCountsLater(settings) {
+        return $(settings.nTable).hasClass('dt-count-later');
+    }
+
+    // The same list on another page, or in another order, has the same total.
+    function dtListKey(request) {
+        return request.url + '?' + String(request.data)
+            .replace(/(^|&)(sEcho|iDisplayStart|iDisplayLength|iSortingCols|iSortCol_\d+|sSortDir_\d+|countAgain)=[^&]*/g, '');
+    }
+
+    function dtShowTotal(settings, total) {
+        settings.totalText = null;
+        // A printed row keeps its place in the page numbers. See removePrintedRows().
+        $.each(settings.printedRows || {}, function(start, count) {
+            total += count;
+        });
+        settings._iRecordsTotal = settings._iRecordsDisplay = total;
+        $.each(settings.aoDrawCallback, function(i, callback) {
+            if (callback.sName === 'information' || callback.sName === 'pagination') {
+                callback.fn(settings);
+            }
+        });
+        // Next was open before the total was known, and led past the last page.
+        if (total > 0 && settings._iDisplayStart >= total) {
+            settings.oInstance.fnPageChange('last');
+        }
+    }
+
+    function dtShowNoTotal(settings) {
+        if (!settings.totalText) {
+            return;
+        }
+        var text = settings.oLanguage.sInfo
+            .replace(/_START_/g, settings._iDisplayStart + 1)
+            .replace(/_END_/g, settings.fnDisplayEnd())
+            .replace(/_TOTAL_/g, settings.totalText);
+        $.each(settings.aanFeatures.i || [], function(i, info) {
+            $(info).text(text);
+        });
+    }
+
+    function dtCount(settings, state, request, key) {
+        if (state.counting && state.counting.key === key) {
+            return;
+        }
+        var counting = state.counting = { key: key };
+        $.ajax({
+            url: request.url,
+            type: 'POST',
+            dataType: 'json',
+            data: request.data + '&countOnly=1'
+        }).done(function(json) {
+            var total = Number(json && json.iTotalDisplayRecords);
+            if (state.counting !== counting || isNaN(total)) {
+                return;
+            }
+            state.total = { key: key, rows: total };
+            if (state.uncounted === key) {
+                $(settings.nTable).trigger('total.dt', [settings, total]);
+                dtShowTotal(settings, total);
+            }
+        }).fail(function() {
+            if (state.counting === counting && state.uncounted === key && settings.totalText) {
+                settings.totalText = settings.fnDisplayEnd() + '+';
+                dtShowNoTotal(settings);
+            }
+        }).always(function() {
+            if (state.counting === counting) {
+                state.counting = null;
+            }
+        });
+    }
+
+    // After a print: a count that is still running may have read the printed rows.
+    function dtCountAgain(settings, printed) {
+        var state = dtState(settings.nTable);
+        settings.countAgain = true;
+        if (state.total) {
+            state.total.rows -= printed;
+        }
+        if (state.counting) {
+            var key = state.counting.key;
+            state.counting = null;
+            if (state.uncounted === key) {
+                var request = state.xhr.dtRequest;
+                dtCount(settings, state, { url: request.url, data: request.data + '&countAgain=1' }, key);
+            }
+        }
+    }
+
+    $(document).on('preXhr.dt', function(e, settings, request) {
+        if (settings.countAgain) {
+            settings.countAgain = false;
+            request.countAgain = 1;
+        }
+        if (dtCountsLater(settings)) {
+            request.countLater = 1;
+            dtState(settings.nTable).request = request;
+        }
+    }).on('xhr.dt', function(e, settings, json) {
+        var state = dtState(settings.nTable);
+        // An answer to an earlier request comes late: DataTables does not show it.
+        if (!json || !dtCountsLater(settings) || !state.xhr || !state.xhr.dtRequest
+            || Number(json.sEcho) !== settings.iDraw) {
+            return;
+        }
+        state.uncounted = null;
+        settings.totalText = null;
+        if (state.xhr.getResponseHeader('X-List-Total') !== 'later') {
+            $(settings.nTable).trigger('total.dt', [settings, Number(json.iTotalDisplayRecords)]);
+            return;
+        }
+        var start = Number(state.request.iDisplayStart);
+        var length = Number(state.request.iDisplayLength);
+        var end = start + json.aaData.length;
+        if ((length < 0 || json.aaData.length < length) && (json.aaData.length > 0 || start === 0)) {
+            // The last page: its last row is the total.
+            json.iTotalRecords = json.iTotalDisplayRecords = end;
+            $(settings.nTable).trigger('total.dt', [settings, end]);
+            return;
+        }
+        var key = dtListKey(state.xhr.dtRequest);
+        var known = state.total && state.total.key === key && state.total.rows >= end;
+        json.iTotalRecords = json.iTotalDisplayRecords = known ? state.total.rows : end + 1;
+        settings.totalText = known ? null : "<?= _jsTranslate("Counting"); ?>...";
+        state.uncounted = key;
+        dtCount(settings, state, state.xhr.dtRequest, key);
+    }).on('draw.dt', function(e, settings) {
+        dtShowNoTotal(settings);
+    });
+
     // Until the first page loads again, a removed row keeps its place in the page numbers.
     $(document).on('preXhr.dt', function (e, settings, request) {
         settings.rowsLoading = true;
@@ -1064,6 +1199,7 @@ $remoteURL = $general->getRemoteURL();
         });
     }).on('xhr.dt', function (e, settings, json) {
         $.each((json && settings.printedRows) || {}, function (start, count) {
+            json.iTotalRecords = Number(json.iTotalRecords) + count;
             json.iTotalDisplayRecords = Number(json.iTotalDisplayRecords) + count;
         });
     }).on('length.dt', function (e, settings) {
@@ -1109,6 +1245,7 @@ $remoteURL = $general->getRemoteURL();
         var start = settings._iDisplayStart;
         settings.printedRows = settings.printedRows || {};
         settings.printedRows[start] = (settings.printedRows[start] || 0) + done.length;
+        dtCountAgain(settings, done.length);
     }
 
     // The readable message of a failed AJAX call. The server answers an error as
