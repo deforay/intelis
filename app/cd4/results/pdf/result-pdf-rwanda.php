@@ -5,7 +5,7 @@ use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\Pdf\QrCodeImage;
 use App\Helpers\PdfImagePolicy;
-use App\Helpers\ResultPDFHelpers\Cd4ReportHeader;
+use App\Helpers\ResultPDFHelpers\LogoReportHeader;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\ResultPrintRecorder;
@@ -263,7 +263,7 @@ if (!empty($result)) {
           }
           $document = new PrintDocument(
                body: $body,
-               header: Cd4ReportHeader::html(
+               header: LogoReportHeader::html(
                     $logoPrintInPdf,
                     $arr['header'],
                     $result['labName'],

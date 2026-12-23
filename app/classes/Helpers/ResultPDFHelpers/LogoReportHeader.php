@@ -8,11 +8,11 @@ use App\Helpers\PdfImagePolicy;
 use App\Utilities\MiscUtility;
 
 /**
- * The CD4 result report's page header, as HTML for a PrintDocument: the logo on
+ * A CD4 or VL result report's page header, as HTML for a PrintDocument: the logo on
  * the left, a second logo on the right when the form gives one, then the
  * configured header text and the lab's name, centred and in capitals.
  */
-final class Cd4ReportHeader
+final class LogoReportHeader
 {
     /**
      * @param ?string $text the configured header: text, with <br> for a new line
