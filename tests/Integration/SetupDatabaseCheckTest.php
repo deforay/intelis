@@ -148,7 +148,7 @@ final class SetupDatabaseCheckTest extends TestCase
 
     public function testTriesAreLimitedButTheSavedDetailsAlwaysPass(): void
     {
-        $saved = self::working();
+        $saved = ['password' => self::SAVED_PASSWORD] + self::working();
         $wrong = ['dbPassword' => 'guess'] + self::typed($saved);
         for ($try = 1; $try <= 10; $try++) {
             self::assertSame(SetupDatabaseService::REFUSED, self::tried($wrong, $saved), "try $try");
@@ -156,6 +156,11 @@ final class SetupDatabaseCheckTest extends TestCase
 
         self::assertSame(SetupDatabaseService::TOO_MANY, self::tried($wrong, $saved));
         self::assertSame(SetupDatabaseService::OK, self::tried(['dbPassword' => ''] + $wrong, $saved));
+        self::assertSame(
+            SetupDatabaseService::TOO_MANY,
+            self::tried(self::typed($saved), $saved),
+            'the answer does not tell a right guess from a wrong one'
+        );
     }
 
     public function testTheWizardIsToldWhatIsWrong(): void

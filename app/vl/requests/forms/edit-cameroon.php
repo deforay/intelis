@@ -157,16 +157,6 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                        </label>
                                                   </div>
                                              </div>
-                                             <!-- BARCODESTUFF START -->
-                                             <?php if (isset($global['bar_code_printing']) && $global['bar_code_printing'] != "off") { ?>
-                                                  <div class="col-xs-3 col-md-3 pull-right">
-                                                       <div class="">
-                                                            <label for="printBarCode"><?= _translate('Print Barcode Label'); ?> <span class="mandatory">*</span> </label>
-                                                            <input type="checkbox" class="" id="printBarCode" name="printBarCode" checked />
-                                                       </div>
-                                                  </div>
-                                             <?php } ?>
-                                             <!-- BARCODESTUFF END -->
                                         </div>
                                         <div class="row">
                                              <div class="col-xs-3 col-md-3">
