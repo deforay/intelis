@@ -557,7 +557,7 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
 
     /**
      * The renderer, mPDF today, draws each CD4 page from the form's HTML and the
-     * joiner joins them: TCPDF is never loaded, and every page embeds mPDF's font
+     * joiner joins them: every page embeds mPDF's font
      * and prints its own sample's result.
      */
     #[RunInSeparateProcess]
@@ -565,7 +565,6 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     {
         $pdf = $this->cd4Pdf();
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         self::assertStringNotContainsString('Powered by TCPDF', PdfFingerprint::plainText($pdf));
         foreach ([1 => ['CD4-TEST-0001', '350'], 2 => ['CD4-TEST-0002', '820']] as $page => [$code, $cd4]) {
             $text = self::pageText($pdf, $page);

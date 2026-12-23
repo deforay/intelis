@@ -52,14 +52,13 @@ final class PdfEidResultTest extends PdfOutputTestCase
         $this->assertKeepsTcpdfLayout($this->eidPdf(), self::TCPDF_LAYOUT);
     }
 
-    /** Each page prints its own sample, and TCPDF is never loaded. */
+    /** Each page prints its own sample. */
     #[RunInSeparateProcess]
     public function testEachPagePrintsItsOwnSamplesResult(): void
     {
         $this->resultReady('eid');
         $pdf = $this->eidPdf();
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         self::assertSame(2, PdfFingerprint::of($pdf)['pages']);
         self::assertMatchesRegularExpression(
             '/INF-0001.*EID-TEST-0001.*Result\s+:\s+Positive/s',

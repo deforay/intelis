@@ -62,7 +62,7 @@ final class PdfTbCountryFormsTest extends PdfOutputTestCase
         );
     }
 
-    /** Each page prints its own sample, the encrypted one decrypted, and TCPDF is never loaded. */
+    /** Each page prints its own sample, the encrypted one decrypted. */
     #[RunInSeparateProcess]
     #[DataProvider('forms')]
     public function testEachPagePrintsItsOwnSample(int $form): void
@@ -70,7 +70,6 @@ final class PdfTbCountryFormsTest extends PdfOutputTestCase
         $this->formReady($form);
         $pdf = $this->tbPdf();
 
-        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
         foreach ([1 => 'TBP-0001', 2 => 'TBP-0002', 3 => 'TBP-0003'] as $page => $patient) {
             preg_match_all('/TBP-\d{4}/', self::pageText($pdf, $page), $found);
             self::assertSame([$patient], $found[0], "page $page prints its patient ID once");

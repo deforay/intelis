@@ -36,7 +36,7 @@ final class LogoReportHeader
                 . self::lines($text) . '</td>';
         }
         if ($lab !== null && trim($lab) !== '') {
-            // TCPDF prints the lab's name 8.4 mm below the header text. A renderer
+            // The lab's name prints 8.4 mm below the header text. A renderer
             // may ignore a margin inside a cell, so the space is cell padding.
             $rows[] = '<td style="font-size:10pt;text-align:center;vertical-align:top;text-transform:uppercase;'
                 . 'padding-right:7mm;' . ($rows === [] ? '' : 'padding-top:1.1mm;') . '">'
@@ -47,9 +47,9 @@ final class LogoReportHeader
         }
         $span = count($rows);
 
-        // The page has 15 mm margins. TCPDF puts the logos 20 mm and 180 mm from
-        // the page's left edge, and the text 12 mm from its top. It centres the
-        // header text between 10 mm and the right margin, and the lab's name
+        // The page has 15 mm margins. The logos print 20 mm and 180 mm from
+        // the page's left edge, and the text 12 mm from its top. The header text is
+        // centred between 10 mm and the right margin, and the lab's name
         // between 8 mm and the right margin: the right padding moves each centre
         // there.
         $html = '<div style="padding-top:7.8mm;"><table style="width:100%;border-collapse:collapse;">';

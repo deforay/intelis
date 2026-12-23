@@ -52,12 +52,3 @@ namespace CLI {
     const SIGTERM = 143; // Terminated by SIGTERM, the generic request to stop a process
     const SIGINT = 130; // Interrupted by SIGINT, usually Ctrl+C in the terminal
 }
-
-namespace {
-    // TCPDF 6 follows redirects when it fetches a URL (GHSA-w76r-cf73-c2vx).
-    // BasePdf passes TCPDF no URL. This stops redirects for any fetch that
-    // remains. TCPDF reads K_CURLOPTS once, when its classes load.
-    if (!defined('K_CURLOPTS') && defined('CURLOPT_FOLLOWLOCATION')) {
-        define('K_CURLOPTS', [CURLOPT_FOLLOWLOCATION => false, CURLOPT_MAXREDIRS => 0]);
-    }
-}

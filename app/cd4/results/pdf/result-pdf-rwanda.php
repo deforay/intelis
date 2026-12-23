@@ -276,8 +276,8 @@ if (!empty($result)) {
                title: 'CD4 Test Result',
                css: $cd4ResultCss,
                marginTop: 27 + 14,
-               // TCPDF centred the page number in a 10 mm line 15 mm above the
-               // page's bottom edge.
+               // Centres the page number in a 10 mm line 15 mm above the page's
+               // bottom edge.
                marginFooter: 7.6,
                watermark: $draftTextShow ? _translate('DRAFT') : null,
           );

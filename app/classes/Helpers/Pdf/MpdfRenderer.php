@@ -13,15 +13,15 @@ use Mpdf\WatermarkText;
  * Prints a PrintDocument with mPDF.
  *
  * Font: DejaVu Sans Condensed, embedded as a subset of the characters used. At
- * the sizes the reports use it matches TCPDF's Helvetica on the page. The vendor
+ * the sizes the reports use it takes the same space as Helvetica on the page. The vendor
  * package keeps only the DejaVu Sans family (see .github/workflows/vendor-package.yml).
  */
 final class MpdfRenderer implements PdfRenderer
 {
     /**
      * No ligatures: DejaVu joins "fi", "fl" and "ffi" into one glyph, and the PDF's
-     * text then reads "ﬁ", so a search or a copied value no longer matches. TCPDF
-     * never joined them. mPDF does not pass this setting down to a table cell,
+     * text then reads "ﬁ", so a search or a copied value no longer matches.
+     * mPDF does not pass this setting down to a table cell,
      * so it is set on every tag that holds text.
      */
     public const string BASE_CSS = 'body, div, p, span, table, thead, tbody, tfoot, tr, td, th, caption, li, ol,'
@@ -48,7 +48,7 @@ final class MpdfRenderer implements PdfRenderer
         $mpdf->SetCreator('InteLIS');
         $mpdf->SetTitle($document->title);
         if ($document->watermark !== null && $document->watermark !== '') {
-            // As the TCPDF reports drew it: 50 pt bold, light blue, at 45 degrees.
+            // 50 pt bold, light blue, at 45 degrees.
             // mPDF centres it on the page and draws it over the content, so it is
             // half transparent.
             $mpdf->SetWatermarkText(new WatermarkText($document->watermark, 50, 45, '#94A2CC', 0.5));

@@ -58,8 +58,7 @@
         "symfony/mailer": "^8.1.9",
         "symfony/process": "^8.1.9",
         "symfony/string": "^8.1.9",
-        "symfony/uid": "^8.1.9",
-        "tecnickcom/tcpdf": "^6.11"
+        "symfony/uid": "^8.1.9"
     },
     "suggest": {
         "dcarbone/php-fhir-generated": "Needed for FHIR Parsing"
@@ -81,13 +80,7 @@
         "platform": {
             "php": "8.4.27"
         },
-        "process-timeout": 0,
-        "audit": {
-            "ignore": {
-                "PKSA-2q83-1815-s24b": "TCPDF 6 follows redirects when it loads a remote resource. No 6.x fix. App\\Helpers\\BasePdf passes TCPDF no URL, and K_CURLOPTS turns redirects off. Remove when PDFs move off TCPDF 6.",
-                "GHSA-w76r-cf73-c2vx": "Same advisory as PKSA-2q83-1815-s24b."
-            }
-        }
+        "process-timeout": 0
     },
     "require-dev": {
         "brianium/paratest": "^7.27",
