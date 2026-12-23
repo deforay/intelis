@@ -68,6 +68,10 @@ final class FixedFilterReportSearchTest extends TestCase
                 ]],
             '/eid/management/get-result-not-available.php' =>
                 ['form_eid', $waiting, [['result' => 'positive'], $noLab, $badLab, $badStatus]],
+            '/hepatitis/management/get-positive-hepatitis-result-details.php' =>
+                ['form_hepatitis', ['hbv_vl_count' => 'positive'], [['hbv_vl_count' => 'negative'], $waiting]],
+            '/hepatitis/management/get-result-not-available.php' =>
+                ['form_hepatitis', $waiting, [['hcv_vl_count' => 'positive'], $badStatus]],
             '/vl/program-management/get-high-vl-result-details.php' =>
                 ['form_vl', ['result' => '5000', 'vl_result_category' => 'not suppressed'], [
                     ['vl_result_category' => 'suppressed'], ['reason_for_vl_testing' => 9999], $noLab, $noClinic,
