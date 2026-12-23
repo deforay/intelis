@@ -15,6 +15,9 @@
 
 .main-header .sidebar-toggle {
     border: none;
+    /* Above the page title, which covers it on a phone */
+    position: relative;
+    z-index: 1;
 }
 
 .mandatory,
