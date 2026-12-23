@@ -60,6 +60,15 @@ final class FixedFilterReportSearchTest extends TestCase
                 ]],
             '/eid/management/get-result-not-available.php' =>
                 ['form_eid', $waiting, [['result' => 'positive'], $noLab, $badLab, $badStatus]],
+            '/vl/program-management/get-high-vl-result-details.php' =>
+                ['form_vl', ['result' => '5000', 'vl_result_category' => 'not suppressed'], [
+                    ['vl_result_category' => 'suppressed'], ['reason_for_vl_testing' => 9999], $noLab, $noClinic,
+                    $badLab, $badClinic,
+                ]],
+            '/vl/program-management/get-result-not-available.php' =>
+                ['form_vl', $waiting, [['result' => '5000'], $noLab, $badLab]],
+            '/vl/program-management/get-vl-monitoring-result-details.php' =>
+                ['form_vl', ['result' => '5000'], [['result' => ''], ['reason_for_vl_testing' => 9999]]],
         ];
         foreach ($reports as $page => $report) {
             yield $page => [$page, ...$report];
@@ -91,6 +100,7 @@ final class FixedFilterReportSearchTest extends TestCase
     public static function turnaroundLists(): iterable
     {
         yield 'EID' => ['/eid/management/get-eid-sample-tat-details.php', 'form_eid'];
+        yield 'VL' => ['/vl/program-management/get-vl-sample-tat-details.php', 'form_vl'];
     }
 
     /**

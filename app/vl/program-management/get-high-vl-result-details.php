@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -66,7 +67,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -77,8 +78,14 @@ $sQuery = "SELECT vl.*,f.facility_name, b.batch_code,fd.facility_name as labName
     INNER JOIN facility_details as f ON vl.facility_id=f.facility_id
     INNER JOIN facility_details as fd ON fd.facility_id=vl.lab_id
     LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-    LEFT JOIN r_implementation_partners as r_i_p ON r_i_p.i_partner_id=vl.implementing_partner
-    WHERE vl_result_category like 'not suppressed' AND IFNULL(reason_for_vl_testing, 0)  != 9999 AND vl.lab_id is NOT NULL ";
+    LEFT JOIN r_implementation_partners as r_i_p ON r_i_p.i_partner_id=vl.implementing_partner";
+
+$sWhere[] = " vl.vl_result_category LIKE 'not suppressed'";
+$sWhere[] = ' IFNULL(vl.reason_for_vl_testing, 0) != 9999';
+// The report joins the lab and the clinic. The code lookup must leave out a sample whose
+// lab or clinic does not exist too: an empty one can be stored as 0.
+$sWhere[] = ' vl.lab_id IN (SELECT facility_id FROM facility_details)';
+$sWhere[] = ' f.facility_id IS NOT NULL';
 $start_date = '';
 $end_date = '';
 
@@ -88,7 +95,7 @@ if (isset($_POST['hvlBatchCode']) && trim((string) $_POST['hvlBatchCode']) !== '
     $sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['hvlBatchCode']) . '"';
 }
 if (isset($_POST['hvlContactStatus']) && trim((string) $_POST['hvlContactStatus']) !== '' && $_POST['hvlContactStatus'] != 'all') {
-    $sWhere[] = ' contact_complete_status = "' . $db->escape((string) $_POST['hvlContactStatus']) . '"';
+    $sWhere[] = ' vl.contact_complete_status = "' . $db->escape((string) $_POST['hvlContactStatus']) . '"';
 }
 
 if (isset($_POST['hvlSampleTestDate']) && trim((string) $_POST['hvlSampleTestDate']) !== '') {
@@ -138,7 +145,10 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // this report should count. Applied unconditionally so an unfiltered view
 // excludes cancelled samples too.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
-$sQuery = $sQuery . ' AND ' . implode(" AND ", $sWhere);
+
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 
 
 //$sQuery = $sQuery . ' group by vl.vl_sample_id';

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
@@ -45,7 +46,7 @@ $sTable = $tableName;
 $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $sWhere = [];
-$sWhere[] = " WHERE IFNULL(reason_for_vl_testing, 0)  != 9999 ";
+$sWhere[] = ' IFNULL(vl.reason_for_vl_testing, 0) != 9999';
 if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
      $searchArray = explode(" ", (string) $_POST['sSearch']);
      $sWhereSub = "";
@@ -67,7 +68,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -111,11 +112,7 @@ $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
      'state' => ['f.facility_state_id', ListingFilterClauseBuilder::INT],
 ])];
 
-if ($sWhere !== []) {
-     $sWhere[] = ' vl.result!="" AND vl.result_status != ' . RECEIVED_AT_CLINIC;
-} else {
-     $sWhere[] = ' WHERE vl.result!="" AND vl.result_status != ' . RECEIVED_AT_CLINIC;
-}
+$sWhere[] = ' vl.result!="" AND vl.result_status != ' . RECEIVED_AT_CLINIC;
 
 if (!empty($_SESSION['facilityMap'])) {
      $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ") ";
@@ -125,13 +122,13 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
-if ($sWhere !== []) {
-     // A cancelled sample was called off before testing, so it does not belong
-     // in this list.
-     $sWhere[] = SampleCountUtility::countableWhere('vl');
-     $sWhere = implode(' AND ', $sWhere);
-}
-$sQuery = $sQuery . ' ' . $sWhere;
+// A cancelled sample was called off before testing, so it does not belong
+// in this list.
+$sWhere[] = SampleCountUtility::countableWhere('vl');
+
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 
 $_SESSION['vlMonitoringResultQuery'] = $sQuery;
 
