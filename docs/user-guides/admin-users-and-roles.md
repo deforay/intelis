@@ -173,8 +173,12 @@ Systems that connect through the API use a token instead of a password.
 2. Select **Edit** on the user.
 3. Set **Role** to the API role. The **AuthToken** field appears.
 4. Select **Generate Another Token**.
-5. Select **Submit**.
-6. Copy the token from **AuthToken** into the connecting system.
+5. Set **Integration account** to **Yes** for another system that serves every
+   site, such as an EMR. The API then gives it every facility and every testing
+   lab. Leave it at **No** for a person: they get their facilities, or their
+   testing lab, or only the requests they created.
+6. Select **Submit**.
+7. Copy the token from **AuthToken** into the connecting system.
 
 On **Add User**, selecting the API role fills **AuthToken** automatically. A
 user saved with **Mobile App Access** set to **Yes** and no token also gets a

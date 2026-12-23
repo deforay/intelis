@@ -3,6 +3,7 @@
 use Slim\Psr7\Request;
 use App\Services\TbService;
 use App\Services\ApiService;
+use App\Services\ApiUserScope;
 use App\Services\UsersService;
 use App\Utilities\JsonUtility;
 use App\Utilities\DateUtility;
@@ -148,14 +149,9 @@ try {
 
 
     $where = [];
-    if (!empty($user)) {
-        $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
-        if (!empty($facilityMap)) {
-            $where[] = " vl.facility_id IN (" . $facilityMap . ")";
-        } else {
-            $where[] = " (request_created_by = '" . $user['user_id'] . "')";
-        }
-    }
+    [$scopeSql, $scopeParams] = ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap((string) ($user['user_id'] ?? '')))
+        ->requestsAndResults();
+    $where[] = " $scopeSql ";
     /* To check the sample id filter */
     if (!empty($input['sampleCode'])) {
         $sampleCode = $input['sampleCode'];
@@ -211,8 +207,8 @@ try {
         $whereStr = " WHERE " . implode(" AND ", $where);
     }
     $sQuery .= $whereStr . " ORDER BY vl.last_modified_datetime DESC LIMIT $limit OFFSET $offset";
-    $rowData = $db->rawQuery($sQuery);
-    $total = (int) ($db->rawQueryOne("SELECT COUNT(*) AS total FROM form_tb AS vl $whereStr")['total'] ?? 0);
+    $rowData = $db->rawQuery($sQuery, $scopeParams);
+    $total = (int) ($db->rawQueryOne("SELECT COUNT(*) AS total FROM form_tb AS vl $whereStr", $scopeParams)['total'] ?? 0);
 
     if (!empty($rowData)) {
 

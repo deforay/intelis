@@ -673,7 +673,8 @@ final class LabMetadataService
      */
     private const array USER_COLUMNS_THE_STS_KEEPS = [
         'login_id', 'role_id', 'password', 'status', 'api_token', 'api_token_generated_datetime',
-        'api_token_exipiration_days', 'force_password_reset', 'app_access', 'testing_lab_id',
+        'api_token_exipiration_days', 'force_password_reset', 'app_access', 'api_integration_account',
+        'testing_lab_id',
         'api_token_previous', 'api_token_previous_until', 'api_token_previous_last_used',
     ];
 

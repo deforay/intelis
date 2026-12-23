@@ -309,6 +309,78 @@ final class UserSaveScopeTest extends TestCase
         self::assertSame('You are not allowed to edit this user.', $_SESSION['alertMsg'] ?? null);
     }
 
+    private static function saveIntegrationAccount(string $posted): void
+    {
+        self::drive('/users/edit-user-helper.php', [
+            'userId' => base64_encode('u-other'), 'userName' => 'Saved User', 'loginId' => 'other',
+            'role' => '3', 'testingLabId' => '11', 'integrationAccount' => $posted,
+        ]);
+        self::assertSame('Saved User', self::user('user_id = ?', ['u-other'])['user_name'], 'The save went through');
+    }
+
+    /** @return array<string, string> login ID => setting */
+    private static function integrationAccounts(): array
+    {
+        return array_column(LegacyAppHarness::db()->rawQuery(
+            'SELECT login_id, api_integration_account FROM user_details ORDER BY login_id'
+        ), 'api_integration_account', 'login_id');
+    }
+
+    #[RunInSeparateProcess]
+    public function testEditingAUserSavesYesForAnIntegrationAccount(): void
+    {
+        self::saveIntegrationAccount('yes');
+
+        self::assertSame(['admin' => 'no', 'lab' => 'no', 'other' => 'yes'], self::integrationAccounts());
+        $log = LegacyAppHarness::db()->rawQuery('SELECT * FROM activity_log');
+        self::assertStringContainsString('Integration account', (string) json_encode($log));
+    }
+
+    #[RunInSeparateProcess]
+    public function testEditingAUserSavesNoForAnIntegrationAccount(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE user_details SET api_integration_account = 'yes'");
+
+        self::saveIntegrationAccount('no');
+
+        self::assertSame(['admin' => 'yes', 'lab' => 'yes', 'other' => 'no'], self::integrationAccounts());
+    }
+
+    /** An integration account sees every lab, so a lab's own operator cannot make one. */
+    #[RunInSeparateProcess]
+    public function testALabOperatorCannotMakeAnIntegrationAccount(): void
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'u-lab', 'loginId' => 'lab', 'roleId' => 3, 'accessType' => 'testing-lab', 'labId' => 11,
+            'privileges' => ['/users/edit-user.php' => true],
+        ]);
+
+        self::saveIntegrationAccount('yes');
+
+        self::assertSame('no', self::integrationAccounts()['other']);
+        self::assertStringNotContainsString('integrationAccount', self::openEditPageAsLabOperator('u-other'));
+    }
+
+    /** Between a code update and its migration there is no column to save. */
+    #[RunInSeparateProcess]
+    public function testAUserIsStillSavedBeforeTheMigration(): void
+    {
+        LegacyAppHarness::db()->rawQuery('ALTER TABLE user_details DROP COLUMN api_integration_account');
+
+        self::saveIntegrationAccount('yes');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAddingAUserSavesTheIntegrationAccountSetting(): void
+    {
+        self::drive('/users/add-user-helper.php', [
+            'userName' => 'New User', 'loginId' => 'new', 'role' => '2', 'password' => 'Password1!',
+            'integrationAccount' => 'yes',
+        ]);
+
+        self::assertSame('yes', self::integrationAccounts()['new']);
+    }
+
     #[RunInSeparateProcess]
     public function testAddingALabUserSavesTheChosenLab(): void
     {

@@ -5104,7 +5104,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.30');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.31');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -5480,6 +5480,7 @@ CREATE TABLE `user_details` (
   `force_password_reset` int DEFAULT NULL,
   `status` varchar(255) DEFAULT NULL,
   `app_access` varchar(50) DEFAULT 'no',
+  `api_integration_account` varchar(3) NOT NULL DEFAULT 'no',
   `data_sync` int DEFAULT '0',
   `updated_datetime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `api_token_previous` mediumtext,

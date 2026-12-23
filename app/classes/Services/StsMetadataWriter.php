@@ -17,7 +17,7 @@ final class StsMetadataWriter
     /** How a user signs in on the lab is the lab's own, whatever the STS sends. */
     private const array USER_OWNED = [
         'login_id', 'role_id', 'password', 'status', 'api_token', 'api_token_generated_datetime',
-        'api_token_exipiration_days', 'force_password_reset', 'app_access',
+        'api_token_exipiration_days', 'force_password_reset', 'app_access', 'api_integration_account',
         'api_token_previous', 'api_token_previous_until', 'api_token_previous_last_used',
     ];
 

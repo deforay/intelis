@@ -515,6 +515,63 @@ final class UsersService
     }
 
     /**
+     * Active users an API user may see: those of their facilities, those of their
+     * lab, or only themselves. An integration account sees every active user.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getActiveUsersInApiScope(ApiUserScope $scope, ?string $updatedDateTime = null): array
+    {
+        [$scopeSql, $params] = $scope->users();
+        if ($scopeSql === null) {
+            $facilities = $scope->facilities();
+            return $this->getActiveUsers($facilities === null ? null : implode(',', $facilities), $updatedDateTime) ?: [];
+        }
+        $sql = "SELECT u.* FROM user_details AS u WHERE u.status = 'active' AND $scopeSql";
+        if ($updatedDateTime) {
+            $sql .= ' AND u.updated_datetime >= ?';
+            $params[] = $updatedDateTime;
+        }
+        return $this->db->rawQuery("$sql ORDER BY u.user_name ASC", $params) ?: [];
+    }
+
+    /**
+     * Whether this user row is an integration account, such as an EMR's, which the
+     * API never scopes by facility or lab. A row with no such column comes from a
+     * server whose migration has not run yet, where no account was told apart.
+     *
+     * @param array<string, mixed> $user
+     */
+    public static function isIntegrationAccount(array $user): bool
+    {
+        return !array_key_exists('api_integration_account', $user) || $user['api_integration_account'] === 'yes';
+    }
+
+    /**
+     * The columns that save the posted "Integration account" setting, or none when
+     * it must not change: nothing valid was posted, the migration has not run, or
+     * the operator is a lab's own. Such an operator manages one lab, and an
+     * integration account sees every lab.
+     *
+     * Call it before setting the save's where: it runs a query, which clears one.
+     *
+     * @return array<string, string>
+     */
+    public function integrationAccountColumns(mixed $posted): array
+    {
+        if (!in_array($posted, ['yes', 'no'], true) || $this->commonService->isCloudLisNonAdmin()) {
+            return [];
+        }
+        return $this->hasIntegrationAccountColumn() ? ['api_integration_account' => $posted] : [];
+    }
+
+    /** False between a code update and its migration. */
+    private function hasIntegrationAccountColumn(): bool
+    {
+        return $this->db->rawQueryOne("SHOW COLUMNS FROM `$this->table` LIKE 'api_integration_account'") !== null;
+    }
+
+    /**
      * Active users the current session may name as a signer, as user_id => user_name.
      *
      * Applies the session's facility map and the lab axis: a cloud-LIS session (a
@@ -1720,6 +1777,7 @@ final class UsersService
         'testing_lab' => 'Testing lab',
         'facilities' => 'Facilities',
         'app_access' => 'Mobile app access',
+        'api_integration_account' => 'Integration account',
         'interface_user_name' => 'Interface user name',
         'user_signature' => 'Signature',
         'force_password_reset' => 'Must change password',
@@ -1729,7 +1787,9 @@ final class UsersService
     ];
 
     /** Fields whose change alters what a user can see or do. */
-    private const array ACCESS_FIELDS = ['role', 'status', 'testing_lab', 'facilities', 'app_access'];
+    private const array ACCESS_FIELDS = [
+        'role', 'status', 'testing_lab', 'facilities', 'app_access', 'api_integration_account',
+    ];
 
     /**
      * A user as the activity log compares it: role, lab and facilities by name,
@@ -1753,8 +1813,9 @@ final class UsersService
     /** @return array<string, mixed>|null */
     private function readActivitySnapshot(string $userId): ?array
     {
+        $integration = $this->hasIntegrationAccountColumn() ? 'ud.api_integration_account,' : '';
         $row = $this->db->rawQueryOne(
-            "SELECT ud.user_name, ud.login_id, ud.email, ud.phone_number, ud.status, ud.app_access,
+            "SELECT ud.user_name, ud.login_id, ud.email, ud.phone_number, ud.status, ud.app_access, $integration
                     ud.interface_user_name, ud.user_signature, ud.force_password_reset, ud.password,
                     ud.api_token, ud.user_locale, r.role_name AS role, f.facility_name AS testing_lab
                FROM user_details AS ud

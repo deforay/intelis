@@ -3,6 +3,7 @@
 // app/api/v1.1/generate-manifest.php
 use Slim\Psr7\Request;
 use App\Services\ApiService;
+use App\Services\ApiUserScope;
 use App\Services\TestsService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
@@ -90,18 +91,17 @@ try {
     // REMOVED: The condition that excludes samples already in manifests
     // $where[] = " ((vl.sample_package_id IS NULL OR vl.sample_package_id = '') AND (vl.sample_package_code IS NULL  OR vl.sample_package_code = ''))";
 
-    $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
+    $scope = ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap((string) ($user['user_id'] ?? '')));
+    [$scopeSql, $scopeParams] = $scope->samples();
+    if ($scopeSql !== null) {
+        $where[] = " $scopeSql ";
+    }
     // A lab the user is not mapped to gets no manifest. This used to build the
     // failure answer and then make the manifest anyway.
-    $labNotMapped = false;
-
-    if (!empty($facilityMap)) {
-        $arrFacility = explode(",", (string) $facilityMap);
-        if (in_array($input['labId'], $arrFacility) == false) {
-            $labNotMapped = true;
-            $where[] = ' 1 = 0 ';
-        }
-        $where[] = " vl.facility_id IN ($facilityMap)";
+    $mapped = $scope->facilities();
+    $labNotMapped = $mapped !== null && !in_array((int) $input['labId'], $mapped, true);
+    if ($labNotMapped) {
+        $where[] = ' 1 = 0 ';
     }
 
     $whereString = '';
@@ -118,7 +118,7 @@ try {
     // listed 320, the rest on a second manifest nobody asked for.
     $db->beginTransaction();
 
-    $rowData = $db->rawQuery($sQuery);
+    $rowData = $db->rawQuery($sQuery, $scopeParams);
     if (!empty($rowData)) {
         // Lock the matched rows by primary key and read their manifest again: a
         // request for the same samples waits here until this one commits, then

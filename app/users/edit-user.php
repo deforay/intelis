@@ -285,6 +285,25 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                         </div>
                                    </div>
                               </div>
+                              <?php if (!$general->isCloudLisNonAdmin()) { ?>
+                              <div class="row show-token"
+                                   style="display: <?php echo (!empty($userInfo['api_token']) || 'API' == ($userInfo['role_code'])) ? 'block' : 'none'; ?>;">
+                                   <div class="col-md-12 col-lg-12">
+                                        <div class="form-group">
+                                             <label for="integrationAccount"
+                                                  class="col-lg-2 control-label"><?= _translate("Integration account"); ?></label>
+                                             <div class="col-lg-9">
+                                                  <select class="form-control" name="integrationAccount" id="integrationAccount"
+                                                       title="<?= _htmlTranslate('Is this the account of another system, such as an EMR?'); ?>">
+                                                       <option value="no"><?= _translate("No"); ?></option>
+                                                       <option value="yes"<?= ($userInfo['api_integration_account'] ?? 'no') === 'yes' ? ' selected="selected"' : ''; ?>><?= _translate("Yes"); ?></option>
+                                                  </select>
+                                                  <p class="help-block"><?= _translate("Yes: the API gives this account every facility and every testing lab. Use it only for another system, such as an EMR, never for a person."); ?></p>
+                                             </div>
+                                        </div>
+                                   </div>
+                              </div>
+                              <?php } ?>
                               <div class="row">
                                    <div class="col-md-6">
                                         <div class="form-group">

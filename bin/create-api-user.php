@@ -46,6 +46,9 @@ if (!preg_match('/^[a-z0-9_-]+$/', $loginId)) {
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+/** @var UsersService $usersService */
+$usersService = ContainerRegistry::get(UsersService::class);
+
 $existing = $db->rawQueryOne("SELECT user_id, user_name, api_token FROM user_details WHERE login_id = ?", [$loginId]);
 
 if ($resetToken) {
@@ -58,8 +61,6 @@ if ($resetToken) {
     $apiToken = ApiService::generateAuthToken();
 
     // A reset ends the token before a renewal too, in the same write.
-    /** @var UsersService $usersService */
-    $usersService = ContainerRegistry::get(UsersService::class);
     // The columns first: their query clears a pending where.
     $columns = $usersService->newTokenColumns($apiToken) + ['updated_datetime' => date('Y-m-d H:i:s')];
     $db->whereEq('login_id', $loginId);
@@ -101,7 +102,8 @@ if ($resetToken) {
         'api_token_exipiration_days' => 0,
         'force_password_reset' => 0,
         'updated_datetime' => $now,
-    ];
+        // With no facility it serves every site, such as an EMR's account
+    ] + $usersService->integrationAccountColumns($facilityId === null ? 'yes' : 'no');
 
     $db->insert('user_details', $data);
 

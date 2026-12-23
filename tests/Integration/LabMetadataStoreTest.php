@@ -256,11 +256,13 @@ final class LabMetadataStoreTest extends TestCase
             self::labUser('u-1', [
                 'api_token' => 'lab-token', 'api_token_generated_datetime' => '2026-12-01 10:00:00',
                 'api_token_exipiration_days' => 0, 'force_password_reset' => 1, 'app_access' => 'yes',
+                'api_integration_account' => 'yes',
                 'api_token_previous' => 'lab-previous', 'api_token_previous_until' => null,
                 'api_token_previous_last_used' => null,
             ]),
             self::labUser('u-new', [
                 'api_token' => 'new-token', 'app_access' => 'yes', 'api_token_previous' => 'lab-previous',
+                'api_integration_account' => 'yes',
             ]),
         ]], 7);
 
@@ -273,10 +275,12 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame(30, (int) $kept['api_token_exipiration_days']);
         self::assertSame(0, (int) $kept['force_password_reset']);
         self::assertSame('no', $kept['app_access']);
+        self::assertSame('no', $kept['api_integration_account']);
         $added = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-new'");
         self::assertNull($added['api_token'], 'a new user gets no token from the lab');
         self::assertNull($added['api_token_previous'], 'nor a token before');
         self::assertSame('no', $added['app_access']);
+        self::assertSame('no', $added['api_integration_account']);
     }
 
     #[RunInSeparateProcess]

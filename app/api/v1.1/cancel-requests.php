@@ -109,7 +109,7 @@ try {
         // the API user's facilityMap. Observe-only by default
         // (global_config 'api_facility_scope_enforce'='no' -> log and
         // proceed); flip to 'yes' to actually skip out-of-scope cancels.
-        if (!$general->checkApiFacilityAllowed($rowFacilityId, $apiUserFacilityMap, $user['user_id'] ?? null, 'api/cancel-requests')
+        if (!$general->checkApiFacilityAllowed($rowFacilityId, $apiUserFacilityMap, $user, 'api/cancel-requests')
             && $general->isApiFacilityScopeEnforced()) {
             $response[$key]['status'] = 'fail';
             $response[$key]['message'] = _translate('Facility not in your scope');

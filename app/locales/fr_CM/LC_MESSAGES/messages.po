@@ -42884,6 +42884,18 @@ msgstr "Nom de l'utilisateur de l'interface"
 msgid "Enter interface user name"
 msgstr "Saisissez le nom de l'utilisateur de l'interface"
 
+#: app/users/add-user.php app/users/edit-user.php
+msgid "Integration account"
+msgstr "Compte d'intégration"
+
+#: app/users/add-user.php app/users/edit-user.php
+msgid "Is this the account of another system, such as an EMR?"
+msgstr "Est-ce le compte d'un autre système, comme un DME ?"
+
+#: app/users/add-user.php app/users/edit-user.php
+msgid "Yes: the API gives this account every facility and every testing lab. Use it only for another system, such as an EMR, never for a person."
+msgstr "Oui : l'API donne à ce compte toutes les structures et tous les laboratoires. À utiliser seulement pour un autre système, comme un DME, jamais pour une personne."
+
 #: app/users/addUser.php:200 app/users/editUser.php:291
 msgid "Mobile App Access"
 msgstr "Accès à l'application mobile"

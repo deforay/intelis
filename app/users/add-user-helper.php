@@ -78,7 +78,7 @@ try {
             'status' => 'active',
             'app_access' => $_POST['appAccessable'],
             'force_password_reset' => 1
-        ];
+        ] + $usersService->integrationAccountColumns($_POST['integrationAccount'] ?? null);
 
         // Hash the raw password. The sanitized copy has been through HTML
         // Purifier, which rewrites & as &amp; and eats anything tag-shaped, so

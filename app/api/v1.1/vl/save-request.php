@@ -229,7 +229,7 @@ try {
         // user's facilityMap. Observe-only by default (global_config
         // 'api_facility_scope_enforce'='no' -> log and proceed). Flip
         // the flag to 'yes' to reject out-of-scope items.
-        if (!$general->checkApiFacilityAllowed((int) ($data['facilityId'] ?? 0), $apiUserFacilityMap, $user['user_id'] ?? null, 'api/vl/save-request')
+        if (!$general->checkApiFacilityAllowed((int) ($data['facilityId'] ?? 0), $apiUserFacilityMap, $user, 'api/vl/save-request')
             && $general->isApiFacilityScopeEnforced()) {
             $noOfFailedRecords++;
             $responseData[$rootKey] = [

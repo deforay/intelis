@@ -116,7 +116,7 @@ try {
             'status' => $_POST['status'],
             'app_access' => $_POST['appAccessable'],
             'updated_datetime' => DateUtility::getCurrentDateTime()
-        ];
+        ] + $usersService->integrationAccountColumns($_POST['integrationAccount'] ?? null);
 
         if ($_POST['status'] == 'inactive') {
             unset($_POST['password']);
