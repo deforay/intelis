@@ -3,13 +3,10 @@
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\SIERRA_LEONE;
 use const COUNTRY\DRC;
-use App\Utilities\DateUtility;
-use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
-use App\Services\UsersService;
-use App\Helpers\ManifestPdfHelper;
+use App\Helpers\ManifestSheet;
 use App\Registries\ContainerRegistry;
 use App\Services\TestRequestsService;
 
@@ -18,9 +15,6 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
-
-/** @var UsersService $usersService */
-$usersService = ContainerRegistry::get(UsersService::class);
 
 $arr = $general->getGlobalConfig();
 
@@ -68,97 +62,43 @@ if (trim((string) $id) !== '') {
 
         $testRequestsService->recordManifestPrint($bResult);
 
-        $reasonHistory = json_decode((string) $bResult[0]['manifest_change_history']);
-
-        // Create and initialize PDF
-        $pdf = new ManifestPdfHelper(_translate('EID Sample Referral Manifest'), PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-        $pdf->initializeManifest($general->getGlobalConfig('logo'), $general->getGlobalConfig('header'), $labname);
-
-        // Sierra Leone specific sections
-        if ($arr['vl_form'] == SIERRA_LEONE) {
-            $pdf->renderCountrySpecificSections($result[0], (int)($result[0]['number_of_samples'] ?? 0));
+        // The DRC sheet has no name columns
+        $isDrc = $arr['vl_form'] == DRC;
+        $showChildName = $showPatientName && !$isDrc;
+        $samples = [];
+        foreach ($result as $sample) {
+            $samples[] = [
+                (string) $sample['remote_sample_code'],
+                [(string) $sample['clinic_name'], (string) $sample['facility_district']],
+                ...($showChildName ? [(string) $sample['patient_fullname']] : []),
+                (string) $sample['child_id'],
+                ManifestSheet::date($sample['child_dob']),
+                ManifestSheet::sex($sample['child_gender']),
+                ...($isDrc ? [] : [(string) $sample['mother_name']]),
+                ManifestSheet::date($sample['sample_collection_date'], true),
+            ];
         }
 
-        // Manifest code and barcode
-        $tbl = $pdf->renderManifestCodeSection($result[0]['manifest_code'], $general->getBarcodeImageContent($result[0]['manifest_code']));
-
-        if (!empty($result) && count($result) > 0) {
-            $motherNameThYes = $arr['vl_form'] != DRC ? '<td align="center" style="font-size:11px;width:7%;border:1px solid #333;"  ><strong><em>Mother Name</em></strong></td>' : '';
-            $motherNameThNo = $arr['vl_form'] != DRC ? '<td align="center" style="font-size:11px;width:10%;border:1px solid #333;"  ><strong><em>Mother Name</em></strong></td>' : '';
-            $tbl .= '<table style="width:100%;border:1px solid #333;">';
-            if ($showPatientName && $arr['vl_form'] != DRC) {
-                $tbl .= '<tr nobr="true">
-                        <td align="center" style="font-size:11px;width:3%;border:1px solid #333;" ><strong><em>S. No.</em></strong></td>
-                        <td align="center" style="font-size:11px;width:11%;border:1px solid #333;"  ><strong><em>SAMPLE ID</em></strong></td>
-                        <td align="center" style="font-size:11px;width:10%;border:1px solid #333;"  ><strong><em>Health facility, District</em></strong></td>
-                        <td align="center" style="font-size:11px;width:10%;border:1px solid #333;"  ><strong><em>Child Name</em></strong></td>
-                       <td align="center" style="font-size:11px;width:10%;border:1px solid #333;"  ><strong><em>Child ID</em></strong></td>
-                        <td align="center" style="font-size:11px;width:8%;border:1px solid #333;"  ><strong><em>Date of Birth</em></strong></td>
-                        <td align="center" style="font-size:11px;width:7%;border:1px solid #333;"  ><strong><em>Child Sex</em></strong></td>
-                        ' . $motherNameThYes . '
-                        <td align="center" style="font-size:11px;width:7%;border:1px solid #333;"  ><strong><em>Sample Collection Date</em></strong></td>
-                        <td align="center" style="font-size:11px;width:20%;border:1px solid #333;"  ><strong><em>Sample Barcode</em></strong></td>
-                    </tr>';
-            } else {
-                $tbl .= '<tr nobr="true">
-                        <td align="center" style="font-size:11px;width:3%;border:1px solid #333;" ><strong><em>S. No.</em></strong></td>
-                        <td align="center" style="font-size:11px;width:11%;border:1px solid #333;"  ><strong><em>SAMPLE ID</em></strong></td>
-                        <td align="center" style="font-size:11px;width:12%;border:1px solid #333;"  ><strong><em>Health facility, District</em></strong></td>
-                       <td align="center" style="font-size:11px;width:12%;border:1px solid #333;"  ><strong><em>Child ID</em></strong></td>
-                        <td align="center" style="font-size:11px;width:8%;border:1px solid #333;"  ><strong><em>Date of Birth</em></strong></td>
-                        <td align="center" style="font-size:11px;width:7%;border:1px solid #333;"  ><strong><em>Child Sex</em></strong></td>
-                        ' . $motherNameThNo . '
-                        <td align="center" style="font-size:11px;width:10%;border:1px solid #333;"  ><strong><em>Sample Collection Date</em></strong></td>
-                        <td align="center" style="font-size:11px;width:20%;border:1px solid #333;"  ><strong><em>Sample Barcode</em></strong></td>
-                    </tr>';
-            }
-
-            $sampleCounter = 1;
-            foreach ($result as $sample) {
-                $collectionDate = '';
-                if (isset($sample['sample_collection_date']) && $sample['sample_collection_date'] != '' && $sample['sample_collection_date'] != null && $sample['sample_collection_date'] != '0000-00-00 00:00:00') {
-                    $cDate = explode(" ", (string) $sample['sample_collection_date']);
-                    $collectionDate = DateUtility::humanReadableDateFormat($cDate[0]) . " " . $cDate[1];
-                }
-                $patientDOB = '';
-                if (isset($sample['child_dob']) && $sample['child_dob'] != '' && $sample['child_dob'] != null && $sample['child_dob'] != '0000-00-00') {
-                    $patientDOB = DateUtility::humanReadableDateFormat($sample['child_dob']);
-                }
-
-                $tbl .= '<tr style="border:1px solid #333;">';
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . $sampleCounter . '.</td>';
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . ($sample['remote_sample_code'] ?? '') . '</td>';
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . ($sample['clinic_name'] ?? '') . ', ' . ($sample['facility_district'] ?? '') . '</td>';
-                if ($showPatientName && $arr['vl_form'] != DRC) {
-                    $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . ($sample['patient_fullname'] ?? '') . '</td>';
-                }
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . ($sample['child_id'] ?? '') . '</td>';
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . $patientDOB . '</td>';
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . ucwords(str_replace("_", " ", (string) ($sample['child_gender'] ?? ''))) . '</td>';
-                if ($arr['vl_form'] != DRC) {
-                    $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . ($sample['mother_name'] ?? '') . '</td>';
-                }
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;">' . $collectionDate . '</td>';
-                $tbl .= '<td align="center" style="vertical-align:middle;font-size:11px;border:1px solid #333;"><img style="width:180px;height:25px;" src="' . $general->getBarcodeImageContent($sample['remote_sample_code']) . '"/></td>';
-                $tbl .= '</tr>';
-                $sampleCounter++;
-            }
-            $tbl .= '</table>';
-        }
-
-        // Signature section
-        $tbl .= $pdf->renderSignatureSection($_SESSION['userName'], $labname);
-
-        // Change history
-        if (!empty($reasonHistory) && count($reasonHistory) > 0) {
-            $tbl .= $pdf->renderChangeHistory((array)$reasonHistory, function ($userId) use ($usersService) {
-                $userResult = $usersService->findUserByUserId($userId);
-                return $userResult['user_name'] ?? '';
-            });
-        }
-
-        $pdf->writeHTMLCell('', '', 11, $pdf->getY(), $tbl, 0, 1, 0, true, 'C');
-
-        echo $pdf->outputManifest($bResult[0]['manifest_code']);
+        echo ContainerRegistry::get(ManifestSheet::class)->save(
+            title: _translate('EID Sample Referral Manifest'),
+            config: $arr,
+            manifestCode: (string) $bResult[0]['manifest_code'],
+            labName: $labname,
+            columns: [
+                [_translate('S. No.'), 4],
+                [_translate('SAMPLE ID'), 12],
+                [_translate('Health facility, District'), 13],
+                ...($showChildName ? [[_translate('Child Name'), 10]] : []),
+                [_translate('Child ID'), 10],
+                [_translate('Date of Birth'), 8],
+                [_translate('Child Sex'), 6],
+                ...($isDrc ? [] : [[_translate('Mother Name'), 9]]),
+                [_translate('Sample Collection Date'), 8],
+                [_translate('Sample Barcode'), 20],
+            ],
+            samples: $samples,
+            history: $bResult[0]['manifest_change_history'] ?? null,
+            releaser: $arr['vl_form'] == SIERRA_LEONE ? $result[0] : null,
+        );
     }
 }

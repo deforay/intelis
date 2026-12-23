@@ -4,7 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Helpers\ManifestSheet;
+use App\Registries\ContainerRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
+
+use const COUNTRY\DRC;
+use const COUNTRY\RWANDA;
+use const COUNTRY\SIERRA_LEONE;
 
 /**
  * Batch worksheets and manifests. See Tests\Support\PdfOutputTestCase.
@@ -26,5 +36,150 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
             'TB referral manifest' => ['tb-referral-manifest'],
             'Custom Tests referral manifest' => ['generic-tests-referral-manifest'],
         ];
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function manifests(): iterable
+    {
+        foreach (self::pdfProvider() as $case => [$name]) {
+            if (str_contains($name, 'manifest')) {
+                yield $case => [$name];
+            }
+        }
+    }
+
+    /** A scanner reads the manifest's code and each sample's from the paper. */
+    #[RunInSeparateProcess]
+    #[DataProvider('manifests')]
+    public function testEveryBarcodeOnAManifestReads(string $name): void
+    {
+        $this->boot();
+        $pdf = $this->manifestPdf($name);
+
+        preg_match_all('/\b(?:MANIFEST|REFERRAL|R-\w+)-TEST-\d+\b/', self::pageText($pdf, 1), $printed);
+        $codes = array_values(array_unique($printed[0]));
+        sort($codes);
+        self::assertGreaterThan(2, count($codes));
+        self::assertSame($codes, self::barcodes($pdf, 1));
+    }
+
+    /** A long manifest repeats its labels on each page, and no row or barcode is lost between pages. */
+    #[RunInSeparateProcess]
+    public function testALongManifestReadsOnEveryPage(): void
+    {
+        $this->boot();
+        $samples = [];
+        for ($i = 1; $i <= 40; $i++) {
+            $patient = $i === 7 ? '<b>A</b> & B' : "Patient $i";
+            $samples[] = [sprintf('VLRIV0926%05d', $i), ['Clinic', 'District'], $patient];
+        }
+        $pdf = $this->sheet($samples);
+
+        $read = [];
+        $pages = PdfFingerprint::of($pdf)['pages'];
+        self::assertGreaterThan(2, $pages);
+        for ($page = 1; $page <= $pages; $page++) {
+            $text = self::pageText($pdf, $page);
+            foreach (['SAMPLE ID', 'BARCODES', 'VLR0001', "Page $page/$pages"] as $label) {
+                self::assertStringContainsString($label, $text, "page $page");
+            }
+            array_push($read, ...array_diff(self::barcodes($pdf, $page), ['VLR0001']));
+        }
+        self::assertSame(array_column($samples, 0), $read);
+        self::assertStringContainsString('<b>A</b> & B', self::pageText($pdf, 1), 'a value prints as text');
+        self::assertStringContainsString('Signature and date', self::pageText($pdf, $pages));
+    }
+
+    /** @return iterable<string, array{string, int, bool}> */
+    public static function custodyForms(): iterable
+    {
+        yield 'VL, Sierra Leone' => ['vl-manifest', SIERRA_LEONE, true];
+        yield 'EID, Sierra Leone' => ['eid-manifest', SIERRA_LEONE, true];
+        yield 'COVID-19, Sierra Leone' => ['covid-19-manifest', SIERRA_LEONE, true];
+        yield 'CD4, Rwanda' => ['cd4-manifest', RWANDA, true];
+        yield 'VL, Rwanda' => ['vl-manifest', RWANDA, false];
+    }
+
+    /** The chain of custody has a page of its own, before the samples. */
+    #[RunInSeparateProcess]
+    #[DataProvider('custodyForms')]
+    public function testChainOfCustodyPrintsForItsCountry(string $name, int $form, bool $prints): void
+    {
+        $this->bootForm($form);
+        $pdf = $this->manifestPdf($name);
+
+        self::assertSame($prints ? 2 : 1, PdfFingerprint::of($pdf)['pages']);
+        self::assertSame($prints, str_contains(self::pageText($pdf, 1), 'CHAIN OF CUSTODY'));
+        self::assertSame(!$prints, str_contains(self::pageText($pdf, 1), 'SAMPLE ID'));
+    }
+
+    /** The DRC sheet has neither the child's name nor the mother's. */
+    #[RunInSeparateProcess]
+    public function testDrcEidManifestPrintsNoNames(): void
+    {
+        $this->bootForm(DRC);
+        $text = self::pageText($this->manifestPdf('eid-manifest'), 1);
+
+        self::assertStringContainsString('INF-0001', $text);
+        foreach (['Child Name', 'Mother', 'Kamara'] as $name) {
+            self::assertStringNotContainsString($name, $text);
+        }
+    }
+
+    /** Each change to the manifest prints with its reason, who made it and when. */
+    #[RunInSeparateProcess]
+    public function testManifestPrintsItsChangeHistory(): void
+    {
+        $this->boot();
+        $history = [['reason' => 'Lab closed', 'changedBy' => '1', 'date' => '2026-09-29 10:00:00']];
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE specimen_manifests SET manifest_change_history = ? WHERE manifest_id = 4',
+            [json_encode($history)]
+        );
+        $text = self::pageText($this->manifestPdf('vl-manifest'), 1);
+
+        self::assertMatchesRegularExpression('/Lab closed\s+Test User\s+29-Sep-2026/', $text);
+    }
+
+    private function bootForm(int $form): void
+    {
+        $this->boot();
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [$form]);
+    }
+
+    /** @param list<list<string|array{string, string}>> $samples */
+    private function sheet(array $samples): string
+    {
+        $name = ContainerRegistry::get(ManifestSheet::class)->save(
+            title: 'Manifest',
+            config: [],
+            manifestCode: 'VLR0001',
+            labName: 'Central Lab',
+            columns: [['No.', 5], ['SAMPLE ID', 20], ['FACILITY', 25], ['PATIENT', 30], ['BARCODES', 20]],
+            samples: $samples,
+        );
+        $path = VAR_TEMP_PATH . '/sample-manifests/' . $name;
+        $pdf = (string) file_get_contents($path);
+        unlink($path);
+        return $pdf;
+    }
+
+    /** @return list<string> what a scanner reads on the page, sorted */
+    private static function barcodes(string $pdf, int $page): array
+    {
+        if (trim((string) shell_exec('command -v zbarimg')) === '') {
+            self::markTestSkipped('Install zbar (zbarimg) to read the barcodes.');
+        }
+        $file = tempnam(sys_get_temp_dir(), 'manifest');
+        file_put_contents($file, $pdf);
+        // At the resolution of an office printer
+        shell_exec("pdftoppm -singlefile -f $page -l $page -r 300 -png " . escapeshellarg($file) . ' '
+            . escapeshellarg($file));
+        $read = shell_exec('zbarimg --raw -q -Sdisable -Scode39.enable ' . escapeshellarg("$file.png"));
+        unlink($file);
+        unlink("$file.png");
+        $codes = array_values(array_unique(preg_split('/\s+/', trim((string) $read)) ?: []));
+        sort($codes);
+        return $codes;
     }
 }
