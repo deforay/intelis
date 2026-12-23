@@ -217,10 +217,10 @@ $generatedAtTestingLab = $general->isLISInstance() && $result['data_sync'] == 0
     : '';
 $html .= '<hr class="end"><table class="key">'
     . '<tr><td class="meaning">' . $image('/assets/img/smiley_smile.png', 'key') . ' '
-    . $e('VL < ' . $limit . _translate('Continue on current regimen')) . '</td>'
+    . $e(_translate('VL') . ' < ' . $limit . _translate('Continue on current regimen')) . '</td>'
     . '<td>' . $e(_translate('Printed on')) . ' : ' . $e($printDate) . '</td></tr>'
     . '<tr><td class="meaning">' . $image('/assets/img/smiley_frown.png', 'key') . ' '
-    . $e('VL >= ' . $limit . _translate('Clinical and counselling action required')) . '</td>'
+    . $e(_translate('VL') . ' >= ' . $limit . _translate('Clinical and counselling action required')) . '</td>'
     . '<td>' . $e($generatedAtTestingLab) . '</td></tr></table>';
 
 $labLogo = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'facility-logo' . DIRECTORY_SEPARATOR . $result['lab_id']
