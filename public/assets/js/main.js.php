@@ -1046,7 +1046,7 @@ $remoteURL = $general->getRemoteURL();
 
     // The total comes later: a table with the class "dt-count-later" shows its rows as soon
     // as they arrive, and asks for their total in a second request (App\Utilities\ListTotal).
-    // Until then the pager offers one more page, and the text below the table says "Counting".
+    // Until then the pager offers one more page, and the text below the table says "counting total...".
     function dtCountsLater(settings) {
         return $(settings.nTable).hasClass('dt-count-later');
     }
@@ -1089,12 +1089,22 @@ $remoteURL = $general->getRemoteURL();
         if (!settings.totalText) {
             return;
         }
-        var text = settings.oLanguage.sInfo
+        var counting = settings.totalText === 'counting';
+        var text = settings.oLanguage.sInfo;
+        if (counting) {
+            // "Showing 1 to 100", without the "of ... entries" after it.
+            text = text.slice(0, text.indexOf('_END_') + '_END_'.length);
+        }
+        text = text
             .replace(/_START_/g, settings._iDisplayStart + 1)
             .replace(/_END_/g, settings.fnDisplayEnd())
             .replace(/_TOTAL_/g, settings.totalText);
         $.each(settings.aanFeatures.i || [], function(i, info) {
             $(info).text(text);
+            if (counting) {
+                $(info).append('<span class="dt-counting"><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
+                    + <?= _jsEscape(htmlspecialchars(_translate("counting total..."))); ?> + '</span>');
+            }
         });
     }
 
@@ -1201,7 +1211,7 @@ $remoteURL = $general->getRemoteURL();
         json.iTotalRecords = json.iTotalDisplayRecords = known ? state.total.rows :
             // Next led past the last page: no more pages to offer.
             (json.aaData.length > 0 ? end + 1 : end);
-        settings.totalText = known ? null : "<?= _jsTranslate("Counting"); ?>...";
+        settings.totalText = known ? null : 'counting';
         state.uncounted = key;
         dtCount(settings, state, state.xhr.dtRequest, key);
     }).on('draw.dt', function(e, settings) {
