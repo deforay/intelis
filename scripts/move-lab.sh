@@ -175,7 +175,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # shellcheck disable=SC1090
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 59
+intelis_require_shared_fn_version 62
 
 # Present is not the same as usable — a truncated copy sources without error and
 # defines nothing.

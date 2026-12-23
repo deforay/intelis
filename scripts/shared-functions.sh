@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=59
+SHARED_FN_VERSION=62
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1510,6 +1510,109 @@ install_intelis_command() {
     return 0
 }
 
+# Gives an ACL or an owner to the files and folders on stdin (NUL separated), and
+# to nothing outside <root>:
+#
+#   only_inside <root> acl <entries>      as setfacl -m <entries>
+#   only_inside <root> own <account>      as chown <account>:<its group>
+#   only_inside <root> share <account>    as chown <account>:www-data and
+#                                         chmod u+rwX,g+rwX
+#
+# www-data can write the installation, so it can replace a folder with a link to
+# one of the system's between the moment find lists a path and the moment root
+# changes it. chown and setfacl follow such a link. So each path is opened first,
+# the kernel is asked where the opened file really is, and the change is made on
+# the open file: replacing the path after that has no effect. A path that leads
+# out of <root> is reported on stderr and left as it is.
+#
+# Reads BATCH, PARALLEL, CPU_NICE and IO_NICE when the caller has set them.
+# perl-base is on every Ubuntu machine.
+only_inside() {
+    local root
+    root="$(cd -P "$1" 2>/dev/null && pwd -P)" || return 1
+    # PERL_BADLANG=0: no warnings about a language that is not installed
+    ${CPU_NICE:-} ${IO_NICE:-} env PERL_BADLANG=0 perl -e '
+        use strict;
+        use Fcntl qw(O_RDONLY O_NONBLOCK O_NOFOLLOW);
+        my ($root, $batch, $jobs, $what, $value) = @ARGV;
+        $batch = 200 if $batch !~ /^[0-9]+$/ || $batch < 1 || $batch > 500;
+        $jobs = 1 if $jobs !~ /^[0-9]+$/ || $jobs < 1;
+        my (undef, undef, $uid, $gid) = $what eq "acl" ? (0, 0, 0, 0) : getpwnam($value);
+        $gid = getgrnam("www-data") if $what eq "share";
+        defined $uid && defined $gid or die "No account $value or no group for it\n";
+        # Open files stay open in setfacl, which gets them as /proc/self/fd/<n>
+        $^F = 100000;
+        $/ = "\0";
+        my ($failed, $running, @open) = (0, 0);
+        sub reap { wait; $failed = 1 if $?; $running--; }
+        sub apply {
+            return if !@open;
+            reap() while $running >= $jobs;
+            my $pid = fork;
+            defined $pid or die "Cannot start setfacl: $!\n";
+            if (!$pid) {
+                exec "setfacl", "-m", $value, map { "/proc/self/fd/" . fileno($_) } @open;
+                exit 127;
+            }
+            $running++;
+            @open = ();
+        }
+        while (my $path = <STDIN>) {
+            chomp $path;
+            my $file;
+            if (!sysopen($file, $path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW)) {
+                next if $!{ENOENT};
+                warn "$path: " . ($!{ELOOP} ? "is a link, left as it is" : $!) . "\n";
+                $failed = 1 if !$!{ELOOP};
+                next;
+            }
+            my $real = readlink("/proc/self/fd/" . fileno($file));
+            if (!defined $real || ($real ne $root && index($real, "$root/") != 0)) {
+                warn "$path: leads out of $root, left as it is\n";
+                next;
+            }
+            next if !(-d $file || -f _);
+            if ($what ne "acl") {
+                my $done = chown($uid, $gid, $file);
+                if ($done && $what eq "share") {
+                    my $mode = (stat $file)[2] & 07777;
+                    $done = chmod($mode | 0660 | (-d _ || $mode & 0111 ? 0110 : 0), $file);
+                }
+                $done or do { warn "$path: $!\n"; $failed = 1; };
+                next;
+            }
+            push @open, $file;
+            apply() if @open >= $batch;
+        }
+        apply();
+        reap() while $running > 0;
+        exit $failed;
+    ' "$root" "${BATCH:-200}" "${PARALLEL:-1}" "$2" "$3"
+}
+
+# Gives folders of an installation to www-data, without following a link out of
+# it. "once" is the folder alone, "recursive" is everything in it.
+#
+#   own_inside <installation> once|recursive <folder>...
+own_inside() {
+    local root="${1%/}" depth="$2" d
+    shift 2
+    for d in "$@"; do
+        [ -d "${root}/${d}" ] || continue
+        if [ "$depth" = recursive ] && [ ! -L "${root}/${d}" ]; then
+            find "${root}/${d}" \( -type d -o -type f \) -print0
+        else
+            printf '%s\0' "${root}/${d}"
+        fi | only_inside "$root" own www-data || true
+    done
+}
+
+# For a machine or disk without ACLs: gives <folder> and all in it to <account>
+# and the web server's group, and to nothing outside <installation>.
+share_inside() { # share_inside <installation> <folder> <account>
+    find "$2" \( -type d -o -type f \) -print0 | only_inside "$1" share "$3" || true
+}
+
 # Set ACL-based permissions (async by default; pass third arg "sync" to wait).
 #
 # Performance notes:
@@ -1528,6 +1631,9 @@ set_permissions() {
     local path=$1
     local mode=${2:-"full"}          # full | quick | minimal | deep
     local wait_mode=${3:-"async"}    # async | sync
+    # The installation, when path is a folder in it. www-data can replace such a
+    # folder with a link, so only the installation can say what is inside.
+    local inside=${4:-$path}
 
     # Who to grant (robust under sudo/non-interactive)
     local who="${SUDO_USER:-${USER:-root}}"
@@ -1548,18 +1654,16 @@ set_permissions() {
 
     if ! command -v setfacl &>/dev/null; then
         print warning "setfacl not found. Falling back to chown/chmod..."
-        chown -R "$who":www-data "$path" || true
-        chmod -R u+rwX,g+rwX "$path" || true
+        share_inside "$inside" "$path" "$who"
         return 0
     fi
 
     # Probe: does this filesystem accept ACLs at all? If not, every setfacl
     # below would fail; fall back once instead of churning through thousands
     # of forks.
-    if ! setfacl -m "u:${who}:rwx" "$path" 2>/dev/null; then
+    if ! printf '%s\0' "$path" | only_inside "$inside" acl "u:${who}:rwx" 2>/dev/null; then
         print warning "Filesystem at ${path} does not support ACLs. Falling back to chown/chmod..."
-        chown -R "$who":www-data "$path" || true
-        chmod -R u+rwX,g+rwX "$path" || true
+        share_inside "$inside" "$path" "$who"
         return 0
     fi
 
@@ -1641,8 +1745,7 @@ set_permissions() {
         full|deep)
             # Directories: rwx to user + www-data
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type d -print0 \
-                | $CPU_NICE $IO_NICE xargs -0 -n "$BATCH" -P "$PARALLEL" \
-                    setfacl -m "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
             pids+=($!)
 
             # Files: rw to user + www-data, and x where the file is already
@@ -1651,25 +1754,21 @@ set_permissions() {
             # `intelis` then failed with "Permission denied" for whoever ran
             # the upgrade with sudo.
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type f -print0 \
-                | $CPU_NICE $IO_NICE xargs -0 -n "$BATCH" -P "$PARALLEL" \
-                    setfacl -m "u:${who}:rwX,u:www-data:rwX" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwX,u:www-data:rwX" 2>>/tmp/acl_failures.log &
             pids+=($!)
         ;;
         quick)
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type d -print0 \
-                | $CPU_NICE $IO_NICE xargs -0 -n "$BATCH" -P "$PARALLEL" \
-                    setfacl -m "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
             pids+=($!)
 
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type f -name "*.php" -print0 \
-                | $CPU_NICE $IO_NICE xargs -0 -n "$BATCH" -P "$PARALLEL" \
-                    setfacl -m "u:${who}:rw,u:www-data:rw" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rw,u:www-data:rw" 2>>/tmp/acl_failures.log &
             pids+=($!)
         ;;
         minimal)
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type d -print0 \
-                | $CPU_NICE $IO_NICE xargs -0 -n "$BATCH" -P "$PARALLEL" \
-                    setfacl -m "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
             pids+=($!)
         ;;
       *)
@@ -1685,7 +1784,7 @@ set_permissions() {
     # those machines would never be repaired. Only a handful of files match.
     if [[ "$mode" != "minimal" ]]; then
         find "$path" "${EXCLUDES[@]}" -type f -perm /111 -print0 \
-            | xargs -0 -r setfacl -m "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log || true
+            | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log || true
     fi
 
     # Default ACLs on the directories that get written at runtime.
@@ -1713,7 +1812,7 @@ set_permissions() {
     for dflt_dir in var/cache var/logs var/temporary public/temporary public/uploads; do
         [[ -d "${root}/${dflt_dir}" ]] || continue
         $CPU_NICE $IO_NICE find "${root}/${dflt_dir}" -type d -print0 \
-            | $CPU_NICE $IO_NICE xargs -0 -r setfacl -m "$acl_default" 2>>/tmp/acl_failures.log || true
+            | only_inside "$inside" acl "$acl_default" 2>>/tmp/acl_failures.log || true
     done
 
     # The pruned trees get the roots and their immediate children only -- going
@@ -1722,7 +1821,7 @@ set_permissions() {
     for dflt_dir in "${HEAVY[@]}"; do
         [[ -d "$dflt_dir" ]] || continue
         find "$dflt_dir" -maxdepth 1 -type d -print0 \
-            | xargs -0 -r setfacl -m "$acl_default" 2>>/tmp/acl_failures.log || true
+            | only_inside "$inside" acl "$acl_default" 2>>/tmp/acl_failures.log || true
     done
 
     if [[ "$wait_mode" == "sync" ]]; then
