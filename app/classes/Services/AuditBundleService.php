@@ -352,7 +352,7 @@ final class AuditBundleService
             if (self::version($path) === $packed[$member] && @unlink($path)) {
                 $removed++;
             }
-            $fileLock?->release();
+            $fileLock->release();
         }
         $check->close();
 
@@ -371,7 +371,7 @@ final class AuditBundleService
      *
      * The files share a fixed number of locks, so there is not one for each sample.
      */
-    public static function lockHistory(string $folder, string $uniqueId): ?FileLock
+    public static function lockHistory(string $folder, string $uniqueId): FileLock
     {
         $locks = VAR_PATH . '/.audit-trail-locks';
         if (!is_dir($locks)) {
@@ -383,7 +383,8 @@ final class AuditBundleService
                 @lchgrp($locks, $owner['gid']);
             }
         }
-        return FileLock::take($locks . '/' . (crc32("$folder/$uniqueId") % self::FILE_LOCKS) . '.lock', wait: true);
+        $path = $locks . '/' . (crc32("$folder/$uniqueId") % self::FILE_LOCKS) . '.lock';
+        return FileLock::take($path, wait: true) ?? throw new RuntimeException("The lock cannot be taken: $path");
     }
 
     /**
@@ -417,18 +418,16 @@ final class AuditBundleService
                 $contents = $zip->getFromName($member);
                 $zip->close();
 
+                // Never null here: the caller would take it for a sample with no
+                // history, and file the new changes without the old ones.
                 if ($contents === false) {
-                    return null;
+                    throw new RuntimeException("Could not read $member from $bundlePath");
                 }
 
                 $loose = $dir . DIRECTORY_SEPARATOR . $member;
                 $part = $dir . DIRECTORY_SEPARATOR . ".$uniqueId.part";
-                if (file_put_contents($part, $contents) !== strlen($contents) || !rename($part, $loose)) {
-                    LoggerUtility::logError('Could not restore audit file from bundle', [
-                        'bundle' => $bundlePath,
-                        'member' => $member,
-                    ]);
-                    return null;
+                if (@file_put_contents($part, $contents) !== strlen($contents) || !rename($part, $loose)) {
+                    throw new RuntimeException("Could not take $member out of $bundlePath");
                 }
 
                 return $loose;
