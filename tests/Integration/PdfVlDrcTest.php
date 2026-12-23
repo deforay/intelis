@@ -93,19 +93,19 @@ final class PdfVlDrcTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Log Value', $text);
     }
 
-    /** @return array<string, array{?string, int}> the rejected flag, and the status */
+    /** @return array<string, array{?string, int, ?string}> the rejected flag, the status, and the result still held */
     public static function rejections(): array
     {
         return [
-            'both' => ['yes', REJECTED], 'the flag alone' => ['yes', ACCEPTED],
-            'the status alone' => [null, REJECTED],
+            'both' => ['yes', REJECTED, null], 'the flag alone' => ['yes', ACCEPTED, null],
+            'the status alone' => [null, REJECTED, null], 'with a result' => ['yes', REJECTED, '1250'],
         ];
     }
 
     /** A rejected sample says so, and why, with no log and no advice. One with no result has no page. */
     #[RunInSeparateProcess]
     #[DataProvider('rejections')]
-    public function testRejectedSamplePrintsItsRejection(?string $flag, int $status): void
+    public function testRejectedSamplePrintsItsRejection(?string $flag, int $status, ?string $result): void
     {
         $this->drcReady([2 => ['result' => null]], ['l_vl_msg' => 'Low message', 'h_vl_msg' => 'High message']);
         $db = LegacyAppHarness::db();
@@ -114,13 +114,14 @@ final class PdfVlDrcTest extends PdfOutputTestCase
         ]);
         $db->whereEq('vl_sample_id', 1);
         $db->update('form_vl', [
-            'result' => null, 'result_value_log' => '3.1', 'is_sample_rejected' => $flag, 'result_status' => $status,
+            'result' => $result, 'result_value_log' => '3.1', 'is_sample_rejected' => $flag, 'result_status' => $status,
             'reason_for_sample_rejection' => $reason,
         ]);
         $pdf = $this->vlPdf();
         $text = self::pageText($pdf, 1);
 
         self::assertSame(1, PdfFingerprint::of($pdf)['pages']);
+        self::assertStringNotContainsString('1250', $text);
         self::assertMatchesRegularExpression('/: +Rejected \(Volume <1ml\)/', $text);
         self::assertStringNotContainsString('Log Value', $text);
         self::assertStringNotContainsString('message', $text);
@@ -135,8 +136,9 @@ final class PdfVlDrcTest extends PdfOutputTestCase
             'l_vl_msg' => 'Low message', 'h_vl_msg' => 'High message',
         ]);
         $this->withFaces(function (): void {
-            // Without the smile, only the result's own face and its line in the key print one.
+            // With the frown alone, the result's own face and its line in the key print one.
             unlink(WEB_ROOT . '/assets/img/smiley_smile.png');
+            unlink(WEB_ROOT . '/assets/img/cross.png');
             $pdf = $this->vlPdf('1');
             $text = self::pageText($pdf, 1);
 
