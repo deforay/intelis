@@ -116,6 +116,7 @@ test('a full page shows at once, with one more page to go to, and its total foll
     const results = list();
     const { asked, total, info } = results.load(0, 10);
     assert.deepEqual([asked, total, info], [1, 11, '1 to 10 of Counting...']);
+    assert.equal(results.info.field, '', 'the print checks have no total yet');
     assert.match(results.counts[0].data, /&lab=3&sSearch=&countOnly=1$/);
     assert.equal(results.counted(0, 57), '1 to 10 of 57');
     assert.deepEqual(results.told, [57]);

@@ -4,6 +4,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use App\Services\TestsService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
+use App\Utilities\ListTotal;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -55,7 +56,10 @@ $sql = "UPDATE specimen_manifests
                 SET lab_id = (SELECT lab_id FROM $tableName WHERE $tableName.sample_package_id = specimen_manifests.manifest_id and lab_id > 0 limit 1)
                 WHERE specimen_manifests.lab_id is null OR specimen_manifests.lab_id = 0";
 
-$db->rawQuery($sql);
+// The request for the rows has done this before the one for the total.
+if (!ListTotal::only()) {
+    $db->rawQuery($sql);
+}
 
 // $sql = "UPDATE $tableName
 //         SET lab_id = (SELECT lab_id

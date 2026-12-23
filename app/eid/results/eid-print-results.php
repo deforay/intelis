@@ -1036,6 +1036,10 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             $.unblockUI();
             alert("<?php echo _jsTranslate("You have selected"); ?> " + rowsLength + " <?php echo _translate("results out of the maximum allowed 100 at a time", true); ?>");
             return false;
+        } else if (totalCount === '' && rowsLength == 0) {
+            $.unblockUI();
+            alert("<?= _jsTranslate("The results are still being counted. Wait a moment, or select the results to print."); ?>");
+            return false;
         } else if (totalCount != 0 && totalCount > 100 && rowsLength == 0) {
             $.unblockUI();
             alert("<?php echo _jsTranslate("Maximum of 100 results allowed to print at a time"); ?>");

@@ -121,7 +121,7 @@ $activeTests = TestsService::getActiveTests();
                         <a class="btn btn-success btn-sm pull-right" style="margin-right:5px;" href="javascript:void(0);" onclick="exportTestRequests();"><em class="fa-solid fa-file-excel"></em>&nbsp;&nbsp;
                             <?php echo _translate("Export to Excel"); ?>
                         </a>
-                        <table aria-describedby="table" id="testResultReport" class="table table-bordered table-striped" aria-hidden="true">
+                        <table aria-describedby="table" id="testResultReport" class="table table-bordered table-striped dt-count-later" aria-hidden="true">
                             <thead>
                                 <tr>
                                     <th>

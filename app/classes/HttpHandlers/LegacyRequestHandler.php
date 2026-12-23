@@ -10,6 +10,7 @@ use Slim\Psr7\Response;
 use Slim\Psr7\Stream;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
+use App\Utilities\WebSession;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -50,6 +51,7 @@ class LegacyRequestHandler implements RequestHandlerInterface
             $db = $this->dbService;
             $general = $this->commonService;
 
+            WebSession::rememberSearches();
             (function () use ($filePath, $db, $general): void{
                 require_once $filePath;
             })();
