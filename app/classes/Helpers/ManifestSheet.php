@@ -259,8 +259,8 @@ final readonly class ManifestSheet
         }
         $html = '<p class="heading">' . self::e(_translate('Manifest Change History')) . '</p>'
             . '<table class="history"><thead><tr>';
-        foreach (['Reason for Change', 'Changed By', 'Changed On'] as $label) {
-            $html .= '<th>' . self::e(_translate($label)) . '</th>';
+        foreach ([_translate('Reason for Change'), _translate('Changed By'), _translate('Changed On')] as $label) {
+            $html .= '<th>' . self::e($label) . '</th>';
         }
         $html .= '</tr></thead><tbody>';
         foreach ($changes as $change) {
@@ -281,8 +281,7 @@ final readonly class ManifestSheet
      */
     private static function custody(array $releaser): string
     {
-        $t = static fn(string $label): string => self::e(_translate($label));
-        $value = static fn(string $label, string $key): string => $t($label) . ' : '
+        $value = static fn(string $label, string $key): string => $label . ' : '
             . self::e((string) ($releaser[$key] ?? ''));
         $plain = static function (array $rows): string {
             $html = '<table class="plain">';
@@ -291,32 +290,39 @@ final readonly class ManifestSheet
             }
             return $html . '</table>';
         };
-        $person = '<td>' . $t('Name') . ' :<br><br>' . $t('Sign') . ' :<br><br>' . $t('Phone No.') . ' :</td>'
-            . '<td>' . $t('Date') . ' :<br><br><br><br>' . $t('Time') . ' :</td>';
+        $person = '<td>' . _htmlTranslate('Name') . ' :<br><br>' . _htmlTranslate('Sign')
+            . ' :<br><br>' . _htmlTranslate('Phone No.') . ' :</td>'
+            . '<td>' . _htmlTranslate('Date') . ' :<br><br><br><br>' . _htmlTranslate('Time') . ' :</td>';
         $handOver = static fn(string $from, string $to): string => '<table class="custody"><tr><td colspan="2">'
-            . $t($from) . '</td><td colspan="2">' . $t($to) . '</td></tr><tr>' . $person . $person . '</tr></table>';
+            . $from . '</td><td colspan="2">' . $to . '</td></tr><tr>' . $person . $person . '</tr></table>';
 
-        return '<p class="heading">' . $t('FACILITY RELEASER INFORMATION') . '</p>'
+        return '<p class="heading">' . _htmlTranslate('FACILITY RELEASER INFORMATION') . '</p>'
             . $plain([
-                [$value('Releaser Name', 'releaser_name'), $value('Date', 'created_date')],
-                [$value('Phone No.', 'phone'), $value('Email', 'email')],
-                [$value('Facility Name', 'clinic_name'), $value('District', 'facility_district')],
+                [$value(_htmlTranslate('Releaser Name'), 'releaser_name'), $value(_htmlTranslate('Date'), 'created_date')],
+                [$value(_htmlTranslate('Phone No.'), 'phone'), $value(_htmlTranslate('Email'), 'email')],
+                [
+                    $value(_htmlTranslate('Facility Name'), 'clinic_name'),
+                    $value(_htmlTranslate('District'), 'facility_district'),
+                ],
             ])
-            . '<p class="heading">' . $t('SPECIMEN PACKAGING') . '</p>'
+            . '<p class="heading">' . _htmlTranslate('SPECIMEN PACKAGING') . '</p>'
             . $plain([
                 [
-                    $value('Number of specimen included', 'number_of_samples'),
-                    $t('Forms completed and included') . ' : ' . $t('Yes') . ' / ' . $t('No'),
+                    $value(_htmlTranslate('Number of specimen included'), 'number_of_samples'),
+                    _htmlTranslate('Forms completed and included') . ' : ' . _htmlTranslate('Yes') . ' / '
+                        . _htmlTranslate('No'),
                 ],
-                [$t('Packaged By') . ' : ..................', $t('Date') . ' : ...................'],
+                [_htmlTranslate('Packaged By') . ' : ..................', _htmlTranslate('Date') . ' : ...................'],
             ])
-            . '<p class="heading">' . $t('CHAIN OF CUSTODY') . ' : <span style="font-weight:normal;">('
-            . $t('persons relinquishing and receiving specimen fill their respective sections') . ')</span></p>'
-            . '<p class="heading">' . $t('To be completed at facility in the presence of specimen courier') . '</p>'
-            . $handOver('Relinquished By (Laboratory)', 'Received By (Courier)')
+            . '<p class="heading">' . _htmlTranslate('CHAIN OF CUSTODY') . ' : <span style="font-weight:normal;">('
+            . _htmlTranslate('persons relinquishing and receiving specimen fill their respective sections')
+            . ')</span></p>'
             . '<p class="heading">'
-            . $t('To be completed at testing laboratory by specimen reception personnel') . '</p>'
-            . $handOver('Relinquished By (Courier)', 'Received By (Laboratory)')
+            . _htmlTranslate('To be completed at facility in the presence of specimen courier') . '</p>'
+            . $handOver(_htmlTranslate('Relinquished By (Laboratory)'), _htmlTranslate('Received By (Courier)'))
+            . '<p class="heading">'
+            . _htmlTranslate('To be completed at testing laboratory by specimen reception personnel') . '</p>'
+            . $handOver(_htmlTranslate('Relinquished By (Courier)'), _htmlTranslate('Received By (Laboratory)'))
             // The samples start on a page of their own, so their labels never print alone
             . '<div class="samples-page"></div>';
     }

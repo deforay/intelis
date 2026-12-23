@@ -184,22 +184,59 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         return array_column($found, 2);
     }
 
-    /** A sample with no facility still prints, and the custody page keeps the count the manifest was made with. */
+    /** @return iterable<string, array{string, string}> */
+    public static function missingPlaces(): iterable
+    {
+        foreach (self::manifests() as $case => [$name]) {
+            yield "$case, no facility" => [$name, 'facility_id = NULL'];
+            // A referred sample keeps the lab that sends it, which must not print as the destination
+            $noLab = str_contains($name, 'referral') ? 'referred_to_lab_id = NULL' : 'lab_id = NULL';
+            yield "$case, no lab" => [$name, $noLab];
+        }
+    }
+
+    /**
+     * A sample with no facility or no lab still prints, under the lab the manifest
+     * goes to. The custody page keeps the count the manifest was made with.
+     */
     #[RunInSeparateProcess]
-    #[DataProvider('manifests')]
-    public function testASampleWithNoFacilityStillPrints(string $name): void
+    #[DataProvider('missingPlaces')]
+    public function testASampleWithNoFacilityOrLabStillPrints(string $name, string $missing): void
     {
         $this->bootForm(SIERRA_LEONE);
         $db = LegacyAppHarness::db();
-        foreach (['vl', 'eid', 'tb', 'cd4', 'hepatitis', 'generic', 'covid19'] as $form) {
-            $db->rawQuery("UPDATE form_$form SET facility_id = NULL");
+        $referral = str_contains($name, 'referral');
+        $forms = $referral ? ['tb', 'generic'] : ['vl', 'eid', 'tb', 'cd4', 'hepatitis', 'generic', 'covid19'];
+        foreach ($forms as $form) {
+            $db->rawQuery("UPDATE form_$form SET $missing");
         }
         $db->rawQuery('UPDATE specimen_manifests SET number_of_samples = 9');
-        $pdf = $this->manifestPdf($name);
+        // It fails when a sample is missing
+        $first = self::pageText($this->manifestPdf($name), 1);
 
-        $first = self::pageText($pdf, 1);
+        self::assertStringContainsString($referral ? 'Reference Lab' : 'Central Lab', $first);
         if (str_contains($first, 'CHAIN OF CUSTODY')) {
             self::assertStringContainsString('Number of specimen included : 9', $first);
         }
+    }
+
+    /** @return iterable<string, array{string, int, string}> */
+    public static function emptyManifests(): iterable
+    {
+        yield 'VL' => ['vl', 4, 'form_vl'];
+        yield 'CD4' => ['cd4', 7, 'form_cd4'];
+        yield 'EID' => ['eid', 5, 'form_eid'];
+    }
+
+    /** A manifest whose samples were all taken out has no row, and counts none. */
+    #[RunInSeparateProcess]
+    #[DataProvider('emptyManifests')]
+    public function testAnEmptyManifestCountsNoSamples(string $test, int $id, string $table): void
+    {
+        $this->bootForm(SIERRA_LEONE);
+        LegacyAppHarness::db()->rawQuery("UPDATE $table SET sample_package_id = NULL");
+        $text = self::pageText($this->manifestPdf("$test-manifest", samplesPrint: false), 1);
+
+        self::assertMatchesRegularExpression(sprintf('/MANIFEST-TEST-%04d\s+0\b/', $id), $text);
     }
 }

@@ -48,9 +48,9 @@ if (!empty($id)) {
                         u_d.email as email,
                         DATE_FORMAT(pd.request_created_datetime,'%d-%b-%Y') as created_date
                 FROM specimen_manifests as pd
-                LEFT JOIN form_cd4 as vl ON vl.sample_package_id=pd.manifest_id
+                JOIN form_cd4 as vl ON vl.sample_package_id=pd.manifest_id
                 LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id
-                LEFT JOIN facility_details as l ON l.facility_id=vl.lab_id
+                LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.lab_id, pd.lab_id)
                 LEFT JOIN r_cd4_sample_types as st ON st.sample_id=vl.specimen_type
                 LEFT JOIN user_details as u_d ON u_d.user_id=pd.added_by
                 WHERE pd.manifest_id IN(" . $db->inIntList($id) . ")" . $printScope . "
@@ -116,7 +116,7 @@ if (!empty($id)) {
             ],
             samples: $samples,
             history: $bResult['manifest_change_history'] ?? null,
-            releaser: $globalConfig['vl_form'] == RWANDA ? $result[0] : null,
+            releaser: $globalConfig['vl_form'] == RWANDA ? ($result[0] ?? null) : null,
         );
     }
 }
