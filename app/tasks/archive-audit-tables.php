@@ -3,11 +3,9 @@
 
 declare(strict_types=1);
 
-declare(ticks=1);
-
 require_once __DIR__ . '/../../bootstrap.php';
 
-use App\Utilities\MiscUtility;
+use App\Utilities\FileLock;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -20,18 +18,16 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $auditArchiveService = ContainerRegistry::get(AuditArchiveService::class);
 
 $cliMode  = php_sapi_name() === 'cli';
-$lockFile = MiscUtility::getLockFile(__FILE__);
 
-// Same locking semantics as before
-if (!MiscUtility::isLockFileExpired($lockFile)) {
+// Held until this run ends, however long it takes. The lock before this one ran
+// out after 15 minutes, so a lab with a long queue had several runs at once.
+$runLock = FileLock::take(VAR_PATH . DIRECTORY_SEPARATOR . 'archive-audit-tables.lock');
+if ($runLock === null) {
     if ($cliMode) {
         echo "Another instance of the script is already running." . PHP_EOL;
     }
     exit;
 }
-
-MiscUtility::touchLockFile($lockFile);
-MiscUtility::setupSignalHandler($lockFile);
 
 // Keep original echo style for CLI, silent otherwise
 $progress = static function (string $msg) use ($cliMode): void {
@@ -72,8 +68,6 @@ try {
         'last_db_query'  => $db?->getLastQuery(),
         'trace'          => $e->getTraceAsString(),
     ]);
-} finally {
-    MiscUtility::deleteLockFile(__FILE__);
 }
 
 exit($exitCode);

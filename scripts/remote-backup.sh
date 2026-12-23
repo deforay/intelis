@@ -777,6 +777,8 @@ cat > "$EXCLUDE_LIST" <<'EXCLUDES'
 /var/.audit-trail-restore-plan.held
 /var/.audit-trail-restore-plan.held.tmp
 /var/.audit-trail.lock
+/var/.audit-trail-locks/
+/var/audit-trail/*/.*.part.*
 /vendor/
 /node_modules/
 /bower_components/

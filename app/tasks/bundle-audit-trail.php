@@ -3,11 +3,9 @@
 
 declare(strict_types=1);
 
-declare(ticks=1);
-
 require_once __DIR__ . '/../../bootstrap.php';
 
-use App\Utilities\MiscUtility;
+use App\Utilities\FileLock;
 use App\Utilities\LoggerUtility;
 use App\Services\AuditBundleService;
 
@@ -51,15 +49,12 @@ if ($statsOnly) {
     exit(0);
 }
 
-$lockFile = MiscUtility::getLockFile(__FILE__);
-
-if (!MiscUtility::isLockFileExpired($lockFile)) {
+// Held until this run ends, however long it takes.
+$runLock = FileLock::take(VAR_PATH . DIRECTORY_SEPARATOR . 'bundle-audit-trail.lock');
+if ($runLock === null) {
     $say("Another instance of the script is already running.");
     exit;
 }
-
-MiscUtility::touchLockFile($lockFile);
-MiscUtility::setupSignalHandler($lockFile);
 
 // A failed run, or files that could not be bundled, exits non-zero, so the
 // scheduler's run record shows it.
@@ -86,8 +81,6 @@ try {
         'line'  => $e->getLine(),
         'trace' => $e->getTraceAsString(),
     ]);
-} finally {
-    MiscUtility::deleteLockFile(__FILE__);
 }
 
 exit($exitCode);
