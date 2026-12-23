@@ -1077,50 +1077,18 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     #[RunInSeparateProcess]
     public function testCd4QrCodeOpensThePagesOwnSample(): void
     {
-        if (trim((string) shell_exec('command -v zbarimg')) === '') {
-            self::markTestSkipped('Install zbar (zbarimg) to read the QR codes.');
-        }
         $pdf = $this->cd4Pdf(['vl_report_qr_code' => 'yes']);
-        $file = tempnam(sys_get_temp_dir(), 'cd4-qr');
-        file_put_contents($file, $pdf);
-        try {
-            foreach ([1, 2] as $page) {
-                $text = (string) shell_exec("pdftotext -f $page -l $page " . escapeshellarg($file) . ' -');
-                $found = preg_match('/CD4-TEST-000(\d)/', $text, $sample);
-                self::assertSame(1, $found, "page $page prints a sample code");
 
-                self::assertSame([], self::wordsInBox($file, $page, 150, 158.5, 30), 'no text crosses the code');
-                // At print resolution
-                $out = escapeshellarg("$file-p");
-                shell_exec("pdftoppm -f $page -l $page -r 300 -png " . escapeshellarg($file) . " $out");
-                $images = glob("$file-p*.png") ?: [];
-                $read = (string) shell_exec('zbarimg --raw -q ' . escapeshellarg((string) end($images)));
-                array_map('unlink', $images);
-
-                $prefix = 'https://sts.example.org/cd4/results/view.php?q=';
-                self::assertStringStartsWith($prefix, trim($read), "page $page holds one QR code");
-                $viewId = urldecode(substr(trim($read), strlen($prefix)));
-                self::assertSame(
-                    'pdf-output-cd4-' . $sample[1] . '&&&qr',
-                    \App\Services\CommonService::decryptViewQRCode($viewId),
-                    "page $page links to sample {$sample[1]}"
-                );
-            }
-        } finally {
-            unlink($file);
+        $prefix = 'https://sts.example.org/cd4/results/view.php?q=';
+        foreach (self::qrCodes($pdf) as $page => $code) {
+            $found = preg_match('/CD4-TEST-000(\d)/', self::pageText($pdf, $page), $sample);
+            self::assertSame(1, $found, "page $page prints a sample code");
+            self::assertStringStartsWith($prefix, $code, "page $page holds one QR code");
+            self::assertSame(
+                'pdf-output-cd4-' . $sample[1] . '&&&qr',
+                \App\Services\CommonService::decryptViewQRCode(urldecode(substr($code, strlen($prefix)))),
+                "page $page links to sample {$sample[1]}"
+            );
         }
-    }
-
-    /** @return list<string> the words that touch a square of $size mm on the page, $left and $top mm from its corner */
-    private static function wordsInBox(string $file, int $page, float $left, float $top, float $size): array
-    {
-        $html = (string) shell_exec("pdftotext -bbox -f $page -l $page " . escapeshellarg($file) . ' -');
-        $word = '/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</';
-        preg_match_all($word, $html, $words, PREG_SET_ORDER);
-        self::assertNotSame([], $words, 'pdftotext reads the page');
-        $mm = 72 / 25.4;
-        $inside = array_filter($words, static fn(array $w): bool => $w[1] < ($left + $size) * $mm && $w[3] > $left * $mm
-            && $w[2] < ($top + $size) * $mm && $w[4] > $top * $mm);
-        return array_values(array_column($inside, 5));
     }
 }

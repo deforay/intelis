@@ -225,6 +225,18 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         self::assertStringContainsString('DRAFT', self::watermarkText($pdf, 3), 'the mark is not carried over');
     }
 
+    /** Long lab comments push the code down the page. They never print over it: see qrCodes(). */
+    #[RunInSeparateProcess]
+    public function testLongCommentsStayClearOfTheQrCode(): void
+    {
+        $pdf = $this->printedPdf('hepatitis', ['hepatitis_report_qr_code' => 'yes'], sampleChanges: [
+            1 => ['lab_tech_comments' => str_repeat('A long comment that takes many lines on the report. ', 25)],
+        ]);
+
+        self::assertSame(3, PdfFingerprint::of($pdf)['pages']);
+        self::assertStringContainsString('/hepatitis/results/view.php', self::qrCodes($pdf)[1]);
+    }
+
     /** The QR code opens each page's own sample, on the page the view link expects. */
     #[RunInSeparateProcess]
     public function testQrCodeOpensThePagesOwnSample(): void

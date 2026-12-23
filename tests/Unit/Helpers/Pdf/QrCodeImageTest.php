@@ -57,15 +57,11 @@ final class QrCodeImageTest extends TestCase
         self::assertGreaterThan($low->getMatrix()->getWidth(), $expected->getWidth());
     }
 
-    public function testTheCodeSitsWhereThePageSays(): void
+    public function testTheCodeHasTheSizeAsked(): void
     {
-        $html = QrCodeImage::html(self::LINK, 150, 170, 30);
+        $html = QrCodeImage::html(self::LINK, 30);
 
-        self::assertStringStartsWith(
-            '<div style="position:absolute;left:150mm;top:170mm;width:30mm;height:30mm;">',
-            $html
-        );
-        self::assertStringContainsString('style="width:30mm;height:30mm;"', $html);
+        self::assertStringEndsWith('style="width:30mm;height:30mm;" alt="">', $html);
         self::assertSame(1, preg_match('/src="(data:image\/svg\+xml;base64,[^"]+)"/', $html, $m));
         self::assertStringStartsWith('<svg xmlns="http://www.w3.org/2000/svg"', $this->svg($m[1]));
     }

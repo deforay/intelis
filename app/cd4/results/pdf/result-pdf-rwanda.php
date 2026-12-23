@@ -37,7 +37,6 @@ table.previous td { padding: 0 1.5pt; line-height: 9.6pt; }
 table.previous td.heading { font-weight: bold; padding-bottom: 7.5pt; }
 table.previous td.last { height: 81.6pt; }
 table.previous td.qr { width: 60mm; padding: 13pt 0 0 15mm; }
-img.qr { width: 30mm; height: 30mm; }
 hr.end { margin-top: 6pt; }
 table.legend { width: 180mm; font-size: 7.5pt; }
 table.legend td.key { width: 108mm; }
@@ -48,7 +47,6 @@ CSS;
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
-$remoteURL = $general->getRemoteURL();
 
 
 if (!empty($result)) {
@@ -239,12 +237,10 @@ if (!empty($result)) {
      $html .= '<hr class="previous">';
      // The QR code has the space beside the previous results, so no text can reach it.
      // A sample with no unique ID has no view link, and prints without a QR code.
-     $qrCode = '';
-     if (($arr['vl_report_qr_code'] ?? '') == 'yes' && !empty($remoteURL) && !empty($result['unique_id'])) {
-          $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-          $qrLink = $remoteURL . '/cd4/results/view.php?q=' . urlencode((string) $viewId);
-          $qrCode = '<img class="qr" src="' . QrCodeImage::dataUri($qrLink) . '" alt="">';
-     }
+     $qrLink = ($arr['vl_report_qr_code'] ?? '') === 'yes'
+          ? $general->getResultViewLink('cd4', $result['unique_id'])
+          : null;
+     $qrCode = $qrLink === null ? '' : QrCodeImage::html($qrLink, 30);
      $html .= '<table class="previous">'
           . '<tr><td class="heading">' . $e(_translate('PREVIOUS RESULTS')) . '</td>'
           . '<td class="qr" rowspan="3">' . $qrCode . '</td></tr>'

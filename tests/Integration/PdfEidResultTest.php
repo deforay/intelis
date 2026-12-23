@@ -214,6 +214,19 @@ final class PdfEidResultTest extends PdfOutputTestCase
         self::assertStringNotContainsString('DRAFT', self::watermarkText($pdf, 2), 'sample 2 has every field');
     }
 
+    /** Long lab comments push the code down the page. They never print over it: see qrCodes(). */
+    #[RunInSeparateProcess]
+    public function testLongCommentsStayClearOfTheQrCode(): void
+    {
+        $this->resultReady('eid', ['eid_report_qr_code' => 'yes'], [
+            1 => ['lab_tech_comments' => str_repeat('A long comment that takes many lines on the report. ', 40)],
+        ]);
+        $pdf = $this->eidPdf();
+
+        self::assertSame(2, PdfFingerprint::of($pdf)['pages']);
+        self::assertStringContainsString('/eid/results/view.php', self::qrCodes($pdf)[1]);
+    }
+
     /** The QR code opens each page's own sample. A sample with no unique ID prints without one. */
     #[RunInSeparateProcess]
     public function testQrCodeOpensThePagesOwnSample(): void

@@ -28,7 +28,7 @@ final class BarcodeImage
             return '';
         }
         if ($type === 'QRCODE') {
-            return self::img(QrCodeImage::dataUri($text), $heightMm, $heightMm);
+            return QrCodeImage::html($text, $heightMm);
         }
         // mPDF works out a Code 39 check character before it looks for unknown ones.
         if (str_starts_with($type, 'C39') && preg_match('~^[0-9A-Z. $/+%-]+$~iD', $text) !== 1) {

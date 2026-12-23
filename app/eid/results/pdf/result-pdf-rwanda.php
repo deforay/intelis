@@ -40,6 +40,7 @@ hr.below-comments { margin: 27pt 0 18pt 0; }
 img.signature { width: 52.5pt; }
 hr.end { height: 1.5pt; margin: 7pt 0 6pt 0; }
 p.printed { font-size: 7.5pt; margin: 0 0 0 1.5pt; }
+p.qr { margin: 12pt 0 0 135mm; }
 CSS;
 
 // Every value is escaped where it goes into the page. An entity a value already
@@ -169,17 +170,12 @@ $generatedAtTestingLab = $general->isLISInstance() && $result['data_sync'] == 0
 $html .= '<hr class="end"><p class="printed">' . $e(_translate('Printed on')) . ' : ' . $e($printDate) . '&nbsp;&nbsp;'
     . $e($printDateTime . $generatedAtTestingLab) . '</p>';
 
-// A sample with no unique ID has no view link, and prints without a QR code.
-// The code sits low enough that a rejection reason and comments do not reach it.
-if (($arr['eid_report_qr_code'] ?? '') === 'yes' && !empty($general->getRemoteURL()) && !empty($result['unique_id'])) {
-    // The link view.php opens: see _view-result-by-qr.php.
-    $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-    $html .= QrCodeImage::html(
-        $general->getRemoteURL() . '/eid/results/view.php?q=' . urlencode($viewId),
-        150,
-        200,
-        30
-    );
+// The code prints below everything else, so no text can reach it.
+$qrLink = ($arr['eid_report_qr_code'] ?? '') === 'yes'
+    ? $general->getResultViewLink('eid', $result['unique_id'])
+    : null;
+if ($qrLink !== null) {
+    $html .= '<p class="qr">' . QrCodeImage::html($qrLink, 30) . '</p>';
 }
 
 $document = new PrintDocument(

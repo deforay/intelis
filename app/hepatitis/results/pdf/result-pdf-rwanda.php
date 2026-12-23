@@ -44,6 +44,7 @@ table.signatures tr.gap td { height: 16pt; }
 img.signature { width: 52.5pt; }
 hr.end { height: 1.5pt; margin: 8pt 0 6pt 0; }
 p.printed { font-size: 7.5pt; margin-left: 1.5pt; }
+p.qr { margin: 12pt 0 0 135mm; }
 CSS;
 
 // Every value is escaped where it goes into the page. An entity a value already
@@ -200,16 +201,12 @@ $generatedAtTestingLab = $general->isLISInstance() && $result['data_sync'] == 0
 $html .= '<p class="printed">' . $e(_translate('Printed on')) . ' : ' . $e($printDate) . '&nbsp;&nbsp;'
     . $e($printDateTime . $generatedAtTestingLab) . '</p>';
 
-// A sample with no unique ID has no view link, and prints without a QR code.
-if (($arr['hepatitis_report_qr_code'] ?? '') === 'yes' && !empty($general->getRemoteURL()) && !empty($result['unique_id'])) {
-    // The link view.php opens: see _view-result-by-qr.php.
-    $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-    $html .= QrCodeImage::html(
-        $general->getRemoteURL() . '/hepatitis/results/view.php?q=' . urlencode((string) $viewId),
-        150,
-        200,
-        30
-    );
+// The code prints below everything else, so no text can reach it.
+$qrLink = ($arr['hepatitis_report_qr_code'] ?? '') === 'yes'
+    ? $general->getResultViewLink('hepatitis', $result['unique_id'])
+    : null;
+if ($qrLink !== null) {
+    $html .= '<p class="qr">' . QrCodeImage::html($qrLink, 30) . '</p>';
 }
 
 $logo = '';

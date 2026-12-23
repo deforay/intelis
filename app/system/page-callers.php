@@ -870,9 +870,6 @@ return [
         '/cd4/requests/cd4-requests.php',
         '/cd4/results/cd4-result-status.php',
     ],
-    '/cd4/results/view.php' => [
-        '/cd4/results/pdf/result-pdf-rwanda.php',
-    ],
     '/common/date-validation.php' => [
         '/assets/js/main.js.php',
     ],
@@ -2020,9 +2017,6 @@ return [
     ],
     '/eid/results/update-status.php' => [
         '/eid/results/eid-result-status.php',
-    ],
-    '/eid/results/view.php' => [
-        '/eid/results/pdf/result-pdf-rwanda.php',
     ],
     '/facilities/add-facility-helper.php' => [
         '/covid-19/requests/forms/add-cameroon.php',
@@ -3331,9 +3325,6 @@ return [
     ],
     '/hepatitis/results/update-status.php' => [
         '/hepatitis/results/hepatitis-result-status.php',
-    ],
-    '/hepatitis/results/view.php' => [
-        '/hepatitis/results/pdf/result-pdf-rwanda.php',
     ],
     '/import-result/get-config-machine-name.php' => [
         '/import-result/import-file.php',
@@ -4860,9 +4851,6 @@ return [
         '/vl/results/get-results-for-print.php',
         '/vl/results/update-vl-test-result-helper.php',
         '/vl/results/vl-test-result.php',
-    ],
-    '/vl/results/view.php' => [
-        '/vl/results/pdf/result-pdf-rwanda.php',
     ],
     '/vl/results/vl-failed-results.php' => [
         '/vl/results/failed-results-retest.php',
