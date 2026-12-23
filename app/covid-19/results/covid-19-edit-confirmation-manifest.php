@@ -21,6 +21,8 @@ $pResult = $db->rawQueryOne($pQuery, [$id]);
 $sCode = 'sample_code';
 $module = 'C19';
 
+// Every sample on this manifest stays on the form, as the save takes off the ones not
+// posted. Of the others, a user is offered only the ones they may see.
 $query = "SELECT vl.sample_code,
         vl.covid19_id,
         vl.facility_id,
@@ -34,11 +36,12 @@ $query = "SELECT vl.sample_code,
         WHERE (vl.is_sample_rejected IS NULL OR vl.is_sample_rejected = '' OR vl.is_sample_rejected = 'no')
         AND (vl.reason_for_sample_rejection IS NULL OR vl.reason_for_sample_rejection ='' OR vl.reason_for_sample_rejection = 0)
         AND vl.result = 'positive'
-        AND (vl.positive_test_manifest_code IS NULL OR vl.positive_test_manifest_code = '' OR vl.positive_test_manifest_id = ?)"
+        AND (vl.positive_test_manifest_code IS NULL OR vl.positive_test_manifest_code = '' OR vl.positive_test_manifest_id = ?)
+        AND (vl.positive_test_manifest_id = ? OR (1=1 "
     . ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope()
-    . " ORDER BY vl.request_created_datetime ASC";
+    . ")) ORDER BY vl.request_created_datetime ASC";
 
-$result = $db->rawQuery($query, [$id]);
+$result = $db->rawQuery($query, [$id, $id]);
 
 ?>
 <link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />

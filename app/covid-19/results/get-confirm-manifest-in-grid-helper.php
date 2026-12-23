@@ -51,8 +51,9 @@ $sQuery = "select p.request_created_datetime, p.manifest_code, p.manifest_status
 
 
 // A user who sees some samples only finds the manifests that hold one of them.
+$scope = ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope();
 $sWhere = ' WHERE ' . ($sWhere === '' ? '1=1' : $sWhere)
-    . ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope();
+    . ($scope === '' ? '' : " AND vl.covid19_id IS NOT NULL $scope");
 $sQuery = $sQuery . ' ' . $sWhere;
 $sQuery .= ' GROUP BY p.manifest_id';
 if (!empty($sOrder) && $sOrder !== '') {

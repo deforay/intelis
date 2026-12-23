@@ -77,6 +77,7 @@ abstract class PdfOutputTestCase extends TestCase
         'generic_test_result_units_map', 'generic_test_methods_map',
         'form_covid19', 'covid19_tests', 'r_covid19_results', 'r_covid19_test_reasons',
         'r_covid19_sample_rejection_reasons', 'r_covid19_sample_type', 'covid19_positive_confirmation_manifest',
+        's_app_menu', 'track_api_requests',
     ];
 
     /** The one Custom Test type: a malaria test with a qualitative result. */
