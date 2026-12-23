@@ -1906,35 +1906,52 @@ final class CommonService
         };
     }
 
+    /**
+     * Where the samples of a table came from, such as "api".
+     *
+     * Reading every sample takes seconds on a large table, so that happens once a day.
+     * Each hour the samples changed in the last day add any new source.
+     */
     public function getSourcesOfTestRequests($table, $asNameValuePair = false)
     {
-        $key = "sources_of_test_requests_list_{$table}_" . ($asNameValuePair ? 'name_value' : 'full_data');
-        return $this->fileCache->get($key, function () use ($table, $asNameValuePair) {
+        $sources = [];
+        foreach (
+            [
+                ...$this->storedSourcesIn($table, 'all', '', 86400),
+                ...$this->storedSourcesIn($table, 'recent', ' AND last_modified_datetime >= NOW() - INTERVAL 1 DAY', 3600),
+            ] as $source
+        ) {
+            // MySQL finds "API" and "api" alike, so they are one source here too.
+            $sources[strtolower((string) $source)] ??= (string) $source;
+        }
+        $sources = array_values($sources);
+        if (!$asNameValuePair) {
+            return array_map(static fn(string $source): array => ['source_of_request' => $source], $sources);
+        }
+        $commonSources = [
+            'vlsm' => 'LIS',
+            'lis' => 'LIS',
+            'vlsts' => 'STS',
+            'sts' => 'STS',
+            'app' => 'Tablet',
+            'api' => 'API',
+            'dhis2' => 'DHIS2'
+        ];
+        $names = [];
+        foreach ($sources as $source) {
+            $names[$source] = $commonSources[$source] ?? $source;
+        }
+        return $names;
+    }
 
-            $commonSources = [
-                'vlsm' => 'LIS',
-                'lis' => 'LIS',
-                'vlsts' => 'STS',
-                'sts' => 'STS',
-                'app' => 'Tablet',
-                'api' => 'API',
-                'dhis2' => 'DHIS2'
-            ];
-
-            $srcQuery = "SELECT DISTINCT source_of_request
-                        FROM $table
-                        WHERE IFNULL(source_of_request, '') != ''";
-            $data = $this->db->rawQuery($srcQuery);
-            if ($asNameValuePair) {
-                $processedData = [];
-                foreach ($data as $list) {
-                    $processedData[$list['source_of_request']] = empty($commonSources[$list['source_of_request']]) ? $list['source_of_request'] : $commonSources[$list['source_of_request']];
-                }
-                return $processedData;
-            }
-
-            return $data;
-        }, ['sources_of_test_requests_list', $table]);
+    /** @return list<string> */
+    private function storedSourcesIn(string $table, string $which, string $condition, int $seconds): array
+    {
+        return $this->fileCache->get("sources_of_test_requests_{$table}_$which", fn(): array => array_column(
+            $this->db->rawQuery("SELECT DISTINCT source_of_request FROM $table
+                WHERE IFNULL(source_of_request, '') != ''$condition") ?: [],
+            'source_of_request'
+        ), ['sources_of_test_requests_list', $table], $seconds);
     }
 
     public function getSampleStatus($api = false)
