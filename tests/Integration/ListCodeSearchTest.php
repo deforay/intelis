@@ -62,7 +62,7 @@ final class ListCodeSearchTest extends TestCase
     {
         $lists = iterator_to_array(self::lists());
 
-        self::assertCount(56, $lists);
+        self::assertCount(58, $lists);
         foreach ($lists as [$page]) {
             $source = (string) file_get_contents(dirname(__DIR__, 2) . '/app' . $page);
             self::assertStringContainsString("\$sWhere['search'] = ", $source, $page);
