@@ -33,6 +33,9 @@ final readonly class AuditTrailViewService
         . '|result_pulled_via_api_datetime|result_dispatched_datetime|is_result_mail_sent|is_request_mail_sent'
         . '|file_name|import_machine_file_name|analyzer_readings|(vl_|eid_)?result_category)$/';
 
+    private const array TECHNICAL_ATTRIBUTES = ['ip_address', 'applicationVersion', 'mobileAppVersion', 'deviceId',
+        'apiTransactionId', 'syncTransactionId', 'resultsFromLab'];
+
     public function __construct(
         private DatabaseService $db,
         private CommonService $general,
@@ -109,7 +112,7 @@ final readonly class AuditTrailViewService
      */
     public function history(string $testType, string $uniqueId): array
     {
-        return $this->read($this->archive->resolveAuditFilePath($testType, $uniqueId), $testType);
+        return $this->read(fn(): ?string => $this->archive->resolveAuditFilePath($testType, $uniqueId), $testType);
     }
 
     /**
@@ -119,7 +122,7 @@ final readonly class AuditTrailViewService
      */
     public function testRowsHistory(string $testType, string $uniqueId): array
     {
-        return $this->read($this->archive->resolveTestRowsFilePath($testType, $uniqueId), null);
+        return $this->read(fn(): ?string => $this->archive->resolveTestRowsFilePath($testType, $uniqueId), null);
     }
 
     /** @return array<string, mixed> the sample's row as it is now */
@@ -160,32 +163,46 @@ final readonly class AuditTrailViewService
                 continue;
             }
             foreach (array_keys($old + $new) as $key) {
-                $was = self::plain($old[$key] ?? null);
-                $is = self::plain($new[$key] ?? null);
-                if ($was !== $is) {
-                    $changes[] = ['column' => $column, 'key' => (string) $key, 'from' => $was, 'to' => $is];
+                // As JSON, so that 1 and "1", or null and no key at all, stay different.
+                $was = array_key_exists($key, $old) ? self::json($old[$key]) : '';
+                $is = array_key_exists($key, $new) ? self::json($new[$key]) : '';
+                if ($was === $is) {
+                    continue;
                 }
+                $from = self::withoutQuotes($was);
+                $to = self::withoutQuotes($is);
+                $changes[] = ['column' => $column, 'key' => (string) $key]
+                    + ($from === $to ? ['from' => $was, 'to' => $is] : ['from' => $from, 'to' => $to]);
             }
         }
 
         return $changes;
     }
 
-    public static function isTechnical(string $column): bool
+    /**
+     * Whether a column, or one key of a JSON column, is the application's own.
+     * form_attributes also holds facts about the sample, such as where it is
+     * stored, so its keys are told apart: one not known here is shown.
+     */
+    public static function isTechnical(string $column, string $key = ''): bool
     {
+        if ($column === 'form_attributes' && $key !== '') {
+            return in_array($key, self::TECHNICAL_ATTRIBUTES, true);
+        }
+
         return preg_match(self::TECHNICAL_COLUMNS, $column) === 1;
     }
 
-    /** A column name as words: result_value_text is "Result value text". */
+    /** A column name as words, translated where the words are: result_value_text is "Result value text". */
     public static function columnTitle(string $column): string
     {
         $words = str_replace('_', ' ', (string) preg_replace('/(lab|facility|batch)_id$/', '$1', $column));
 
-        return ucfirst((string) preg_replace_callback(
+        return _translate(ucfirst((string) preg_replace_callback(
             '/\b(id|vl|hiv|art|tb|hcv|hbv|cd4|api|sms|ip)\b/',
             static fn(array $word): string => strtoupper($word[0]),
             str_replace('datetime', 'date', $words)
-        ));
+        )));
     }
 
     /**
@@ -201,7 +218,7 @@ final readonly class AuditTrailViewService
         $rank = static fn(array $change): int => match (true) {
             $change['column'] === $resultColumn => 0,
             $change['column'] === 'result_status' => 1,
-            self::isTechnical($change['column']) => 3,
+            self::isTechnical($change['column'], $change['key']) => 3,
             default => 2,
         };
         // usort is stable: columns of the same rank keep their order.
@@ -340,13 +357,11 @@ final readonly class AuditTrailViewService
         $primaryKey = TestsService::getPrimaryColumn($testType);
         $resultColumn = TestsService::getTestTypes()[$testType]['resultColumn'];
 
-        if ($this->general->isCloudLisNonAdmin()) {
-            $myLab = (int) ($_SESSION['labId'] ?? 0);
-            if ($myLab <= 0) {
-                return [];
-            }
-            $where .= ' AND s.lab_id = ?';
-            $params[] = $myLab;
+        // A cloud-LIS operator reads only their own lab's samples; a lab's own
+        // installation also those no lab has yet; an STS user or admin, any.
+        $scope = trim($this->general->labAdminScopeWhere('lab_id', 's'));
+        if ($scope !== '') {
+            $where .= " AND $scope";
         }
 
         $rows = $this->db->rawQuery(
@@ -369,13 +384,18 @@ final readonly class AuditTrailViewService
         );
     }
 
-    /** @return array{rows: list<array<string, string>>, readable: bool} */
-    private function read(?string $file, ?string $testType): array
+    /**
+     * @param callable(): ?string $findFile
+     * @return array{rows: list<array<string, string>>, readable: bool}
+     */
+    private function read(callable $findFile, ?string $testType): array
     {
-        if ($file === null) {
-            return ['rows' => [], 'readable' => true];
-        }
+        $file = null;
         try {
+            $file = $findFile();
+            if ($file === null) {
+                return ['rows' => [], 'readable' => true];
+            }
             $rows = $this->archive->readAuditData($file, $testType);
         } catch (Throwable $e) {
             LoggerUtility::logError('Audit trail file could not be read: ' . $e->getMessage(), ['file' => $file]);
@@ -400,10 +420,16 @@ final readonly class AuditTrailViewService
         return is_array($decoded) ? $decoded : null;
     }
 
-    private static function plain(mixed $value): string
+    private static function json(mixed $value): string
     {
-        return is_scalar($value) || $value === null
-            ? (is_bool($value) ? ($value ? 'true' : 'false') : (string) $value)
-            : (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** Text as people read it, without JSON's quotes. */
+    private static function withoutQuotes(string $json): string
+    {
+        $value = json_decode($json, true);
+
+        return is_string($value) && $value !== '' ? $value : $json;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Generator;
+use RuntimeException;
 use Exception;
 use App\Utilities\MiscUtility;
 use App\Utilities\LoggerUtility;
@@ -131,7 +132,7 @@ class AuditTrailService
 
         $tmp = $tmpDir . '/' . bin2hex(random_bytes(8)) . '-' . $member['name'];
         if (file_put_contents($tmp, $member['contents']) === false) {
-            return null;
+            throw new RuntimeException("Could not write $tmp");
         }
 
         register_shutdown_function(static function () use ($tmp): void {

@@ -37,6 +37,27 @@ final class AuditTrailViewChangesTest extends TestCase
         ], $changes);
     }
 
+    /** 1 and "1" read the same, so both are then shown as stored. */
+    public function testAJsonValueThatOnlyChangesItsTypeIsStillAChange(): void
+    {
+        $changes = AuditTrailViewService::changes(
+            ['form_attributes' => '{"a":1,"b":null,"c":"","d":"same"}'],
+            ['form_attributes' => '{"a":"1","d":"same"}']
+        );
+
+        self::assertSame(
+            [['a', '1', '"1"'], ['b', 'null', ''], ['c', '""', '']],
+            array_map(static fn(array $change): array => [$change['key'], $change['from'], $change['to']], $changes)
+        );
+    }
+
+    /** Where a sample is stored is kept in the same column as the sync details. */
+    public function testStorageIsShownAndSyncDetailsAreNot(): void
+    {
+        self::assertFalse(AuditTrailViewService::isTechnical('form_attributes', 'storage'));
+        self::assertTrue(AuditTrailViewService::isTechnical('form_attributes', 'syncTransactionId'));
+    }
+
     /** Emptying a column, or filling one with text that is not JSON, is a change of the whole value. */
     public function testPlainTextIsComparedWhole(): void
     {
@@ -87,7 +108,10 @@ final class AuditTrailViewChangesTest extends TestCase
         $shown = ['result', 'result_status', 'lab_id', 'sample_code', 'remote_sample_code', 'locked', 'tested_by',
             'result_approved_by', 'is_sample_rejected', 'result_value_absolute', 'sample_tested_datetime'];
 
-        self::assertSame([], array_values(array_filter($shown, AuditTrailViewService::isTechnical(...))));
+        self::assertSame([], array_values(array_filter(
+            $shown,
+            static fn(string $column): bool => AuditTrailViewService::isTechnical($column)
+        )));
         self::assertTrue(AuditTrailViewService::isTechnical('data_sync'));
     }
 

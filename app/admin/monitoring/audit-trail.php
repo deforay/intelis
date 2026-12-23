@@ -366,7 +366,7 @@ try {
                 <?php } ?>
                 <?php if (!$readable || !$testRowsReadable) { ?>
                     <div class="alert alert-danger" id="historyUnreadable">
-                        <?= _htmlTranslate("This sample has a history, but the file that holds it could not be read. Ask your system administrator to run this command on the server:"); ?>
+                        <?= _htmlTranslate("The history of this sample could not be read. Ask your system administrator to run this command on the server:"); ?>
                         <code>sudo intelis provision</code>
                     </div>
                 <?php } ?>
@@ -420,7 +420,7 @@ try {
                                                 </button>
                                             </h4>
                                             <?php foreach ($changes as $change) { ?>
-                                                <div class="audit-change <?= AuditTrailViewService::isTechnical($change['column']) ? 'is-technical' : ''; ?>" data-column="<?= htmlspecialchars($change['column']); ?>">
+                                                <div class="audit-change <?= AuditTrailViewService::isTechnical($change['column'], $change['key']) ? 'is-technical' : ''; ?>" data-column="<?= htmlspecialchars($change['column']); ?>">
                                                     <span class="audit-field" title="<?= htmlspecialchars($change['column']); ?>"><?= htmlspecialchars(AuditTrailViewService::columnTitle($change['column']) . ($change['key'] === '' ? '' : ' › ' . $change['key'])); ?>:</span>
                                                     <?= $change['key'] === ''
                                                         ? $diff($show($change['column'], $change['from']), $show($change['column'], $change['to']))
@@ -584,7 +584,7 @@ try {
         const auditColumns = <?= json_encode($columns, $jsonFlags); ?>;
         const columnTitles = <?= json_encode((object) array_combine($columns, array_map(AuditTrailViewService::columnTitle(...), $columns)), $jsonFlags); ?>;
         const changedColumns = <?= json_encode($changedColumns, $jsonFlags); ?>;
-        const technicalColumns = <?= json_encode(array_values(array_filter($columns, AuditTrailViewService::isTechnical(...))), $jsonFlags); ?>;
+        const technicalColumns = <?= json_encode(array_values(array_filter($columns, static fn(string $column): bool => AuditTrailViewService::isTechnical($column))), $jsonFlags); ?>;
         const auditLabels = <?= json_encode((object) $shownValues, $jsonFlags); ?>;
         const revisionColumns = <?= json_encode(AuditTrailViewService::REVISION_COLUMNS, $jsonFlags); ?>;
         // Revision, date and action stay visible whatever columns are chosen.
