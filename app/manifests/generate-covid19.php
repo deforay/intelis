@@ -55,7 +55,7 @@ if (trim((string) $id) !== '') {
                 FROM specimen_manifests as pd
                 JOIN form_covid19 as vl ON vl.sample_package_id=pd.manifest_id
                 LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id
-                LEFT JOIN facility_details as l ON l.facility_id=vl.lab_id
+                LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.lab_id, pd.lab_id)
                 LEFT JOIN user_details as u_d ON u_d.user_id=pd.added_by
                 WHERE pd.manifest_id IN(" . $db->inIntList($id) . ")" . $printScope . "
                 ORDER BY remote_sample_code ASC";
@@ -87,7 +87,7 @@ if (trim((string) $id) !== '') {
             columns: ManifestSheet::patientColumns($showPatientName),
             samples: ManifestSheet::patientSamples($result, $showPatientName),
             history: $bResult[0]['manifest_change_history'] ?? null,
-            releaser: $arr['vl_form'] == SIERRA_LEONE ? $result[0] : null,
+            releaser: $arr['vl_form'] == SIERRA_LEONE ? ($result[0] ?? null) : null,
         );
     }
 }

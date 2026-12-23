@@ -40,7 +40,7 @@ if (trim((string) $id) !== '') {
                 u_d.phone_number as phone,u_d.email as email,DATE_FORMAT(pd.request_created_datetime,'%d-%b-%Y') as created_date
                 from specimen_manifests as pd Join form_eid as vl ON vl.sample_package_id=pd.manifest_id
                 LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id
-                LEFT JOIN facility_details as l ON l.facility_id=vl.lab_id
+                LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.lab_id, pd.lab_id)
                 LEFT JOIN user_details as u_d ON u_d.user_id=pd.added_by
                 where pd.manifest_id IN(" . $db->inIntList($id) . ")" . $printScope . "
                 ORDER BY remote_sample_code ASC";
@@ -98,7 +98,7 @@ if (trim((string) $id) !== '') {
             ],
             samples: $samples,
             history: $bResult[0]['manifest_change_history'] ?? null,
-            releaser: $arr['vl_form'] == SIERRA_LEONE ? $result[0] : null,
+            releaser: $arr['vl_form'] == SIERRA_LEONE ? ($result[0] ?? null) : null,
         );
     }
 }

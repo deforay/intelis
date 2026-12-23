@@ -1181,7 +1181,7 @@ abstract class PdfOutputTestCase extends TestCase
      * The manifest print saves the PDF and answers with its file name. A
      * referral manifest is printed by its code, every other one by its id.
      */
-    protected function manifestPdf(string $name): string
+    protected function manifestPdf(string $name, bool $samplesPrint = true): string
     {
         [$id, $script, , , , $expected] = self::MANIFESTS[$name];
         $key = str_contains($name, 'referral') ? sprintf('REFERRAL-TEST-%04d', $id) : (string) $id;
@@ -1193,7 +1193,7 @@ abstract class PdfOutputTestCase extends TestCase
         unlink($path);
 
         $text = PdfFingerprint::plainText($pdf);
-        foreach ($expected as $sample) {
+        foreach ($samplesPrint ? $expected : [] as $sample) {
             self::assertStringContainsString($sample, $text, "The $name print left out '$sample'");
         }
         return $pdf;
