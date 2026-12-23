@@ -389,7 +389,7 @@ final readonly class AuditArchiveService
                 MiscUtility::deleteFile($leftover);
             }
         }
-        $fileLock?->release();
+        $fileLock->release();
         $this->log($progress, 'Wrote ' . basename($out));
     }
 
@@ -1516,6 +1516,12 @@ final readonly class AuditArchiveService
             $out = $dstBaseNoExt . '.csv' . substr($written, strlen($part));
             if (!rename($written, $out)) {
                 throw new RuntimeException("Could not move $written to $out");
+            }
+            // The move itself, where the system can save a folder.
+            $folder = @fopen(dirname($out), 'r');
+            if ($folder !== false) {
+                @fsync($folder);
+                fclose($folder);
             }
         } finally {
             umask($umask);

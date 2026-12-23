@@ -8,7 +8,9 @@ use App\Services\AuditArchiveService;
 use App\Services\AuditBundleService;
 use App\Utilities\FileLock;
 use App\Utilities\MiscUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
@@ -79,6 +81,14 @@ final class AuditDrainSharedQueueTest extends TestCase
         self::assertSame(range(1, $changes), array_map(intval(...), array_column($rows, 'revision')));
     }
 
+    /** .zst, .gz or .zip, by the tools this machine has. */
+    private function historyFile(int $sample): string
+    {
+        $file = glob(VAR_PATH . "/audit-trail/tb/{$this->prefix}-$sample.csv.*")[0] ?? null;
+        self::assertNotNull($file, "sample $sample has a file");
+        return $file;
+    }
+
     /** @return int how many times a file was written */
     private function drain(int $batchSize = 500): int
     {
@@ -117,11 +127,10 @@ final class AuditDrainSharedQueueTest extends TestCase
     {
         $this->queue(samples: 3, changes: 2);
         $this->drain();
-        $file = VAR_PATH . "/audit-trail/tb/{$this->prefix}-1.csv.zst";
-        self::assertFileExists($file);
+        $file = $this->historyFile(1);
         $before = file_get_contents($file);
         // A folder with the name of the unfinished file: nothing can be written there.
-        mkdir(VAR_PATH . "/audit-trail/tb/.{$this->prefix}-1.part.zst");
+        mkdir(dirname($file) . "/.{$this->prefix}-1.part." . pathinfo($file, PATHINFO_EXTENSION));
         LegacyAppHarness::db()->rawQuery('DELETE FROM audit_log');
         $this->queue(samples: 3, changes: 2);
 
@@ -191,7 +200,7 @@ final class AuditDrainSharedQueueTest extends TestCase
     {
         $this->queue(samples: 1, changes: 2);
         $this->drain();
-        $file = VAR_PATH . "/audit-trail/tb/{$this->prefix}-0.csv.zst";
+        $file = $this->historyFile(0);
         touch($file, (int) strtotime('2020-01-15'));
 
         // The removal waits for this lock. Hold it, and file more history before letting go.
@@ -207,7 +216,7 @@ final class AuditDrainSharedQueueTest extends TestCase
         self::assertFileExists(VAR_PATH . '/audit-trail/tb/2020-01.zip');
         file_put_contents("$file.new", 'newer history');
         rename("$file.new", $file);
-        $lock?->release();
+        $lock->release();
         stream_get_contents($pipes[1]);
         proc_close($run);
 
@@ -229,12 +238,75 @@ final class AuditDrainSharedQueueTest extends TestCase
         MiscUtility::deleteFile($path);
     }
 
-    public function testTheAuditTasksHoldTheirLockForTheWholeRun(): void
+    public function testALockThatCannotBeUsedStopsTheWork(): void
     {
-        foreach (['archive-audit-tables', 'bundle-audit-trail'] as $task) {
-            $source = (string) file_get_contents(dirname(__DIR__, 2) . "/app/tasks/$task.php");
-            self::assertStringContainsString("\$runLock = FileLock::take(VAR_PATH", $source);
-            self::assertStringNotContainsString('isLockFileExpired', $source, "$task has no lock that runs out");
+        $this->expectException(RuntimeException::class);
+        FileLock::take(VAR_PATH . '/no-such-folder/audit.lock');
+    }
+
+    /** New changes wait in the queue when the old ones cannot be taken out of a bundle. */
+    public function testChangesAreNotFiledWithoutTheBundledHistory(): void
+    {
+        $this->queue(samples: 1, changes: 2);
+        $this->drain();
+        $file = $this->historyFile(0);
+        touch($file, (int) strtotime('2020-01-15'));
+        AuditBundleService::run();
+        self::assertFileDoesNotExist($file);
+        mkdir(dirname($file) . "/.{$this->prefix}-0.part");
+        $this->queue(samples: 1, changes: 3);
+
+        $this->drain();
+
+        self::assertSame(3, self::waiting());
+        self::assertFileDoesNotExist($file);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function tasks(): array
+    {
+        return ['archiving' => ['archive-audit-tables'], 'bundling' => ['bundle-audit-trail']];
+    }
+
+    /** The first run is stopped in the middle of its work. A second one must not start working. */
+    #[DataProvider('tasks')]
+    public function testASecondRunOfATaskExitsWhileTheFirstWorks(string $task): void
+    {
+        $this->queue(samples: 1, changes: 2);
+        if ($task === 'bundle-audit-trail') {
+            $this->drain();
+            touch($this->historyFile(0), (int) strtotime('2020-01-15'));
         }
+        $runLock = VAR_PATH . "/$task.lock";
+        MiscUtility::deleteFile($runLock);
+        $lock = AuditBundleService::lockHistory('tb', "{$this->prefix}-0");
+        $pipes = [];
+        $first = proc_open(
+            [PHP_BINARY, dirname(__DIR__) . '/Support/run-cli.php'],
+            [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
+            $pipes,
+            null,
+            getenv() + [
+                'INTELIS_CLI_TEST_DB' => $this->database,
+                'INTELIS_CLI_TEST_SCRIPT' => dirname(__DIR__, 2) . "/app/tasks/$task.php",
+            ]
+        );
+        self::assertIsResource($first);
+        for ($i = 0; $i < 100 && !is_file($runLock); $i++) {
+            usleep(100000);
+        }
+        self::assertFileExists($runLock);
+        usleep(300000);
+
+        $second = LegacyAppHarness::runCliInProcess("app/tasks/$task.php");
+        $firstStillWorks = proc_get_status($first)['running'];
+        $lock->release();
+        $output = (string) stream_get_contents($pipes[1]);
+
+        self::assertStringContainsString('already running', $second['output']);
+        self::assertSame(0, $second['exit']);
+        self::assertTrue($firstStillWorks, $output);
+        self::assertSame(0, proc_close($first), $output);
+        self::assertStringNotContainsString('already running', $output);
     }
 }
