@@ -8,26 +8,58 @@ use App\Utilities\LoggerUtility;
 use Throwable;
 
 /**
- * Finds samples for a list's search box by the start of their codes.
+ * Finds samples for a list's search box without reading every sample, when it can.
  *
- * The search box looks for its text anywhere in every column, which reads every sample:
- * 11 seconds on 1.6 million. Most searches are a sample code, a patient ID or a batch
- * code, typed from the start. Those are found through an index in milliseconds.
+ * The search box looks for its text anywhere in every column, which reads every sample
+ * with its facility, lab and batch: 10 to 50 seconds on 1.6 million. So the text is
+ * looked for in this order, and the first step that finds a sample gives the list:
+ *
+ * 1. A text with a digit: the codes that start with it. Any other text: also the patient
+ *    names that start with it, and the facilities and labs with it anywhere in their name,
+ *    province or district. Indexes answer these in milliseconds.
+ * 2. Anywhere in every column, as the list asked. The names from other tables are looked
+ *    up first, so this reads the samples once and nothing else.
  */
 final readonly class SampleCodeSearch
 {
     /** Up to this many samples the list gets their ids; past it, the condition itself. */
     private const int MAX_IDS = 2000;
 
-    private const int MAX_MILLISECONDS = 2000;
+    /** The most milliseconds for each lookup of step 1, and for the one of step 2. */
+    private const int MAX_QUICK = 2000;
+    private const int MAX_ANYWHERE = 20000;
+
+    /** Past this many matching names, the search keeps its condition on the name. */
+    private const int MAX_NAMES = 10000;
+
+    /** The tables the lists join, by their alias: the sample's column, the table and its key. */
+    private const array JOINED = [
+        'f' => ['facility_id', 'facility_details', 'facility_id'],
+        'testingLab' => ['lab_id', 'facility_details', 'facility_id'],
+        'l_f' => ['lab_id', 'facility_details', 'facility_id'],
+        'l' => ['lab_id', 'facility_details', 'facility_id'],
+        'fd' => ['lab_id', 'facility_details', 'facility_id'],
+        'b' => ['sample_batch_id', 'batch_details', 'batch_id'],
+        'ts' => ['result_status', 'r_sample_status', 'status_id'],
+    ];
+
+    /** The sample types of each test, joined as "s". */
+    private const array SAMPLE_TYPES = [
+        'form_vl' => ['specimen_type', 'r_vl_sample_type', 'sample_id'],
+        'form_cd4' => ['specimen_type', 'r_cd4_sample_types', 'sample_id'],
+        'form_eid' => ['specimen_type', 'r_eid_sample_type', 'sample_id'],
+        'form_covid19' => ['specimen_type', 'r_covid19_sample_type', 'sample_id'],
+        'form_hepatitis' => ['specimen_type', 'r_hepatitis_sample_type', 'sample_id'],
+        'form_tb' => ['specimen_type', 'r_tb_sample_type', 'sample_id'],
+        'form_generic' => ['specimen_type', 'r_generic_sample_types', 'sample_type_id'],
+    ];
 
     public function __construct(private DatabaseService $db, private CommonService $commonService)
     {
     }
 
     /**
-     * The list's conditions, with its search replaced by the quick one when a sample the list
-     * can show has a code that starts with the text. Otherwise the conditions as they were.
+     * The list's conditions, with its search replaced by a quicker one.
      *
      * $where must hold every condition of the list. A report with a condition in its query
      * itself, such as "positive results only", keeps its own search: a match outside the
@@ -43,76 +75,160 @@ final readonly class SampleCodeSearch
         if (!isset($where['search'])) {
             return $where;
         }
-        $within = array_diff_key($where, ['search' => '']);
-        // The lookup reads samples with their facility and batch. It cannot check a condition on another table.
-        if (preg_grep('/\b(?!(?:vl|f|b)\.)[a-z]\w*\.[a-z]/i', $within)) {
+        $test = array_find(TestsService::getTestTypes(), static fn(array $test): bool => $test['tableName'] === $table);
+        if ($test === null) {
             return $where;
         }
-        $quick = $this->condition($text, $columns, $table, $within);
+        $within = array_diff_key($where, ['search' => '']);
+        try {
+            $where['search'] = $this->withNamesLookedUp((string) $where['search'], $columns, $table);
+            // A lookup reads samples with their facility and batch. It cannot check a condition on another table.
+            if (!$this->onlySamples($within, 'vl|f|b')) {
+                return $where;
+            }
+            $quick = $this->quick(trim((string) $text), $columns, $test, $within)
+                ?? $this->anywhere($where['search'], $test, $within);
+        } catch (Throwable $e) {
+            // Too slow or refused: the list's own search still answers.
+            LoggerUtility::logWarning('Quick search failed on ' . $table . ': ' . $e->getMessage());
+            return $where;
+        }
         return $quick === null ? $where : ['search' => $quick] + $where;
     }
 
     /**
+     * Step 1. Null when it finds no sample.
+     *
      * @param list<string> $columns
+     * @param array<string, mixed> $test
      * @param array<int|string, string> $within
      */
-    private function condition(?string $text, array $columns, string $table, array $within): ?string
+    private function quick(string $text, array $columns, array $test, array $within): ?string
     {
-        $text = trim((string) $text);
-        $test = array_find(TestsService::getTestTypes(), static fn(array $test): bool => $test['tableName'] === $table);
-        // A name has no digit, and one or two characters start too many codes.
-        if ($test === null || mb_strlen($text) < 3 || preg_match('/\d/', $text) !== 1) {
+        // One or two characters start too many codes.
+        if (mb_strlen($text) < 3) {
             return null;
         }
-        $codes = array_values(array_intersect(
+        $starts = array_intersect(
             ['vl.sample_code', 'vl.remote_sample_code', 'vl.' . $test['patientId'], 'b.batch_code'],
             $columns
-        ));
-        if ($codes === []) {
-            return null;
+        );
+        $places = [];
+        if (preg_match('/\d/', $text) !== 1) {
+            preg_match_all('/\bvl\.\w*name\w*/', implode(' ', $columns), $names);
+            $starts = [...$starts, ...$names[0]];
+            $places = preg_grep('/^(f|testingLab|l_f|l|fd)\.facility_(name|state|district)$/', $columns) ?: [];
         }
 
-        $key = 'vl.' . $test['primaryKey'];
-        $starts = array_map(fn(string $code): string => "$code LIKE '" . $this->db->escapeLike($text) . "%'", $codes);
-        try {
-            $ids = $this->ids($starts, $key, $table, $within);
-        } catch (Throwable $e) {
-            // Too slow or refused: the search as before still answers.
-            LoggerUtility::logWarning('Quick code search failed on ' . $table . ': ' . $e->getMessage());
+        $escaped = $this->db->escapeLike($text);
+        $conditions = array_map(static fn(string $column): string => "$column LIKE '$escaped%'", $starts);
+        foreach ($places as $column) {
+            $conditions[] = $this->withNamesLookedUp("$column LIKE '%$escaped%'", [$column], $test['tableName']);
+        }
+        $conditions = array_values(array_unique(array_diff($conditions, ['FALSE'])));
+
+        // Only samples this list can show this user: any other match must not hide those.
+        $within[] = $this->commonService->labScopeWhere('vl');
+        $ids = [];
+        foreach ($conditions as $condition) {
+            $ids += $this->ids($condition, $test, $within, self::MAX_QUICK);
+            if (count($ids) > self::MAX_IDS) {
+                return ' (' . implode(' OR ', $conditions) . ') ';
+            }
+        }
+        return $ids === [] ? null : $this->isOneOf($ids, $test);
+    }
+
+    /**
+     * Step 2. Null when the list's own search is as good: it finds many samples, so its
+     * first page comes at once.
+     *
+     * @param array<string, mixed> $test
+     * @param array<int|string, string> $within
+     */
+    private function anywhere(string $search, array $test, array $within): ?string
+    {
+        if (!$this->onlySamples([$search], 'vl')) {
             return null;
         }
+        $ids = $this->ids($search, $test, $within, self::MAX_ANYWHERE);
         return match (true) {
-            $ids === [] => null,
-            count($ids) <= self::MAX_IDS => " $key IN (" . implode(',', $ids) . ') ',
-            default => ' (' . implode(' OR ', $starts) . ') ',
+            $ids === [] => ' FALSE ',
+            count($ids) <= self::MAX_IDS => $this->isOneOf($ids, $test),
+            default => null,
         };
     }
 
     /**
-     * @param list<string> $starts one condition for each code
-     * @param array<int|string, string> $within
-     * @return list<int>
+     * The search with each condition on a joined table's name replaced by the ids of the
+     * matching names: "f.facility_name LIKE '%x%'" becomes "vl.facility_id IN (3,8)".
+     *
+     * @param list<string> $columns
      */
-    private function ids(array $starts, string $key, string $table, array $within): array
+    private function withNamesLookedUp(string $search, array $columns, string $table): string
     {
-        // Only samples this list can show this user: any other match must not hide those.
-        $scope = array_filter([...array_values($within), $this->commonService->labScopeWhere('vl')], trim(...));
-        $scope = array_map(static fn(string $condition): string => "($condition)", $scope);
-        $ids = [];
-        foreach ($starts as $start) {
-            $rows = $this->db->rawQuery(
-                'SELECT /*+ MAX_EXECUTION_TIME(' . self::MAX_MILLISECONDS . ") */ $key AS id FROM $table AS vl
-                    LEFT JOIN facility_details AS f ON f.facility_id = vl.facility_id
-                    LEFT JOIN batch_details AS b ON b.batch_id = vl.sample_batch_id
-                    WHERE " . implode(' AND ', [$start, ...$scope]) . ' LIMIT ' . (self::MAX_IDS + 1)
+        $joined = [...self::JOINED, 's' => self::SAMPLE_TYPES[$table] ?? null];
+        foreach (array_unique($columns) as $column) {
+            [$alias, $name] = explode('.', $column, 2) + [1 => ''];
+            if (!isset($joined[$alias]) || preg_match('/^\w+$/', $name) !== 1) {
+                continue;
+            }
+            [$sampleColumn, $namesTable, $key] = $joined[$alias];
+            $search = (string) preg_replace_callback(
+                '/(?<![\w.])' . preg_quote($column, '/') . " LIKE ('%(?:[^'\\\\]|\\\\.)*%')/",
+                function (array $match) use ($name, $sampleColumn, $namesTable, $key): string {
+                    $rows = $this->db->rawQuery("SELECT $key AS id FROM $namesTable
+                        WHERE $name LIKE {$match[1]} LIMIT " . (self::MAX_NAMES + 1)) ?: [];
+                    $ids = implode(',', array_map(intval(...), array_column($rows, 'id')));
+                    return match (true) {
+                        $rows === [] => 'FALSE',
+                        count($rows) > self::MAX_NAMES => $match[0],
+                        default => "vl.$sampleColumn IN ($ids)",
+                    };
+                },
+                $search
             );
-            foreach ($rows ?: [] as $row) {
-                $ids[(int) $row['id']] = true;
-            }
-            if (count($ids) > self::MAX_IDS) {
-                break;
-            }
         }
-        return array_keys($ids);
+        return $search;
+    }
+
+    /**
+     * Whether conditions name no other table than these. A quoted value is no table.
+     *
+     * @param array<int|string, string> $conditions
+     */
+    private function onlySamples(array $conditions, string $aliases): bool
+    {
+        $bare = preg_replace("/'(?:[^'\\\\]|\\\\.)*'/", "''", $conditions);
+        return !preg_grep('/\b(?!(?:' . $aliases . ')\.)[a-z]\w*\.[a-z]/i', $bare);
+    }
+
+    /**
+     * @param array<int, true> $ids
+     * @param array<string, mixed> $test
+     */
+    private function isOneOf(array $ids, array $test): string
+    {
+        return " vl.{$test['primaryKey']} IN (" . implode(',', array_keys($ids)) . ') ';
+    }
+
+    /**
+     * The samples of the list that meet a condition, up to one more than the most the list gets.
+     *
+     * @param array<string, mixed> $test
+     * @param array<int|string, string> $within
+     * @return array<int, true>
+     */
+    private function ids(string $condition, array $test, array $within, int $milliseconds): array
+    {
+        $scope = array_filter([$condition, ...array_values($within)], trim(...));
+        $rows = $this->db->rawQuery(
+            "SELECT /*+ MAX_EXECUTION_TIME($milliseconds) */ vl.{$test['primaryKey']} AS id
+                FROM {$test['tableName']} AS vl
+                LEFT JOIN facility_details AS f ON f.facility_id = vl.facility_id
+                LEFT JOIN batch_details AS b ON b.batch_id = vl.sample_batch_id
+                WHERE (" . implode(') AND (', $scope) . ') LIMIT ' . (self::MAX_IDS + 1)
+        ) ?: [];
+        return array_fill_keys(array_map(intval(...), array_column($rows, 'id')), true);
     }
 }
