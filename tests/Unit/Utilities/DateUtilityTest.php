@@ -117,6 +117,10 @@ final class DateUtilityTest extends TestCase
             'a birth date after collection' => [
                 ['patient_dob' => '2026-09-25', 'patient_age_in_months' => '3'], '3 months',
             ],
+            'no collection date' => [
+                ['patient_dob' => '2020-01-01', 'patient_age_in_years' => '3', 'sample_collection_date' => null],
+                '3 years',
+            ],
             'nothing' => [[], 'Unknown'],
         ];
     }
@@ -126,5 +130,12 @@ final class DateUtilityTest extends TestCase
     {
         $sample += ['sample_collection_date' => '2026-09-20 10:00:00'];
         $this->assertSame($expected, DateUtility::patientAgeAtCollection($sample));
+    }
+
+    /** With only a birth date, the age today is better than none. */
+    public function testPatientAgeWithOnlyABirthDateIsTheAgeToday(): void
+    {
+        $born = date('Y-m-d', strtotime('-5 years -2 days'));
+        $this->assertSame('5 years', DateUtility::patientAgeAtCollection(['patient_dob' => $born]));
     }
 }

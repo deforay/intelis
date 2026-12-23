@@ -227,21 +227,30 @@ final class DateUtility
     /**
      * The patient's age when the sample was collected, for a printed result: in
      * years, or in months or days before the first birthday. A later reprint
-     * keeps it. With no usable birth date, it is the age the request recorded.
+     * keeps it. With no usable birth or collection date, it is the age the
+     * request recorded, and with none recorded, the age today.
      *
      * @param array<string, mixed> $sample a form row: patient_dob, patient_age_in_years, patient_age_in_months
      */
     public static function patientAgeAtCollection(array $sample): string
     {
-        $age = self::ageInYearMonthDays($sample['patient_dob'] ?? null, $sample['sample_collection_date'] ?? null);
-        [$years, $months, $days] = $age === null
-            ? [(int) ($sample['patient_age_in_years'] ?? 0), (int) ($sample['patient_age_in_months'] ?? 0), 0]
-            : [$age['year'], $age['months'], $age['days']];
+        $dob = $sample['patient_dob'] ?? null;
+        $collected = $sample['sample_collection_date'] ?? null;
+        $recorded = [
+            'year' => (int) ($sample['patient_age_in_years'] ?? 0),
+            'months' => (int) ($sample['patient_age_in_months'] ?? 0),
+            'days' => 0,
+        ];
+        $age = self::isDateValid($collected) ? self::ageInYearMonthDays($dob, $collected) : null;
+        $age ??= max($recorded) > 0 ? $recorded : self::ageInYearMonthDays($dob);
+        if ($age === null) {
+            return _translate('Unknown');
+        }
+        ['year' => $years, 'months' => $months, 'days' => $days] = $age;
         return match (true) {
             $years > 0 => $years . ' ' . ($years > 1 ? _translate('years') : _translate('year')),
             $months > 0 => $months . ' ' . ($months > 1 ? _translate('months') : _translate('month')),
-            $age !== null => $days . ' ' . ($days === 1 ? _translate('day') : _translate('days')),
-            default => _translate('Unknown'),
+            default => $days . ' ' . ($days === 1 ? _translate('day') : _translate('days')),
         };
     }
 
