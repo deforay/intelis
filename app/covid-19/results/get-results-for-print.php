@@ -206,6 +206,9 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 if ($sWhere !== []) {
+    // The list joins these. The code lookup must leave out a sample without them too.
+    $sWhere[] = ' vl.lab_id IS NOT NULL';
+    $sWhere[] = ' vl.facility_id IS NOT NULL';
     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_covid19');
     $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
