@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=78
+SHARED_FN_VERSION=79
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3379,6 +3379,13 @@ setup_intelis_cron() {
     # Tasks that work today must work after the change. If www-data cannot do all
     # of it yet, a line that runs them as root stays, and the next update tries again.
     if ! tasks_can_run_as_web_user "$lis_path"; then
+        # A crunz line that ran as root was the one that worked. cron.sh runs as
+        # root in its place, not as www-data.
+        if grep -q 'crunz' <<<"$(scheduler_lines "$lis_path" <<<"$saved_crontab" | grep -vE 'runuser|sudo -u www-data')" &&
+            [ -z "$(root_task_lines "$lis_path" <<<"$current_crontab")" ]; then
+            current_crontab="$(awk -v job="$cron_job" -v as_root="* * * * * cd ${lis_path%/} && ./cron.sh" \
+                '$0 == job { print as_root; next } { print }' <<<"$current_crontab")"
+        fi
         if [ -n "$(root_task_lines "$lis_path" <<<"$current_crontab")" ]; then
             print warning "The scheduled tasks keep running as root, as before, until this is fixed. The next update tries again."
             log_action "The scheduled tasks still run as root: www-data cannot do all they do."
@@ -3407,13 +3414,14 @@ setup_intelis_cron() {
 
 # The lines of a crontab, given on stdin, that start this installation's scheduler.
 # There must be one: with two, every task runs twice. A line for another
-# environment, as in "./cron.sh staging", is not counted.
+# environment, as in "./cron.sh staging", or for one task only is not counted.
 scheduler_lines() { # scheduler_lines <install path>
     awk -v path="${1%/}" '/^[ \t]*#/ { next }
         {
             line = $0
             gsub(/[ \t]+/, " ", line)
             if (line ~ /cron\.sh [A-Za-z]/ && line !~ /cron\.sh production/) next
+            if (line ~ /crunz schedule:run.* (-t|--task)/) next
             while (at = index(line, path)) {
                 before = at > 1 ? substr(line, at - 1, 1) : " "
                 line = substr(line, at + length(path))
