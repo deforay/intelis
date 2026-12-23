@@ -115,7 +115,9 @@ final class MpdfRenderer implements PdfRenderer
             'margin_top' => $document->marginTop,
             'setAutoTopMargin' => 'stretch',
             'autoMarginPadding' => 3,
+            // The least space below the body: a taller footer ends the body higher up.
             'margin_bottom' => $document->marginBottom,
+            'setAutoBottomMargin' => 'stretch',
             'margin_header' => $document->marginHeader,
             'margin_footer' => $document->marginFooter,
             // An <annotation file="..."> tag can attach a server file to the PDF.
