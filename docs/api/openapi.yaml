@@ -385,6 +385,8 @@ paths:
                     Send every row of a run together. Where the same order is reported
                     both in copies/ml and as a log value, the copies row wins and the log
                     row is discarded, and that comparison can only be made within one request.
+                    Rows that a Custom Test lists as different tests, told apart by test_type,
+                    are all kept.
                   items:
                     type: object
                     additionalProperties: false
@@ -436,7 +438,8 @@ paths:
                         description: >
                           The analyzer's name for the test. Names one result of a panel, so
                           send it for Custom Tests, where it is matched against the test's
-                          Analyzer Test Names.
+                          Analyzer Test Names. A listed name is looked for among the
+                          samples of that Custom Test only.
                       analysed_date_time:
                         type: string
                         nullable: true

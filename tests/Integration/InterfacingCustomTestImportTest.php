@@ -432,13 +432,14 @@ final class InterfacingCustomTestImportTest extends TestCase
     #[RunInSeparateProcess]
     public function testAResultIsStillRecordedWhenOnlyAnotherCodeOfTheSampleChanged(): void
     {
-        $sampleId = $this->seedSample();
+        // MySQL finds this code by "E733" too, so the check under the lock has to as well.
+        $sampleId = $this->seedSample(['lab_assigned_code' => "\u{00C9}733"]);
         $db = LegacyAppHarness::db();
         $db->beginTransaction();
         $this->sample($sampleId);
         $this->fromAnotherConnection("UPDATE form_generic SET remote_sample_code = 'R-1'");
 
-        self::assertSame('updated', $this->import()['reason']);
+        self::assertSame('updated', $this->import(['order_id' => 'E733', 'test_id' => 'E733'])['reason']);
         $db->commitTransaction();
     }
 
