@@ -604,6 +604,45 @@ final class StsResultsReceiveTest extends TestCase
         self::assertSame('no', $row['is_result_mail_sent'], 'the column default, not a blank');
     }
 
+    /** A lab can hold these empty. MySQL refused the result each time the lab sent it. */
+    #[RunInSeparateProcess]
+    public function testAnEmptyValueInAColumnThatNeedsOneDoesNotStopTheResult(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_vl', 'u-1', [
+            'remote_sample' => 'yes', 'is_result_mail_sent' => 'yes', 'patient_gender' => 'female',
+        ]);
+        $empty = ['is_result_mail_sent' => null, 'remote_sample' => '', 'patient_gender' => null];
+
+        $ack = self::sts()->receiveResults('vl', self::payload([
+            self::vlResult('u-1', $empty),
+            self::vlResult('u-lab', $empty),
+        ]));
+
+        self::assertSame(['L-u-1', 'L-u-lab'], $ack);
+        $rows = $this->committed('form_vl');
+        self::assertSame('40', $rows['u-1']['result']);
+        self::assertSame('yes', $rows['u-1']['is_result_mail_sent'], 'the STS keeps its own');
+        self::assertSame('yes', $rows['u-1']['remote_sample']);
+        self::assertNull($rows['u-1']['patient_gender'], 'a column that may be empty is still cleared');
+        self::assertSame('40', $rows['u-lab']['result']);
+        self::assertSame('no', $rows['u-lab']['is_result_mail_sent'], 'the column default');
+        self::assertSame('no', $rows['u-lab']['remote_sample']);
+    }
+
+    /** It must not be saved under the approval of the result before it. */
+    #[RunInSeparateProcess]
+    public function testAChangedResultWithNoStatusIsNotSaved(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_vl', 'u-1', ['result' => '20', 'result_status' => 7]);
+
+        $ack = self::sts()->receiveResults('vl', self::payload([self::vlResult('u-1', ['result_status' => null])]));
+
+        self::assertSame([], $ack);
+        self::assertSame('20', $this->committed('form_vl')['u-1']['result']);
+    }
+
     #[RunInSeparateProcess]
     public function testARecordThatCannotBeSavedCostsOnlyItself(): void
     {

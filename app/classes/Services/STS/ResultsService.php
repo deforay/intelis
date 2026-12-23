@@ -215,6 +215,7 @@ final class ResultsService
 
         // Create an array with all column names set to null
         $localDbFieldArray = $this->commonService->getTableFieldsAsArray($this->tableName, $unwantedColumns);
+        $withARequiredDefault = array_flip($this->db->columnsWithARequiredDefault($this->tableName));
 
         $sampleCodes = $facilityIds = [];
         $labIdentifiers = [];
@@ -265,6 +266,16 @@ final class ResultsService
                     // than set to NULL: NULL blanked the STS's value on every update
                     // and made an insert fail outright on a NOT NULL column.
                     $resultFromLab = array_intersect_key($originalLISRecord, $localDbFieldArray);
+                    // The same for a column the lab sent empty and this table does not
+                    // allow to be: MySQL refused the whole result, each time the lab sent it.
+                    // Only where the column has a default. The status has none, so a result
+                    // sent without one is still refused, and never takes the old approval.
+                    $resultFromLab = array_filter(
+                        $resultFromLab,
+                        static fn(mixed $value, string $column): bool =>
+                            $value !== null || !isset($withARequiredDefault[$column]),
+                        ARRAY_FILTER_USE_BOTH
+                    );
 
                     // An approver id is checked even with no name: a lab's own
                     // sender sends none for an approver it no longer has.

@@ -2174,4 +2174,15 @@ final class DatabaseService extends MysqliDb
 
         return $tableFieldsAsArray;
     }
+
+    /** @return list<string> the columns that cannot be NULL and have a default */
+    public function columnsWithARequiredDefault(string $tableName): array
+    {
+        return array_column($this->rawQuery(
+            "SELECT COLUMN_NAME AS name FROM INFORMATION_SCHEMA.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND IS_NULLABLE = 'NO'
+                AND COLUMN_DEFAULT IS NOT NULL",
+            [$tableName]
+        ) ?: [], 'name');
+    }
 }
