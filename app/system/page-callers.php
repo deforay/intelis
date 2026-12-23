@@ -1545,22 +1545,10 @@ return [
     '/covid-19/results/get-results-for-print.php' => [
         '/covid-19/results/covid-19-print-results.php',
     ],
-    '/covid-19/results/pdf/result-pdf-cameroon.php' => [
+    '/covid-19/results/pdf/result-pdf-default.php' => [
         '/covid-19/results/generate-result-pdf.php',
     ],
-    '/covid-19/results/pdf/result-pdf-drc-1.php' => [
-        '/covid-19/results/generate-result-pdf.php',
-    ],
-    '/covid-19/results/pdf/result-pdf-png.php' => [
-        '/covid-19/results/generate-result-pdf.php',
-    ],
-    '/covid-19/results/pdf/result-pdf-rwanda.php' => [
-        '/covid-19/results/generate-result-pdf.php',
-    ],
-    '/covid-19/results/pdf/result-pdf-sierraleone.php' => [
-        '/covid-19/results/generate-result-pdf.php',
-    ],
-    '/covid-19/results/pdf/result-pdf-ssudan.php' => [
+    '/covid-19/results/pdf/result-pdf-drc.php' => [
         '/covid-19/results/generate-result-pdf.php',
     ],
     '/covid-19/results/save-covid-19-qc-data.php' => [
@@ -1572,22 +1560,6 @@ return [
     ],
     '/covid-19/results/update-status.php' => [
         '/covid-19/results/covid-19-result-status.php',
-    ],
-    '/covid-19/results/view.php' => [
-        '/covid-19/results/pdf/result-pdf-cameroon.php',
-        '/covid-19/results/pdf/result-pdf-drc-1.php',
-        '/covid-19/results/pdf/result-pdf-drc-2.php',
-        '/covid-19/results/pdf/result-pdf-drc-3.php',
-        '/covid-19/results/pdf/result-pdf-drc-4.php',
-        '/covid-19/results/pdf/result-pdf-drc-5.php',
-        '/covid-19/results/pdf/result-pdf-drc-6.php',
-        '/covid-19/results/pdf/result-pdf-drc-7.php',
-        '/covid-19/results/pdf/result-pdf-drc-8.php',
-        '/covid-19/results/pdf/result-pdf-drc.php',
-        '/covid-19/results/pdf/result-pdf-rwanda.php',
-        '/covid-19/results/pdf/result-pdf-sierraleone.php',
-        '/covid-19/results/pdf/result-pdf-ssudan-default.php',
-        '/covid-19/results/pdf/result-pdf-ssudan.php',
     ],
     '/dashboard/get-collection-samples.php' => [
         '/dashboard/get-sample-count.php',
