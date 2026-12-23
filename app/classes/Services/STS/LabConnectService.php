@@ -181,10 +181,14 @@ final class LabConnectService
      * the same time, as by sts-setup, waits until this commits, or this waits
      * for it and keeps its token. Another order could deadlock the two.
      *
+     * $labId is the lab picked in the web setup. It is saved only when the row
+     * held no token, since a token is for the lab saved with it. The locks cover
+     * this too, so it never replaces the lab a token saved meanwhile is for.
+     *
      * @param array<string, mixed> $fields
      * @return string the token kept, or '' when the row held none
      */
-    public function replaceInstance(array $fields): string
+    public function replaceInstance(array $fields, ?string $labId = null): string
     {
         $this->db->beginTransaction();
         try {
@@ -198,6 +202,10 @@ final class LabConnectService
             }
             $this->db->rawQuery('DELETE FROM s_vlsm_instance');
             $this->db->insert('s_vlsm_instance', $fields);
+            if ($token === '' && $labId !== null && $labId !== '') {
+                $this->db->whereEq('name', 'sc_testing_lab_id');
+                $this->db->update('system_config', ['value' => $labId]);
+            }
             $this->db->commitTransaction();
         } catch (\Throwable $e) {
             $this->db->rollbackTransaction();

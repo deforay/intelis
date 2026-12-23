@@ -169,18 +169,17 @@ final class SetupKeyWiringTest extends TestCase
     {
         $source = self::source('app/setup/register-process.php');
 
-        // LabConnectServiceTest covers replaceInstance(): it keeps the token, under the token save's locks.
+        // LabConnectServiceTest covers replaceInstance(): it keeps the token, and saves
+        // the posted lab only without one, under the token save's locks.
         self::assertSame(1, substr_count(
             $source,
-            '$connectedToken = ContainerRegistry::get(LabConnectService::class)->replaceInstance($data);'
+            "\$connectedToken = ContainerRegistry::get(LabConnectService::class)\n"
+                . "        ->replaceInstance(\$data, \$_POST['testingLab'] ?? null);"
         ));
         self::assertStringNotContainsString("\$db->delete('s_vlsm_instance')", $source);
         self::assertStringNotContainsString("\$db->insert('s_vlsm_instance'", $source);
         // The key named the lab and the STS: nothing posted overrides them.
-        self::assertStringContainsString(
-            "if (\$connectedToken === '' && isset(\$_POST['testingLab']) && \$_POST['testingLab'] != \"\") {",
-            $source
-        );
+        self::assertStringNotContainsString('sc_testing_lab_id', $source);
         self::assertStringContainsString("'remoteURL' => \$connectedToken !== '' ? \$stsURL : \$remoteURL,", $source);
     }
 

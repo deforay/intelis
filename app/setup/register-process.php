@@ -108,21 +108,16 @@ if (!empty($userName) && !empty($password)) {
 
     // A setup key connected this LIS to its STS earlier in setup, or sts-setup
     // did meanwhile. The new row keeps the token that saved, or the lab is
-    // refused its next one.
-    $connectedToken = ContainerRegistry::get(LabConnectService::class)->replaceInstance($data);
+    // refused its next one. The lab picked in the form is saved only when there
+    // is no such token: a setup key named the lab, and its token is for that lab alone.
+    $connectedToken = ContainerRegistry::get(LabConnectService::class)
+        ->replaceInstance($data, $_POST['testingLab'] ?? null);
 
 
     // UPDATING SYSTEM CONFIG TABLE
     $instanceType = $_POST['instanceType'];
     $db->whereEq('name', 'sc_user_type');
     $db->update("system_config", ['value' => $instanceType]);
-
-    // A setup key named the lab, and its token is for that lab alone.
-    if ($connectedToken === '' && isset($_POST['testingLab']) && $_POST['testingLab'] != "") {
-        $db->whereEq('name', 'sc_testing_lab_id');
-        $db->update("system_config", ['value' => $_POST['testingLab']]);
-    }
-
 
     // UPDATING CONFIG FILE
 
