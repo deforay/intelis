@@ -59,20 +59,34 @@ test('a new result group takes a key no group on the page has', () => {
 });
 
 test('the form is saved only when the analyzer names are clear', () => {
-    const save = page.match(/function validateNow\(\) \{[\s\S]*?\n\t\}\n/);
-    assert.ok(save, 'the page has validateNow()');
-    const saves = (clear) => {
+    const code = ['validateNow', 'gtAnalyzerNamesAreClear', 'gtAnalyzerProblem'].map((name) => {
+        const found = page.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\t\\}\\n`));
+        assert.ok(found, `the page has ${name}()`);
+        return found[0].replace(/<\?=[\s\S]*?\?>/g, 'text');
+    }).join('\n');
+    // The page's result groups: the names typed in each, and its selected methods.
+    const saves = (groups) => {
+        const inputs = groups.map((group) => ({ value: group.names, methods: group.methods, scrollIntoView() {} }));
+        const jQuery = (what) => ({
+            get: () => inputs,
+            css() {},
+            closest: () => ({
+                find: () => ({ map: (value) => ({ get: () => what.methods.map((m) => value.call({ value: m })) }) }),
+            }),
+        });
+        jQuery.blockUI = () => {};
         let submitted = 0;
-        const found = {
+        vm.runInNewContext(`${code}\nvalidateNow();`, {
+            $: jQuery,
+            alert() {},
             deforayValidator: { init: () => true },
             gtAllGroupsHaveMethod: () => true,
-            gtAnalyzerNamesAreClear: () => clear,
-            $: { blockUI: () => {} },
             document: { getElementById: () => ({ submit: () => { submitted++; } }) },
-        };
-        vm.runInNewContext(save[0] + '\nvalidateNow();', found);
+        });
         return submitted;
     };
-    assert.equal(saves(true), 1);
-    assert.equal(saves(false), 0);
+    assert.equal(saves([{ names: 'A', methods: ['1'] }, { names: 'B', methods: ['2'] }]), 1);
+    assert.equal(saves([{ names: 'A', methods: ['1'] }, { names: 'a', methods: ['2'] }]), 0);
+    assert.equal(saves([{ names: 'A', methods: ['1'] }, { names: 'B', methods: ['1'] }]), 0);
+    assert.equal(saves([{ names: 'A', methods: ['1', '2'] }]), 0);
 });
