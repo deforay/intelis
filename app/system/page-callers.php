@@ -154,10 +154,6 @@ return [
     '/api/version.php' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/app.min.js' => [
-        '/assets/js/main.js.php',
-        '/system-admin/admin-footer.php',
-    ],
     '/assets/js/bootstrap.min.js' => [
         '/assets/js/main.js.php',
         '/support/index.php',
@@ -508,6 +504,9 @@ return [
     ],
     '/assets/js/outreach.js' => [
         '/includes/outreach-fields.php',
+    ],
+    '/assets/js/page-frame.js' => [
+        '/assets/js/main.js.php',
     ],
     '/assets/js/patient-timeline.js' => [
         '/cd4/management/cd4-clinic-report.php',

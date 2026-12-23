@@ -48,7 +48,7 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
     <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 
     <!-- Theme style -->
-    <link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+    <link rel="stylesheet" href="<?= _asset('/assets/css/layout.css') ?>">
     <link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
     <!-- iCheck -->
 
