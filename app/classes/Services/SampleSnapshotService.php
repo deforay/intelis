@@ -169,22 +169,26 @@ final class SampleSnapshotService
         );
         $result = JsonUtility::decodeJson((string) ($answered['result'] ?? ''), true);
 
-        // One request can name many samples, and only this one was opened. A lab can use one
-        // lab code twice, so the lab code decides only when nothing has the STS code, and
-        // then only when a single sample without one could be meant.
+        // One request can name many samples, and only this one was opened. Both codes decide,
+        // then the STS code, then the lab code of a sample the lab has no STS code for. When
+        // that still leaves several, all are shown, each under its codes: to show none would
+        // read as if the lab had no such sample.
         $samples = array_filter((array) ($result['samples'] ?? []), is_array(...));
-        $exact = array_filter($samples, static fn(array $sample): bool => $remoteSampleCode !== ''
-            && ($sample['remoteSampleCode'] ?? '') === $remoteSampleCode);
-        $byLabCode = array_filter($samples, static fn(array $sample): bool => $sampleCode !== ''
-            && ($sample['sampleCode'] ?? '') === $sampleCode
-            && ($remoteSampleCode === '' || ($sample['remoteSampleCode'] ?? '') === ''));
-        $thisSample = $exact !== [] ? $exact : (count($byLabCode) === 1 ? $byLabCode : []);
+        $having = static fn(string $labCode, string $stsCode): array => array_values(array_filter(
+            $samples,
+            static fn(array $sample): bool => ($labCode === '' || ($sample['sampleCode'] ?? '') === $labCode)
+                && ($sample['remoteSampleCode'] ?? '') === $stsCode
+        ));
+        $thisSample = $remoteSampleCode === '' ? [] : ($having($sampleCode, $remoteSampleCode) ?: $having('', $remoteSampleCode));
+        if ($thisSample === [] && $sampleCode !== '') {
+            $thisSample = $having($sampleCode, '');
+        }
 
         return [
             'asked' => $asked ?: null,
             'answer' => $answered ? [
                 'completedAt' => (string) $answered['completed_at'],
-                'samples' => array_values($thisSample),
+                'samples' => $thisSample,
             ] : null,
         ];
     }
