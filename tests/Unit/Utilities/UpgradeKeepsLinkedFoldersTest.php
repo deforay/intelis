@@ -19,6 +19,7 @@ final class UpgradeKeepsLinkedFoldersTest extends TestCase
     /** tar on a Mac lacks two of the options. */
     private const STUBS = 'print() { echo "$2"; }; log_action() { :; }
         runuser() { echo "as $2" >> "$here/accounts"; shift 3; "$@"; }
+        lis_path="$here/install"; own_inside() { :; }; as_web_user() { "$@"; }
         tar() {
             local a; for a in "$@"; do shift
                 case "$a" in --no-overwrite-dir | --keep-directory-symlink) ;; *) set -- "$@" "$a" ;; esac

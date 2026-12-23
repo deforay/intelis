@@ -490,7 +490,7 @@ final class RootRunsNoInstallScriptTest extends TestCase
     {
         $upgrade = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/upgrade.sh');
 
-        $this->assertStringContainsString('mkdir -p "$STAGING_BASE_DIR" && chmod go-w "$STAGING_BASE_DIR"', $upgrade);
+        $this->assertStringContainsString('mkdir -p "$STAGING_BASE_DIR" && chmod 0755 "$STAGING_BASE_DIR"', $upgrade);
         $this->assertStringContainsString('mkdir -p "$staging_dir" && chmod 0755 "$staging_dir"', $upgrade);
     }
 
