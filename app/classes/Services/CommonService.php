@@ -1206,6 +1206,16 @@ final class CommonService
     }
 
     /**
+     * Whether the signed-in user may send a lab commands and read its answers. A cloud-LIS
+     * operator works as one lab, and only for that one. Others are held by privileges alone.
+     */
+    public function mayActForLab(int $labId): bool
+    {
+        return !$this->isCloudLisNonAdmin()
+            || ($labId > 0 && $labId === (int) ($_SESSION['labId'] ?? 0));
+    }
+
+    /**
      * The testing lab a request may actually be saved against.
      *
      * When acting as a LIS (treatAsLIS) the lab is not a free choice: this

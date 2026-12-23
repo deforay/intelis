@@ -83,6 +83,13 @@ if (!in_array($command, $commandWhitelist, true)) {
     exit;
 }
 
+// The privilege says which commands, not which labs.
+if (!$general->mayActForLab($labId)) {
+    http_response_code(403);
+    echo json_encode(['status' => 'error', 'error' => _translate('You can send commands only to your own lab.')]);
+    exit;
+}
+
 // Capability gate: refuse to queue if the lab's courier hasn't reported it
 // can handle this verb. Defense in depth — the UI already hides the action,
 // but a stale page or a hand-crafted POST should not bypass it.
@@ -168,11 +175,6 @@ if ($command === SampleSnapshotService::COMMAND) {
     };
 
     $snapshots = ContainerRegistry::get(SampleSnapshotService::class);
-    if (!$snapshots->mayReadLab($labId)) {
-        http_response_code(403);
-        echo json_encode(['status' => 'error', 'error' => _translate('You can ask only about your own lab.')]);
-        exit;
-    }
 
     $testType = is_string($post['testType'] ?? null) ? $post['testType'] : '';
     if (!in_array($testType, ['vl', 'eid', 'covid19', 'hepatitis', 'tb', 'cd4', 'generic-tests'], true)) {

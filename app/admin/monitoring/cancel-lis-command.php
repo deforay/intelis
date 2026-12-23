@@ -50,6 +50,16 @@ if (empty($commandId) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 }
 
 try {
+    $db->reset();
+    $db->whereEq('command_id', (string) $commandId);
+    $labId = (int) $db->getValue('s_lis_remote_commands', 'lab_id');
+    if (!$general->mayActForLab($labId)) {
+        // The same answer as for a command that does not exist.
+        http_response_code(404);
+        echo json_encode(['status' => 'error', 'error' => 'Command not found']);
+        exit;
+    }
+
     // One conditional update, so a command the courier picks up in the same
     // moment is not cancelled after it started.
     $db->reset();

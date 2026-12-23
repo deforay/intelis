@@ -46,20 +46,8 @@ final class SampleSnapshotService
         'tested_by', 'result_reviewed_by', 'result_approved_by', 'revised_by', 'last_modified_by',
     ];
 
-    public function __construct(
-        private readonly DatabaseService $db,
-        private readonly CommonService $general
-    ) {
-    }
-
-    /** Whether the signed-in user may read this lab's samples. Someone who works as one lab reads only its own. */
-    public function mayReadLab(int $labId): bool
+    public function __construct(private readonly DatabaseService $db)
     {
-        $scope = trim($this->general->labAdminScopeWhere('facility_id'));
-        return $scope === '' || $this->db->rawQueryOne(
-            "SELECT facility_id FROM facility_details WHERE facility_id = ? AND $scope",
-            [$labId]
-        ) !== null;
     }
 
     /**

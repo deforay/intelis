@@ -69,7 +69,7 @@ try {
         's_lis_remote_commands',
         'command_id, lab_id, command, params, status, requested_by, requested_at, picked_at, picked_by_instance, completed_at, not_before, expires_at, depends_on, result, last_error, nonce'
     );
-    if (empty($row) || !ContainerRegistry::get(SampleSnapshotService::class)->mayReadLab((int) $row['lab_id'])) {
+    if (empty($row) || !$general->mayActForLab((int) $row['lab_id'])) {
         echo '<p class="text-danger">Command not found.</p>';
         exit;
     }

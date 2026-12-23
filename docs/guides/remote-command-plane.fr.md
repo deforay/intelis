@@ -25,6 +25,9 @@ Pour le fonctionnement du plan de commande et ses raisons, voir la
   laboratoire en file d'attente**, le bouton **File d'attente** n'apparaît pas.
 - Le laboratoire est en ligne et se synchronise avec le STS.
 
+Un compte qui travaille pour un seul laboratoire ne peut envoyer des commandes
+qu'à ce laboratoire, et ne voit que les commandes de celui-ci.
+
 ## Mettre une commande en file d'attente
 
 1. Aller à **ADMIN → Surveillance → État de la synchronisation du
