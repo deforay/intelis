@@ -260,12 +260,13 @@ final class DoctorSchedulerRepairTest extends TestCase
     public function testTheTasksStartOnceWhileTheyStillNeedRoot(string $crunz): void
     {
         touch("$this->dir/not-ready");
-        foreach (["$crunz\n", "$crunz\n" . self::LINE_AS_ROOT . "\n"] as $lines) {
+        // With the line of www-data, crunz was the only one that worked
+        foreach (['', self::LINE_AS_ROOT . "\n", self::LINE . "\n"] as $cronSh) {
+            $lines = "$crunz\n$cronSh";
             file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, $lines));
             self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
-            self::assertStringContainsString('cd DIR/intelis && ./cron.sh', $this->tab());
-            self::assertStringNotContainsString('crunz', $this->tab());
-            self::assertSame(1, substr_count($this->tab(), "\n"));
+            $asRoot = '~^\*(/5)?( \*){4}\scd DIR/intelis && \./cron\.sh[^\n]*\n$~';
+            self::assertMatchesRegularExpression($asRoot, $this->tab());
         }
     }
 
@@ -276,7 +277,7 @@ final class DoctorSchedulerRepairTest extends TestCase
             'inside a lock' => [
                 "* * * * * flock -n /tmp/x bash -c 'cd DIR/intelis && ./vendor/bin/crunz schedule:run'",
             ],
-            'one task only' => ['* * * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --task 3'],
+            'with an unknown option' => ['* * * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --force'],
         ];
     }
 
@@ -304,6 +305,9 @@ final class DoctorSchedulerRepairTest extends TestCase
                 self::LINE . "\n* * * * * cd DIR/intelis && ./other-cron.sh\n* * * * * DIR/intelis/cron.sh.old\n"
                     . '* * * * * cd DIR/intelis && DIR/dash/cron.sh',
                 '', 1,
+            ],
+            'one task only' => [
+                self::LINE . "\n0 1 * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --task 3", '', 1,
             ],
             'switched off' => [self::LINE . "\n#" . self::LINE, '', 1],
             'other installations and environments' => [
