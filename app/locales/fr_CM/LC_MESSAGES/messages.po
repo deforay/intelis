@@ -46465,6 +46465,10 @@ msgstr "De la plus ancienne à la plus récente. Chaque révision indique unique
 msgid "(empty before)"
 msgstr "(vide auparavant)"
 
+#: app/admin/monitoring/audit-trail.php:106
+msgid "(same text, saved differently)"
+msgstr "(même texte, enregistré différemment)"
+
 #: app/admin/monitoring/audit-trail.php:436
 msgid "The sample was deleted."
 msgstr "L'échantillon a été supprimé."
