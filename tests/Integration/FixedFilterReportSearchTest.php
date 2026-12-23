@@ -54,6 +54,10 @@ final class FixedFilterReportSearchTest extends TestCase
         $badStatus = ['result_status' => 0];
         $waiting = ['result_status' => RECEIVED_AT_TESTING_LAB];
         $reports = [
+            '/cd4/management/get-cd4-below-200-results.php' =>
+                ['form_cd4', ['cd4_result' => '150'], [['cd4_result' => '600'], $waiting]],
+            '/cd4/management/get-result-not-available.php' =>
+                ['form_cd4', $waiting, [['cd4_result' => '150'], $badStatus]],
             '/eid/management/get-positive-eid-result-details.php' =>
                 ['form_eid', ['result' => 'positive'], [
                     ['result' => 'negative'], $noLab, $noClinic, $badLab, $badClinic,
