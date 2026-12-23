@@ -283,7 +283,7 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 							</select>
 						</div>
 						<table aria-describedby="table" id="vlRequestDataTable"
-							class="table table-bordered table-striped" aria-hidden="true">
+							class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<th data-name="sample_code">

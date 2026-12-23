@@ -373,7 +373,7 @@ foreach ($rejectionTypeResult as $type) {
 					</div>
 					<!-- /.box-header -->
 					<div class="box-body">
-						<table aria-describedby="table" id="vlRequestDataTable" class="table table-bordered table-striped"
+						<table aria-describedby="table" id="vlRequestDataTable" class="table table-bordered table-striped dt-count-later"
 							aria-hidden="true">
 							<thead>
 								<tr>

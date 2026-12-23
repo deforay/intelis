@@ -315,8 +315,8 @@ $state = $geolocationService->getProvinces("yes");
                                                         <?php echo _translate("Print Selected Results PDF"); ?>
                                                     </span></button></div>
 
-                                            <table aria-describedby="table" id="notPrintedTable"
-                                                class="table table-bordered table-striped" aria-hidden="true">
+                                            <table aria-describedby="table" id="notPrintedTable" data-total-field="totalSamplesList"
+                                                class="table table-bordered table-striped dt-count-later" aria-hidden="true">
                                                 <thead>
                                                     <tr>
                                                         <th><input type="checkbox" id="checkRowsData"
@@ -621,8 +621,8 @@ $state = $geolocationService->getProvinces("yes");
                                                         class="fa-solid fa-print"></em><span>
                                                         <?php echo _translate("Print Selected Results PDF"); ?>
                                                     </span></button></div>
-                                            <table aria-describedby="table" id="alreadyPrintedTable"
-                                                class="table table-bordered table-striped" aria-hidden="true">
+                                            <table aria-describedby="table" id="alreadyPrintedTable" data-total-field="totalSamplesPrintedList"
+                                                class="table table-bordered table-striped dt-count-later" aria-hidden="true">
                                                 <thead>
                                                     <tr>
                                                         <th><input type="checkbox" id="checkPrintedRowsData"
@@ -937,7 +937,6 @@ $state = $geolocationService->getProvinces("yes");
                     "url": sSource,
                     "data": aoData,
                     "success": function (json) {
-                        $("#totalSamplesList").val(json.iTotalDisplayRecords);
                         fnCallback(json);
                     }
                 });
@@ -1066,7 +1065,6 @@ $state = $geolocationService->getProvinces("yes");
                     "url": sSource,
                     "data": aoData,
                     "success": function (json) {
-                        $("#totalSamplesPrintedList").val(json.iTotalDisplayRecords);
                         fnCallback(json);
                     }
                 });

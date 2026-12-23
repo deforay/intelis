@@ -228,7 +228,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 						<br>
 
 						<table aria-describedby="table" id="vlRequestDataTable"
-							class="table table-bordered table-striped" aria-hidden="true">
+							class="table table-bordered table-striped dt-count-later" aria-hidden="true">
 							<thead>
 								<tr>
 									<th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>

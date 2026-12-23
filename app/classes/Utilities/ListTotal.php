@@ -17,6 +17,8 @@ final class ListTotal
 {
     public const string HEADER = 'X-List-Total';
 
+    private static bool $pending = false;
+
     public static function comesLater(): bool
     {
         return isset($_POST['countLater']) && !self::only();
@@ -33,9 +35,16 @@ final class ListTotal
         return isset($_POST['countAgain']);
     }
 
+    /** Whether this answer left without its total. */
+    public static function pending(): bool
+    {
+        return self::$pending;
+    }
+
     /** Tells the table that this answer has no total. */
     public static function announce(): void
     {
+        self::$pending = true;
         if (!headers_sent()) {
             header(self::HEADER . ': later');
         }

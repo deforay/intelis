@@ -106,7 +106,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
                 </div>
 
                 <!-- DataTable -->
-                <table aria-describedby="referral-list-table" id="referralDataTable" class="table table-bordered table-striped">
+                <table aria-describedby="referral-list-table" id="referralDataTable" class="table table-bordered table-striped dt-count-later">
                     <thead>
                         <tr>
                             <!-- <th scope="col" style="width: 3%;">

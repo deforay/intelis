@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Utilities;
 
+use App\Utilities\ListTotal;
 use App\Utilities\WebSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -150,6 +151,15 @@ final class WebSessionTest extends TestCase
         self::assertSame(['userId' => 'u1'], $_SESSION);
         self::assertSame(PHP_SESSION_NONE, session_status());
         self::assertSame([], glob(dirname($file) . '/sess_*'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testATotalThatComesLaterIsNotKeptAsZero(): void
+    {
+        $_SESSION = ['list' => 'SELECT 1'];
+        ListTotal::announce();
+        WebSession::keepCount('list', 'SELECT 1 LIMIT 0,10', 0);
+        self::assertArrayNotHasKey('listCount', $_SESSION);
     }
 
     /** A list that a newer search overtook leaves the newer search's count alone. */
