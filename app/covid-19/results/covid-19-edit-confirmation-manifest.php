@@ -2,18 +2,30 @@
 
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
+use App\Services\DatabaseService;
+use App\Services\SampleAccessService;
 use App\Services\TestRequestsService;
 
-$title = "Covid-19 | Add Batch";
-
-require_once APPLICATION_PATH . '/header.php';
+/** @var DatabaseService $db */
+$db = ContainerRegistry::get(DatabaseService::class);
 
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
-$id = base64_decode((string) $_GET['id']);
+$id = (int) base64_decode((string) ($_GET['id'] ?? ''));
+
+// The save refuses a user who may not change every sample on the manifest, so the
+// form does too.
+$onManifest = $db->rawQuery('SELECT covid19_id FROM form_covid19 WHERE positive_test_manifest_id = ?', [$id]) ?: [];
+ContainerRegistry::get(SampleAccessService::class)
+    ->assertCanChangeAll('covid19', array_column($onManifest, 'covid19_id'));
+
+$title = "Covid-19 | Add Batch";
+
+require_once APPLICATION_PATH . '/header.php';
+
 $pQuery = "SELECT * FROM covid19_positive_confirmation_manifest WHERE manifest_id=?";
 // echo $pQuery;die;
 $pResult = $db->rawQueryOne($pQuery, [$id]);
@@ -32,16 +44,17 @@ $query = "SELECT vl.sample_code,
         vl.positive_test_manifest_id,
         vl.positive_test_manifest_code
         FROM form_covid19 as vl
-        INNER JOIN facility_details as f ON vl.facility_id=f.facility_id
-        WHERE (vl.is_sample_rejected IS NULL OR vl.is_sample_rejected = '' OR vl.is_sample_rejected = 'no')
-        AND (vl.reason_for_sample_rejection IS NULL OR vl.reason_for_sample_rejection ='' OR vl.reason_for_sample_rejection = 0)
+        LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
+        WHERE vl.positive_test_manifest_id = ?
+        OR ((vl.is_sample_rejected IS NULL OR vl.is_sample_rejected = '' OR vl.is_sample_rejected = 'no')
+        AND (vl.reason_for_sample_rejection IS NULL OR vl.reason_for_sample_rejection = ''
+            OR vl.reason_for_sample_rejection = 0)
         AND vl.result = 'positive'
-        AND (vl.positive_test_manifest_code IS NULL OR vl.positive_test_manifest_code = '' OR vl.positive_test_manifest_id = ?)
-        AND (vl.positive_test_manifest_id = ? OR (1=1 "
+        AND (vl.positive_test_manifest_code IS NULL OR vl.positive_test_manifest_code = '') "
     . ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope()
-    . ")) ORDER BY vl.request_created_datetime ASC";
+    . ") ORDER BY vl.request_created_datetime ASC";
 
-$result = $db->rawQuery($query, [$id, $id]);
+$result = $db->rawQuery($query, [$id]);
 
 ?>
 <link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />

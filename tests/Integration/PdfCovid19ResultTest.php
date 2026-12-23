@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\SystemException;
 use App\Helpers\Pdf\MpdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Services\CommonService;
@@ -349,7 +350,7 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         foreach (['1 Lab Street', 'PASS-1', 'Seen <twice', 'Name of the Testkit'] as $value) {
             self::assertStringContainsString($value, $text);
         }
-        self::assertMatchesRegularExpression('/\s1 +Real Time RT-PCR +30-Sep-2026 +Positive/', $text);
+        self::assertMatchesRegularExpression('/\s1 +Real Time RT-PCR +GeneXpert +30-Sep-2026 +Positive/', $text);
         self::assertMatchesRegularExpression('/PREVIOUS RESULT\s+Yes +30-Sep-2026 +Negative/', $text);
     }
 
@@ -473,14 +474,39 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         self::assertStringStartsNotWith('%PDF', $this->confirmationManifest(2));
     }
 
-    /** The save takes off each sample the form does not post, so the form lists every one the manifest holds. */
+    /**
+     * The save takes off each sample the form does not post, so the form selects every
+     * one the manifest holds. One of them has since been rejected.
+     */
     #[RunInSeparateProcess]
-    #[DataProvider('scopedUsers')]
-    public function testTheEditFormKeepsEverySampleOfTheManifest(string $instance, string $other): void
+    public function testTheEditFormSelectsEverySampleOfTheManifest(): void
     {
-        $this->scopedManifestsReady($instance, $other);
+        $this->formReady(RWANDA);
+        $this->addManifests('C19-7');
         LegacyAppHarness::db()->rawQuery("UPDATE form_covid19 SET result = 'positive',
-            positive_test_manifest_id = IF(covid19_id = 3, NULL, 1)");
+            positive_test_manifest_id = IF(covid19_id = 3, NULL, 1),
+            is_sample_rejected = IF(covid19_id = 2, 'yes', 'no')");
+        $form = $this->editForm(1);
+
+        preg_match_all('/<option value="(\d+)"\s+selected/', $form, $selected);
+        self::assertEqualsCanonicalizing(['1', '2'], $selected[1]);
+        self::assertMatchesRegularExpression('/<option value="3"\s*>\s*COV-TEST-0003/', $form, 'one to add');
+    }
+
+    /** The save refuses this user, so the form does not open and shows no sample. */
+    #[RunInSeparateProcess]
+    public function testTheEditFormOfAnotherClinicsSampleDoesNotOpen(): void
+    {
+        $this->scopedManifestsReady('remoteuser', 'facility_id = 6');
+
+        $this->expectException(SystemException::class);
+        $this->expectExceptionCode(403);
+        $this->editForm(1);
+    }
+
+    private function editForm(int $id): string
+    {
+        $_SESSION['landingPage'] = '/';
         if (!defined('VERSION')) {
             define('VERSION', 'test');
         }
@@ -492,14 +518,10 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
                 $this->files[] = WEB_ROOT . "/assets/js/$script";
             }
         }
-        $form = $this->body($this->get(
+        return $this->body($this->get(
             '/covid-19/results/covid-19-edit-confirmation-manifest.php',
-            ['id' => base64_encode('1')]
+            ['id' => base64_encode((string) $id)]
         ));
-
-        self::assertStringContainsString('COV-TEST-0001', $form);
-        self::assertStringContainsString('COV-TEST-0002', $form);
-        self::assertStringNotContainsString('COV-TEST-0003', $form, 'a sample out of reach is not offered');
     }
 
     /** Manifest 1 holds one sample the user sees and one they do not. Manifest 2 holds one they do not, and 3 none. */
@@ -514,7 +536,6 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         $clinic = $db->rawQueryOne('SELECT facility_id FROM form_covid19 WHERE covid19_id = 1')['facility_id'];
         LegacyAppHarness::withSession([
             'instance' => ['type' => $instance], 'APP_TIMEZONE' => 'UTC',
-            'instance-name' => 'Test', 'landingPage' => '/',
         ] + (
             $instance === 'vluser' ? ['labId' => self::LAB_ID]
                 : ['accessType' => 'collection-site', 'facilityMap' => (string) $clinic]

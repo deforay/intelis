@@ -258,7 +258,7 @@ abstract class PdfOutputTestCase extends TestCase
         $db = LegacyAppHarness::boot(
             TestRun::database(self::DATABASE),
             self::TABLES,
-            ['remoteURL' => 'https://sts.example.org', 'tryCrypt' => 'pdf-output-test-key']
+            ['remoteURL' => 'https://sts.example.org', 'tryCrypt' => 'pdf-output-test-key', 'instance-name' => '']
         );
         // The app's bootstrap defines this from the same config
         if (!defined('SYSTEM_CONFIG')) {
