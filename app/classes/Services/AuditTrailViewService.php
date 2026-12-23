@@ -34,7 +34,7 @@ final readonly class AuditTrailViewService
         . '|file_name|import_machine_file_name|analyzer_readings|(vl_|eid_)?result_category)$/';
 
     private const array TECHNICAL_ATTRIBUTES = ['ip_address', 'applicationVersion', 'mobileAppVersion', 'deviceId',
-        'apiTransactionId', 'syncTransactionId', 'resultsFromLab'];
+        'apiTransactionId', 'syncTransactionId', 'resultsFromLab', 'browser', 'fhir', 'trackedEntityInstance'];
 
     public function __construct(
         private DatabaseService $db,
@@ -415,9 +415,10 @@ final readonly class AuditTrailViewService
         if ($value[0] !== '{') {
             return null;
         }
-        $decoded = json_decode($value, true);
+        // Not as an array: {} and [] inside it would then look the same.
+        $decoded = json_decode($value);
 
-        return is_array($decoded) ? $decoded : null;
+        return is_object($decoded) ? get_object_vars($decoded) : null;
     }
 
     private static function json(mixed $value): string
