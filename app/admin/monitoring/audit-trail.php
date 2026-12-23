@@ -97,20 +97,26 @@ try {
             default => $value,
         };
     };
-    $diff = static function (string $from, string $to): string {
+    // Saved text holds < as &lt;, so it is decoded before it is escaped for the page.
+    $text = static fn(mixed $value): string => htmlspecialchars(_plainText((string) $value));
+    $diff = static function (string $from, string $to) use ($text): string {
+        // Saved two ways, but the same text: only the stored form shows what changed.
+        if ($text($from) === $text($to)) {
+            $text = htmlspecialchars(...);
+        }
         $html = '';
         if ($from !== '') {
-            $html .= '<span class="audit-old">' . htmlspecialchars($from) . '</span> ';
+            $html .= '<span class="audit-old">' . $text($from) . '</span> ';
         }
         return $html . ($to !== ''
-            ? '<span class="audit-new">' . htmlspecialchars($to) . '</span>'
+            ? '<span class="audit-new">' . $text($to) . '</span>'
             : '<span class="audit-emptied">' . _htmlTranslate("(emptied)") . '</span>');
     };
     // What the browser needs to show stored values the same way in Compare Versions.
     $shownValues = [];
     foreach ($rows as $row) {
         foreach ($row as $column => $value) {
-            $shown = $show((string) $column, $value);
+            $shown = _plainText($show((string) $column, $value));
             if ($shown !== (string) $value) {
                 $shownValues[$column][(string) $value] = $shown;
             }
@@ -313,13 +319,13 @@ try {
                                         $isOpen = $sample !== null && $match['unique_id'] === $sample['unique_id']; ?>
                                         <tr class="<?= $isOpen ? 'info' : ''; ?>">
                                             <td><?= htmlspecialchars(TestsService::getTestName($match['test_type'])); ?></td>
-                                            <td><strong><?= htmlspecialchars((string) $match['lab_name']); ?></strong></td>
-                                            <td><?= htmlspecialchars((string) $match['facility_name']); ?></td>
-                                            <td><?= htmlspecialchars((string) $match['sample_code']); ?></td>
-                                            <td><?= htmlspecialchars((string) $match['remote_sample_code']); ?></td>
+                                            <td><strong><?= $text($match['lab_name']); ?></strong></td>
+                                            <td><?= $text($match['facility_name']); ?></td>
+                                            <td><?= $text($match['sample_code']); ?></td>
+                                            <td><?= $text($match['remote_sample_code']); ?></td>
                                             <td><?= htmlspecialchars((string) DateUtility::humanReadableDateFormat($match['sample_collection_date'] ?? '')); ?></td>
-                                            <td><?= htmlspecialchars((string) $match['result']); ?></td>
-                                            <td><?= htmlspecialchars((string) $match['status_name']); ?></td>
+                                            <td><?= $text($match['result']); ?></td>
+                                            <td><?= $text($match['status_name']); ?></td>
                                             <td>
                                                 <?php if ($isOpen) { ?>
                                                     <?= _htmlTranslate("Shown below"); ?>
@@ -354,7 +360,7 @@ try {
                             ) { ?>
                                 <div>
                                     <dt><?= $label; ?></dt>
-                                    <dd><?= (string) $value === '' ? '&ndash;' : htmlspecialchars((string) $value); ?></dd>
+                                    <dd><?= (string) $value === '' ? '&ndash;' : $text($value); ?></dd>
                                 </div>
                             <?php } ?>
                         </dl>
@@ -416,7 +422,7 @@ try {
                                         <div class="audit-revision <?= htmlspecialchars((string) ($row['action'] ?? '')); ?>" data-revision="<?= htmlspecialchars($revision); ?>">
                                             <h4>
                                                 <?= _htmlTranslate("Revision"); ?> <?= htmlspecialchars($revision); ?>: <?= htmlspecialchars($actionName($row['action'] ?? '')); ?>
-                                                <small><?= htmlspecialchars($when($row['dt_datetime'] ?? '') . ($savedBy === '' ? '' : ', ' . $savedBy)); ?></small>
+                                                <small><?= $text($when($row['dt_datetime'] ?? '') . ($savedBy === '' ? '' : ', ' . $savedBy)); ?></small>
                                                 <button type="button" class="btn btn-xs btn-default snapshot-btn" data-revision="<?= htmlspecialchars($revision); ?>">
                                                     <em class="fa-solid fa-download"></em> <?= _htmlTranslate("Export Snapshot at Revision"); ?> <?= htmlspecialchars($revision); ?>
                                                 </button>
@@ -464,7 +470,7 @@ try {
                                                         $value = (string) ($row[$column] ?? '');
                                                         $previous = $i > 0 ? (string) ($rows[$i - 1][$column] ?? '') : $value;
                                                         echo $value === $previous
-                                                            ? '<td>' . htmlspecialchars($show($column, $value)) . '</td>'
+                                                            ? '<td>' . $text($show($column, $value)) . '</td>'
                                                             : '<td class="audit-cell-changed">' . $diff($show($column, $previous), $show($column, $value)) . '</td>';
                                                     } ?>
                                                 </tr>
@@ -543,7 +549,7 @@ try {
                                                     $value = (string) ($entry[$column] ?? '');
                                                     $previous = (string) ($previousEntry[$column] ?? '');
                                                     echo $value === $previous
-                                                        ? '<td>' . htmlspecialchars($show($column, $value)) . '</td>'
+                                                        ? '<td>' . $text($show($column, $value)) . '</td>'
                                                         : '<td class="audit-cell-changed">' . $diff($show($column, $previous), $show($column, $value)) . '</td>';
                                                 } ?>
                                             </tr>
@@ -574,7 +580,7 @@ try {
                                     $isEmpty = (string) $value === ''; ?>
                                     <tr class="<?= $isEmpty ? 'is-empty' : ''; ?>" <?= $isEmpty ? 'style="display:none;"' : ''; ?>>
                                         <th scope="row" style="width:30%;" title="<?= htmlspecialchars((string) $column); ?>"><?= htmlspecialchars(AuditTrailViewService::columnTitle((string) $column)); ?></th>
-                                        <td><?= htmlspecialchars($show((string) $column, $value)); ?></td>
+                                        <td><?= $text($show((string) $column, $value)); ?></td>
                                     </tr>
                                 <?php } ?>
                             </tbody>
@@ -600,6 +606,12 @@ try {
         function auditValue(column, value) {
             value = value === null || value === undefined ? '' : String(value);
             return (auditLabels[column] && auditLabels[column][value]) || value;
+        }
+
+        // Saved text holds < > & as entities, as _plainText() on the server knows.
+        function plainText(value) {
+            const signs = {'&lt;': '<', '&gt;': '>', '&amp;': '&'};
+            return typeof value === 'string' ? value.replace(/&(lt|gt|amp);/g, entity => signs[entity]) : value;
         }
 
         $(document).ready(function() {
@@ -787,7 +799,7 @@ try {
                 const columns = revisionColumns.concat(auditColumns);
                 window.csvDownload(
                     'Snapshot_Rev' + revision + '_' + <?= _jsEscape($sampleCode); ?> + '.csv',
-                    [columns, columns.map(column => snapshot[column])]
+                    [columns, columns.map(column => plainText(snapshot[column]))]
                 );
             });
         });
