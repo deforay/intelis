@@ -343,21 +343,22 @@ final readonly class AuditTrailViewService
 
         $labels = [];
         foreach ($owners as $machine => $places) {
+            // By the machine's own key: two machines can share a name.
             $names = [];
             foreach ($places as [$column, $id]) {
                 $found = $id === '' ? [] : $this->db->rawQuery(
-                    "SELECT DISTINCT m.config_machine_name AS name
+                    "SELECT m.instrument_id, m.config_machine_name
                         FROM instrument_machines AS m
                         INNER JOIN instruments AS i ON i.instrument_id = m.instrument_id
                         WHERE m.config_machine_id = ? AND $column = ?",
                     [(string) $machine, $id]
                 );
                 // No name here counts as another machine: it is not known to be the same one.
-                $names = [...$names, ...(array_column($found ?: [], 'name') ?: [''])];
+                $names += array_column($found ?: [], 'config_machine_name', 'instrument_id') ?: ['' => ''];
             }
-            $names = array_values(array_unique($names));
-            if (count($names) === 1 && $names[0] !== '') {
-                $labels[(string) $machine] = "{$names[0]} ($machine)";
+            $name = (string) reset($names);
+            if (count($names) === 1 && $name !== '') {
+                $labels[(string) $machine] = "$name ($machine)";
             }
         }
 

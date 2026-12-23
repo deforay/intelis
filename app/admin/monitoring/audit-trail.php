@@ -432,7 +432,9 @@ try {
                                                     <?php } ?>
                                                 </div>
                                             <?php } ?>
-                                            <?php if ($changes === []) { ?>
+                                            <?php if (($row['action'] ?? '') === 'delete') { ?>
+                                                <div class="audit-change"><strong><?= _htmlTranslate("The sample was deleted."); ?></strong></div>
+                                            <?php } elseif ($changes === []) { ?>
                                                 <div class="audit-change is-technical text-muted"><?= _htmlTranslate("No fields were changed in this revision."); ?></div>
                                             <?php } ?>
                                         </div>
@@ -672,7 +674,7 @@ try {
                 $('#timelineHidden').toggle(any && hidden.length > 0);
                 $('#timelineHidden span').text(chosen.length ?
                     <?= _jsEscape(_translate("Revisions not shown, where the chosen columns did not change:")); ?> :
-                    <?= _jsEscape(_translate("Revisions not shown, with only technical changes:")); ?>);
+                    <?= _jsEscape(_translate("Revisions not shown, with only technical changes or none:")); ?>);
                 $('#timelineHidden strong').text(hidden.join(', '));
                 $('#timelineEmpty').toggle(!any);
             }
