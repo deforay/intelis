@@ -10,7 +10,6 @@ use App\Utilities\FileLock;
 use App\Utilities\MiscUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 use RuntimeException;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -358,15 +357,41 @@ final class AuditDrainSharedQueueTest extends TestCase
         self::assertSame(0, self::waiting());
     }
 
-    /** /dev/full, on Linux, is a disk with no room left. */
+    /** A disk that fills up in the middle of the last row. A limit on the file size does the same. */
     public function testAFileThatIsCutShortIsRefused(): void
     {
-        if (!file_exists('/dev/full')) {
-            self::markTestSkipped('This system has no /dev/full.');
+        $file = VAR_PATH . "/{$this->prefix}-short.csv";
+        $code = 'require ' . var_export(dirname(__DIR__, 2) . '/vendor/autoload.php', true) . ';'
+            . '$write = new ReflectionMethod(App\Services\AuditArchiveService::class, "writeRows");'
+            . 'try { $write->invoke(null, fopen($argv[1], "w"), [["id"], [str_repeat("x", (int) $argv[2])]]);'
+            . ' echo "written"; } catch (RuntimeException) { echo "refused"; }';
+        $answers = [];
+        foreach ([100, 100000] as $length) {
+            $pipes = [];
+            $run = proc_open(
+                ['sh', '-c', 'trap "" XFSZ; ulimit -f 8; exec "$@"', 'sh', PHP_BINARY, '-r', $code, $file, "$length"],
+                [1 => ['pipe', 'w']],
+                $pipes
+            );
+            self::assertIsResource($run);
+            $answers[$length] = stream_get_contents($pipes[1]);
+            proc_close($run);
         }
-        $this->expectExceptionMessage('could not be written');
-        (new ReflectionMethod(AuditArchiveService::class, 'writeRows'))
-            ->invoke(null, fopen('/dev/full', 'w'), array_fill(0, 5000, ['a value', 'another value']));
+        MiscUtility::deleteFile($file);
+        self::assertSame([100 => 'written', 100000 => 'refused'], $answers);
+    }
+
+    public function testAnUnfinishedFileIsRemovedWhenItCannotBeMovedIntoPlace(): void
+    {
+        $target = VAR_PATH . "/audit-trail/tb/{$this->prefix}-9.csv.zst";
+        MiscUtility::makeDirectory($target);
+        try {
+            @AuditBundleService::publish($target, 'history');
+            self::fail('A file was moved over a folder.');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString('Could not save', $e->getMessage());
+        }
+        self::assertFileDoesNotExist(dirname($target) . '/.' . basename($target) . '.part');
     }
 
     /**

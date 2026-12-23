@@ -1522,13 +1522,22 @@ final readonly class AuditArchiveService
      */
     private static function writeRows($handle, array $rows): void
     {
+        // fputcsv() reports success for a row that was written in part, so each row is
+        // made in memory first and its length compared.
+        $line = fopen('php://memory', 'w+');
         $complete = true;
         foreach ($rows as $row) {
-            if (@fputcsv($handle, $row, escape: self::CSV_ESCAPE) === false) {
+            ftruncate($line, 0);
+            rewind($line);
+            fputcsv($line, $row, escape: self::CSV_ESCAPE);
+            rewind($line);
+            $csv = (string) stream_get_contents($line);
+            if (@fwrite($handle, $csv) !== strlen($csv)) {
                 $complete = false;
                 break;
             }
         }
+        fclose($line);
         $complete = $complete && @fflush($handle);
         if (!fclose($handle) || !$complete) {
             throw new RuntimeException('The history could not be written. The disk may be full.');
