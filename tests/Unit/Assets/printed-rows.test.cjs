@@ -51,11 +51,16 @@ function list() {
         return target === settings.nTable ? { find: () => boxes([...rows]) } : onTab;
     };
     $.each = each;
-    const context = vm.createContext({ $, document, dtCountAgain: (settings, count) => { state.recounted = count; } });
+    const context = vm.createContext({
+        $,
+        document,
+        dtCountAgain: (settings, count) => { state.recounted = count; },
+        dtForgetTotal: (table) => { state[table === settings ? 'forgot' : 'printedForgot'] = true; },
+    });
     vm.runInContext(source, context);
 
     const unprinted = { fnSettings: () => settings, fnDraw: () => { state.reloads++; } };
-    const printed = { fnDraw: () => { state.printedReloads++; } };
+    const printed = { fnSettings: () => ({}), fnDraw: () => { state.printedReloads++; } };
     return Object.assign(state, {
         settings,
         print: (...ids) => context.removePrintedRows(unprinted, printed, ids),
@@ -130,6 +135,7 @@ test('the list reloads when the page cannot tell what is left', () => {
     const wholePage = list();
     wholePage.print(...wholePage.rows);
     assert.equal(wholePage.reloads, 1);
+    assert.ok(wholePage.forgot, 'the total from before the print is not used');
 
     const loading = list();
     loading.settings.rowsLoading = true;
@@ -154,4 +160,5 @@ test('the printed list reloads once, when its tab opens', () => {
     assert.equal(results.printedReloads, 0);
     results.openPrintedTab();
     assert.equal(results.printedReloads, 1);
+    assert.ok(results.printedForgot, 'and counts again');
 });

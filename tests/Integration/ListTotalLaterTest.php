@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\SystemException;
+use App\Services\DatabaseService;
 use App\Utilities\ListTotal;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -70,5 +72,70 @@ final class ListTotalLaterTest extends TestCase
         } finally {
             LegacyAppHarness::shutdown();
         }
+    }
+
+    #[RunInSeparateProcess]
+    public function testAPrintMakesTheServerCountAgain(): void
+    {
+        $db = $this->databaseWithSession();
+        $sql = "SELECT s.SCHEMA_NAME FROM SCHEMATA AS s WHERE s.SCHEMA_NAME = 'information_schema' LIMIT 0,10";
+        $total = static fn(): int => $db->getDataAndCount($sql)[1];
+
+        self::assertSame(1, $total());
+        $key = (string) array_key_first($_SESSION['queryCounters']);
+        $_SESSION['queryCounters'][$key]['count'] = 99;
+        self::assertSame(99, $total(), 'the total is kept for the next page');
+
+        // The rows alone drop the old total too: the page may need no count.
+        $_POST = ['countAgain' => '1', 'countLater' => '1'];
+        $total();
+        $_POST = [];
+        self::assertSame(1, $total());
+        self::assertSame(1, $_SESSION['queryCounters'][$key]['count'], 'the new total is kept');
+        self::assertGreaterThan(0, $_SESSION['countsForgottenAt'], 'a count still running is not kept');
+    }
+
+    #[RunInSeparateProcess]
+    public function testACountFromBeforeAPrintIsNotKept(): void
+    {
+        $db = $this->databaseWithSession();
+        // A print that comes after this count starts.
+        $_SESSION['countsForgottenAt'] = microtime(true) + 60;
+
+        $db->getDataAndCount('SELECT s.SCHEMA_NAME FROM SCHEMATA AS s LIMIT 0,1');
+
+        self::assertSame([], $_SESSION['queryCounters'] ?? []);
+    }
+
+    #[RunInSeparateProcess]
+    public function testACountThatFailsIsAnErrorAndNotAnEmptyList(): void
+    {
+        $db = $this->databaseWithSession();
+        $_POST = ['countLater' => '1', 'countOnly' => '1'];
+
+        $this->expectException(SystemException::class);
+        $db->getDataAndCount('SELECT s.SCHEMA_NAME FROM SCHEMATA AS s WHERE s.NO_SUCH_COLUMN = 1 LIMIT 0,10');
+    }
+
+    private function databaseWithSession(): DatabaseService
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $dir = sys_get_temp_dir() . '/list-total-' . bin2hex(random_bytes(6));
+        mkdir($dir, 0700);
+        register_shutdown_function(static function () use ($dir): void {
+            array_map(unlink(...), glob("$dir/sess_*") ?: []);
+            rmdir($dir);
+        });
+        ini_set('session.save_path', $dir);
+        session_start();
+        return new DatabaseService([
+            'host' => (string) getenv('INTELIS_TEST_DB_HOST'),
+            'username' => (string) getenv('INTELIS_TEST_DB_USER'),
+            'password' => (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            'db' => 'information_schema',
+            'port' => (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306),
+        ]);
     }
 }

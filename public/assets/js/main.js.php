@@ -1069,8 +1069,13 @@ $remoteURL = $general->getRemoteURL();
                 callback.fn(settings);
             }
         });
-        // Next was open before the total was known, and led past the last page.
-        if (total > 0 && settings._iDisplayStart >= total) {
+        dtLeaveEmptyPage(settings);
+    }
+
+    // Next was open before the total was known, and may have led past the last page.
+    function dtLeaveEmptyPage(settings) {
+        var total = settings._iRecordsDisplay;
+        if (!settings.totalText && total > 0 && settings._iDisplayStart >= total) {
             settings.oInstance.fnPageChange('last');
         }
     }
@@ -1093,14 +1098,29 @@ $remoteURL = $general->getRemoteURL();
             return;
         }
         var counting = state.counting = { key: key };
+        var failed = function() {
+            if (state.counting === counting && state.uncounted === key && settings.totalText) {
+                if (settings._iDisplayStart > 0 && settings.fnDisplayEnd() <= settings._iDisplayStart) {
+                    // An empty page past the last one: go back to the results.
+                    settings.oInstance.fnPageChange('previous');
+                    return;
+                }
+                settings.totalText = settings.fnDisplayEnd() + '+';
+                dtShowNoTotal(settings);
+            }
+        };
         $.ajax({
             url: request.url,
             type: 'POST',
             dataType: 'json',
             data: request.data + '&countOnly=1'
         }).done(function(json) {
-            var total = Number(json && json.iTotalDisplayRecords);
-            if (state.counting !== counting || isNaN(total)) {
+            var total = json ? parseInt(json.iTotalDisplayRecords, 10) : NaN;
+            if (isNaN(total)) {
+                failed();
+                return;
+            }
+            if (state.counting !== counting) {
                 return;
             }
             state.total = { key: key, rows: total };
@@ -1108,16 +1128,18 @@ $remoteURL = $general->getRemoteURL();
                 $(settings.nTable).trigger('total.dt', [settings, total]);
                 dtShowTotal(settings, total);
             }
-        }).fail(function() {
-            if (state.counting === counting && state.uncounted === key && settings.totalText) {
-                settings.totalText = settings.fnDisplayEnd() + '+';
-                dtShowNoTotal(settings);
-            }
-        }).always(function() {
+        }).fail(failed).always(function() {
             if (state.counting === counting) {
                 state.counting = null;
             }
         });
+    }
+
+    // Before a reload after a print: no total from before the print may show.
+    function dtForgetTotal(settings) {
+        var state = dtState(settings.nTable);
+        settings.countAgain = true;
+        state.total = state.counting = state.uncounted = null;
     }
 
     // After a print: a count that is still running may have read the printed rows.
@@ -1169,13 +1191,18 @@ $remoteURL = $general->getRemoteURL();
             return;
         }
         var key = dtListKey(state.xhr.dtRequest);
-        var known = state.total && state.total.key === key && state.total.rows >= end;
-        json.iTotalRecords = json.iTotalDisplayRecords = known ? state.total.rows : end + 1;
+        var known = state.total && state.total.key === key && state.total.rows > end && json.aaData.length > 0;
+        json.iTotalRecords = json.iTotalDisplayRecords = known ? state.total.rows :
+            // Next led past the last page: no more pages to offer.
+            (json.aaData.length > 0 ? end + 1 : end);
         settings.totalText = known ? null : "<?= _jsTranslate("Counting"); ?>...";
         state.uncounted = key;
         dtCount(settings, state, state.xhr.dtRequest, key);
     }).on('draw.dt', function(e, settings) {
         dtShowNoTotal(settings);
+        if (dtCountsLater(settings)) {
+            dtLeaveEmptyPage(settings);
+        }
     });
 
     // Until the first page loads again, a removed row keeps its place in the page numbers.
@@ -1223,6 +1250,7 @@ $remoteURL = $general->getRemoteURL();
     function removePrintedRows(unprinted, printed, ids) {
         if (printed) {
             $('a[href="#printedData"]').off('shown.bs.tab.printed').one('shown.bs.tab.printed', function () {
+                dtForgetTotal(printed.fnSettings());
                 printed.fnDraw();
             });
         }
@@ -1235,6 +1263,7 @@ $remoteURL = $general->getRemoteURL();
             return ids.indexOf(this.value) !== -1;
         });
         if (ids.length === 0 || done.length < ids.length || done.length === boxes.length || settings.rowsLoading) {
+            dtForgetTotal(settings);
             unprinted.fnDraw();
             return;
         }
