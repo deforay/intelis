@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=76
+SHARED_FN_VERSION=77
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3310,6 +3310,15 @@ setup_intelis_cron() {
                 ;;
         esac
     fi
+    local saved_crontab="$current_crontab"
+    if ! current_crontab="$(crunz_lines_to_cron_sh "$lis_path" <<<"$saved_crontab")"; then
+        print error "Could not prepare root's crontab, so it was not changed."
+        log_action "Could not prepare root's crontab. Cron job for LIS not added."
+        return 1
+    fi
+    if [ "$current_crontab" != "$saved_crontab" ]; then
+        log_action "Lines in root's crontab that start crunz, before the change: $(grep 'crunz' <<<"$saved_crontab")"
+    fi
 
     # Drop this install's own line, whether it runs the tasks as root as before,
     # is switched off with # or is spaced differently. Keep every other line.
@@ -3346,15 +3355,6 @@ setup_intelis_cron() {
         return 1
     fi
 
-    # A line somebody wrote in another form is theirs to change.
-    local by_hand
-    by_hand="$(root_task_lines "$lis_path" <<<"$other_lines")"
-    if [ -n "$by_hand" ]; then
-        print warning "This line in root's crontab runs the tasks as root too. Remove it with: sudo crontab -e"
-        print warning "  ${by_hand}"
-        log_action "Root's crontab still runs cron.sh as root: ${by_hand}"
-    fi
-
     # Nothing to change?
     local new_crontab="$cron_job"
     if awk -v job="$cron_job" 'index($0, job) == 1 && substr($0, length(job) + 1) ~ /^( +production)? *[0-9]*[>&;|]/ { found = 1 }
@@ -3364,9 +3364,10 @@ setup_intelis_cron() {
     elif [ -n "$other_lines" ]; then
         new_crontab="${other_lines}"$'\n'"${cron_job}"
     fi
-    if [ "$new_crontab" = "$current_crontab" ]; then
+    if [ "$new_crontab" = "$saved_crontab" ]; then
         print info "Cron job for LIS already active. Skipping."
         log_action "Cron job for LIS already active. Skipped."
+        warn_second_scheduler "$lis_path"
         tasks_can_run_as_web_user "$lis_path" ||
             print warning "The scheduled tasks that need this fail until it is fixed."
         return 0
@@ -3381,6 +3382,12 @@ setup_intelis_cron() {
         if [ -n "$(root_task_lines "$lis_path" <<<"$current_crontab")" ]; then
             print warning "The scheduled tasks keep running as root, as before, until this is fixed. The next update tries again."
             log_action "The scheduled tasks still run as root: www-data cannot do all they do."
+            # They must still start only once.
+            if [ "$current_crontab" != "$saved_crontab" ] && ! printf '%s\n' "$current_crontab" | crontab -; then
+                print error "Could not remove the second line of the scheduled tasks from root's crontab."
+                return 1
+            fi
+            warn_second_scheduler "$lis_path"
             return 0
         fi
         print warning "The scheduled tasks that need this fail until it is fixed."
@@ -3395,6 +3402,73 @@ setup_intelis_cron() {
 
     print success "Cron job for LIS added/replaced in root's crontab."
     log_action "Cron job for LIS added/replaced in root's crontab."
+    warn_second_scheduler "$lis_path"
+}
+
+# The lines of a crontab, given on stdin, that start this installation's scheduler.
+# There must be one: with two, every task runs twice. A line for another
+# environment, as in "./cron.sh staging", is not counted.
+scheduler_lines() { # scheduler_lines <install path>
+    awk -v path="${1%/}" '/^[ \t]*#/ { next }
+        {
+            line = $0
+            gsub(/[ \t]+/, " ", line)
+            if (line ~ /cron\.sh [A-Za-z]/ && line !~ /cron\.sh production/) next
+            while (at = index(line, path)) {
+                before = at > 1 ? substr(line, at - 1, 1) : " "
+                line = substr(line, at + length(path))
+                if (before !~ /[ "=(;&]/ && before != "\047") continue
+                if (line ~ /^\/(\.\/)?(cron\.sh|vendor\/bin\/crunz schedule:run)/ ||
+                    line ~ /^\/?["\047]? ?[;&].*(cron\.sh|crunz schedule:run)/) { print; next }
+            }
+        }'
+}
+
+# Older installations start crunz itself, as root and without the pause that an
+# update needs. If cron.sh is in the crontab too, the crunz line goes. If not, it
+# becomes a cron.sh line. A command that follows on the line stays.
+crunz_lines_to_cron_sh() { # crunz_lines_to_cron_sh <install path>, crontab on stdin
+    local crontab_text has_cron_sh=0
+    crontab_text="$(cat)"
+    if grep -q 'cron\.sh' <<<"$(scheduler_lines "$1" <<<"$crontab_text")"; then
+        has_cron_sh=1
+    fi
+    printf '%s\n' "$crontab_text" | awk -v path="${1%/}" -v has="$has_cron_sh" '
+        BEGIN {
+            for (i = 1; i <= length(path); i++) {
+                c = substr(path, i, 1)
+                p = p (c ~ /[A-Za-z0-9_\/-]/ ? c : "[" c "]")
+            }
+            php = "([^ \t]*php[0-9.]*[ \t]+)?"
+            crunz = "vendor/bin/crunz[ \t]+schedule:run"
+            start = "(cd[ \t]+" p "/?[ \t]*&&[ \t]*" php "([.]/)?" crunz "|" php p "/" crunz ")"
+        }
+        /^[ \t]*#/ || !match($0, start) { print; next }
+        {
+            schedule = substr($0, 1, RSTART - 1)
+            rest = substr($0, RSTART + RLENGTH)
+            # Only the five time fields may come before it
+            if (split(schedule, fields, " ") != 5 || schedule !~ /[ \t]$/ || rest !~ /^([ \t>;&|]|$)/) { print; next }
+            alone = rest ~ /^[ \t]*([0-9]*>>?[ \t]*(&[0-9]|[^ \t;&|]+)[ \t]*)*(#.*)?$/
+            if (alone && has) next
+            print schedule "cd " path " && ./cron.sh" rest
+            has = 1
+        }'
+}
+
+# Name every line that starts the scheduler, when more than one is left. A line
+# somebody wrote in another form is theirs to change.
+warn_second_scheduler() { # warn_second_scheduler <install path>
+    local root_lines web_lines
+    # An account without a crontab makes crontab fail, which must not stop an update
+    root_lines="$(scheduler_lines "$1" <<<"$(crontab -l 2>/dev/null || true)")"
+    web_lines="$(scheduler_lines "$1" <<<"$(crontab -u www-data -l 2>/dev/null || true)")"
+    [ "$(printf '%s\n%s\n' "$root_lines" "$web_lines" | grep -c .)" -gt 1 ] || return 0
+    print warning "More than one line starts the scheduled tasks of ${1%/}, so every task runs more than once."
+    print warning "Keep the line with ./cron.sh in root's crontab and remove the others:"
+    [ -z "$root_lines" ] || print warning "In sudo crontab -e:"$'\n'"${root_lines}"
+    [ -z "$web_lines" ] || print warning "In sudo crontab -u www-data -e:"$'\n'"${web_lines}"
+    log_action "More than one line starts the scheduled tasks of ${1%/}."
 }
 
 # The lines of a crontab, given on stdin, that run this installation's tasks as root.

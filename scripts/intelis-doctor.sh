@@ -1195,7 +1195,7 @@ check_disk() {
 # says so: the health check is one of the tasks that stopped. ScheduledTasks.php
 # touches var/.cron_heartbeat every minute. An upgrade pauses it on purpose with
 # var/cron-paused, which cron.sh honours for 30 minutes.
-SCHEDULER_STATE=unchecked   # ok | stale | never | paused | unchecked
+SCHEDULER_STATE=unchecked   # ok | twice | stale | never | paused | unchecked
 SCHEDULER_MINUTES=0
 
 # Says whether cron runs, and whether root's crontab starts this install's tasks.
@@ -1214,6 +1214,12 @@ scheduler_line_saved() {
       if (rest ~ /^( production)? *([0-9]*[>&;|#]|$)/) found = 1
     }
     END { exit !found }'
+}
+# How many lines start this install's tasks, in root's crontab and www-data's.
+# Offline, the shared function may be an older copy without scheduler_lines.
+scheduler_line_count() {
+  declare -F scheduler_lines >/dev/null || { echo 1; return 0; }
+  { crontab -l 2>/dev/null; crontab -u www-data -l 2>/dev/null; } | scheduler_lines "$INSTALL_PATH" | grep -c . || true
 }
 scheduler_entry() {
   if ! systemctl is-active --quiet cron 2>/dev/null; then
@@ -1250,6 +1256,11 @@ check_scheduler() {
     finding warning scheduler \
       "Scheduled tasks stopped ${SCHEDULER_MINUTES} minutes ago." \
       "Sync with the central server, sample codes, backups and health checks wait until they run again. $(scheduler_entry)"
+  elif [ "$(scheduler_line_count)" -gt 1 ]; then
+    SCHEDULER_STATE=twice
+    finding warning scheduler \
+      "Every scheduled task runs more than once." \
+      "$(scheduler_line_count) lines in the crontabs of root and www-data start them. There must be one, which starts cron.sh from root's crontab."
   else
     SCHEDULER_STATE=ok
   fi
@@ -1596,6 +1607,7 @@ render_checks() {
 
   case "$SCHEDULER_STATE" in
     ok)     row ok   "Scheduled tasks" "running" ;;
+    twice)  row warn "Scheduled tasks" "started by more than one crontab line" ;;
     paused) row ok   "Scheduled tasks" "paused by an update" ;;
     stale)  row warn "Scheduled tasks" "stopped ${SCHEDULER_MINUTES} minutes ago" ;;
     never)  row warn "Scheduled tasks" "never ran" ;;
@@ -1863,6 +1875,7 @@ fix_scheduler() {
   declare -F setup_intelis_cron >/dev/null && [ "${SHARED_FN_VERSION:-0}" -ge 64 ] || return 1
   setup_intelis_cron "$INSTALL_PATH" >/dev/null 2>&1 || return 1
   scheduler_line_saved && [ -x "${INSTALL_PATH}/cron.sh" ] || return 1
+  [ "$(scheduler_line_count)" -le 1 ] || return 1
   systemctl enable --now cron >/dev/null 2>&1 || return 1
   systemctl is-active --quiet cron
 }
