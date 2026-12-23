@@ -305,12 +305,20 @@ final readonly class AuditTrailViewService
                 $ids += $stored[$column];
             }
             $names = $this->names($table, $idColumn, $nameColumn, array_map(strval(...), array_keys($ids)));
+            // As a reader sees them: spaces and capitals do not tell two names apart.
+            $times = array_count_values(array_map(
+                static fn(string $name): string => mb_strtolower(trim(_plainText($name))),
+                $names
+            ));
             foreach ($columns as $column) {
                 foreach (array_keys($stored[$column]) as $value) {
                     $name = $names[(string) $value] ?? '';
                     if ($name !== '') {
-                        // A user's id means nothing to a reader; the other ids are used in support.
-                        $labels[$column][(string) $value] = $table === 'user_details' ? $name : "$name ($value)";
+                        // A user's id means nothing to a reader, unless two users share the name: a
+                        // change from one to the other must show. The other ids are used in support.
+                        $nameIsEnough = $table === 'user_details'
+                            && $times[mb_strtolower(trim(_plainText($name)))] === 1;
+                        $labels[$column][(string) $value] = $nameIsEnough ? $name : "$name ($value)";
                     }
                 }
             }
