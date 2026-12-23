@@ -360,6 +360,23 @@ final class AuditTrailPageTest extends TestCase
         );
     }
 
+    /** Shown by name alone, a change from one to the other looked like no change, and was hidden. */
+    public function testAChangeBetweenTwoUsersWithOneNameIsShown(): void
+    {
+        LegacyAppHarness::db()->insert('user_details', ['user_id' => 'tech-2', 'user_name' => 'Tech One']);
+        $this->log(2, 1, ['result' => '900', 'tested_by' => 'tech-1']);
+        $this->log(2, 2, ['result' => '900', 'tested_by' => 'tech-2']);
+
+        $page = $this->open(['uniqueId' => $this->uid(2)]);
+
+        self::assertStringContainsString('<div class="audit-change " data-column="tested_by">', $page);
+        self::assertStringContainsString(
+            '<span class="audit-old">Tech One (tech-1)</span> <span class="audit-new">Tech One (tech-2)</span>',
+            $page
+        );
+        self::assertStringNotContainsString('(same text, saved differently)', $page);
+    }
+
     /** @return array<string, array{array<string, mixed>, list<int>}> session, the samples found */
     public static function viewers(): array
     {
