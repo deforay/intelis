@@ -1493,11 +1493,7 @@ final readonly class AuditArchiveService
             if ($csvH === false) {
                 throw new RuntimeException('Failed to open temp CSV file');
             }
-            fputcsv($csvH, $headers, escape: self::CSV_ESCAPE);
-            foreach ($rows as $row) {
-                fputcsv($csvH, $row, escape: self::CSV_ESCAPE);
-            }
-            fclose($csvH);
+            self::writeRows($csvH, [$headers, ...$rows]);
 
             // ArchiveUtility appends .zst/.gz/.zip
             $compressed = ArchiveUtility::compressFile($csv, $csv, $backend);
@@ -1515,6 +1511,28 @@ final readonly class AuditArchiveService
             @rmdir($work);
         }
         return $out;
+    }
+
+    /**
+     * Write every row and close the file, or throw. A full disk cuts a file short, and
+     * a short file must never replace a history.
+     *
+     * @param resource $handle
+     * @param array<int, array<int, mixed>> $rows
+     */
+    private static function writeRows($handle, array $rows): void
+    {
+        $complete = true;
+        foreach ($rows as $row) {
+            if (@fputcsv($handle, $row, escape: self::CSV_ESCAPE) === false) {
+                $complete = false;
+                break;
+            }
+        }
+        $complete = $complete && @fflush($handle);
+        if (!fclose($handle) || !$complete) {
+            throw new RuntimeException('The history could not be written. The disk may be full.');
+        }
     }
 
     /** Update metadata helper. */

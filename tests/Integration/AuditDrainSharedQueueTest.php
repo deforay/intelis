@@ -10,6 +10,7 @@ use App\Utilities\FileLock;
 use App\Utilities\MiscUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use RuntimeException;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -138,8 +139,15 @@ final class AuditDrainSharedQueueTest extends TestCase
         $this->drain(batchSize: 1);
 
         self::assertSame($before, file_get_contents($file), 'the history already filed is untouched');
-        $left = LegacyAppHarness::db()->rawQuery('SELECT DISTINCT record_id FROM audit_log');
-        self::assertSame(['1'], array_map(strval(...), array_column($left, 'record_id')));
+        $left = LegacyAppHarness::db()->rawQuery('SELECT record_id, revision FROM audit_log ORDER BY id');
+        self::assertSame(['1:1', '1:2'], array_map(static fn(array $row): string => implode(':', $row), $left));
+
+        // The next run files them, once nothing is in the way. The rows are in time order.
+        rmdir(dirname($file) . '/.' . basename($file) . '.part');
+        $this->drain();
+        self::assertSame(0, self::waiting());
+        $rows = (new AuditArchiveService(LegacyAppHarness::db()))->readAuditDataFromCsvFlexible($file);
+        self::assertSame(['c1', 'c1', 'c2', 'c2'], array_column($rows, 'result'));
     }
 
     public function testNoUnfinishedFileIsLeft(): void
@@ -327,6 +335,38 @@ final class AuditDrainSharedQueueTest extends TestCase
         $this->drain();
         self::assertSame(3, self::waiting());
         self::assertFileDoesNotExist($file);
+    }
+
+    /** An old copy must not stand in for a newer one. */
+    public function testAnOlderBundleIsNotUsedWhenANewerOneCannotBeOpened(): void
+    {
+        $this->queue(samples: 1, changes: 2);
+        $this->drain();
+        touch($this->historyFile(0), (int) strtotime('2020-01-15'));
+        AuditBundleService::run();
+        self::assertNotNull(AuditBundleService::readSample('tb', "{$this->prefix}-0"));
+        $newer = VAR_PATH . '/audit-trail/tb/2020-02.zip';
+        file_put_contents($newer, 'not a zip');
+        $this->queue(samples: 1, changes: 1);
+        try {
+            $this->drain();
+            self::assertSame(1, self::waiting());
+        } finally {
+            unlink($newer);
+        }
+        $this->drain();
+        self::assertSame(0, self::waiting());
+    }
+
+    /** /dev/full, on Linux, is a disk with no room left. */
+    public function testAFileThatIsCutShortIsRefused(): void
+    {
+        if (!file_exists('/dev/full')) {
+            self::markTestSkipped('This system has no /dev/full.');
+        }
+        $this->expectExceptionMessage('could not be written');
+        (new ReflectionMethod(AuditArchiveService::class, 'writeRows'))
+            ->invoke(null, fopen('/dev/full', 'w'), array_fill(0, 5000, ['a value', 'another value']));
     }
 
     /**
