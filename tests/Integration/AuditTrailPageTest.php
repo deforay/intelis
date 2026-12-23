@@ -497,6 +497,7 @@ final class AuditTrailPageTest extends TestCase
             self::heldByLab('VL-ELSE', 'R-ELSE', 'other-sample'),
             self::heldByLab(self::CODE, 'R-TWIN', 'same-lab-code'),
             self::heldByLab(self::CODE, '', 'no-sts-code'),
+            self::heldByLab('VL-ELSE', 'R-ALPHA', 'same-sts-code'),
         ]);
         self::askedLab(3, self::OTHER_LAB, 'R-ALPHA', 'completed', [
             self::heldByLab(self::CODE, 'R-ALPHA', 'other-lab'),
@@ -508,9 +509,23 @@ final class AuditTrailPageTest extends TestCase
         self::assertStringContainsString('newest-answer', $page);
         self::assertStringContainsString('id="labCopyAsk"', $page);
         self::assertStringContainsString('id="labCopyFailed"', $page);
-        foreach (['older-answer', 'other-sample', 'same-lab-code', 'no-sts-code', 'other-lab'] as $notThis) {
+        $others = ['older-answer', 'other-sample', 'same-lab-code', 'no-sts-code', 'same-sts-code', 'other-lab'];
+        foreach ($others as $notThis) {
             self::assertStringNotContainsString($notThis, $page);
         }
+    }
+
+    public function testASampleTheLabHasNoStsCodeForIsFoundByItsLabCode(): void
+    {
+        self::askedLab(1, self::LAB, 'R-ALPHA', 'completed', [
+            self::heldByLab('VL-ELSE', '', 'other-sample'),
+            self::heldByLab(self::CODE, '', 'found-by-lab-code'),
+        ]);
+
+        $page = $this->open(['uniqueId' => $this->uid(2)]);
+
+        self::assertStringContainsString('found-by-lab-code', $page);
+        self::assertStringNotContainsString('other-sample', $page);
     }
 
     public function testWhileTheLabIsAskedItIsNotAskedAgain(): void
