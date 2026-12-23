@@ -66,7 +66,8 @@ final class ResultSignerTest extends TestCase
     {
         $checked = 0;
         foreach (glob(ROOT_PATH . '/app/{vl,eid}/results/pdf/result-pdf-*.php', GLOB_BRACE) ?: [] as $file) {
-            $code = (string) file_get_contents($file);
+            // Without its comments, which name the method too
+            $code = php_strip_whitespace($file);
             if (!str_contains($code, 'PdfRenderer')) {
                 continue;
             }
