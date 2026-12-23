@@ -1874,7 +1874,9 @@ fix_scheduler() {
   [ -n "$INSTALL_PATH" ] || return 1
   declare -F setup_intelis_cron >/dev/null && [ "${SHARED_FN_VERSION:-0}" -ge 64 ] || return 1
   setup_intelis_cron "$INSTALL_PATH" >/dev/null 2>&1 || return 1
-  scheduler_line_saved && [ -x "${INSTALL_PATH}/cron.sh" ] || return 1
+  # Until www-data can run the tasks, their line can still be an older one
+  scheduler_line_saved || [ "$(scheduler_line_count)" -ge 1 ] || return 1
+  [ -x "${INSTALL_PATH}/cron.sh" ] || return 1
   systemctl enable --now cron >/dev/null 2>&1 || return 1
   systemctl is-active --quiet cron || return 1
   # Last, so that a second line somebody has to remove does not leave cron stopped

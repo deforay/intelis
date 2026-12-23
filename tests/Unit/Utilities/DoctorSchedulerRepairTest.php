@@ -350,6 +350,32 @@ final class DoctorSchedulerRepairTest extends TestCase
         self::assertSame(self::LINE . "\n", ltrim($this->tab()));
     }
 
+    public function testACommandThatFollowsCrunzIsKept(): void
+    {
+        $crunz = '* * * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run -v && ./report';
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$crunz\n"));
+        self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
+        self::assertSame(self::LINE . " && ./report\n", $this->tab());
+    }
+
+    /** A line for one task or for another environment does not run the lab's tasks. */
+    public function testOtherRootLinesAreNotTakenForTheScheduler(): void
+    {
+        touch("$this->dir/not-ready");
+        $lines = "0 1 * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --task 3\n";
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, $lines));
+        $this->inShell('setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame($lines . self::LINE . "\n", $this->tab());
+    }
+
+    public function testCronIsStartedForTheOlderLineToo(): void
+    {
+        touch("$this->dir/not-ready");
+        file_put_contents("$this->dir/tab", "* * * * * cd $this->dir/intelis && ./vendor/bin/crunz schedule:run\n");
+        self::assertSame([0, ''], $this->inShell('fix_scheduler'));
+        self::assertFileExists("$this->dir/running");
+    }
+
     /** The repair cannot remove a line of www-data. It must still start a stopped cron. */
     public function testASecondLineDoesNotLeaveCronStopped(): void
     {
