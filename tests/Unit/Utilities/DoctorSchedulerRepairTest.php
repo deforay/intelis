@@ -186,13 +186,15 @@ final class DoctorSchedulerRepairTest extends TestCase
         self::assertCount(1, $said, 'said after the last good news');
 
         $run = fn(int $status): array => $this->inShell(
-            "declare -a instances_without_cron=()\nlis_path=/srv/lab\nprint() { echo \"\$2\"; }\n"
+            "declare -a instances_without_cron=()\nlis_path='/srv/lab(A)'\nprint() { echo \"\$2\"; }\n"
             . "setup_intelis_cron() { return $status; }\n"
-            . self::functionOf('shared-functions.sh', 'warn_scheduled_tasks_not_set_up') . "$adding[0]\n$said[0]"
+            . self::functionOf('shared-functions.sh', 'warn_scheduled_tasks_not_set_up') . "$adding[0]\n"
+            // An update of several installs has moved on to the next one by the end.
+            . ($script === 'upgrade.sh' ? "lis_path=/srv/next\n" : '') . $said[0]
         );
 
-        self::assertStringContainsString('could not be set up for /srv/lab', $run(1)[1]);
-        self::assertStringContainsString('sudo intelis update -p /srv/lab', $run(1)[1]);
+        self::assertStringContainsString('could not be set up for /srv/lab(A).', $run(1)[1]);
+        self::assertStringContainsString('sudo intelis update -p /srv/lab\(A\)', $run(1)[1]);
         self::assertSame([0, ''], $run(0));
     }
 

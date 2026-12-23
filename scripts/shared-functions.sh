@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=58
+SHARED_FN_VERSION=59
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3229,7 +3229,7 @@ setup_intelis_cron() {
 warn_scheduled_tasks_not_set_up() { # warn_scheduled_tasks_not_set_up <install path>
     print error "The scheduled tasks could not be set up for $1."
     print error "  Without them, sync with the central server, sample codes and backups do not run."
-    print error "  Try again with: sudo intelis update -p $1"
+    print error "  Try again with: sudo intelis update -p $(printf '%q' "$1")"
     log_action "Finished without setting up the scheduled tasks for $1"
 }
 
