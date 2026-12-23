@@ -39,6 +39,9 @@ $general = ContainerRegistry::get(CommonService::class);
 if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMonitoringResultQuery']) !== "") {
     $rResult = $db->rawQuery($_SESSION['vlMonitoringResultQuery']);
 
+    // A baby's age can be entered in months only
+    $age = 'COALESCE(patient_age_in_years, FLOOR(patient_age_in_months / 12))';
+
     //get current quarter total samples tested
     $sQuery = "SELECT vl.facility_id,f.facility_name,f.facility_code,f.facility_state,f.facility_district,
 
@@ -52,24 +55,24 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
         SUM(CASE WHEN (vl_result_category = 'not suppressed' AND (patient_gender='not_specified')) THEN 1 ELSE 0 END) AS gtNotSpecified1000,
         SUM(CASE WHEN (vl_result_category = 'suppressed' AND patient_gender!='') THEN 1 ELSE 0 END) AS ltTotalGender1000,
         SUM(CASE WHEN (vl_result_category = 'not suppressed' AND patient_gender!='') THEN 1 ELSE 0 END) AS gtTotalGender1000,
-        SUM(CASE WHEN (patient_age_in_years ='' AND patient_age_in_months<=12 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeOne1000,
-        SUM(CASE WHEN (patient_age_in_years ='' AND patient_age_in_months<=12 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeOne1000,
-        SUM(CASE WHEN (patient_age_in_years >= 1 AND patient_age_in_years<=9 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeOnetoNine1000,
-        SUM(CASE WHEN (patient_age_in_years >= 1 AND patient_age_in_years<=9 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeOnetoNine1000,
-        SUM(CASE WHEN (patient_age_in_years >= 10 AND patient_age_in_years<=14 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTentoFourteen1000,
-        SUM(CASE WHEN (patient_age_in_years >= 10 AND patient_age_in_years<=14 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTentoFourteen1000,
-        SUM(CASE WHEN (patient_age_in_years<=15 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTotalFifteen1000,
-        SUM(CASE WHEN (patient_age_in_years<=15 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTotalFifteen1000,
-        SUM(CASE WHEN (patient_age_in_years >= 15 AND patient_age_in_years<=19 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeFifteentoNineteen1000,
-        SUM(CASE WHEN (patient_age_in_years >= 15 AND patient_age_in_years<=19 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeFifteentoNineteen1000,
-        SUM(CASE WHEN (patient_age_in_years >= 20 AND patient_age_in_years<=24 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTwentytoTwentyFour1000,
-        SUM(CASE WHEN (patient_age_in_years >= 20 AND patient_age_in_years<=24 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTwentytoTwentyFour1000,
-        SUM(CASE WHEN (patient_age_in_years >= 15 AND patient_age_in_years<=24 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeFifteentoTwentyFour1000,
-        SUM(CASE WHEN (patient_age_in_years >= 15 AND patient_age_in_years<=24 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeFifteentoTwentyFour1000,
-        SUM(CASE WHEN (patient_age_in_years >= 25 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgetwentyFive1000,
-        SUM(CASE WHEN (patient_age_in_years >= 25 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgetwentyFive1000,
-        SUM(CASE WHEN (patient_age_in_years is NULL AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeNotSpecified1000,
-        SUM(CASE WHEN (patient_age_in_years is NULL AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeNotSpecified1000,
+        SUM(CASE WHEN ($age = 0 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeOne1000,
+        SUM(CASE WHEN ($age = 0 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeOne1000,
+        SUM(CASE WHEN ($age >= 1 AND $age<=9 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeOnetoNine1000,
+        SUM(CASE WHEN ($age >= 1 AND $age<=9 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeOnetoNine1000,
+        SUM(CASE WHEN ($age >= 10 AND $age<=14 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTentoFourteen1000,
+        SUM(CASE WHEN ($age >= 10 AND $age<=14 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTentoFourteen1000,
+        SUM(CASE WHEN ($age BETWEEN 0 AND 14 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTotalFifteen1000,
+        SUM(CASE WHEN ($age BETWEEN 0 AND 14 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTotalFifteen1000,
+        SUM(CASE WHEN ($age >= 15 AND $age<=19 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeFifteentoNineteen1000,
+        SUM(CASE WHEN ($age >= 15 AND $age<=19 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeFifteentoNineteen1000,
+        SUM(CASE WHEN ($age >= 20 AND $age<=24 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTwentytoTwentyFour1000,
+        SUM(CASE WHEN ($age >= 20 AND $age<=24 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTwentytoTwentyFour1000,
+        SUM(CASE WHEN ($age >= 15 AND $age<=24 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeFifteentoTwentyFour1000,
+        SUM(CASE WHEN ($age >= 15 AND $age<=24 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeFifteentoTwentyFour1000,
+        SUM(CASE WHEN ($age >= 25 AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgetwentyFive1000,
+        SUM(CASE WHEN ($age >= 25 AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgetwentyFive1000,
+        SUM(CASE WHEN ($age is NULL AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeNotSpecified1000,
+        SUM(CASE WHEN ($age is NULL AND vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeNotSpecified1000,
         SUM(CASE WHEN (vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltAgeTotal1000,
         SUM(CASE WHEN (vl_result_category = 'not suppressed') THEN 1 ELSE 0 END) AS gtAgeTotal1000,
         SUM(CASE WHEN (is_patient_pregnant = 'yes' AND vl_result_category = 'suppressed') THEN 1 ELSE 0 END) AS ltPatientPregnant1000,
