@@ -117,6 +117,22 @@ final class MiscUtility
     }
 
     /**
+     * As root, give a file to the account that owns the folder, the web server's.
+     * lchown never follows a link put in the file's place.
+     */
+    public static function giveToOwnerOf(string $folder, string $file): void
+    {
+        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+            return;
+        }
+        $owner = @stat($folder);
+        if ($owner !== false) {
+            @lchown($file, $owner['uid']);
+            @lchgrp($file, $owner['gid']);
+        }
+    }
+
+    /**
      * Remove control characters from CLI-bound strings to prevent terminal escapes.
      */
     public static function sanitizeCliString(mixed $value, bool $preserveLineBreaks = true): string
