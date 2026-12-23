@@ -480,7 +480,9 @@ final class LabConnectServiceTest extends TestCase
         );
         self::assertIsResource($second);
         try {
-            if (!self::waitForALockWait(10)) {
+            // The child sends its connection id before it starts the save.
+            $connectionId = (int) fgets($pipes[1]);
+            if ($connectionId === 0 || !self::waitForALockWait($connectionId, 10)) {
                 proc_terminate($second);
                 $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
                 self::fail("the second save never waited while the first was open: $output");
@@ -504,22 +506,25 @@ final class LabConnectServiceTest extends TestCase
         }
     }
 
-    /** Whether a transaction waits on a lock within $seconds. */
-    private static function waitForALockWait(int $seconds): bool
+    /**
+     * Whether the given connection waits on a lock within $seconds. Any other
+     * connection's wait, from another test or another app, does not count.
+     */
+    private static function waitForALockWait(int $connectionId, int $seconds): bool
     {
         $watch = self::otherConnection();
         try {
             $until = microtime(true) + $seconds;
             do {
                 $waiting = (int) $watch->query(
-                    "SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT'"
+                    "SELECT COUNT(*) FROM performance_schema.data_lock_waits w
+                       JOIN performance_schema.threads t ON t.THREAD_ID = w.REQUESTING_THREAD_ID
+                      WHERE t.PROCESSLIST_ID = $connectionId"
                 )->fetch_row()[0];
-                if ($waiting === 1) {
+                if ($waiting > 0) {
                     return true;
                 }
-                // MySQL refreshes INNODB_TRX only once it has gone unread for
-                // 0.1 seconds: a faster poll reads the same stale rows forever.
-                usleep(200_000);
+                usleep(50_000);
             } while (microtime(true) < $until);
             return false;
         } finally {

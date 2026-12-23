@@ -150,15 +150,21 @@ function createTestUser(mysqli $admin, string $host, int $port): array|string
             $admin->query("CREATE USER IF NOT EXISTS {$account}");
             $admin->query("ALTER USER {$account} IDENTIFIED BY '{$password}'");
             $admin->query("GRANT ALL PRIVILEGES ON `itest\\_%`.* TO {$account}");
-            // Some tests also set session variables, read MySQL's error counters, or
-            // watch for a transaction waiting on a lock (PROCESS, for INNODB_TRX).
-            // None reaches app data. MariaDB has no SESSION_VARIABLES_ADMIN, so
-            // each grant is tried alone and those tests fail there if it is missing.
-            foreach (['SESSION_VARIABLES_ADMIN ON *.*', 'SELECT ON performance_schema.*', 'PROCESS ON *.*'] as $grant) {
+            // Some tests also set session variables, or read MySQL's error counters
+            // and lock waits in performance_schema. MariaDB has no
+            // SESSION_VARIABLES_ADMIN, so each grant is tried alone and those tests
+            // fail there if it is missing.
+            foreach (['SESSION_VARIABLES_ADMIN ON *.*', 'SELECT ON performance_schema.*'] as $grant) {
                 try {
                     $admin->query("GRANT {$grant} TO {$account}");
                 } catch (Throwable) {
                 }
+            }
+            // An account made by an earlier setup still has PROCESS, which shows
+            // the SQL of every session on the server. No test needs it.
+            try {
+                $admin->query("REVOKE PROCESS ON *.* FROM {$account}");
+            } catch (Throwable) {
             }
         }
     } catch (Throwable $e) {
