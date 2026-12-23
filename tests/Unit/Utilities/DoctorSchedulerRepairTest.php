@@ -237,6 +237,7 @@ final class DoctorSchedulerRepairTest extends TestCase
         return [
             'as one server had it' => ['* * * * * cd DIR/intelis/ && ./vendor/bin/crunz schedule:run'],
             'with php and a log' => ['* * * * * cd DIR/intelis && php vendor/bin/crunz schedule:run >> /dev/null 2>&1'],
+            'with options' => ['* * * * * cd DIR/intelis && vendor/bin/crunz schedule:run -v --no-ansi > /dev/null'],
             'by its full path' => ["*/5 * * * *\t/usr/bin/php8.4 DIR/intelis/vendor/bin/crunz schedule:run"],
         ];
     }
@@ -268,9 +269,20 @@ final class DoctorSchedulerRepairTest extends TestCase
         }
     }
 
-    public function testACrunzLineThatDoesMoreIsLeftAndNamed(): void
+    /** @return array<string, array{string}> */
+    public static function crunzLinesThatDoMore(): array
     {
-        $line = "* * * * * flock -n /tmp/x bash -c 'cd DIR/intelis && ./vendor/bin/crunz schedule:run'";
+        return [
+            'inside a lock' => [
+                "* * * * * flock -n /tmp/x bash -c 'cd DIR/intelis && ./vendor/bin/crunz schedule:run'",
+            ],
+            'one task only' => ['* * * * * cd DIR/intelis && ./vendor/bin/crunz schedule:run --task 3'],
+        ];
+    }
+
+    #[DataProvider('crunzLinesThatDoMore')]
+    public function testACrunzLineThatDoesMoreIsLeftAndNamed(string $line): void
+    {
         file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$line\n"));
 
         [, $said] = $this->inShell('print() { echo "$2"; }; setup_intelis_cron "$INSTALL_PATH"');
@@ -288,6 +300,11 @@ final class DoctorSchedulerRepairTest extends TestCase
                 self::LINE . "\n* * * * * cd DIR/intelis/ && ./vendor/bin/crunz schedule:run", '', 2,
             ],
             'one more in the crontab of www-data' => [self::LINE, '* * * * * DIR/intelis/cron.sh >> /tmp/log 2>&1', 2],
+            'scripts with a similar name' => [
+                self::LINE . "\n* * * * * cd DIR/intelis && ./other-cron.sh\n* * * * * DIR/intelis/cron.sh.old\n"
+                    . '* * * * * cd DIR/intelis && DIR/dash/cron.sh',
+                '', 1,
+            ],
             'switched off' => [self::LINE . "\n#" . self::LINE, '', 1],
             'other installations and environments' => [
                 self::LINE . "\n* * * * * cd DIR/intelis2 && ./cron.sh\n* * * * * cd /old/DIR/intelis && ./cron.sh\n"
@@ -315,6 +332,17 @@ final class DoctorSchedulerRepairTest extends TestCase
         $call = 'set -Eeuo pipefail; setup_intelis_cron "$INSTALL_PATH"; setup_intelis_cron "$INSTALL_PATH"; echo done';
         self::assertSame([0, 'done'], $this->inShell($call));
         self::assertSame(self::LINE . "\n", ltrim($this->tab()));
+    }
+
+    /** The repair cannot remove a line of www-data. It must still start a stopped cron. */
+    public function testASecondLineDoesNotLeaveCronStopped(): void
+    {
+        file_put_contents("$this->dir/tab", '');
+        file_put_contents("$this->dir/web-tab", "* * * * * $this->dir/intelis/cron.sh\n");
+        touch("$this->dir/intelis/cron.sh");
+
+        self::assertSame(1, $this->inShell('fix_scheduler')[0], 'not repaired: two lines are left');
+        self::assertFileExists("$this->dir/running");
     }
 
     private function tab(): string
