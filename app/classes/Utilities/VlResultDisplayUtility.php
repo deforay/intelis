@@ -41,9 +41,8 @@ final class VlResultDisplayUtility
     /** No log value reaches this, and no assay quantifies below it. */
     private const float LOWEST_ROUNDED = 10.0;
 
-    /** The texts that say no virus was found, as the analyzers and VlService's list word them. */
-    private const string NOT_DETECTED = '/not\s*detected|^(?:tnd|bdl|negat(?:ive)?)$'
-        . '|^below detection (?:limit|level)$|titer min/i';
+    /** How far a stored log may be from the one it is checked against, when rounding alone sets them apart. */
+    private const float LOG_ROUNDING = 0.1;
 
     /** An HIV viral load result in copies/mL. */
     public static function copies(mixed $result): string
@@ -58,44 +57,65 @@ final class VlResultDisplayUtility
     }
 
     /**
-     * The log value to print with an HIV viral load result: the stored one, or
-     * else the log of the number the result holds. A result below a limit, such
-     * as "< 40", has the log of the limit. The number may follow the words
-     * "HIV-1 Detected", as GeneXpert reports it. With neither, it is ''.
+     * The log value to print with an HIV viral load result, or '' for none. Only
+     * a result that holds a number has one: "1250", "< 40", "> 10000000",
+     * "HIV-1 Detected 121 copies/mL". Words alone, such as "Target Not Detected",
+     * have none, whatever is stored.
      *
-     * A stored log more than 0.5 from the result's own log belongs to another
-     * result, so the result's own prints. A plain number below 10 may itself be
-     * a log, so it has none. No log above the highest one VlService accepts prints.
+     * The stored log prints when it agrees with the number: within 0.5 of a
+     * count, at or below the limit of "< 40", at or above the limit of
+     * "> 10000000". Otherwise it belongs to another result, and the log of the
+     * count or of the lower limit prints. An upper limit then prints none.
      *
-     * A result that found no virus has no log, whatever is stored. A result above
-     * a limit, such as "> 10000000", prints no stored log below that limit's log.
+     * A number below 10 may itself be a log, so only the stored log prints with
+     * it. No log above the highest one VlService accepts prints.
      */
     public static function log(mixed $result, mixed $storedLog): string
     {
+        $number = self::number($result);
+        if ($number === null || $number[1] <= 0) {
+            return '';
+        }
         $stored = trim((string) $storedLog);
         if (!is_numeric($stored) || (float) $stored <= 0 || (float) $stored > VlService::MAX_PLAUSIBLE_VL_LOG) {
             $stored = '';
         }
+        [$sign, $copies] = $number;
+        $log = log10($copies);
+        if ($copies < self::LOWEST_ROUNDED || $log > VlService::MAX_PLAUSIBLE_VL_LOG) {
+            return $stored;
+        }
+        $above = (float) $stored - $log;
+        $agrees = $stored !== '' && match ($sign) {
+            '<' => $above >= -0.5 && $above <= self::LOG_ROUNDING,
+            '>' => $above >= -self::LOG_ROUNDING,
+            default => abs($above) <= 0.5,
+        };
+        if ($agrees) {
+            return $stored;
+        }
+        return $sign === '>' ? '' : number_format($log, 2, '.', '');
+    }
+
+    /**
+     * The sign ("<", ">" or "") and the number of a viral load result, or null
+     * when it holds words alone. The number may follow the detection GeneXpert
+     * reports, have commas between its thousands, as "100,000" or "1,00,000",
+     * and end with its unit or with its log in brackets.
+     *
+     * @return array{string, float}|null
+     */
+    private static function number(mixed $result): ?array
+    {
         $text = trim(html_entity_decode((string) $result, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        if (preg_match(self::NOT_DETECTED, $text) === 1 || (is_numeric($text) && (float) $text <= 0)) {
-            return '';
-        }
-        // GeneXpert puts the detection before the number.
-        $text = (string) preg_replace('/^HIV[\s-]*1?\s*Detected\s*/i', '', $text);
-        if (preg_match('/^>\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $limit) === 1) {
-            // A log stored with one decimal can be a little below the limit's own.
-            $isBelow = (float) $limit[1] >= self::LOWEST_ROUNDED && (float) $stored < log10((float) $limit[1]) - 0.1;
-            return $isBelow ? '' : $stored;
-        }
-        if (preg_match('/^<?\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $number) !== 1) {
-            return $stored;
-        }
-        $copies = (float) $number[1];
-        $log = $copies >= self::LOWEST_ROUNDED ? log10($copies) : null;
-        if ($log === null || $log > VlService::MAX_PLAUSIBLE_VL_LOG) {
-            return $stored;
-        }
-        return $stored !== '' && abs((float) $stored - $log) <= 0.5 ? $stored : number_format($log, 2, '.', '');
+        $found = preg_match(
+            '/^(?:HIV[\s-]*1?\s*D[eé]tect(?:ed|é)\s*)?([<>]?)\s*'
+                . '(-?\d{1,3}(?:,\d{2,3})*,\d{3}|-?\d+(?:\.\d+)?(?:E[+-]?\d+)?)'
+                . '\s*(?:(?:copies|cp|c)(?:\s*\/\s*mL)?)?\s*(?:\(\d+(?:\.\d+)?\))?$/iu',
+            $text,
+            $match
+        );
+        return $found === 1 ? [$match[1], (float) str_replace(',', '', $match[2])] : null;
     }
 
     private static function wholeNumber(mixed $result): string
