@@ -11,6 +11,7 @@ use App\Utilities\LoggerUtility;
 use App\Utilities\SampleStatusUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\LabCapabilityService;
+use App\Services\SampleSnapshotService;
 
 header('Content-Type: application/json');
 
@@ -59,6 +60,7 @@ $commandWhitelist = [
     'metadata-resync',
     'refresh-cache',
     'rotate-token',
+    SampleSnapshotService::COMMAND,
     // Root, run by the privileged runner:
     'refresh-perms',
     'restart-apache',
@@ -156,6 +158,42 @@ if ($command === 'resend-results' || $command === 'resend-requests') {
         }
         $params['statuses'] = $statuses;
     }
+}
+
+if ($command === SampleSnapshotService::COMMAND) {
+    $refuse = static function (string $error): never {
+        http_response_code(400);
+        echo json_encode(['status' => 'error', 'error' => $error]);
+        exit;
+    };
+
+    $testType = is_string($post['testType'] ?? null) ? $post['testType'] : '';
+    if (!in_array($testType, ['vl', 'eid', 'covid19', 'hepatitis', 'tb', 'cd4', 'generic-tests'], true)) {
+        $refuse(_translate('Select a test type.'));
+    }
+    $codes = SampleSnapshotService::codesIn(is_string($post['sampleCodes'] ?? null) ? $post['sampleCodes'] : '');
+    if ($codes === []) {
+        $refuse(_translate('Enter at least one Sample ID.'));
+    }
+    if (count($codes) > SampleSnapshotService::MAX_SAMPLES) {
+        $refuse(sprintf(_translate('Enter at most %d Sample IDs at a time.'), SampleSnapshotService::MAX_SAMPLES));
+    }
+
+    // Only samples the STS already has from this lab. Both codes of each are sent,
+    // because either may be the one the lab's copy is found by.
+    $found = ContainerRegistry::get(SampleSnapshotService::class)->codesOfLab($testType, $codes, $labId);
+    if ($found['unknown'] !== []) {
+        $refuse(
+            _translate('These Sample IDs are not on the STS for this lab and test type:') . ' '
+                . implode(', ', array_slice($found['unknown'], 0, 10))
+                . (count($found['unknown']) > 10 ? ' (+' . (count($found['unknown']) - 10) . ')' : '')
+        );
+    }
+    // A code shared by several of the lab's samples brings in all of them.
+    if (count($found['codes']) > SampleSnapshotService::MAX_SAMPLES * 2) {
+        $refuse(sprintf(_translate('Enter at most %d Sample IDs at a time.'), SampleSnapshotService::MAX_SAMPLES));
+    }
+    $params = ['testType' => $testType, 'codes' => $found['codes']];
 }
 
 // upgrade-apply requires a dependsOn that points at a currently-prepared

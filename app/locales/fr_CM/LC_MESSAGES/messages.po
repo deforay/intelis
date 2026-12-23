@@ -48523,6 +48523,70 @@ msgstr "Interprétation clinique"
 msgid "NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Resistant TB Strain, XDR = Extensively Drug Resistant TB Strain, MGIT = Mycobacteria Growth Indicator Tube, NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony counts on solid media, Smear Microscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9 AFBs/field; 3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1 Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay, FLQ = Fluoroquinolones(Ofloxacin, Moxifloxacin), EMB = Ethambutol, AG/CP = Injectable antibiotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid"
 msgstr "NP = Non précisé, DST = Test de sensibilité aux médicaments, LJ = Lowenstein-Jensen, MDR = Souche de TB multirésistante, XDR = Souche de TB ultrarésistante, MGIT = Tube indicateur de croissance mycobactérienne, NTM = Mycobactérie non tuberculeuse, ZN = Ziehl-Neelsen, 1-100 = Nombre absolu de colonies sur milieu solide, Gradation de la microscopie des frottis 1-9/100 champs = nombre absolu de BAAR observés pour 100 champs, 1+= 1-100/100 champs, 2+=1-9 BAAR/champ; 3+=10+BAAR/champ, FM = Microscopie à fluorescence, Négatif = Zéro BAAR/1 longueur, Rares = 1-29 BAAR/1 longueur, 2+=10-100 BAAR/1 champ en moyenne, 3+=>100 BAAR/1 champ en moyenne, LPA = Test d'hybridation inverse sur bandelette, FLQ = Fluoroquinolones (Ofloxacine, Moxifloxacine), EMB = Éthambutol, AG/CP = Antibiotiques injectables (Kanamycine, Amikacine/Capréomycine, Viomycine), PAS = Acide para-aminosalicylique"
 
+msgid "Get the lab's sample history (read only)"
+msgstr "Obtenir l'historique des échantillons du laboratoire (lecture seule)"
+
+msgid "Up to 200, separated by commas, spaces or new lines. The lab sends back each sample as it is now and every earlier result it kept. Nothing at the lab changes."
+msgstr "Jusqu'à 200, séparés par des virgules, des espaces ou des retours à la ligne. Le laboratoire renvoie chaque échantillon dans son état actuel et chaque résultat antérieur conservé. Rien ne change au laboratoire."
+
+msgid "Select a test type."
+msgstr "Sélectionnez un type de test."
+
+msgid "Enter at least one Sample ID."
+msgstr "Saisissez au moins un ID d'échantillon."
+
+#, php-format
+msgid "Enter at most %d Sample IDs at a time."
+msgstr "Saisissez au plus %d ID d'échantillons à la fois."
+
+msgid "These Sample IDs are not on the STS for this lab and test type:"
+msgstr "Ces ID d'échantillons ne sont pas sur le STS pour ce laboratoire et ce type de test :"
+
+msgid "What the lab holds"
+msgstr "Ce que le laboratoire détient"
+
+msgid "Oldest first. A marked value differs from the one before it. Results replaced before the lab began to keep them are not listed."
+msgstr "Du plus ancien au plus récent. Une valeur marquée diffère de la précédente. Les résultats remplacés avant que le laboratoire ne commence à les conserver ne sont pas listés."
+
+msgid "The lab has none of these samples."
+msgstr "Le laboratoire n'a aucun de ces échantillons."
+
+msgid "The lab has kept no earlier result for this sample."
+msgstr "Le laboratoire n'a conservé aucun résultat antérieur pour cet échantillon."
+
+msgid "Now"
+msgstr "Maintenant"
+
+msgid "Replaced"
+msgstr "Remplacé"
+
+msgid "Replaced by an analyzer result"
+msgstr "Remplacé par un résultat d'analyseur"
+
+msgid "Replaced by a re-test"
+msgstr "Remplacé par un nouveau test"
+
+msgid "Replaced by an edit"
+msgstr "Remplacé par une modification"
+
+msgid "Replaced by a results file"
+msgstr "Remplacé par un fichier de résultats"
+
+msgid "Status changed for several samples at once"
+msgstr "Statut modifié pour plusieurs échantillons à la fois"
+
+msgid "CD4 result"
+msgstr "Résultat CD4"
+
+msgid "HBV VL count"
+msgstr "Charge virale VHB"
+
+msgid "HCV VL count"
+msgstr "Charge virale VHC"
+
+msgid "Cv number"
+msgstr "Numéro CV"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

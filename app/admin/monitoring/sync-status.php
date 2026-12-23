@@ -632,6 +632,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                         <select class="form-control" id="queueCommandType">
                             <optgroup label="<?= _translate('Diagnostics'); ?>">
                                 <option value="ping"><?= _translate('Ping (self-test, no side effects)'); ?></option>
+                                <option value="sample-history"><?= _translate("Get the lab's sample history (read only)"); ?></option>
                             </optgroup>
                             <optgroup label="<?= _translate('Data sync'); ?>">
                                 <option value="resend-results"><?= _translate('Resend results'); ?></option>
@@ -670,6 +671,23 @@ $stateNameList = $geolocationService->getProvinces("yes");
                         <input type="number" class="form-control" id="queueCommandDays" min="1" max="3650"
                             placeholder="<?= _htmlTranslate('e.g. 45'); ?>">
                         <small class="text-muted"><?= _translate('Leave blank to send only unsynced records.'); ?></small>
+                    </div>
+                    <div class="form-group command-params sample-history-params" style="display:none;">
+                        <label for="queueCommandTestType"><?= _translate('Test Type'); ?></label>
+                        <select class="form-control" id="queueCommandTestType">
+                            <option value="vl">VL</option>
+                            <option value="eid">EID</option>
+                            <option value="covid19">COVID-19</option>
+                            <option value="hepatitis"><?= _translate('Hepatitis'); ?></option>
+                            <option value="tb">TB</option>
+                            <option value="cd4">CD4</option>
+                            <option value="generic-tests"><?= _translate('Custom Tests'); ?></option>
+                        </select>
+                    </div>
+                    <div class="form-group command-params sample-history-params" style="display:none;">
+                        <label for="queueCommandSampleCodes"><?= _translate('Sample IDs'); ?></label>
+                        <textarea class="form-control" id="queueCommandSampleCodes" rows="4"></textarea>
+                        <small class="text-muted"><?= _translate('Up to 200, separated by commas, spaces or new lines. The lab sends back each sample as it is now and every earlier result it kept. Nothing at the lab changes.'); ?></small>
                     </div>
                     <div class="form-group command-params resend-results-params">
                         <label><?= _translate('Only these sample statuses (optional)'); ?></label>
@@ -862,6 +880,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 }
                 $('#queueCommandModule').val('');
                 $('#queueCommandDays').val('');
+                $('#queueCommandSampleCodes').val('');
                 const byStatus = Array.isArray(supports)
                     && supports.indexOf('<?= _jsStringEscape(LabCapabilityService::RESEND_RESULTS_BY_STATUS); ?>') !== -1;
                 $('.queue-command-status').prop('checked', false).prop('disabled', !byStatus);
@@ -910,6 +929,14 @@ $stateNameList = $geolocationService->getProvinces("yes");
                         return $(this).val();
                     }).get();
                     if (statuses.length) payload.statuses = statuses.join(',');
+                }
+                if (command === 'sample-history') {
+                    payload.testType = $('#queueCommandTestType').val();
+                    payload.sampleCodes = $('#queueCommandSampleCodes').val();
+                    if (!payload.sampleCodes.trim()) {
+                        showNotification('<?= _jsTranslate('Enter at least one Sample ID.'); ?>', 'error');
+                        return;
+                    }
                 }
                 if (command === 'upgrade-apply') {
                     const dep = $('#queueCommandDependsOn').val();

@@ -155,6 +155,7 @@ $inProcessHandlers = [
     'metadata-resync' => __DIR__ . '/command-handlers/metadata-resync.php',
     'refresh-cache' => __DIR__ . '/command-handlers/refresh-cache.php',
     'rotate-token' => __DIR__ . '/command-handlers/rotate-token.php',
+    'sample-history' => __DIR__ . '/command-handlers/sample-history.php',
     // Queued by Move Manifest on the STS, never by hand.
     'withdraw-samples' => __DIR__ . '/command-handlers/withdraw-samples.php',
 ];

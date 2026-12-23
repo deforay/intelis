@@ -84,6 +84,7 @@ Pour le fonctionnement du plan de commande et ses raisons, voir la
     | Module (facultatif) | Renvoyer les résultats, Renvoyer les demandes | Un module, ou laisser **Tous les modules activés**. |
     | Renvoyer les données des N derniers jours | Renvoyer les résultats, Renvoyer les demandes | Un nombre de jours de 1 à 3650. Laisser vide pour n'envoyer que les enregistrements pas encore synchronisés. Pour **Renvoyer les demandes**, le laboratoire récupère de nouveau toutes les demandes modifiées pendant ces jours, y compris celles déjà reçues. |
     | Only these sample statuses (optional) | Renvoyer les résultats | Les statuts à envoyer, par exemple **Rejeté**. Tout laisser décoché pour envoyer tous les statuts. Un laboratoire sur une version plus ancienne ne peut pas utiliser ce champ avant d'être mis à jour. |
+    | Type de test, ID des échantillons | Obtenir l'historique des échantillons du laboratoire (lecture seule) | Jusqu'à 200 ID d'échantillons d'un même type de test, séparés par des virgules, des espaces ou des retours à la ligne. Chacun doit déjà être sur le STS pour ce laboratoire. |
     | Préparation de la mise en scène à mettre en œuvre | Appliquer une mise à jour préparée | La version préparée à installer. |
     | Pas avant (facultatif) | Mise à niveau (préparation + application automatique), Préparer la mise à niveau uniquement, Appliquer une mise à jour préparée | L'heure la plus tôt à laquelle le laboratoire peut commencer, selon l'horloge du STS. Laisser vide pour commencer à la synchronisation suivante. |
     | Afficher la page de maintenance aux utilisateurs pendant l'application | Mise à niveau (préparation + application automatique), Appliquer une mise à jour préparée | Le cocher quand la version exécute des migrations de la base de données ou modifie les dépendances composer. |
@@ -116,6 +117,7 @@ Pour voir comment elle s'est terminée, suivre
 | Commande | Ce qu'elle fait | Demande le runner |
 | --- | --- | --- |
 | Ping (autotest, sans effets secondaires) | Confirme que le laboratoire prend et signale les commandes. Ne modifie rien. | Non |
+| Obtenir l'historique des échantillons du laboratoire (lecture seule) | Demande au laboratoire ce qu'il détient pour certains échantillons : chacun dans son état actuel, et chaque résultat antérieur conservé. Ne modifie rien. | Non |
 | Renvoyer les résultats | Envoie de nouveau les résultats au STS. | Non |
 | Renvoyer les demandes | Récupère de nouveau les demandes de test depuis le STS. | Non |
 | Resynchronisation des métadonnées (forcée) | Récupère toutes les données de référence depuis le STS, sans tenir compte de l'heure de la dernière synchronisation, et envoie les métadonnées du laboratoire. | Non |
@@ -398,6 +400,18 @@ une version corrigée.
 | `failed` | Terminée avec une erreur. Lire la sortie. |
 | `expired` | A dépassé son délai avant que le laboratoire ne l'exécute. |
 | `cancelled` | Annulée pendant qu'elle était `pending`. |
+
+??? info "Comment lire l'historique des échantillons d'un laboratoire"
+
+    **Détails** affiche un tableau par échantillon. Les colonnes sont les
+    résultats que le laboratoire a détenus, du plus ancien au plus récent, et
+    **Maintenant** est l'enregistrement actuel au laboratoire. Chaque colonne
+    montre le résultat, le fichier d'où il vient, ses dates et l'auteur de la
+    dernière modification. Une valeur marquée diffère de la précédente.
+
+    Le laboratoire ne conserve un résultat antérieur que lorsqu'un autre le
+    remplace, et seulement depuis que sa version le permet. Les informations du
+    patient ne sont jamais envoyées.
 
 Pour relancer une commande terminée avec les mêmes réglages, sélectionner
 **Rejouer** sur sa ligne.
