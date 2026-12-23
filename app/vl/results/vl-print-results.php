@@ -1423,11 +1423,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 				} else {
 					$.unblockUI();
 					window.open('/download.php?f=' + data, '_blank');
-					if (unprintedTable) {
-						unprintedResults()
-					}
-					if (printedTable) {
-						printedResults();
+					// The Print button is the same on both tabs. Only a first print changes a list.
+					if ($('#notPrintedData').hasClass('active')) {
+						removePrintedRows(unprintedTable, null, [String(id)]);
 					}
 				}
 			}).fail(function(xhr) {
@@ -1465,6 +1463,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		} else {
 			id = checkedRow;
 		}
+		var printedIds = id ? String(id).split(',') : [];
 		$.post("<?php echo _jsStringEscape($path); ?>", {
 			source: 'print',
 			id: id,
@@ -1498,11 +1497,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					} else {
 						$("#printedResult").css('display', 'none');
 					}
-					if (unprintedTable) {
-						unprintedResults();
-					}
-					if (printedTable) {
-						printedResults();
+					if (newData == null) {
+						removePrintedRows(unprintedTable, null, printedIds);
 					}
 				}
 			}).fail(function(xhr) {

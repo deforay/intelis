@@ -1105,11 +1105,9 @@ $state = $geolocationService->getProvinces("yes");
                 } else {
                     $.unblockUI();
                     window.open('/download.php?f=' + data, '_blank');
-                    if (oTable) {
-                        oTable.fnDraw();
-                    }
-                    if (opTable) {
-                        opTable.fnDraw();
+                    // The Print button is the same on both tabs. Only a first print changes a list.
+                    if ($('#notPrintedData').hasClass('active')) {
+                        removePrintedRows(oTable, opTable, [String(id)]);
                     }
                 }
             }).fail(function(xhr) {
@@ -1144,6 +1142,7 @@ $state = $geolocationService->getProvinces("yes");
         } else {
             id = checkedRow;
         }
+        var printedIds = id ? String(id).split(',') : [];
         $.post("<?php echo _jsStringEscape($path); ?>", {
             source: 'print',
             id: id,
@@ -1175,11 +1174,8 @@ $state = $geolocationService->getProvinces("yes");
                     } else {
                         $("#printedResult").css('display', 'none');
                     }
-                    if (oTable) {
-                        oTable.fnDraw();
-                    }
-                    if (opTable) {
-                        opTable.fnDraw();
+                    if (newData == null) {
+                        removePrintedRows(oTable, opTable, printedIds);
                     }
                 }
             }).fail(function(xhr) {

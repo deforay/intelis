@@ -53,8 +53,8 @@ final class ResultPrintFailureTest extends TestCase
         self::assertSame([], $silent, 'these print requests need a .fail() that tells the user');
     }
 
-    /** The finished PDF opens first. The lists of a print page can take long to reload. */
-    public function testAPrintPageOpensThePdfBeforeItReloadsItsLists(): void
+    /** The finished PDF opens first. Then the printed rows leave the list, without a reload of both lists. */
+    public function testAPrintPageOpensThePdfAndDoesNotReloadItsLists(): void
     {
         $prints = 0;
         foreach (glob(dirname(__DIR__, 3) . '/app/*/results/*print-result*.php') ?: [] as $file) {
@@ -72,9 +72,10 @@ final class ResultPrintFailureTest extends TestCase
                     substr($before, (int) strrpos($before, 'function ')),
                     basename($file) . ' says it is preparing the PDF'
                 );
-                $reload = preg_match('/fnDraw\(|printedResults\(/', $post, $m, PREG_OFFSET_CAPTURE) ? $m[0][1] : null;
-                self::assertNotNull($reload, basename($file) . ' reloads its lists');
-                self::assertLessThan($reload, $open, basename($file) . ' opens the PDF first');
+                $remove = strpos($post, 'removePrintedRows(');
+                self::assertNotFalse($remove, basename($file) . ' takes the printed rows off its list');
+                self::assertLessThan($remove, $open, basename($file) . ' opens the PDF first');
+                self::assertDoesNotMatchRegularExpression('/fnDraw\(|printedResults\(/', $post, basename($file));
             }
         }
         self::assertSame(14, $prints, 'one print and one bulk print for each test');
