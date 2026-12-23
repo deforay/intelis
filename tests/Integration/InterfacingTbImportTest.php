@@ -475,6 +475,23 @@ final class InterfacingTbImportTest extends TestCase
     // Pools made in a TB batch
     // -----------------------------------------------------------------
 
+    /** The Interface Tool stores what it is told, and must not show an applied pool as rejected. */
+    #[RunInSeparateProcess]
+    public function testABatchReportsAPoolMarkedForRetestAsDealtWith(): void
+    {
+        $this->seedBatchPool();
+        $run = ['id' => 5] + $this->ultra('POOL-20261020001-1', 'ERROR', '');
+        $report = fn(): array => $this->service(RWANDA)->importBatch([$run], 1)[0];
+
+        self::assertSame(
+            ['id' => 5, 'outcome' => 'accepted', 'limsSyncStatus' => 1, 'reason' => 'pool_invalid_retest'],
+            $report()
+        );
+        $again = $report();
+        self::assertSame(1, $again['limsSyncStatus'], $again['reason']);
+        self::assertNotSame('rejected', $again['outcome']);
+    }
+
     /** @return list<int> */
     private function seedBatchPool(string $poolCode = 'POOL-20261020001-1'): array
     {

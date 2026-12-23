@@ -112,11 +112,7 @@ final class InterfacingCustomTestImportTest extends TestCase
         return (int) LegacyAppHarness::db()->getInsertId();
     }
 
-    /**
-     * @param array<string, mixed> $changes
-     * @return array{synced: bool, updated: bool, table: ?string, reason: string}
-     */
-    private function import(array $changes = [], bool $scopeToLab = false): array
+    private function service(): InterfacingService
     {
         /** @var InterfacingService $service */
         $service = ContainerRegistry::get(InterfacingService::class);
@@ -126,14 +122,36 @@ final class InterfacingCustomTestImportTest extends TestCase
             ['vl_sample_id' => 'form_vl', 'tb_id' => 'form_tb', 'sample_id' => 'form_generic']
         );
         $reflection->getProperty('formId')->setValue($service, RWANDA);
+        return $service;
+    }
+
+    /**
+     * @param array<string, mixed> $changes
+     * @return array{synced: bool, updated: bool, table: ?string, reason: string}
+     */
+    private function import(array $changes = [], bool $scopeToLab = false): array
+    {
         $testedAt = $changes['at'] ?? '2026-09-18 19:34:31';
         unset($changes['at']);
 
-        return $service->importResult($changes + [
+        return $this->service()->importResult($changes + [
             'id' => 1, 'order_id' => '0733', 'test_id' => '0733', 'test_type' => '^^^HPV16', 'test_unit' => '',
             'results' => 'POS', 'notes' => '', 'tested_by' => 'Example Operator', 'machine_used' => 'GeneXpert',
             'analysed_date_time' => $testedAt, 'result_accepted_date_time' => $testedAt, 'authorised_date_time' => null,
         ], 1, scopeToLab: $scopeToLab);
+    }
+
+    private function fromAnotherConnection(string $query): void
+    {
+        $other = new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) getenv('INTELIS_TEST_DB_PASS'),
+            TestRun::database(self::DATABASE),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $other->query($query);
+        $other->close();
     }
 
     /** @return list<array<string, mixed>> */
@@ -238,7 +256,8 @@ final class InterfacingCustomTestImportTest extends TestCase
         yield 'another unit' => [[], $inLog, 'unit_not_on_form'];
         yield 'no tested time' => [[], ['at' => null], 'no_test_datetime'];
         yield 'a locked sample' => [['locked' => 'yes'], [], 'sample_locked'];
-        yield 'a test that lists no analyzer name' => [['test_type' => self::OTHER], [], 'custom_test_not_set_up'];
+        yield 'a name no test lists' => [[], ['test_type' => 'HPV99'], 'custom_test_not_set_up'];
+        yield 'a name of another test' => [['test_type' => self::OTHER], [], 'no_matching_sample'];
     }
 
     /**
@@ -381,6 +400,9 @@ final class InterfacingCustomTestImportTest extends TestCase
     public static function changedMeanwhile(): iterable
     {
         yield 'moved to another lab' => ['UPDATE form_generic SET lab_id = 2', 'no_matching_sample'];
+        yield 'given another code' => [
+            "UPDATE form_generic SET lab_assigned_code = '0734'", 'no_matching_sample',
+        ];
         yield 'locked' => ["UPDATE form_generic SET locked = 'yes'", 'sample_locked'];
         yield 'the same run recorded by another import' => [
             "INSERT INTO generic_test_results (generic_id, test_name, result, lab_id, sample_tested_datetime)
@@ -398,20 +420,62 @@ final class InterfacingCustomTestImportTest extends TestCase
         $db = LegacyAppHarness::db();
         $db->beginTransaction();
         $this->sample($sampleId);
-        $other = new mysqli(
-            (string) getenv('INTELIS_TEST_DB_HOST'),
-            (string) getenv('INTELIS_TEST_DB_USER'),
-            (string) getenv('INTELIS_TEST_DB_PASS'),
-            TestRun::database(self::DATABASE),
-            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
-        );
-        $other->query($change);
-        $other->close();
+        $this->fromAnotherConnection($change);
 
         $outcome = $this->import(scopeToLab: true);
         $db->commitTransaction();
 
         self::assertSame($reason, $outcome['reason']);
         self::assertCount($reason === 'already_up_to_date' ? 1 : 0, $this->tests($sampleId));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAResultIsStillRecordedWhenOnlyAnotherCodeOfTheSampleChanged(): void
+    {
+        $sampleId = $this->seedSample();
+        $db = LegacyAppHarness::db();
+        $db->beginTransaction();
+        $this->sample($sampleId);
+        $this->fromAnotherConnection("UPDATE form_generic SET remote_sample_code = 'R-1'");
+
+        self::assertSame('updated', $this->import()['reason']);
+        $db->commitTransaction();
+    }
+
+    /** A code can repeat between tests, so the listed name decides which samples are looked at. */
+    #[RunInSeparateProcess]
+    public function testAResultWithNoSampleOfItsTestNeverLandsOnAViralLoadSample(): void
+    {
+        LegacyAppHarness::db()->insert('form_vl', [
+            'vlsm_instance_id' => 'test', 'sample_code' => 'VL-1', 'lab_assigned_code' => '0733',
+            'facility_id' => 1, 'lab_id' => 1, 'result_status' => 6,
+        ]);
+
+        self::assertSame('no_matching_sample', $this->import()['reason']);
+        self::assertSame('no_matching_sample', $this->import(scopeToLab: true)['reason']);
+        self::assertNull(LegacyAppHarness::db()->rawQueryOne('SELECT result FROM form_vl')['result']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAResultThatIsNotRecordedAddsNoUser(): void
+    {
+        $this->seedSample(['locked' => 'yes']);
+
+        self::assertSame('sample_locked', $this->import()['reason']);
+        self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT user_id FROM user_details'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testALogValueIsDroppedOnlyBesideACopiesValueOfTheSameTest(): void
+    {
+        $row = static fn(int $id, string $test, string $unit): array => [
+            'id' => $id, 'order_id' => '0733', 'test_id' => '0733', 'test_type' => $test, 'test_unit' => $unit,
+        ];
+        $kept = fn(array ...$rows): array => array_column($this->service()->filterDuplicateUnits($rows), 'id');
+
+        self::assertSame([1, 2], $kept($row(1, 'HPV16', 'copies/mL'), $row(2, 'LOAD', 'log IU/mL')));
+        self::assertSame([1, 2], $kept($row(1, 'HPV16', 'copies/mL'), $row(2, 'OTHER', 'log')));
+        self::assertSame([1], $kept($row(1, 'LOAD', 'copies/mL'), $row(2, 'LOAD', 'log')));
+        self::assertSame([1], $kept($row(1, 'VL', 'copies/mL'), $row(2, 'VLLOG', 'log')));
     }
 }

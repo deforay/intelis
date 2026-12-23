@@ -120,4 +120,17 @@ final class CustomTestAnalyzerSetupTest extends TestCase
         // Left behind by a group that was removed from the test.
         self::assertIsArray(self::customTest(['methods' => ['3' => ['7']]])->read(1, 'POS', ''));
     }
+
+    public function testAMegaUnitIsNotTheMilliUnit(): void
+    {
+        $setup = static fn(string $unit): CustomTestAnalyzerSetup => new CustomTestAnalyzerSetup([
+            'sub_test_name' => ['1' => 'Load'], 'methods' => ['1' => [7]], 'result_type' => ['1' => 'quantitative'],
+        ], [7 => 'Method A'], [3 => $unit]);
+
+        self::assertSame(CustomTestAnalyzerSetup::UNKNOWN_UNIT, $setup('mIU/mL')->read(1, '2', 'MIU/mL'));
+        self::assertSame(CustomTestAnalyzerSetup::UNKNOWN_UNIT, $setup('MIU/mL')->read(1, '2 mIU/mL', ''));
+        self::assertSame(3, $setup('mIU/mL')->read(1, '2', 'miu/ml')['unit']);
+        self::assertSame(3, $setup('mmol/L')->read(1, '2', 'mmol/l')['unit']);
+        self::assertSame(3, $setup('mol/L')->read(1, '2', 'Mol/L')['unit']);
+    }
 }

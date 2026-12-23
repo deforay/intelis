@@ -83,7 +83,8 @@ final class InterfacingService
 
     /**
      * Analyzers often report the same run twice, once in copies/ml and once as a log
-     * value. Where both exist for an order the copies row wins and the log row is dropped.
+     * value. Where both exist for an order the copies row wins and the log row is dropped,
+     * unless they are different tests of a Custom Test panel.
      *
      * @param array<int, array<string, mixed>> $rows
      * @return list<array<string, mixed>>
@@ -97,7 +98,7 @@ final class InterfacingService
 
         $filtered = [];
         foreach ($grouped as $group) {
-            $hasCopies = false;
+            $copies = [];
             foreach ($group as $row) {
                 $unit = $this->unit($row);
                 if (str_contains($unit, 'log')) {
@@ -105,14 +106,16 @@ final class InterfacingService
                 }
                 foreach ($this->vlService->copiesPatterns as $pattern) {
                     if (str_contains($unit, $pattern)) {
-                        $hasCopies = true;
-                        break 2;
+                        $copies[] = $row;
+                        break;
                     }
                 }
             }
 
             foreach ($group as $row) {
-                if ($hasCopies && str_contains($this->unit($row), 'log')) {
+                if (
+                    $copies !== [] && str_contains($this->unit($row), 'log') && $this->sameTestAsAny($row, $copies)
+                ) {
                     continue;
                 }
                 $filtered[] = $row;
@@ -120,6 +123,20 @@ final class InterfacingService
         }
 
         return $filtered;
+    }
+
+    /**
+     * Whether one of these rows is the same test as this row. Rows of an order are,
+     * except when a Custom Test lists them as different ones.
+     *
+     * @param array<string, mixed>       $row
+     * @param list<array<string, mixed>> $others
+     */
+    private function sameTestAsAny(array $row, array $others): bool
+    {
+        $testsOf = fn(array $of): array => $this->customTests()->groupsNamed($this->customTestNames($of)) ?: ['none'];
+        $tests = $testsOf($row);
+        return array_any($others, static fn(array $other): bool => array_intersect($tests, $testsOf($other)) !== []);
     }
 
     /**
@@ -322,7 +339,7 @@ final class InterfacingService
                 continue;
             }
 
-            $report[] = $this->reportRow($id, $outcome['reason']);
+            $report[] = $this->reportRow($id, $outcome['reason'], $outcome['synced'], $outcome['updated']);
         }
 
         return $report;
@@ -333,14 +350,13 @@ final class InterfacingService
      *
      * @return array{id: mixed, outcome: string, limsSyncStatus: int, reason: string}
      */
-    private function reportRow(mixed $id, string $reason): array
+    private function reportRow(mixed $id, string $reason, bool $synced = false, bool $updated = false): array
     {
         // limsSyncStatus is sent explicitly so a client never has to infer it:
         // 1 dealt with, 2 will not apply, 0 leave for the next run.
-        [$outcome, $syncStatus] = match ($reason) {
-            'updated' => ['accepted', 1],
-            'already_up_to_date', 'newer_result_on_record', 'kept_lab_result' => ['unchanged', 1],
-            'update_failed' => ['retry', 0],
+        [$outcome, $syncStatus] = match (true) {
+            $reason === 'update_failed' => ['retry', 0],
+            $synced => [$updated ? 'accepted' : 'unchanged', 1],
             default => ['rejected', 2],
         };
 
@@ -1268,8 +1284,9 @@ final class InterfacingService
 
     /**
      * The outcome for a result of a Custom Test, or null when this row is not one:
-     * no active Custom Test lists the analyzer's name for the test, or no sample of
-     * such a test carries the code. The row is then matched as any other.
+     * no active Custom Test lists the analyzer's name for the test. A result that is
+     * one is looked for among the samples of those tests only, never matched on its
+     * code to a sample of another test.
      *
      * @param array<string, mixed> $row
      * @return array{synced: bool, updated: bool, table: ?string, reason: string}|null
@@ -1283,20 +1300,8 @@ final class InterfacingService
         bool $updateModifiedTime,
         ?int $scopedLabId
     ): ?array {
-        if (!in_array('form_generic', $this->activeModules(), true) || !$this->customTests()->isSetUp()) {
-            return null;
-        }
-
-        // The test code names one test of a panel, so it goes before the assay in the
-        // message, which can name the whole panel.
-        $code = trim((string) ($row['test_type'] ?? ''));
-        $details = self::runDetails($row);
-        $names = array_values(array_filter(array_map('trim', [$code, ...explode('^', $code)])));
+        $names = $this->customTestNames($row);
         $testTypes = $this->customTests()->testTypesNamed($names);
-        if ($testTypes === []) {
-            $names = array_values(array_filter([(string) $details['assay_name']]));
-            $testTypes = $this->customTests()->testTypesNamed($names);
-        }
         if ($testTypes === []) {
             return null;
         }
@@ -1312,7 +1317,10 @@ final class InterfacingService
             customTestTypes: $testTypes
         );
         if ($sample === null) {
-            return null;
+            // Also logs a sample of another lab. Locked ones were looked for above.
+            return $this->outcome(false, false, null, $scopedLabId === null
+                ? 'no_matching_sample'
+                : $this->explainMiss($orderId, $testId, true, $scopedLabId));
         }
         if ($sample['row'] === null) {
             return $this->outcome(false, false, 'form_generic', 'ambiguous_sample');
@@ -1323,15 +1331,19 @@ final class InterfacingService
         // An analyzer InteLIS does not know is named as it names itself, as plain text.
         $platform = $instrument['machine_name']
             ?? mb_substr(trim(strip_tags((string) ($row['machine_used'] ?? ''))), 0, 255);
-        $testedBy = $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
+        $details = self::runDetails($row);
+        // Called once the result can be recorded, so a refused one adds no user.
+        $testedBy = fn(): mixed => $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
         $reason = $this->customTests()->record(
-            $sampleId,
+            $sample['row'],
+            $orderId,
+            $testId,
             $names,
             trim((string) ($row['results'] ?? '')),
             trim((string) ($row['test_unit'] ?? '')),
             $this->testedAt($row),
+            $testedBy,
             [
-                'tested_by' => $testedBy === null ? null : (string) $testedBy,
                 'testing_platform' => $platform === '' ? null : $platform,
                 'kit_lot_no' => $details['lot_number'] ?? null,
                 'kit_expiry_date' => $details['lot_expiration_date'] ?? null,
@@ -1348,6 +1360,28 @@ final class InterfacingService
             $includeLocked
         );
         return $this->customTestOutcome($row, $sampleId, $reason);
+    }
+
+    /**
+     * The analyzer's names for the test this row is of, as far as a Custom Test lists
+     * them. The test code names one test of a panel, so it goes before the assay in
+     * the message, which can name the whole panel.
+     *
+     * @param array<string, mixed> $row
+     * @return list<string> empty when no active Custom Test lists one
+     */
+    private function customTestNames(array $row): array
+    {
+        if (!in_array('form_generic', $this->activeModules(), true) || !$this->customTests()->isSetUp()) {
+            return [];
+        }
+        $code = trim((string) ($row['test_type'] ?? ''));
+        $names = array_values(array_filter(array_map('trim', [$code, ...explode('^', $code)])));
+        if ($this->customTests()->testTypesNamed($names) !== []) {
+            return $names;
+        }
+        $names = array_values(array_filter([(string) self::runDetails($row)['assay_name']]));
+        return $this->customTests()->testTypesNamed($names) === [] ? [] : $names;
     }
 
     /**

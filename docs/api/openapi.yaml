@@ -506,7 +506,7 @@ paths:
                           type: string
                           enum: [accepted, unchanged, rejected, retry]
                           description: >
-                            accepted - the sample was updated.
+                            accepted - the sample was updated, or a TB pool was marked for retest.
                             unchanged - the sample already held these values; nothing was written.
                             rejected - the row cannot be applied and resending will not help.
                             retry - the write failed server-side; send this row again.
@@ -536,6 +536,24 @@ paths:
                           - result_finalized
                           - newer_result_on_record
                           - no_test_datetime
+                          - kept_lab_result
+                          - unsupported_tb_test
+                          - unreadable_tb_result
+                          - tb_result_not_on_form
+                          - xpert_result_on_record
+                          - pool_code_ambiguous
+                          - pool_member_not_found
+                          - pool_member_ambiguous
+                          - pool_member_locked
+                          - pool_member_sample_rejected
+                          - pool_member_result_finalized
+                          - pool_member_no_test_datetime
+                          - pool_member_tb_result_not_on_form
+                          - pool_member_xpert_result_on_record
+                          - pool_result_on_record
+                          - pool_invalid_retest
+                          - pool_positive_test_individually
+                          - pool_release_off
                           - update_failed
                           description: Why this outcome was reached. Safe to log and show to a technician.
               example:
