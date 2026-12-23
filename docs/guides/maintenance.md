@@ -193,7 +193,7 @@ stop.
     The output is:
 
     ```text
-    * * * * * cd /var/www/intelis && ./cron.sh
+    * * * * * cd /var/www/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh
     ```
 
     If the line is missing or starts with `#`, run `intelis update`. The update
@@ -266,7 +266,8 @@ key comes from the STS.
 ### Scheduled tasks
 
 The scheduler runs from root's crontab every minute through `cron.sh`, which
-runs [Crunz](https://github.com/crunzphp/crunz). The tasks are defined in
+runs [Crunz](https://github.com/crunzphp/crunz). The tasks run as `www-data`,
+not as root. They are defined in
 `sys/cron/ScheduledTasks.php`. Times are in the instance's time zone. A task
 does not start while its previous run is still going.
 

@@ -201,7 +201,7 @@ la synchronisation et les sauvegardes s'arrêtent.
     Le résultat est :
 
     ```text
-    * * * * * cd /var/www/intelis && ./cron.sh
+    * * * * * cd /var/www/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh
     ```
 
     Si la ligne est absente ou commence par `#`, lancer `intelis update`. La
@@ -277,8 +277,8 @@ n'a pas de partie aléatoire et la clé vient du STS.
 ### Tâches planifiées
 
 Le planificateur s'exécute chaque minute depuis la crontab de root, par
-`cron.sh`, qui lance [Crunz](https://github.com/crunzphp/crunz). Les tâches sont
-définies dans `sys/cron/ScheduledTasks.php`. Les heures sont dans le fuseau
+`cron.sh`, qui lance [Crunz](https://github.com/crunzphp/crunz). Les tâches
+s'exécutent sous le compte `www-data`, et non sous root. Elles sont définies dans `sys/cron/ScheduledTasks.php`. Les heures sont dans le fuseau
 horaire de l'instance. Une tâche ne démarre pas tant que son exécution
 précédente est encore en cours.
 

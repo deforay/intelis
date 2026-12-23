@@ -32,5 +32,17 @@ if [ -f "$PAUSE_FILE" ]; then
     fi
 fi
 
+# Root's crontab starts this as www-data, still with root's HOME. Composer, which
+# runs the sync, needs folders of this account.
+if [ "$(id -u)" -ne 0 ]; then
+    HOME="$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)"
+    export HOME="${HOME:-/}"
+    if [ -z "$COMPOSER_HOME" ]; then
+        COMPOSER_HOME=/var/www/.composer
+        [ -w "$COMPOSER_HOME" ] || COMPOSER_HOME="$(cd "$SCRIPT_DIR" && pwd)/var/temporary/composer"
+        export COMPOSER_HOME
+    fi
+fi
+
 # Run the crunzphp command using the script's directory to construct the path
 "$SCRIPT_DIR"/vendor/bin/crunz schedule:run

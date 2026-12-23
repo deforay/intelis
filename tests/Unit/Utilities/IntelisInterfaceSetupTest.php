@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Utilities;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,10 +35,12 @@ final class IntelisInterfaceSetupTest extends TestCase
         touch($this->toolDb);
         mkdir($this->dir . '/stub');
         $log = escapeshellarg($this->dir . '/log');
-        // `sudo -u <account> test -r` answers "cannot read" until setfacl ran.
+        // `sudo -u <account> sh -c` asks whether the account can use the database:
+        // no, until both the file and its folder were shared for writing.
         $this->stub('sudo', "echo \"sudo: \$*\" >> {$log}\n"
-            . 'if [ "$3" = test ]; then [ -f ' . escapeshellarg($this->dir . '/granted') . ' ]; exit $?; fi');
-        $this->stub('setfacl', "echo \"setfacl: \$*\" >> {$log}\ntouch " . escapeshellarg($this->dir . '/granted'));
+            . 'if [ "$3" = sh ]; then [ "$(grep -cE "^setfacl: .*:rwx?," ' . $log . ')" -ge 2 ]; exit $?; fi');
+        $this->stub('setfacl', 'exit 1');
+        $this->stub('stat', 'echo operator');
         $this->stub('ufw', "echo \"ufw: \$*\" >> {$log}");
     }
 
@@ -69,14 +72,23 @@ final class IntelisInterfaceSetupTest extends TestCase
         $this->assertMatchesRegularExpression('/configure\) shift; cmd_interface_setup "\$@" ;;/', $intelis);
     }
 
-    public function testReadAccessIsGrantedOnAFileRootFound(): void
+    public function testAccessIsGrantedOnAFileRootFound(): void
     {
-        $this->apply("grant-read\t{$this->toolDb}\n");
+        touch($this->toolDb . '-wal');
+        $output = $this->apply("grant-read\t{$this->toolDb}\n");
 
         $log = $this->log();
-        $this->assertContains("setfacl: -m u:www-data:x -- {$this->dir}/home/op/.config/vlsm-interfacing", $log);
-        $this->assertContains("setfacl: -m u:www-data:x -- {$this->dir}", $log);
-        $this->assertSame("setfacl: -m u:www-data:r -- {$this->toolDb}", $this->lastSetfacl());
+        $this->assertContains("setfacl: {$this->dir}/home/op/.config u:www-data:x", $log);
+        $this->assertContains("setfacl: {$this->dir} u:www-data:x", $log);
+        // SQLite writes next to the file even to read it. The tool keeps its own access.
+        $owner = 'operator';
+        $folder = dirname($this->toolDb);
+        $this->assertSame([
+            "setfacl: {$this->toolDb} u:www-data:rw,u:{$owner}:rw",
+            "setfacl: {$this->toolDb}-wal u:www-data:rw,u:{$owner}:rw",
+            "setfacl: {$folder} u:www-data:rwx,d:u:www-data:rw,d:u:{$owner}:rw",
+        ], array_slice(array_values(preg_grep('/^setfacl: /', $log) ?: []), 0, 3));
+        $this->assertStringContainsString('ok: www-data can use', $output);
     }
 
     /** @return array<string, array{string}> */
@@ -103,6 +115,19 @@ final class IntelisInterfaceSetupTest extends TestCase
         $output = $this->apply(str_replace(['TOOLDB', 'OTHER'], [$this->toolDb, $other], $requests));
 
         $this->assertSame([], preg_grep('/^(setfacl|ufw): /', $this->log()));
+        $this->assertStringContainsString('Nothing was changed', $output);
+    }
+
+    /** Whoever can write the folder of a tool that runs as root can become root. */
+    #[TestWith(['*.db'])]
+    #[TestWith(['*'])]
+    public function testTheFolderOfAToolThatRunsAsRootIsNotShared(string $ofRoot): void
+    {
+        $others = $ofRoot === '*' ? '*.db) echo operator ;; ' : '';
+        $this->stub('stat', 'case "${!#}" in ' . $others . $ofRoot . ') echo root ;; *) echo operator ;; esac');
+        $output = $this->apply("grant-read\t{$this->toolDb}\n");
+
+        $this->assertSame([], preg_grep('/^setfacl: /', $this->log()));
         $this->assertStringContainsString('Nothing was changed', $output);
     }
 
@@ -160,12 +185,6 @@ final class IntelisInterfaceSetupTest extends TestCase
         $this->assertSame(['ufw: allow from 10.0.0.6 to any port 3306 proto tcp'], $this->log());
     }
 
-    private function lastSetfacl(): string
-    {
-        $setfacl = array_values(preg_grep('/^setfacl: /', $this->log()) ?: []);
-        return (string) end($setfacl);
-    }
-
     private function stub(string $name, string $body): void
     {
         file_put_contents("{$this->dir}/stub/{$name}", "#!/bin/bash\n{$body}\n");
@@ -205,7 +224,7 @@ final class IntelisInterfaceSetupTest extends TestCase
         $functions = '';
         foreach (
             ['cmd_interface_setup', 'apply_interface_requests', 'valid_ufw_source', 'root_runner',
-                'run_composer', 'reclaim_runtime_ownership', 'confirm'] as $name
+                'run_composer', 'reclaim_runtime_ownership', 'confirm', 'interface_db_usable'] as $name
         ) {
             self::assertSame(1, preg_match('/^' . $name . '\(\) \{.*?^\}\n/ms', $intelis, $match), $name);
             $functions .= $match[0];
@@ -219,6 +238,8 @@ final class IntelisInterfaceSetupTest extends TestCase
             . 'warning() { echo "warning: $*"; }; success() { echo "ok: $*"; }; notice_sudo() { :; }' . "\n"
             . 'APP_DIR=' . escapeshellarg($this->app) . "\n"
             . $functions
+            // The real one opens the path through /proc, which Linux alone has
+            . 'acl_on_real_path() { echo "setfacl: $*" >> ' . escapeshellarg($this->dir . '/log') . '; }' . "\n"
             . 'cd / && ' . $calls . "\n";
         exec(
             'printf %s ' . escapeshellarg($answers) . ' | bash -c ' . escapeshellarg($script) . ' 2>&1',

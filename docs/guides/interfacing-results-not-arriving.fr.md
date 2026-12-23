@@ -140,7 +140,7 @@ sudo intelis interface
         Cette ligne doit apparaître :
 
         ```text
-        * * * * * cd /var/www/intelis && ./cron.sh
+        * * * * * cd /var/www/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh
         ```
 
         Si la ligne manque, voir [Scripts de maintenance](maintenance.md).

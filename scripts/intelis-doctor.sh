@@ -1200,7 +1200,20 @@ SCHEDULER_MINUTES=0
 
 # Says whether cron runs, and whether root's crontab starts this install's tasks.
 scheduler_line_saved() {
-  grep -Fxq "* * * * * cd ${INSTALL_PATH} && ./cron.sh" <<<"$(crontab -l 2>/dev/null)"
+  # As www-data, or as root where www-data cannot do all the tasks need yet.
+  crontab -l 2>/dev/null | awk -v path="${INSTALL_PATH%/}" '
+    /^[ \t]*#/ { next }
+    {
+      gsub(/[ \t]+/, " ")
+      sub(/^ /, "")
+      sub(/ \/usr\/sbin\/runuser -u www-data -- \.\/cron\.sh/, " ./cron.sh")
+      sub("/ && \\./cron", " \\&\\& ./cron")
+      if (index($0, "* * * * * cd " path " && ./cron.sh") != 1) next
+      # Not a line for another environment, as in "./cron.sh staging"
+      rest = substr($0, 1 + length("* * * * * cd " path " && ./cron.sh"))
+      if (rest ~ /^( production)? *([0-9]*[>&;|#]|$)/) found = 1
+    }
+    END { exit !found }'
 }
 scheduler_entry() {
   if ! systemctl is-active --quiet cron 2>/dev/null; then
@@ -1843,11 +1856,11 @@ fix_permissions() {
 }
 
 # Puts the tasks' line back in root's crontab, as an update does, and starts cron.
-# Offline, the shared function may be an older copy. Before version 55 it could
-# lose root's other jobs, so the repair then waits for a connection.
+# Offline, the shared function may be an older copy. Before version 64 it ran the
+# tasks as root, so the repair then waits for a connection.
 fix_scheduler() {
   [ -n "$INSTALL_PATH" ] || return 1
-  declare -F setup_intelis_cron >/dev/null && [ "${SHARED_FN_VERSION:-0}" -ge 55 ] || return 1
+  declare -F setup_intelis_cron >/dev/null && [ "${SHARED_FN_VERSION:-0}" -ge 64 ] || return 1
   setup_intelis_cron "$INSTALL_PATH" >/dev/null 2>&1 || return 1
   scheduler_line_saved && [ -x "${INSTALL_PATH}/cron.sh" ] || return 1
   systemctl enable --now cron >/dev/null 2>&1 || return 1

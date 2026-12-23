@@ -11,6 +11,9 @@ fi
 
 
 # Download and update shared-functions.sh
+# cron's PATH may lack /usr/sbin, where runuser is.
+export PATH="${PATH}:/usr/sbin:/sbin"
+
 # >>> intelis-loader: identical in every script, kept so by bin/build/check-shell-loaders.php
 #
 # The commit the scripts are downloaded from. raw.githubusercontent.com caches a
@@ -139,7 +142,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 63
+intelis_require_shared_fn_version 76
 
 # Show help if requested
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then
@@ -250,6 +253,16 @@ own_inside "$lis_path" "$depth" var/cache var/track-api public/uploads
 # still sweeps the contents, for the one-off case where an existing tree really
 # does have the wrong owner.
 own_inside "$lis_path" "$depth" backups
+
+# The scheduled tasks run as www-data. They ran as root before, and a command run
+# by hand as root still leaves files that www-data cannot change.
+if [ "$mode" = "quick" ]; then
+    hand_over_task_files "$lis_path" quick
+else
+    hand_over_task_files "$lis_path"
+fi
+share_interface_db "$lis_path" again || true
+hand_over_large_trees "$lis_path"
 
 # Restarts happen only when asked for. -a and -d have always been parsed into
 # restart_apache/restart_mysql and then never read, so both services were

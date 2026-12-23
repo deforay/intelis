@@ -290,7 +290,7 @@ be connected to the lab network.
             Expect this line:
 
             ```text
-            * * * * * cd /var/www/intelis && ./cron.sh
+            * * * * * cd /var/www/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh
             ```
 
             If the line is missing, or calls `crunz` directly, see
@@ -637,7 +637,7 @@ be connected to the lab network.
             Expect this line:
 
             ```text
-            * * * * * cd /var/www/intelis && ./cron.sh
+            * * * * * cd /var/www/intelis && /usr/sbin/runuser -u www-data -- ./cron.sh
             ```
 
             If the line is missing, or calls `crunz` directly, see

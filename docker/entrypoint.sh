@@ -153,8 +153,9 @@ fi
 # file from an earlier start, or a freshly bind-mounted directory — it cannot
 # then chmod, and every log call fails with "Operation not permitted" and falls
 # back to stderr. Cheap to make sure before anything runs.
-mkdir -p /var/www/html/var/logs /var/www/html/var/cache /var/www/html/var/temporary
-chown -R www-data:www-data /var/www/html/var 2>/dev/null || true
+# The scheduled tasks run as www-data too, and write to backups/.
+mkdir -p /var/www/html/var/logs /var/www/html/var/cache /var/www/html/var/temporary /var/www/html/backups
+chown -R www-data:www-data /var/www/html/var /var/www/html/backups 2>/dev/null || true
 
 # Navigate to the application directory
 cd /var/www/html/
