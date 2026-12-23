@@ -573,6 +573,7 @@ return [
         '/assets/js/main.js.php',
     ],
     '/assets/js/tom-select.complete.min.js' => [
+        '/admin/monitoring/audit-trail.php',
         '/eid/qa/eid-quality-monitoring.php',
         '/reports/sample-referral-network.php',
         '/tb/requests/forms/add-rwanda.php',

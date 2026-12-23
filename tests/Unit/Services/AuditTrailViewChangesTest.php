@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Services;
+
+use App\Services\AuditTrailViewService;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * What the Audit Trail page lists as changed between two revisions.
+ */
+final class AuditTrailViewChangesTest extends TestCase
+{
+    public function testOnlyColumnsThatDifferAreListedAndNeverTheRevisionItself(): void
+    {
+        $before = ['action' => 'insert', 'revision' => '1', 'dt_datetime' => 'a', 'result' => '', 'lot' => 'L1'];
+        $after = ['action' => 'update', 'revision' => '2', 'dt_datetime' => 'b', 'result' => '40', 'lot' => 'L1'];
+
+        self::assertSame(
+            [['column' => 'result', 'key' => '', 'from' => '', 'to' => '40']],
+            AuditTrailViewService::changes($before, $after)
+        );
+    }
+
+    public function testAJsonColumnListsOnlyTheKeysThatChanged(): void
+    {
+        $changes = AuditTrailViewService::changes(
+            ['form_attributes' => '{"ip":"1.1.1.1","version":"5.8.2","old":true}'],
+            ['form_attributes' => '{"ip":"1.1.1.1","version":"5.9.0","tags":["a"]}']
+        );
+
+        self::assertSame([
+            ['column' => 'form_attributes', 'key' => 'version', 'from' => '5.8.2', 'to' => '5.9.0'],
+            ['column' => 'form_attributes', 'key' => 'old', 'from' => 'true', 'to' => ''],
+            ['column' => 'form_attributes', 'key' => 'tags', 'from' => '', 'to' => '["a"]'],
+        ], $changes);
+    }
+
+    /** Emptying a column, or filling one with text that is not JSON, is a change of the whole value. */
+    public function testPlainTextIsComparedWhole(): void
+    {
+        foreach ([['40', ''], ['', '{not json'], ['', '{}'], ['{"a":1}', 'text']] as [$from, $to]) {
+            self::assertSame(
+                [['column' => 'result', 'key' => '', 'from' => $from, 'to' => $to]],
+                AuditTrailViewService::changes(['result' => $from], ['result' => $to])
+            );
+        }
+    }
+
+    public function testChangedColumnsLeaveOutWhatTheFirstRevisionFilledIn(): void
+    {
+        $first = ['result' => '', 'lab_id' => '5'];
+        $second = ['result' => '40', 'lab_id' => '5'];
+
+        self::assertSame(['result'], AuditTrailViewService::changedColumns([$first, $second]));
+        self::assertSame(['lab_id'], AuditTrailViewService::changedColumns([$first]), 'a single revision');
+        self::assertSame([], AuditTrailViewService::changedColumns([]));
+    }
+
+    public function testASampleIsOpenedOnlyWhenItIsTheOnlyOneOrTheOneChosen(): void
+    {
+        $a = ['unique_id' => 'a'];
+        $b = ['unique_id' => 'b'];
+
+        self::assertSame($a, AuditTrailViewService::chosenSample([$a], ''));
+        self::assertNull(AuditTrailViewService::chosenSample([$a, $b], ''));
+        self::assertSame($b, AuditTrailViewService::chosenSample([$a, $b], 'b'));
+        self::assertNull(AuditTrailViewService::chosenSample([$a], 'b'), 'chosen for another ID');
+        self::assertNull(AuditTrailViewService::chosenSample([], ''));
+    }
+
+    public function testTheResultAndStatusComeFirstAndTechnicalColumnsLast(): void
+    {
+        $change = static fn(string $column): array => ['column' => $column, 'key' => '', 'from' => '', 'to' => 'x'];
+        $changes = array_map($change, ['data_sync', 'tested_by', 'result_status', 'lot_number', 'cd4_result']);
+
+        self::assertSame(
+            ['cd4_result', 'result_status', 'tested_by', 'lot_number', 'data_sync'],
+            array_column(AuditTrailViewService::mostImportantFirst('cd4', $changes), 'column')
+        );
+    }
+
+    /** Hiding one of these by default would hide what a reader came for. */
+    public function testWhatHappenedToTheSampleIsNeverTechnical(): void
+    {
+        $shown = ['result', 'result_status', 'lab_id', 'sample_code', 'remote_sample_code', 'locked', 'tested_by',
+            'result_approved_by', 'is_sample_rejected', 'result_value_absolute', 'sample_tested_datetime'];
+
+        self::assertSame([], array_values(array_filter($shown, AuditTrailViewService::isTechnical(...))));
+        self::assertTrue(AuditTrailViewService::isTechnical('data_sync'));
+    }
+
+    public function testColumnNamesReadAsWords(): void
+    {
+        self::assertSame('Result value text', AuditTrailViewService::columnTitle('result_value_text'));
+        self::assertSame('Lab', AuditTrailViewService::columnTitle('lab_id'));
+        self::assertSame('Unique ID', AuditTrailViewService::columnTitle('unique_id'));
+        self::assertSame('Sample tested date', AuditTrailViewService::columnTitle('sample_tested_datetime'));
+    }
+}

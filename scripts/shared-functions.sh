@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=62
+SHARED_FN_VERSION=63
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3007,6 +3007,28 @@ chown_app_tree() {
         chown -h www-data:www-data "$d" 2>/dev/null || true
     done
 
+    own_audit_trail_files "$lp"
+    return 0
+}
+
+# own_audit_trail_files — give www-data the audit-trail files it does not own.
+#
+# The nightly drain runs as root and wrote each file readable by root alone, so
+# the Audit Trail page said a sample had no records when it had. A default ACL
+# does not help: the file's own mode masks it. New files are written correctly;
+# this repairs the ones already there, and any a restore brings back as root.
+# It only looks at the owner, so once they are repaired it changes nothing.
+#
+# www-data can write these folders, so only_inside checks where each file really
+# is. A hard link has no other place to check, so -links 1 leaves those alone.
+own_audit_trail_files() {
+    local lp="${1%/}"
+    [ -d "${lp}/var/audit-trail" ] || return 0
+
+    local CPU_NICE="nice -n 10" IO_NICE=""
+    command -v ionice >/dev/null 2>&1 && IO_NICE="ionice -c3"
+    $CPU_NICE $IO_NICE find "${lp}/var/audit-trail" -type f -links 1 ! -user www-data -print0 \
+        | only_inside "$lp" own www-data 2>/dev/null || true
     return 0
 }
 
