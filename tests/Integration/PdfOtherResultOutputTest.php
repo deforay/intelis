@@ -509,6 +509,43 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         self::assertStringContainsString('CRITICAL RESULT', $sample1);
         self::assertStringNotContainsString('Negative (Critical)', $sample1, 'the final result is not critical');
         self::assertStringContainsString('Malaria: Positive (Critical)', $sample1);
+        self::assertMatchesRegularExpression(
+            '/\bRESULT\s+Negative\b.*Malaria: Positive \(Critical\)/s',
+            $sample1,
+            'the final result prints first, then the critical test'
+        );
+    }
+
+    /**
+     * A test saved with only a final result is judged by that one, so the page
+     * names it. It used to print "Malaria: (Critical)", with no value.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReportShowsTheFinalResultThatMadeATestCritical(): void
+    {
+        [$sample1] = $this->customTestsPageTexts(
+            ['qualitative' => ['critical' => ['1' => ['1' => 'yes', '2' => 'no']]]],
+            [1 => ['result' => 'Negative']],
+            [1 => ['result' => '', 'final_result' => 'Positive']]
+        );
+
+        self::assertStringContainsString('CRITICAL RESULT', $sample1);
+        self::assertStringContainsString('Malaria: Positive (Critical)', $sample1);
+    }
+
+    /** A sub-test with two kits saves a row for each, with one final result: it prints once. */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReportListsACriticalSubTestWithTwoKitsOnce(): void
+    {
+        [$sample1] = $this->customTestsPageTexts(
+            self::NUMBER_AND_ANSWER,
+            [1 => ['sub_tests' => 'Species Grade', 'result' => '2']],
+            [1 => self::subTest('Species Grade', '1')],
+            [[1, ['test_name' => 'Second Kit']]]
+        );
+
+        self::assertStringContainsString('CRITICAL RESULT', $sample1);
+        self::assertSame(1, substr_count($sample1, 'Species Grade: 1 (Critical)'));
     }
 
     /**
