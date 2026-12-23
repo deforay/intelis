@@ -565,6 +565,8 @@ try {
                     </div>
                 <?php } ?>
 
+                <?php require __DIR__ . '/partials/audit-trail-lab-copy.php'; ?>
+
                 <div class="box">
                     <div class="box-body">
                         <h4><?= _htmlTranslate("Current Data for Sample"); ?></h4>

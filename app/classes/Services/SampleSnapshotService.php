@@ -137,6 +137,46 @@ final class SampleSnapshotService
     }
 
     /**
+     * On the STS: the last time a lab was asked about a sample, and its last answer.
+     *
+     * @return array{
+     *     asked: ?array{status: string, requested_at: string},
+     *     answer: ?array{completedAt: string, samples: list<array<string, mixed>>}
+     * }
+     */
+    public function lastAnswer(string $testType, string $sampleCode, string $remoteSampleCode, int $labId): array
+    {
+        $about = "FROM s_lis_remote_commands
+                 WHERE lab_id = ? AND command = ? AND params->>'$.testType' = ?
+                   AND JSON_CONTAINS(params->'$.codes', JSON_QUOTE(?))";
+        $params = [$labId, self::COMMAND, $testType, $remoteSampleCode !== '' ? $remoteSampleCode : $sampleCode];
+
+        $asked = $this->db->rawQueryOne(
+            "SELECT status, requested_at $about AND status != 'cancelled' ORDER BY requested_at DESC LIMIT 1",
+            $params
+        );
+        $answered = $this->db->rawQueryOne(
+            "SELECT completed_at, result $about AND status = 'completed' ORDER BY requested_at DESC LIMIT 1",
+            $params
+        );
+        $result = JsonUtility::decodeJson((string) ($answered['result'] ?? ''), true);
+
+        // One request can name many samples, and only this one was opened.
+        $isThisSample = static fn(mixed $sample): bool => is_array($sample) && (
+            ($remoteSampleCode !== '' && ($sample['remoteSampleCode'] ?? '') === $remoteSampleCode)
+            || ($sampleCode !== '' && ($sample['sampleCode'] ?? '') === $sampleCode)
+        );
+
+        return [
+            'asked' => $asked ?: null,
+            'answer' => $answered ? [
+                'completedAt' => (string) $answered['completed_at'],
+                'samples' => array_values(array_filter((array) ($result['samples'] ?? []), $isThisSample)),
+            ] : null,
+        ];
+    }
+
+    /**
      * @param list<string> $codes
      * @return list<array<string, mixed>>
      */

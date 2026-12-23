@@ -311,6 +311,20 @@ final class LisCommandPagesTest extends TestCase
         );
     }
 
+    public function testASampleIsAskedAboutOnceWhileAnotherIsWaiting(): void
+    {
+        self::vlSample('VL1', 'RVL1', self::LAB);
+        self::vlSample('VL 2', 'RVL 2', self::LAB);
+        $ask = static fn(string $code): int => self::post('queue-lis-command.php', [
+            'labId' => self::LAB, 'command' => 'sample-history', 'testType' => 'vl', 'sampleCodes' => [$code],
+        ])['status'];
+
+        self::assertSame(200, $ask('RVL1'));
+        self::assertSame(200, $ask('RVL 2'), 'another sample, whose code has a space');
+        self::assertSame(409, $ask('RVL1'), 'already waiting');
+        self::assertSame(2, self::pendingFor(self::LAB, 'sample-history'));
+    }
+
     /** @return iterable<string, array{array<string, string>, string}> */
     public static function refusedSampleHistories(): iterable
     {

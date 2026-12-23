@@ -441,7 +441,7 @@ final readonly class AuditTrailViewService
         }
 
         $rows = $this->db->rawQuery(
-            "SELECT s.`$primaryKey` AS record_id, s.unique_id, s.sample_code, s.remote_sample_code,
+            "SELECT s.`$primaryKey` AS record_id, s.unique_id, s.sample_code, s.remote_sample_code, s.lab_id,
                     s.sample_collection_date, s.`$resultColumn` AS result, st.status_name,
                     lab.facility_name AS lab_name, f.facility_name
                FROM `$table` AS s
