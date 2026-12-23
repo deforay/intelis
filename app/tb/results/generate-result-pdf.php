@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\SystemException;
 use App\Helpers\Pdf\PdfJoiner;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
@@ -54,6 +55,9 @@ if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
     $ids = explode(',', (string) $_POST['id']);
 } else {
     $ids = array_column(empty($_SESSION['tbPrintQuery']) ? [] : $db->query($_SESSION['tbPrintQuery']), 'tb_id');
+    if (count($ids) > 100) {
+        throw new SystemException(_translate('Maximum of 100 results allowed to print at a time'), 400);
+    }
 }
 $searchQuery = "SELECT tb.*, f.*,
         ft.facility_type_name as facilityType,

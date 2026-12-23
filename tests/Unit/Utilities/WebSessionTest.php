@@ -156,10 +156,14 @@ final class WebSessionTest extends TestCase
     #[RunInSeparateProcess]
     public function testATotalThatComesLaterIsNotKeptAsZero(): void
     {
-        $_SESSION = ['list' => 'SELECT 1'];
+        $_SESSION = ['list' => 'SELECT 1', 'other' => 'SELECT 2'];
+        WebSession::keepCount('list', 'SELECT 1 LIMIT 0,10', 0);
+        WebSession::keepCount('other', 'SELECT 2 LIMIT 0,10', 7);
         ListTotal::announce();
         WebSession::keepCount('list', 'SELECT 1 LIMIT 0,10', 0);
-        self::assertArrayNotHasKey('listCount', $_SESSION);
+        WebSession::keepCount('other', 'SELECT 3 LIMIT 0,10', 0);
+        self::assertArrayNotHasKey('listCount', $_SESSION, 'nor the total of the same search before');
+        self::assertSame(7, $_SESSION['otherCount'], 'a newer search keeps its own');
     }
 
     /** A list that a newer search overtook leaves the newer search's count alone. */

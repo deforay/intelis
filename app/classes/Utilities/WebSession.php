@@ -20,6 +20,9 @@ final class WebSession
     /** Paths whose requests use no session. Not /tasks/remote/: those are signed-in pages. */
     private const array SESSIONLESS_PREFIXES = ['/api/', '/remote/'];
 
+    /** @var array<string, mixed> */
+    private static array $searches = [];
+
     public static function needsSession(string $requestUri): bool
     {
         $path = (string) (parse_url('http://host' . $requestUri, PHP_URL_PATH) ?: '/');
@@ -107,15 +110,41 @@ final class WebSession
      */
     public static function keepCount(string $queryKey, string $query, int $count): void
     {
-        if (ListTotal::pending()) {
-            return;
-        }
         $saved = (string) ($_SESSION[$queryKey] ?? '');
         // The list runs the saved query with the page's LIMIT added, or its sort too.
         $added = str_starts_with($query, $saved) ? substr($query, strlen($saved)) : null;
         if ($added !== null && preg_match('/\A\s*(\z|ORDER\s+BY\s|LIMIT\s)/i', $added) === 1) {
+            if (ListTotal::pending()) {
+                // Not the total from before either: the list may have grown since.
+                unset($_SESSION[$queryKey . 'Count'], $_SESSION[$queryKey . 'Counted']);
+                return;
+            }
             $_SESSION[$queryKey . 'Count'] = $count;
             $_SESSION[$queryKey . 'Counted'] = hash('sha256', $saved);
+        }
+    }
+
+    /** Remembers the searches saved in the session, before the page saves its own. */
+    public static function rememberSearches(): void
+    {
+        // A list saves its whole query, or its filters and order as "eidTatData" does.
+        self::$searches = array_filter(
+            $_SESSION ?? [],
+            static fn(mixed $saved, int|string $key): bool => is_string($saved)
+                ? preg_match('/\A\s*(SELECT|WITH)\s/i', $saved) === 1
+                : preg_match('/(Tat|Request)Data\z/', (string) $key) === 1,
+            ARRAY_FILTER_USE_BOTH
+        );
+    }
+
+    /**
+     * Puts back the searches the page has just replaced. A request that only counts repeats
+     * an earlier search, and another tab may have saved a newer one for its export since.
+     */
+    public static function restoreSearches(): void
+    {
+        foreach (self::$searches as $key => $search) {
+            $_SESSION[$key] = $search;
         }
     }
 

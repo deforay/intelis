@@ -31,6 +31,7 @@ final class SampleListsCountLaterTest extends TestCase
     /** Fields a list's screen always sends. */
     private const array FIELDS = [
         '/batch/get-batches.php' => ['type' => 'vl'],
+        '/manifests/get-manifests.php' => ['module' => 'vl'],
         '/vl/program-management/get-storage-report-details.php' => ['reportType' => 'storageData', 'freezerId' => '1'],
     ];
 
@@ -40,7 +41,7 @@ final class SampleListsCountLaterTest extends TestCase
         foreach (self::sources() as $page => $source) {
             if (
                 str_contains($source, 'getDataAndCount(')
-                && preg_match('/form_(vl|eid|tb|cd4|covid19|hepatitis|generic)\b/', $source) === 1
+                && preg_match('/form_(vl|eid|tb|cd4|covid19|hepatitis|generic)\b|getTestTableName/', $source) === 1
                 && !str_starts_with($page, '/classes/') && !str_contains($page, '/reference/')
                 && !in_array($page, self::SHORT_LISTS, true)
             ) {
@@ -55,14 +56,17 @@ final class SampleListsCountLaterTest extends TestCase
         $lists = array_column(iterator_to_array(self::lists()), 0);
         self::assertGreaterThan(70, count($lists));
 
+        $checked = [];
         foreach ($sources as $page => $source) {
             preg_match_all('/sAjaxSource["\']?\s*:\s*["\']([^"\'?]+)/', $source, $urls, PREG_OFFSET_CAPTURE);
             foreach ($urls[1] as [$url, $at]) {
+                $url = str_starts_with($url, '/') ? $url : dirname($page) . "/$url";
                 if (!in_array($url, $lists, true)) {
                     continue;
                 }
                 preg_match_all('/\$\(["\']#(\w+)["\']\)\s*\.dataTable\(/i', substr($source, 0, $at), $tables);
                 $id = end($tables[1]);
+                $checked[$url] = true;
                 self::assertMatchesRegularExpression(
                     '/<table\b(?=[^>]*\bid="' . $id . '")(?=[^>]*\bdt-count-later\b)/',
                     $source,
@@ -70,6 +74,11 @@ final class SampleListsCountLaterTest extends TestCase
                 );
             }
         }
+        // The referral lists share one table, whose address each page sets.
+        $referrals = $sources['/manifests/_referral-list-body.php'];
+        self::assertMatchesRegularExpression('/<table\b[^>]*\bdt-count-later\b/', $referrals);
+        $shared = array_filter($lists, static fn(string $list): bool => str_contains($list, 'referral-details'));
+        self::assertSame([], array_values(array_diff($lists, array_keys($checked), $shared)));
     }
 
     #[RunInSeparateProcess]
@@ -97,7 +106,8 @@ final class SampleListsCountLaterTest extends TestCase
             array_values(array_unique([
                 'r_sample_status',
                 ...ListingSortProbe::tablesFor($page),
-                'form_vl', 'batch_details', 'instruments', 'lab_storage', 'lab_storage_history',
+                'form_vl', 'batch_details', 'instruments', 'lab_storage', 'lab_storage_history', 'specimen_manifests',
+                'r_vl_sample_rejection_reasons',
             ]))
         );
         try {

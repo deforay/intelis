@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Exceptions\SystemException;
 use App\Services\DatabaseService;
 use App\Utilities\ListTotal;
+use App\Utilities\WebSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,8 @@ final class ListTotalLaterTest extends TestCase
             'the rows, without a count' => [['countLater' => '1'], 2, 0, true],
             // The table repeats its request, so "countLater" is still in it.
             'the total, without rows' => [['countLater' => '1', 'countOnly' => '1'], 0, 3, false],
+            'the last page, which gives its own total' =>
+                [['countLater' => '1', 'iDisplayStart' => '2'], 1, 3, false],
             'both, as any other list' => [[], 2, 3, false],
         ];
     }
@@ -105,6 +108,30 @@ final class ListTotalLaterTest extends TestCase
         $db->getDataAndCount('SELECT s.SCHEMA_NAME FROM SCHEMATA AS s LIMIT 0,1');
 
         self::assertSame([], $_SESSION['queryCounters'] ?? []);
+    }
+
+    /** The session's id may be renewed at the start of the same request: the user stays signed in. */
+    #[RunInSeparateProcess]
+    public function testACountLeavesTheSearchOfAnotherTabForItsExport(): void
+    {
+        $db = $this->databaseWithSession();
+        $_SESSION = ['userId' => 'u1', 'list' => 'SELECT 2', 'note' => 'before'];
+        session_write_close();
+        session_start();
+        session_regenerate_id(false);
+        $_POST = ['countLater' => '1', 'countOnly' => '1'];
+        $sql = 'SELECT s.SCHEMA_NAME FROM SCHEMATA AS s';
+
+        WebSession::rememberSearches();
+        $_SESSION['list'] = $sql;
+        $_SESSION['note'] = 'after';
+        [, $total] = $db->getDataAndCount("$sql LIMIT 0,1");
+        WebSession::keepCount('list', "$sql LIMIT 0,1", $total);
+
+        self::assertGreaterThan(0, $total);
+        self::assertSame('SELECT 2', $_SESSION['list']);
+        self::assertArrayNotHasKey('listCount', $_SESSION);
+        self::assertSame(['u1', 'after'], [$_SESSION['userId'], $_SESSION['note']]);
     }
 
     #[RunInSeparateProcess]

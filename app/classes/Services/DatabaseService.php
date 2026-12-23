@@ -1251,6 +1251,10 @@ final class DatabaseService extends MysqliDb
                 throw new SystemException('Only SELECT statements are supported in getDataAndCount');
             }
 
+            if (ListTotal::only()) {
+                WebSession::restoreSearches();
+            }
+
             $limitOffsetSet = isset($limit) && isset($offset);
             [$querySql, $statementForParsing, $appliedLimitToQuery] = $this->prepareQuerySql(
                 $sql,

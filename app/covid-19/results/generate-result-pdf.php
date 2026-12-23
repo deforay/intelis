@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\SystemException;
 use App\Helpers\Pdf\PdfJoiner;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\PdfImagePolicy;
@@ -53,7 +54,11 @@ if (isset($arr['r_mandatory_fields']) && trim((string) $arr['r_mandatory_fields'
 // Both print from the query below, so a sample prints the same report from either.
 $ids = trim((string) ($_POST['id'] ?? ''));
 if ($ids === '' && !empty($_SESSION['covid19PrintQuery'])) {
-    $ids = implode(',', array_column($db->rawQuery($_SESSION['covid19PrintQuery']) ?: [], 'covid19_id'));
+    $listed = array_column($db->rawQuery($_SESSION['covid19PrintQuery']) ?: [], 'covid19_id');
+    if (count($listed) > 100) {
+        throw new SystemException(_translate('Maximum of 100 results allowed to print at a time'), 400);
+    }
+    $ids = implode(',', $listed);
 }
 
 $requestResult = [];

@@ -6,6 +6,7 @@ use App\Services\TestsService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
+use App\Utilities\ListTotal;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -38,9 +39,13 @@ $batchType = (string) ($_POST['type'] ?? '');
 $formTable = TestsService::getTestTableName($batchType);
 $formId = (int) $general->getGlobalConfig('vl_form');
 
-// Check if test type is not set for any batch
-$db->whereRaw("IFNULL(test_type, '') = ''");
-$incompleteBatches = $db->getValue("batch_details", "batch_id", null);
+// Check if test type is not set for any batch. The request for the rows has done this
+// before the one for the total.
+$incompleteBatches = [];
+if (!ListTotal::only()) {
+    $db->whereRaw("IFNULL(test_type, '') = ''");
+    $incompleteBatches = $db->getValue("batch_details", "batch_id", null);
+}
 
 // Update test type for all batches in the current test type
 if (!empty($incompleteBatches)) {
