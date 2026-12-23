@@ -564,13 +564,16 @@ abstract class PdfOutputTestCase extends TestCase
      *
      * @param array<string, mixed> $resultsConfig merged over the test's result config
      * @param array<int, array<string, mixed>> $sampleChanges form_generic columns, by sample id
-     * @param array<int, string> $testResult the result every test row of a sample gets, by sample id
+     * @param array<int, string|array<string, mixed>> $testResult what every test row of a sample gets, by
+     *     sample id: one result for both result columns, or the columns to change
+     * @param list<array{0: int, 1: array<string, mixed>}> $addedTests as in customTestsTablePages()
      * @return list<string>
      */
     protected function customTestsPageTexts(
         array $resultsConfig,
         array $sampleChanges = [],
-        array $testResult = []
+        array $testResult = [],
+        array $addedTests = []
     ): array {
         $this->boot();
         $db = LegacyAppHarness::db();
@@ -582,11 +585,13 @@ abstract class PdfOutputTestCase extends TestCase
             $db->update('form_generic', $columns);
         }
         foreach ($testResult as $id => $result) {
-            $db->rawQuery(
-                'UPDATE generic_test_results SET result = ?, final_result = ? WHERE generic_id = ?',
-                [$result, $result, $id]
+            $db->whereEq('generic_id', $id);
+            $db->update(
+                'generic_test_results',
+                is_array($result) ? $result : ['result' => $result, 'final_result' => $result]
             );
         }
+        $this->addCustomTests($addedTests);
         $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
         return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
     }
@@ -635,13 +640,24 @@ abstract class PdfOutputTestCase extends TestCase
                 $db->update($table, $columns);
             }
         }
+        $this->addCustomTests($addedTests);
+        $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
+        return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
+    }
+
+    /**
+     * Adds test rows, each a copy of its sample's first one with some columns changed.
+     *
+     * @param list<array{0: int, 1: array<string, mixed>}> $addedTests a sample id and those columns
+     */
+    private function addCustomTests(array $addedTests): void
+    {
+        $db = LegacyAppHarness::db();
         foreach ($addedTests as [$id, $columns]) {
             $row = $db->rawQueryOne('SELECT * FROM generic_test_results WHERE generic_id = ? LIMIT 1', [$id]);
             unset($row['test_id']);
             $db->insert('generic_test_results', $columns + $row);
         }
-        $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
-        return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
     }
 
     /**

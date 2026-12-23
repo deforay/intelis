@@ -224,15 +224,25 @@ if (!empty($requestResult)) {
                 $subTestName = $normResult($testResultsAttribute['sub_test_name'][$groupKey] ?? '');
                 $criticalBySubTest[$subTestName] = array_merge($criticalBySubTest[$subTestName] ?? [], $groupCritical);
             }
+            // The value a test row is judged by, and prints when it is critical: a sub-test's
+            // final result, else the test's own result, or its final one when it has none.
+            $valueOfRow = static function (array $row): string {
+                $result = empty($row['sub_test_name']) ? trim((string) ($row['result'] ?? '')) : '';
+                return $result !== '' ? $result : trim((string) ($row['final_result'] ?? ''));
+            };
             // A card's result is judged against its method's group, else the first group.
-            $isCriticalRow = static function (array $row) use ($multiTestConfig, $criticalOf, $normResult): bool {
+            $isCriticalRow = static function (array $row) use (
+                $multiTestConfig,
+                $criticalOf,
+                $normResult,
+                $valueOfRow
+            ): bool {
                 if (($row['is_sample_rejected'] ?? '') === 'yes') {
                     return false;
                 }
                 $group = $multiTestConfig['methodGroups'][trim((string) ($row['test_name'] ?? ''))]
                     ?? $multiTestConfig['defaultGroup'];
-                $hasResult = trim((string) ($row['result'] ?? '')) !== '';
-                $value = $normResult($hasResult ? $row['result'] : ($row['final_result'] ?? ''));
+                $value = $normResult($valueOfRow($row));
                 return $value !== '' && in_array($value, $criticalOf($group), true);
             };
 
@@ -577,17 +587,26 @@ if (!empty($requestResult)) {
                 foreach ($subTestNames as $listedName) {
                     $subTestLabels[$normResult($listedName)] = $listedName;
                 }
+                $listedSubTests = [];
                 foreach (($genericTestInfo ?: []) as $rowIndex => $row) {
                     if (empty($criticalRows[$rowIndex])) {
                         continue;
                     }
                     $isSubTest = !empty($row['sub_test_name']);
+                    if ($isSubTest) {
+                        // One row per kit, each with the sub-test's one final result: list it once.
+                        $subTestKey = $normResult($row['sub_test_name']);
+                        if (isset($listedSubTests[$subTestKey])) {
+                            continue;
+                        }
+                        $listedSubTests[$subTestKey] = true;
+                    }
                     $testName = $isSubTest
                         ? ($subTestLabels[$normResult($row['sub_test_name'])] ?? (string) $row['sub_test_name'])
                         : (string) ($row['test_name'] ?? '');
                     $report['criticalTests'][] = [
                         'test' => $decode($testName),
-                        'result' => ucwords($decode($isSubTest ? $row['final_result'] : $row['result'])),
+                        'result' => ucwords($decode($valueOfRow($row))),
                     ];
                 }
             }
