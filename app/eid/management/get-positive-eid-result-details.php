@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\DRC;
@@ -67,7 +68,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -80,8 +81,13 @@ $sQuery = "SELECT vl.*,f.facility_name, b.batch_code,fd.facility_name as labName
     INNER JOIN facility_details as f ON vl.facility_id=f.facility_id
     INNER JOIN facility_details as fd ON fd.facility_id=vl.lab_id
     LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-    LEFT JOIN r_implementation_partners as r_i_p ON r_i_p.i_partner_id=vl.implementing_partner
-    WHERE vl.result_status=7 AND vl.result like 'positive' ";
+    LEFT JOIN r_implementation_partners as r_i_p ON r_i_p.i_partner_id=vl.implementing_partner";
+
+$sWhere[] = " vl.result_status = 7 AND vl.result LIKE 'positive'";
+// The report joins the lab and the clinic. The code lookup must leave out a sample whose
+// lab or clinic does not exist too: an empty one can be stored as 0.
+$sWhere[] = ' vl.lab_id IN (SELECT facility_id FROM facility_details)';
+$sWhere[] = ' f.facility_id IS NOT NULL';
 
 if (isset($_POST['hvlBatchCode']) && trim((string) $_POST['hvlBatchCode']) !== '') {
     // The filter is fed by a dropdown of exact batch codes; LIKE made
@@ -130,8 +136,9 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
-$sWhere = $sWhere === [] ? "" : ' AND ' . implode(" AND ", $sWhere);
-$sQuery = $sQuery . ' ' . $sWhere;
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 $sQuery .= ' group by vl.eid_id';
 if (!empty($sOrder) && $sOrder !== '') {
     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
