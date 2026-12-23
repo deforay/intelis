@@ -4,7 +4,7 @@
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
-use App\Helpers\ResultPDFHelpers\ResultReportHeader;
+use App\Helpers\ResultPDFHelpers\CountrySpecificHelpers\DrcReportHeader;
 use App\Registries\ContainerRegistry;
 use App\Services\ResultPrintRecorder;
 use App\Services\EidService;
@@ -167,32 +167,14 @@ if ($signatories !== []) {
 $html .= '<div class="end"></div><p class="printed">Imprimé le : ' . $e($printDate)
     . '&nbsp;&nbsp;' . $e($printDateTime) . '</p>';
 
-// The logo sits left of the ministry, the configured header text, the lab and the title.
-$headerText = trim(strip_tags((string) ($arr['header'] ?? '')));
-$heading = static fn(string $text, string $size, string $height): string
-    => '<td style="width:130mm;text-align:center;font-size:' . $size . ';line-height:' . $height . ';">'
-    . $e($text) . '</td>';
-$headings = [$heading('MINISTERE DE LA SANTE PUBLIQUE', '14pt', '19pt')];
-if ($headerText !== '') {
-    $headings[] = $heading(mb_strtoupper($headerText, 'UTF-8'), '12pt', '19pt');
-}
-$headings[] = $heading(mb_strtoupper((string) ($result['labName'] ?? ''), 'UTF-8'), '9pt', '15pt');
-$headings[] = $heading('DIAGNOSTIC PRÉCOCE DU NOURRISSON', '12pt', '20pt');
-$rows = count($headings);
-$headings[0] = '<td rowspan="' . $rows . '" style="width:25mm;padding:4mm 0 0 5mm;">'
-    . ResultReportHeader::logo($result, $arr) . '</td>' . $headings[0]
-    . '<td rowspan="' . $rows . '" style="width:25mm;"></td>';
-$header = '<div style="height:3.5mm;"></div><table><tr>' . implode('</tr><tr>', $headings) . '</tr></table>'
-    . '<div style="border-bottom:0.75pt solid #000;margin-top:1mm;"></div>';
-
 $document = new PrintDocument(
     body: $html,
-    header: $header,
+    header: DrcReportHeader::html($result, $arr, 'DIAGNOSTIC PRÉCOCE DU NOURRISSON'),
     footer: '<div style="text-align:center;font-size:8pt;">Page ' . PrintDocument::PAGE_NUMBER . ' sur '
         . PrintDocument::PAGE_COUNT . '</div>',
     title: 'Diagnostic précoce du nourrisson',
     css: $eidResultCss,
-    marginTop: $headerText === '' ? 34 : 41,
+    marginTop: DrcReportHeader::height($arr),
     marginFooter: 7.6,
     watermark: $draft ? _translate('DRAFT') : null,
 );

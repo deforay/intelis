@@ -33,7 +33,7 @@ final class VlService extends AbstractTestService
     // Upper bound on a value the Log field can plausibly hold. A log of 10 is ten
     // billion copies per millilitre, well past anything an assay reports, so a figure
     // above this is a copies value typed into the wrong box rather than a log.
-    private const MAX_PLAUSIBLE_VL_LOG = 10;
+    public const int MAX_PLAUSIBLE_VL_LOG = 10;
 
     // keep in lowercase to make them easier to compare
     protected array $suppressedArray = [
