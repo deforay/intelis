@@ -57,6 +57,12 @@ final class ListCodeSearchTest extends TestCase
         }
     }
 
+    /** A new list joins them, and one that leaves is slow again. */
+    public function testEverySampleListLooksForCodesFirst(): void
+    {
+        self::assertCount(63, iterator_to_array(self::lists()));
+    }
+
     #[RunInSeparateProcess]
     #[DataProvider('lists')]
     public function testTheListAcceptsASearchForACode(string $page): void

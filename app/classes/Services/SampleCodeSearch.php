@@ -39,11 +39,11 @@ final readonly class SampleCodeSearch
         if (!isset($where['search'])) {
             return $where;
         }
-        // The lookup reads the samples alone, so it leaves out conditions on other tables.
-        $within = array_filter(
-            array_diff_key($where, ['search' => '']),
-            static fn(string $condition): bool => preg_match('/\b(?!vl\.)[a-z]\w*\.[a-z]/i', $condition) !== 1
-        );
+        $within = array_diff_key($where, ['search' => '']);
+        // The lookup reads samples with their facility and batch. It cannot check a condition on another table.
+        if (preg_grep('/\b(?!(?:vl|f|b)\.)[a-z]\w*\.[a-z]/i', $within)) {
+            return $where;
+        }
         $quick = $this->condition($text, $columns, $table, $within);
         return $quick === null ? $where : ['search' => $quick] + $where;
     }
@@ -96,10 +96,10 @@ final readonly class SampleCodeSearch
         $scope = array_map(static fn(string $condition): string => "($condition)", $scope);
         $ids = [];
         foreach ($starts as $start) {
-            $batch = str_starts_with($start, 'b.')
-                ? 'INNER JOIN batch_details AS b ON b.batch_id = vl.sample_batch_id' : '';
             $rows = $this->db->rawQuery(
-                'SELECT /*+ MAX_EXECUTION_TIME(' . self::MAX_MILLISECONDS . ") */ $key AS id FROM $table AS vl $batch
+                'SELECT /*+ MAX_EXECUTION_TIME(' . self::MAX_MILLISECONDS . ") */ $key AS id FROM $table AS vl
+                    LEFT JOIN facility_details AS f ON f.facility_id = vl.facility_id
+                    LEFT JOIN batch_details AS b ON b.batch_id = vl.sample_batch_id
                     WHERE " . implode(' AND ', [$start, ...$scope]) . ' LIMIT ' . (self::MAX_IDS + 1)
             );
             foreach ($rows ?: [] as $row) {

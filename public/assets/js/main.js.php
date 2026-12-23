@@ -1043,18 +1043,28 @@ $remoteURL = $general->getRemoteURL();
         });
     }
 
-    // Lists of results not yet printed: a printed row leaves the page without a reload.
-    $(document).on('preXhr.dt', function (e, settings) {
+    // Until the first page loads again, a removed row keeps its place in the page numbers.
+    $(document).on('preXhr.dt', function (e, settings, request) {
         settings.rowsLoading = true;
+        if (!settings.printedRows) {
+            return;
+        }
+        if (settings._iDisplayStart === 0) {
+            settings.printedRows = null;
+            return;
+        }
+        // The server's list is shorter now. Without this, Next skips as many unprinted results.
+        $.each(settings.printedRows, function (start, count) {
+            if (Number(start) < settings._iDisplayStart) {
+                request.iDisplayStart -= count;
+            }
+        });
+    }).on('xhr.dt', function (e, settings, json) {
+        $.each((json && settings.printedRows) || {}, function (start, count) {
+            json.iTotalDisplayRecords = Number(json.iTotalDisplayRecords) + count;
+        });
     }).on('draw.dt', function (e, settings) {
         settings.rowsLoading = false;
-        settings.printedRows = null;
-    }).on('page.dt', function (e, settings) {
-        // The server's list is shorter now. Without this, Next skips as many unprinted results.
-        var printed = settings.printedRows;
-        if (printed && settings._iDisplayStart > printed.start) {
-            settings._iDisplayStart -= printed.count;
-        }
     });
 
     /**
@@ -1087,10 +1097,10 @@ $remoteURL = $general->getRemoteURL();
         // A single print of a ticked row: the click takes it out of the selection.
         done.filter(':checked').trigger('click');
         done.closest('tr').remove();
-        settings.printedRows = {
-            start: settings._iDisplayStart,
-            count: done.length + (settings.printedRows ? settings.printedRows.count : 0)
-        };
+        // How many rows left each page, by the page's first row.
+        var start = settings._iDisplayStart;
+        settings.printedRows = settings.printedRows || {};
+        settings.printedRows[start] = (settings.printedRows[start] || 0) + done.length;
     }
 
     // The readable message of a failed AJAX call. The server answers an error as
