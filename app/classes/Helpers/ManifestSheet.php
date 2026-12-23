@@ -63,8 +63,8 @@ final readonly class ManifestSheet
      * @param array<string, mixed> $config the global config: its logo and header text
      * @param list<array{string, int}> $columns each column's label, translated, and its width in %
      * @param list<list<string|array{string, string}>> $samples
-     * @param array<int, list<array{string, string}>> $testsDone the tests done so far on a sample, by its
-     *        place in $samples: each test's name, and the rest of its line
+     * @param array<int, list<array{string, list<array{string, ?string}>}>> $testsDone the tests done so far
+     *        on a sample, by its place in $samples: each test's name, then its labels with their values
      * @param ?string $history the manifest's change history, as stored
      * @param ?array<string, mixed> $releaser who released the samples, for a country that
      *        prints the chain of custody: see custody()
@@ -81,7 +81,7 @@ final readonly class ManifestSheet
         ?array $releaser = null,
     ): string {
         $document = new PrintDocument(
-            body: ($releaser === null ? '' : self::custody($releaser, count($samples)))
+            body: ($releaser === null ? '' : self::custody($releaser))
                 . self::code($manifestCode, count($samples))
                 . self::samples($columns, $samples, $testsDone)
                 . self::signatures((string) ($_SESSION['userName'] ?? ''), $labName)
@@ -187,7 +187,7 @@ final readonly class ManifestSheet
     /**
      * @param list<array{string, int}> $columns
      * @param list<list<string|array{string, string}>> $samples
-     * @param array<int, list<array{string, string}>> $testsDone
+     * @param array<int, list<array{string, list<array{string, ?string}>}>> $testsDone
      */
     private static function samples(array $columns, array $samples, array $testsDone): string
     {
@@ -209,8 +209,11 @@ final readonly class ManifestSheet
                 $html .= '<tr><td class="tests" colspan="' . count($columns) . '"><b>'
                     . self::e(_translate('Tests Done')) . '</b>';
                 foreach ($testsDone[$index] as $number => [$test, $details]) {
-                    $html .= '<br>' . ($number + 1) . '. <b>' . self::e($test) . '</b> &nbsp; '
-                        . str_replace('   ', ' &nbsp; ', self::e($details));
+                    $html .= '<br>' . ($number + 1) . '. <b>' . self::e($test) . '</b>';
+                    foreach ($details as [$label, $value]) {
+                        $html .= ' &nbsp; ' . self::e($label) . ': '
+                            . self::e(trim((string) $value) === '' ? '-' : $value);
+                    }
                 }
                 $html .= '</td></tr>';
             }
@@ -274,11 +277,13 @@ final readonly class ManifestSheet
      * who hands them over or receives them fills in by hand.
      *
      * @param array<string, mixed> $releaser its releaser_name, phone, email, created_date,
-     *        clinic_name and facility_district
+     *        clinic_name, facility_district, and the number_of_samples the manifest was made with
      */
-    private static function custody(array $releaser, int $count): string
+    private static function custody(array $releaser): string
     {
-        $value = static fn(string $key): string => self::e((string) ($releaser[$key] ?? ''));
+        $t = static fn(string $label): string => self::e(_translate($label));
+        $value = static fn(string $label, string $key): string => $t($label) . ' : '
+            . self::e((string) ($releaser[$key] ?? ''));
         $plain = static function (array $rows): string {
             $html = '<table class="plain">';
             foreach ($rows as [$left, $right]) {
@@ -286,26 +291,31 @@ final readonly class ManifestSheet
             }
             return $html . '</table>';
         };
-        $person = '<td>Name :<br><br>Sign :<br><br>Phone No. :</td><td>Date :<br><br><br><br>Time :</td>';
+        $person = '<td>' . $t('Name') . ' :<br><br>' . $t('Sign') . ' :<br><br>' . $t('Phone No.') . ' :</td>'
+            . '<td>' . $t('Date') . ' :<br><br><br><br>' . $t('Time') . ' :</td>';
         $handOver = static fn(string $from, string $to): string => '<table class="custody"><tr><td colspan="2">'
-            . $from . '</td><td colspan="2">' . $to . '</td></tr><tr>' . $person . $person . '</tr></table>';
+            . $t($from) . '</td><td colspan="2">' . $t($to) . '</td></tr><tr>' . $person . $person . '</tr></table>';
 
-        return '<p class="heading">FACILITY RELEASER INFORMATION</p>'
+        return '<p class="heading">' . $t('FACILITY RELEASER INFORMATION') . '</p>'
             . $plain([
-                ['Releaser Name : ' . $value('releaser_name'), 'Date : ' . $value('created_date')],
-                ['Phone No. : ' . $value('phone'), 'Email : ' . $value('email')],
-                ['Facility Name : ' . $value('clinic_name'), 'District : ' . $value('facility_district')],
+                [$value('Releaser Name', 'releaser_name'), $value('Date', 'created_date')],
+                [$value('Phone No.', 'phone'), $value('Email', 'email')],
+                [$value('Facility Name', 'clinic_name'), $value('District', 'facility_district')],
             ])
-            . '<p class="heading">SPECIMEN PACKAGING</p>'
+            . '<p class="heading">' . $t('SPECIMEN PACKAGING') . '</p>'
             . $plain([
-                ['Number of specimen included : ' . $count, 'Forms completed and included : Yes / No'],
-                ['Packaged By : ..................', 'Date : ...................'],
+                [
+                    $value('Number of specimen included', 'number_of_samples'),
+                    $t('Forms completed and included') . ' : ' . $t('Yes') . ' / ' . $t('No'),
+                ],
+                [$t('Packaged By') . ' : ..................', $t('Date') . ' : ...................'],
             ])
-            . '<p class="heading">CHAIN OF CUSTODY : <span style="font-weight:normal;">(persons relinquishing and'
-            . ' receiving specimen fill their respective sections)</span></p>'
-            . '<p class="heading">To be completed at facility in the presence of specimen courier</p>'
+            . '<p class="heading">' . $t('CHAIN OF CUSTODY') . ' : <span style="font-weight:normal;">('
+            . $t('persons relinquishing and receiving specimen fill their respective sections') . ')</span></p>'
+            . '<p class="heading">' . $t('To be completed at facility in the presence of specimen courier') . '</p>'
             . $handOver('Relinquished By (Laboratory)', 'Received By (Courier)')
-            . '<p class="heading">To be completed at testing laboratory by specimen reception personnel</p>'
+            . '<p class="heading">'
+            . $t('To be completed at testing laboratory by specimen reception personnel') . '</p>'
             . $handOver('Relinquished By (Courier)', 'Received By (Laboratory)')
             // The samples start on a page of their own, so their labels never print alone
             . '<div class="samples-page"></div>';

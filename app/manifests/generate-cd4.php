@@ -103,7 +103,7 @@ if (!empty($id)) {
             manifestCode: (string) $bResult['manifest_code'],
             labName: $labname,
             columns: [
-                [_translate('S/N'), 4],
+                [_translate('S. No.'), 4],
                 [_translate('SAMPLE ID'), 12],
                 [_translate('HEALTH FACILITY, DISTRICT'), 15],
                 [_translate('PATIENT'), 13],

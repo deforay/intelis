@@ -37,21 +37,21 @@ if (trim((string) $id) !== '') {
                 pd.manifest_code, l.facility_name as lab_name 
                 FROM specimen_manifests as pd 
                 JOIN form_tb as vl ON vl.referral_manifest_code = pd.manifest_code 
-                JOIN facility_details as fd ON fd.facility_id = vl.facility_id 
-                JOIN facility_details as l ON l.facility_id = COALESCE(vl.referred_to_lab_id, vl.lab_id)
-                WHERE pd.manifest_code IN('" . $db->escape((string) $id) . "')" . $printScope . "
+                LEFT JOIN facility_details as fd ON fd.facility_id = vl.facility_id 
+                LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.referred_to_lab_id, vl.lab_id)
+                WHERE pd.manifest_code = ?" . $printScope . "
                 ORDER BY remote_sample_code ASC";
     $result = $testRequestsService->decryptManifestRows(
-        $db->query($sQuery) ?: [],
+        $db->rawQuery($sQuery, [$id]) ?: [],
         ['patient_id', 'patient_name', 'patient_surname'],
         ['patient_name', 'patient_surname']
     );
 
     $labname = $result[0]['lab_name'] ?? "";
 
-    $bQuery = "SELECT * FROM specimen_manifests as pd WHERE manifest_code IN('" . $db->escape((string) $id) . "')";
+    $bQuery = "SELECT * FROM specimen_manifests as pd WHERE manifest_code = ?";
 
-    $bResult = $db->query($bQuery);
+    $bResult = $db->rawQuery($bQuery, [$id]);
     if (!$testRequestsService->mayPrintManifests($bResult ?: [], 'form_tb', referral: true)) {
         $bResult = [];
     }
@@ -87,13 +87,16 @@ if (trim((string) $id) !== '') {
                 ManifestSheet::date($sample['sample_collection_date'], true),
             ];
             foreach ($sampleTests[$sample['tb_id']] ?? [] as $test) {
-                $details = 'Sample Type: ' . ($test['sample_name'] ?? '-') . '   Lab: ' . ($test['testing_lab'] ?? '-')
-                    . '   Result: ' . (($test['test_result'] ?? '') !== '' ? $test['test_result'] : '-')
-                    . '   Tested: ' . (ManifestSheet::date($test['sample_tested_datetime']) ?: '-');
-                if (!empty($test['comments'])) {
-                    $details .= '   Comments: ' . $test['comments'];
-                }
-                $testsDone[$index][] = [(string) (($test['test_type'] ?? '') ?: 'Test'), $details];
+                $testsDone[$index][] = [
+                    (string) (($test['test_type'] ?? '') ?: _translate('Test')),
+                    [
+                        [_translate('Sample Type'), $test['sample_name']],
+                        [_translate('Lab'), $test['testing_lab']],
+                        [_translate('Result'), $test['test_result']],
+                        [_translate('Tested'), ManifestSheet::date($test['sample_tested_datetime'])],
+                        ...(empty($test['comments']) ? [] : [[_translate('Comments'), $test['comments']]]),
+                    ],
+                ];
             }
         }
 
@@ -103,9 +106,9 @@ if (trim((string) $id) !== '') {
             manifestCode: (string) $bResult[0]['manifest_code'],
             labName: (string) $labname,
             columns: [
-                [_translate('S.No'), 4],
+                [_translate('S. No.'), 4],
                 [_translate('Sample ID'), 14],
-                [_translate('Health Facility, District'), 19],
+                [_translate('Health facility, District'), 19],
                 [$showPatientName ? _translate('Patient Name, ID') : _translate('Patient ID'), 17],
                 [_translate('DOB, Sex'), 12],
                 [_translate('Sample Collection Date'), 14],

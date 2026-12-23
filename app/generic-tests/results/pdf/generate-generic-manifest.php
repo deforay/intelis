@@ -37,21 +37,21 @@ if (trim((string) $id) !== '') {
                 pd.manifest_code, l.facility_name as lab_name 
                 FROM specimen_manifests as pd 
                 JOIN form_generic as vl ON vl.referral_manifest_code = pd.manifest_code 
-                JOIN r_test_types as rtt ON vl.test_type = rtt.test_type_id 
-                JOIN facility_details as fd ON fd.facility_id = vl.facility_id 
-                JOIN facility_details as l ON l.facility_id = COALESCE(vl.referred_to_lab_id, vl.lab_id)
-                WHERE pd.manifest_code IN('" . $db->escape((string) $id) . "')" . $printScope . "
+                LEFT JOIN r_test_types as rtt ON vl.test_type = rtt.test_type_id 
+                LEFT JOIN facility_details as fd ON fd.facility_id = vl.facility_id 
+                LEFT JOIN facility_details as l ON l.facility_id = COALESCE(vl.referred_to_lab_id, vl.lab_id)
+                WHERE pd.manifest_code = ?" . $printScope . "
                 ORDER BY remote_sample_code ASC";
     $result = $testRequestsService->decryptManifestRows(
-        $db->query($sQuery) ?: [],
+        $db->rawQuery($sQuery, [$id]) ?: [],
         ['patient_id', 'patient_first_name', 'patient_last_name'],
         ['patient_first_name', 'patient_last_name']
     );
     $labname = $result[0]['lab_name'] ?? "";
 
-    $bQuery = "SELECT * FROM specimen_manifests as pd WHERE manifest_code IN('" . $db->escape((string) $id) . "')";
+    $bQuery = "SELECT * FROM specimen_manifests as pd WHERE manifest_code = ?";
 
-    $bResult = $db->query($bQuery);
+    $bResult = $db->rawQuery($bQuery, [$id]);
     if (!$testRequestsService->mayPrintManifests($bResult ?: [], 'form_generic', referral: true)) {
         $bResult = [];
     }
@@ -100,22 +100,25 @@ if (trim((string) $id) !== '') {
                     $testResult = trim($testResult . ' (' . $test['final_result_interpretation'] . ')');
                 }
                 $testsDone[$index][] = [
-                    $name !== '' ? $name : 'Test',
-                    'Lab: ' . ($test['testing_lab'] ?? '-') . '   Result: ' . ($testResult !== '' ? $testResult : '-')
-                        . '   Tested: ' . (ManifestSheet::date($test['sample_tested_datetime']) ?: '-'),
+                    $name !== '' ? $name : _translate('Test'),
+                    [
+                        [_translate('Lab'), $test['testing_lab']],
+                        [_translate('Result'), $testResult],
+                        [_translate('Tested'), ManifestSheet::date($test['sample_tested_datetime'])],
+                    ],
                 ];
             }
         }
 
         echo ContainerRegistry::get(ManifestSheet::class)->save(
-            title: _translate($result[0]['test_name'] . ' Sample Referral Manifest'),
+            title: sprintf(_translate('%s Sample Referral Manifest'), $result[0]['test_name'] ?? ''),
             config: $general->getGlobalConfig(),
             manifestCode: (string) $bResult[0]['manifest_code'],
             labName: (string) $labname,
             columns: [
-                [_translate('S.No'), 4],
+                [_translate('S. No.'), 4],
                 [_translate('Sample ID'), 14],
-                [_translate('Health Facility, District'), 19],
+                [_translate('Health facility, District'), 19],
                 [$showPatientName ? _translate('Patient Name, ID') : _translate('Patient ID'), 17],
                 [_translate('DOB, Sex'), 12],
                 [_translate('Sample Collection Date'), 14],

@@ -54,8 +54,8 @@ if (trim((string) $id) !== '') {
                     DATE_FORMAT(pd.request_created_datetime,'%d-%b-%Y') as created_date
                 FROM specimen_manifests as pd
                 JOIN form_covid19 as vl ON vl.sample_package_id=pd.manifest_id
-                JOIN facility_details as fd ON fd.facility_id=vl.facility_id
-                JOIN facility_details as l ON l.facility_id=vl.lab_id
+                LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id
+                LEFT JOIN facility_details as l ON l.facility_id=vl.lab_id
                 LEFT JOIN user_details as u_d ON u_d.user_id=pd.added_by
                 WHERE pd.manifest_id IN(" . $db->inIntList($id) . ")" . $printScope . "
                 ORDER BY remote_sample_code ASC";
