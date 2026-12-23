@@ -146,7 +146,8 @@ final class DoctorSchedulerRepairTest extends TestCase
     public function testAFilterThatFailsLeavesTheCrontabAsItWas(): void
     {
         file_put_contents("$this->dir/tab", self::OTHERS);
-        $this->stub('awk', 'exit 137');
+        // It reads its input first: a writer left without a reader reports a broken pipe.
+        $this->stub('awk', 'cat > /dev/null; exit 137');
 
         self::assertSame([1, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
         self::assertSame(self::OTHERS, file_get_contents("$this->dir/tab"));
