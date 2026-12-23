@@ -432,7 +432,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 
 											<table aria-describedby="table" id="unprintedDataTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+												class="dt-count-later table table-bordered table-striped" aria-hidden="true">
 												<thead>
 													<tr>
 														<th><input type="checkbox" id="checkRowsData"
@@ -819,7 +819,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 														<?php echo _translate("Print Selected Results PDF"); ?>
 													</span></button></div>
 											<table aria-describedby="table" id="printedDataTable"
-												class="table table-bordered table-striped" aria-hidden="true">
+												class="dt-count-later table table-bordered table-striped" aria-hidden="true">
 												<thead>
 													<tr>
 														<th><input type="checkbox" id="checkPrintedRowsData"
@@ -925,6 +925,17 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			loadUnPrintedData();
 		}
 
+
+		$('#unprintedDataTable').on('xhr.dt', function () {
+			$("#totalSamplesList").val('');
+		}).on('total.dt', function (e, settings, total) {
+			$("#totalSamplesList").val(total);
+		});
+		$('#printedDataTable').on('xhr.dt', function () {
+			$("#totalSamplesPrintedList").val('');
+		}).on('total.dt', function (e, settings, total) {
+			$("#totalSamplesPrintedList").val(total);
+		});
 
 		// Update URL hash when switching tabs
 		$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
@@ -1215,7 +1226,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					"url": sSource,
 					"data": aoData,
 					"success": function (json) {
-						$("#totalSamplesList").val(json.iTotalDisplayRecords);
 						fnCallback(json);
 					}
 				});
@@ -1385,7 +1395,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					"url": sSource,
 					"data": aoData,
 					"success": function (json) {
-						$("#totalSamplesPrintedList").val(json.iTotalDisplayRecords);
 						fnCallback(json);
 					}
 				});

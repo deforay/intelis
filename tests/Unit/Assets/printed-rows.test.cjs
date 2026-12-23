@@ -51,7 +51,7 @@ function list() {
         return target === settings.nTable ? { find: () => boxes([...rows]) } : onTab;
     };
     $.each = each;
-    const context = vm.createContext({ $, document });
+    const context = vm.createContext({ $, document, dtCountAgain: (settings, count) => { state.recounted = count; } });
     vm.runInContext(source, context);
 
     const unprinted = { fnSettings: () => settings, fnDraw: () => { state.reloads++; } };
@@ -66,8 +66,10 @@ function list() {
             settings._iDisplayStart = first;
             const request = { iDisplayStart: first, iDisplayLength: 10 };
             events['preXhr.dt']({}, settings, request);
-            const answer = { iTotalDisplayRecords: String(total) };
+            const answer = { iTotalRecords: String(total), iTotalDisplayRecords: String(total) };
             events['xhr.dt']({}, settings, answer);
+            // Two totals that differ make the table say "filtered from".
+            assert.equal(answer.iTotalRecords, answer.iTotalDisplayRecords);
             events['draw.dt']({}, settings);
             state.asked = request.iDisplayLength;
             return [request.iDisplayStart, Number(answer.iTotalDisplayRecords)];
@@ -90,6 +92,12 @@ test('the next page starts at the first result not seen yet, and the last page s
     // 31 results, 3 of them printed: the third page still holds the last one.
     assert.deepEqual(results.goTo(20, 28), [17, 31]);
     assert.deepEqual(results.goTo(30, 28), [27, 31]);
+});
+
+test('a print makes the list count again', () => {
+    const results = list();
+    results.print('13', '14');
+    assert.equal(results.recounted, 2);
 });
 
 test('no result is skipped on the way back, and the first page starts the count again', () => {
