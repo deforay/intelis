@@ -5,9 +5,9 @@ ignore:
     - '*':
         reason: >-
           mPDF <annotation file> can attach a server file to the PDF. No fixed
-          version exists. App\Helpers\ResultPDFHelpers\CustomTestResultMpdf
-          escapes every stored value, writes no annotation tag, and sets
-          allowAnnotationFiles to false. CustomTestResultMpdfTest proves a
+          version exists. The reports escape every stored value and write no
+          annotation tag, and App\Helpers\Pdf\MpdfRenderer sets
+          allowAnnotationFiles to false. CustomTestResultReportTest proves a
           stored annotation tag attaches nothing.
         expires: 2027-06-16T00:00:00.000Z
         created: 2026-12-16T00:00:00.000Z
