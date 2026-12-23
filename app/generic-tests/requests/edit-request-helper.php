@@ -38,6 +38,20 @@ $request = AppRegistry::get('request');
 
 $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
 
+// What the form sent, before anything below adds a key
+$posted = (array) $_POST;
+// The lab section's fields, which the edit form does not show
+$labFields = [
+     'testing_lab_focal_person' => ['vlFocalPerson'],
+     'testing_lab_focal_person_phone_number' => ['vlFocalPersonPhoneNumber'],
+     'test_platform' => ['testPlatform'],
+     'instrument_id' => ['testPlatform'],
+     'sample_received_at_hub_datetime' => ['sampleReceivedAtHubOn'],
+     'sample_received_at_lab_datetime' => ['sampleReceivedDate'],
+     'result_dispatched_datetime' => ['resultDispatchedOn'],
+     'lab_tech_comments' => ['labComments'],
+];
+
 $tableName = "form_generic";
 $testTableName = "generic_test_results";
 $vlTestReasonTable = "r_generic_test_reasons";
@@ -325,7 +339,7 @@ try {
 
      $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
      // The form may not show every field the API sets: keep the saved ones
-     $genericData = PostedFieldUtility::keepUnposted($genericData, $_POST);
+     $genericData = PostedFieldUtility::keepUnposted($genericData, $posted, $labFields);
      $id = $db->update($tableName, $genericData);
 
      // Multi-test result cards from the edit form (LIS / cloud-LIS, opt-in via the
@@ -336,6 +350,12 @@ try {
      // or untouched section posts nothing and leaves results untouched.
      $gtCardLabs = array_filter((array) ($_POST['testResult']['labId'] ?? []));
      if (!empty($gtCardLabs) || !empty($_POST['deletedTestIds'])) {
+          // The test cards also save the lab fields they are given
+          foreach (array_merge(...array_values($labFields)) as $field) {
+               if (!array_key_exists($field, $posted)) {
+                    unset($_POST[$field]);
+               }
+          }
           $genericTestsService->saveMultiTestResults((int) $_POST['requestSampleId'], $_POST, (string) ($_SESSION['userId'] ?? ''));
      }
      if ($id === true) {

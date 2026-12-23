@@ -22,11 +22,12 @@ final class PostedFieldUtility
      *
      * @param array<string, mixed> $data the columns to save
      * @param array<string, mixed> $post
+     * @param array<string, list<string>> $more other columns to treat the same way, each with its fields
      * @return array<string, mixed>
      */
-    public static function keepUnposted(array $data, array $post): array
+    public static function keepUnposted(array $data, array $post, array $more = []): array
     {
-        foreach (self::API_FIELDS as $column => $fields) {
+        foreach (self::API_FIELDS + $more as $column => $fields) {
             if (array_intersect_key(array_flip($fields), $post) === []) {
                 unset($data[$column]);
             }
