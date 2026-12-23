@@ -677,6 +677,7 @@ CREATE TABLE `form_cd4` (
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `last_modified_datetime` (`last_modified_datetime`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `sample_package_code` (`sample_package_code`),
   KEY `art_no_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_art_no`))),
   KEY `first_name_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_first_name`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -866,7 +867,8 @@ CREATE TABLE `form_covid19` (
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
   KEY `sample_batch_id` (`sample_batch_id`),
-  KEY `result_status` (`result_status`)
+  KEY `result_status` (`result_status`),
+  KEY `sample_package_code` (`sample_package_code`(64))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1095,7 +1097,8 @@ CREATE TABLE `form_eid` (
   KEY `idx_facility_collection_date` (`facility_id`,`sample_collection_date`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
   KEY `sample_batch_id` (`sample_batch_id`),
-  KEY `result_status` (`result_status`)
+  KEY `result_status` (`result_status`),
+  KEY `sample_package_code` (`sample_package_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1288,7 +1291,9 @@ CREATE TABLE `form_generic` (
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
   KEY `idx_remote_sample_code` (`remote_sample_code`),
   KEY `sample_batch_id` (`sample_batch_id`),
-  KEY `result_status` (`result_status`)
+  KEY `result_status` (`result_status`),
+  KEY `sample_package_code` (`sample_package_code`(64)),
+  KEY `referral_manifest_code` (`referral_manifest_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1439,7 +1444,8 @@ CREATE TABLE `form_hepatitis` (
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
   KEY `sample_batch_id` (`sample_batch_id`),
-  KEY `result_status` (`result_status`)
+  KEY `result_status` (`result_status`),
+  KEY `sample_package_code` (`sample_package_code`(64))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1616,7 +1622,9 @@ CREATE TABLE `form_tb` (
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
   KEY `idx_pool_code` (`pool_code`),
   KEY `sample_batch_id` (`sample_batch_id`),
-  KEY `result_status` (`result_status`)
+  KEY `result_status` (`result_status`),
+  KEY `sample_package_code` (`sample_package_code`(64)),
+  KEY `referral_manifest_code` (`referral_manifest_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1916,6 +1924,7 @@ CREATE TABLE `form_vl` (
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `idx_facility_collection_date` (`facility_id`,`sample_collection_date`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `sample_package_code` (`sample_package_code`),
   KEY `art_no_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_art_no`))),
   KEY `first_name_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_first_name`))),
   CONSTRAINT `form_vl_ibfk_5` FOREIGN KEY (`result_status`) REFERENCES `r_sample_status` (`status_id`)
@@ -4988,7 +4997,8 @@ CREATE TABLE `specimen_manifests` (
   `manifest_print_history` json DEFAULT NULL,
   `request_created_datetime` datetime DEFAULT NULL,
   `last_modified_datetime` datetime DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`manifest_id`)
+  PRIMARY KEY (`manifest_id`),
+  KEY `manifest_code` (`manifest_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -5107,7 +5117,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.32');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.33');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

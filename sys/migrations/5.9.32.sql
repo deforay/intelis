@@ -16,3 +16,15 @@ UPDATE `r_test_types` SET `updated_datetime` = '2000-01-01 00:00:00' WHERE EXIST
 
 UPDATE `system_config` SET `value` = '5.9.32' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
