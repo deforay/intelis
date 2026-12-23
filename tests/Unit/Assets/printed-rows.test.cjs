@@ -64,11 +64,12 @@ function list() {
         /** The first row asked of the server, and the total the pager then shows. */
         goTo(first, total) {
             settings._iDisplayStart = first;
-            const request = { iDisplayStart: first };
+            const request = { iDisplayStart: first, iDisplayLength: 10 };
             events['preXhr.dt']({}, settings, request);
             const answer = { iTotalDisplayRecords: String(total) };
             events['xhr.dt']({}, settings, answer);
             events['draw.dt']({}, settings);
+            state.asked = request.iDisplayLength;
             return [request.iDisplayStart, Number(answer.iTotalDisplayRecords)];
         },
     });
@@ -95,6 +96,7 @@ test('no result is skipped on the way back, and the first page starts the count 
     const results = list();
     results.print('12');
     assert.deepEqual(results.goTo(10, 30), [10, 31]);
+    assert.equal(results.asked, 9, 'the first row of the next page does not show twice');
     assert.deepEqual(results.goTo(0, 30), [0, 30]);
     assert.deepEqual(results.goTo(20, 30), [20, 30]);
 });

@@ -1,6 +1,5 @@
 <?php
 
-use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
@@ -55,7 +54,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere['search'] = $columnSearch;
+    $sWhere[] = $columnSearch;
 }
 
 
@@ -122,8 +121,6 @@ if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
 if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
-$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
-    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_covid19');
 $sWhere = $sWhere === [] ? "" : ' AND ' . implode(' AND ', $sWhere);
 $sQuery = $sQuery . ' ' . $sWhere;
 $sQuery .= ' group by vl.covid19_id';

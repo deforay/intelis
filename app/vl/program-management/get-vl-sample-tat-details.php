@@ -1,6 +1,5 @@
 <?php
 
-use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
@@ -37,7 +36,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 if (!empty($columnSearch) && $columnSearch != '') {
-	$sWhere['search'] = $columnSearch;
+	$sWhere[] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.sample_code,
@@ -61,8 +60,6 @@ if (!empty($sWhere)) {
 	// A cancelled sample was called off before testing, so it is not work
 	// this report should count.
 	$sWhere[] = SampleCountUtility::countableWhere('vl');
-	$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
-	    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
 	$sQuery = "$sQuery AND " . implode(" AND ", $sWhere);
 }
 if (!empty($sOrder) && $sOrder !== '') {

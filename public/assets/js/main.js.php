@@ -1057,6 +1057,9 @@ $remoteURL = $general->getRemoteURL();
         $.each(settings.printedRows, function (start, count) {
             if (Number(start) < settings._iDisplayStart) {
                 request.iDisplayStart -= count;
+            } else if (Number(start) === settings._iDisplayStart) {
+                // Back on this page: the rows after it belong to the next page.
+                request.iDisplayLength -= count;
             }
         });
     }).on('xhr.dt', function (e, settings, json) {

@@ -60,7 +60,13 @@ final class ListCodeSearchTest extends TestCase
     /** A new list joins them, and one that leaves is slow again. */
     public function testEverySampleListLooksForCodesFirst(): void
     {
-        self::assertCount(63, iterator_to_array(self::lists()));
+        $lists = iterator_to_array(self::lists());
+
+        self::assertCount(49, $lists);
+        foreach ($lists as [$page]) {
+            $source = (string) file_get_contents(dirname(__DIR__, 2) . '/app' . $page);
+            self::assertStringContainsString("\$sWhere['search'] = ", $source, $page);
+        }
     }
 
     #[RunInSeparateProcess]
@@ -73,7 +79,7 @@ final class ListCodeSearchTest extends TestCase
         );
         LegacyAppHarness::withSession(['roleId' => 1]);
 
-        $logged = strlen(self::log());
+        $failures = self::failedLookups();
 
         [$json, $body] = ListingSortProbe::post(
             $page,
@@ -81,11 +87,12 @@ final class ListCodeSearchTest extends TestCase
         );
 
         self::assertIsArray($json, "Page did not return JSON: $body");
-        self::assertDoesNotMatchRegularExpression('/Quick code search failed.*/', substr(self::log(), $logged));
+        self::assertSame($failures, self::failedLookups(), 'MySQL accepts the quick lookup of this list');
     }
 
-    private static function log(): string
+    private static function failedLookups(): int
     {
-        return implode('', array_map(file_get_contents(...), glob(LOG_PATH . '/*') ?: []));
+        $log = implode('', array_map(file_get_contents(...), glob(LOG_PATH . '/*') ?: []));
+        return substr_count($log, 'Quick code search failed');
     }
 }
