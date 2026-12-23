@@ -130,20 +130,25 @@ trap 'exit 130' INT TERM
 
 # Every container a recording starts carries this label, so a later run can
 # tell its own leftovers from another program's container of the same name.
+# docker commit copies a container's labels into the image, so each image is
+# saved with the label blank: a container started from it by hand is not ours.
 RUN_LABEL=intelis-record-casts
 
 # Clears the way for a container named $1. A container of that name left by an
 # earlier recording goes. Any other stops the run: it belongs to someone else.
 remove_earlier_container() {
-    local name="$1" label
-    label="$(docker container inspect -f "{{index .Config.Labels \"$RUN_LABEL\"}}" "$name" 2>/dev/null)" ||
+    local name="$1" found id label
+    # The id and the label in one look, and the removal by that id: another
+    # container can take the name in between, and must not go in its place.
+    found="$(docker container inspect -f "{{.Id}} {{index .Config.Labels \"$RUN_LABEL\"}}" "$name" 2>/dev/null)" ||
         return 0
+    read -r id label <<<"$found"
     if [ "$label" != 1 ]; then
         log "record-casts: a container named $name exists, and record-casts did not start it." \
             "Remove or rename it, then run again."
         exit 1
     fi
-    docker rm -f "$name" >/dev/null 2>&1 || true
+    docker rm -f "$id" >/dev/null 2>&1 || true
 }
 
 # Privileged with the host cgroup tree: systemd needs both to run as PID 1.
@@ -200,8 +205,8 @@ build_installed_image() {
         >>"$CASTS_DIR/.install.log" 2>&1
     # Stop the services so the image holds a cleanly shut down database.
     docker exec intelis-casts-install systemctl stop apache2 mysql
-    docker commit intelis-casts-install "$INSTALLED_IMAGE" >/dev/null
-    docker rm -f intelis-casts-install >/dev/null
+    docker commit --change "LABEL $RUN_LABEL=" intelis-casts-install "$INSTALLED_IMAGE" >/dev/null
+    remove_started
     log "Saved as $INSTALLED_IMAGE."
 }
 
@@ -224,8 +229,8 @@ build_current_image() {
     docker exec intelis-casts-update bash -c '
         for _ in $(seq 1 150); do pgrep -f "[s]etfacl|[c]hown -h|[i]ntelis-refresh" >/dev/null || exit 0; sleep 2; done'
     docker exec intelis-casts-update systemctl stop apache2 mysql
-    docker commit intelis-casts-update "$CURRENT_IMAGE" >/dev/null
-    docker rm -f intelis-casts-update >/dev/null
+    docker commit --change "LABEL $RUN_LABEL=" intelis-casts-update "$CURRENT_IMAGE" >/dev/null
+    remove_started
     log "Saved as $CURRENT_IMAGE."
 }
 
