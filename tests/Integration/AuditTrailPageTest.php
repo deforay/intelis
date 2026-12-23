@@ -81,6 +81,7 @@ final class AuditTrailPageTest extends TestCase
             MiscUtility::deleteFile($file);
         }
         MiscUtility::deleteFile(VAR_PATH . '/audit-trail/vl/1999-01.zip');
+        MiscUtility::deleteFile(VAR_PATH . '/audit-trail/recency/1999-01.zip');
     }
 
     private function sample(int $id, ?int $lab, string $code, ?string $remoteCode): void
@@ -360,6 +361,21 @@ final class AuditTrailPageTest extends TestCase
         file_put_contents(VAR_PATH . '/audit-trail/vl/1999-01.zip', 'damaged');
 
         self::assertFalse(self::view()->history('vl', $this->uid(2))['readable']);
+    }
+
+    /** Recency files a Viral Load sample under its own folder. */
+    public function testADamagedBundleDoesNotHideAGoodOneInAnotherFolder(): void
+    {
+        foreach (['vl', 'recency'] as $folder) {
+            MiscUtility::makeDirectory(VAR_PATH . "/audit-trail/$folder");
+        }
+        file_put_contents(VAR_PATH . '/audit-trail/vl/1999-01.zip', 'damaged');
+        $zip = new ZipArchive();
+        $zip->open(VAR_PATH . '/audit-trail/recency/1999-01.zip', ZipArchive::CREATE);
+        $zip->addFromString($this->uid(2) . '.csv.gz', (string) gzencode("action,revision,result\ninsert,1,kept\n"));
+        $zip->close();
+
+        self::assertSame(['kept'], array_column(self::view()->history('vl', $this->uid(2))['rows'], 'result'));
     }
 
     public function testASampleInAMonthBundleStillShowsItsHistory(): void

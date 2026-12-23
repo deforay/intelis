@@ -1598,14 +1598,24 @@ final readonly class AuditArchiveService
         }
 
         // Not loose, so a sample that went quiet may be in a month bundle.
+        // A damaged bundle is reported only once every folder has been searched.
+        $unreadable = null;
         foreach (array_unique(array_filter([$canonical, $testType, ...$aliases])) as $key) {
-            $bundled = AuditTrailService::extractFromBundle(
-                (string) preg_replace('/[^\w\-]+/', '-', (string) $key),
-                $uniqueId
-            );
+            try {
+                $bundled = AuditTrailService::extractFromBundle(
+                    (string) preg_replace('/[^\w\-]+/', '-', (string) $key),
+                    $uniqueId
+                );
+            } catch (RuntimeException $e) {
+                $unreadable = $e;
+                continue;
+            }
             if ($bundled !== null) {
                 return $bundled;
             }
+        }
+        if ($unreadable !== null) {
+            throw $unreadable;
         }
         return null;
     }

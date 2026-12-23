@@ -41,12 +41,12 @@ final class AuditTrailViewChangesTest extends TestCase
     public function testAJsonValueThatOnlyChangesItsTypeIsStillAChange(): void
     {
         $changes = AuditTrailViewService::changes(
-            ['form_attributes' => '{"a":1,"b":null,"c":"","d":"same"}'],
-            ['form_attributes' => '{"a":"1","d":"same"}']
+            ['form_attributes' => '{"a":1,"b":null,"c":"","d":"same","e":{}}'],
+            ['form_attributes' => '{"a":"1","d":"same","e":[]}']
         );
 
         self::assertSame(
-            [['a', '1', '"1"'], ['b', 'null', ''], ['c', '""', '']],
+            [['a', '1', '"1"'], ['b', 'null', ''], ['c', '""', ''], ['e', '{}', '[]']],
             array_map(static fn(array $change): array => [$change['key'], $change['from'], $change['to']], $changes)
         );
     }
