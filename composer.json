@@ -4,7 +4,7 @@
     "homepage": "https://github.com/deforay/intelis",
     "type": "project",
     "license": "AGPL-3.0-or-later",
-    "version": "5.9.33",
+    "version": "5.9.34",
     "authors": [
         {
             "name": "Deforay",
@@ -213,6 +213,7 @@
             "Composer\\Config::disableProcessTimeout",
             "@provision",
             "@audit-triggers-drop",
+            "@php vendor/bin/db-tools collation --all || true",
             "@migrate",
             "@audit-triggers-install",
             "@fixes",
@@ -224,6 +225,7 @@
             "Composer\\Config::disableProcessTimeout",
             "@provision",
             "@audit-triggers-drop",
+            "@php vendor/bin/db-tools collation --all || true",
             "@migrate",
             "@audit-triggers-install",
             "@fixes",

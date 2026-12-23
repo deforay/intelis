@@ -20,3 +20,15 @@ ALTER TABLE `specimen_manifests` ADD INDEX `manifest_code` (`manifest_code`);
 
 UPDATE `system_config` SET `value` = '5.9.33' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
