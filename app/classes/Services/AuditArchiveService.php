@@ -38,9 +38,6 @@ final readonly class AuditArchiveService
      */
     private const ARCHIVE_BATCH = 1000;
 
-    /** The web server's account and group read and write a history file; nobody else does. */
-    private const FILE_MODE = 0660;
-
     /** audit_log rows the drain reads per batch, in id order. */
     private const DRAIN_BATCH = 500;
 
@@ -997,7 +994,12 @@ final readonly class AuditArchiveService
                                     }
                                 }
                                 $dstBaseNoExt = $targetDir . DIRECTORY_SEPARATOR . $uniqueId;
-                                // Write FIRST (overwrites the same-format file), then
+                                // The rows go first, in a transaction that ends once the file is
+                                // saved. A delete that fails then stops here, before the file
+                                // holds rows that the next run would file again.
+                                $this->db->beginTransaction();
+                                $this->deleteAuditRows($newIds);
+                                // Write the file (over the same-format one), then
                                 // prune any other-format leftovers. If the write throws,
                                 // the prior archive and the source rows are left intact
                                 // for a clean retry — no half-written history loss.
@@ -1008,9 +1010,8 @@ final readonly class AuditArchiveService
                                         MiscUtility::deleteFile($lf);
                                     }
                                 }
-                                // Write succeeded — now safe to drain these rows, before the
-                                // lock goes: the next writer must not find them again.
-                                $this->deleteAuditRows($newIds);
+                                // Before the lock goes: the next writer must not find them again.
+                                $this->db->commitTransaction();
                                 $archived += count($newIds);
                                 $filesWritten++;
                             }
@@ -1019,6 +1020,7 @@ final readonly class AuditArchiveService
                             // must NOT wedge the whole drain. Log and skip: this
                             // sample's rows stay in audit_log so they retry on a later
                             // run, while the rest of the batch and queue keep draining.
+                            $this->db->rollbackTransaction();
                             $failedUids[$uniqueId] = true;
                             foreach ($entries as $entry) {
                                 $leftAlone[self::recordKey($entry['row'])] = true;
@@ -1477,73 +1479,40 @@ final readonly class AuditArchiveService
     {
         $backend = ArchiveUtility::pickBestBackend();
 
-        $tmpCsv = tempnam(sys_get_temp_dir(), 'audit_');
-        if ($tmpCsv === false) {
-            throw new RuntimeException('Failed to create temp CSV file');
+        // A folder of its own, that no other account can put anything in.
+        $work = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'audit_' . bin2hex(random_bytes(8));
+        if (!mkdir($work, 0700)) {
+            throw new RuntimeException("Failed to create the temporary folder $work");
         }
-        $csvH = fopen($tmpCsv, 'w');
-        if ($csvH === false) {
-            MiscUtility::deleteFile($tmpCsv);
-            throw new RuntimeException('Failed to open temp CSV file');
-        }
-        fputcsv($csvH, $headers, escape: self::CSV_ESCAPE);
-        foreach ($rows as $row) {
-            fputcsv($csvH, $row, escape: self::CSV_ESCAPE);
-        }
-        fclose($csvH);
-
-        // tempnam() makes a file only its owner can read, and zstd copies that
-        // mode to the archive. The nightly drain runs as root, so the web server
-        // could not open any file it wrote.
-        chmod($tmpCsv, self::FILE_MODE);
-        // The other compressors make a new file, whose mode comes from the umask.
-        $umask = umask(~self::FILE_MODE & 0777);
-
-        // Written beside the history file, then moved over it, so a reader or a
-        // crash finds the old file or the new one, never half of one. The name has
-        // no ".csv", so nothing takes an unfinished file for a history.
-        // ArchiveUtility appends .zst/.gz/.zip.
-        $part = dirname($dstBaseNoExt) . DIRECTORY_SEPARATOR . '.' . basename($dstBaseNoExt) . '.part';
+        $csv = $work . DIRECTORY_SEPARATOR . 'history.csv';
+        $compressed = null;
         try {
-            $written = ArchiveUtility::compressFile($tmpCsv, $part, $backend);
-            $this->giveToTrailOwner($written);
-            // The rows leave the database next, so the file must be on the disk by then.
-            $handle = fopen($written, 'r');
-            if ($handle === false || !fsync($handle)) {
-                throw new RuntimeException("Could not save $written to the disk");
+            $csvH = fopen($csv, 'w');
+            if ($csvH === false) {
+                throw new RuntimeException('Failed to open temp CSV file');
             }
-            fclose($handle);
-            $out = $dstBaseNoExt . '.csv' . substr($written, strlen($part));
-            if (!rename($written, $out)) {
-                throw new RuntimeException("Could not move $written to $out");
+            fputcsv($csvH, $headers, escape: self::CSV_ESCAPE);
+            foreach ($rows as $row) {
+                fputcsv($csvH, $row, escape: self::CSV_ESCAPE);
             }
-            // The move itself, where the system can save a folder.
-            $folder = @fopen(dirname($out), 'r');
-            if ($folder !== false) {
-                @fsync($folder);
-                fclose($folder);
+            fclose($csvH);
+
+            // ArchiveUtility appends .zst/.gz/.zip
+            $compressed = ArchiveUtility::compressFile($csv, $csv, $backend);
+            $contents = file_get_contents($compressed);
+            if ($contents === false || $contents === '') {
+                throw new RuntimeException("Could not read $compressed");
             }
+            $out = $dstBaseNoExt . '.csv' . substr($compressed, strlen($csv));
+            AuditBundleService::publish($out, $contents);
         } finally {
-            umask($umask);
-            MiscUtility::deleteFile($tmpCsv);
+            MiscUtility::deleteFile($csv);
+            if ($compressed !== null) {
+                MiscUtility::deleteFile($compressed);
+            }
+            @rmdir($work);
         }
         return $out;
-    }
-
-    /**
-     * As root, give a file to the account that owns the audit trail folder, the
-     * web server's. lchown never follows a link put in the file's place.
-     */
-    private function giveToTrailOwner(string $file): void
-    {
-        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
-            return;
-        }
-        $owner = @stat($this->archiveRoot);
-        if ($owner !== false) {
-            @lchown($file, $owner['uid']);
-            @lchgrp($file, $owner['gid']);
-        }
     }
 
     /** Update metadata helper. */
