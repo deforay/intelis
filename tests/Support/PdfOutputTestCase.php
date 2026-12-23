@@ -225,7 +225,7 @@ abstract class PdfOutputTestCase extends TestCase
         PdfFingerprint::assertMatchesSnapshot($name, $pdf);
     }
 
-    private function boot(): void
+    protected function boot(): void
     {
         if (!LegacyAppHarness::configured()) {
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
@@ -1181,7 +1181,7 @@ abstract class PdfOutputTestCase extends TestCase
      * The manifest print saves the PDF and answers with its file name. A
      * referral manifest is printed by its code, every other one by its id.
      */
-    private function manifestPdf(string $name): string
+    protected function manifestPdf(string $name): string
     {
         [$id, $script, , , , $expected] = self::MANIFESTS[$name];
         $key = str_contains($name, 'referral') ? sprintf('REFERRAL-TEST-%04d', $id) : (string) $id;

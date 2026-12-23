@@ -2,13 +2,10 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\RWANDA;
-use App\Utilities\DateUtility;
-use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
-use App\Services\UsersService;
-use App\Helpers\ManifestPdfHelper;
+use App\Helpers\ManifestSheet;
 use App\Registries\ContainerRegistry;
 use App\Services\TestRequestsService;
 
@@ -17,9 +14,6 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
-
-/** @var UsersService $usersService */
-$usersService = ContainerRegistry::get(UsersService::class);
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -86,83 +80,43 @@ if (!empty($id)) {
 
         $testRequestsService->recordManifestPrint($manifestRows);
 
-        $reasonHistory = json_decode((string) $bResult['manifest_change_history']);
-
-        // Create and initialize PDF
-        $pdf = new ManifestPdfHelper(_translate('CLUSTERS OF DIFFERENTIATION 4 Sample Referral Manifest'), PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-        $pdf->initializeManifest($globalConfig['logo'], $globalConfig['header'], $labname);
-
-        // Rwanda specific sections
-        if ($globalConfig['vl_form'] == RWANDA) {
-            $pdf->renderCountrySpecificSections($result[0], (int)($result[0]['number_of_samples'] ?? 0));
+        $samples = [];
+        foreach ($result as $sample) {
+            $patientName = $showPatientName ? trim(implode(' ', array_filter([
+                $sample['patient_first_name'], $sample['patient_middle_name'], $sample['patient_last_name'],
+            ]))) : '';
+            $samples[] = [
+                (string) $sample['remote_sample_code'],
+                [(string) $sample['clinic_name'], (string) $sample['facility_district']],
+                [$patientName, (string) $sample['patient_art_no']],
+                (string) $sample['patient_age_in_years'],
+                ManifestSheet::date($sample['patient_dob']),
+                ManifestSheet::sex($sample['patient_gender']),
+                ucwords((string) $sample['sample_name']),
+                ManifestSheet::date($sample['sample_collection_date']),
+            ];
         }
 
-        // Manifest code and barcode
-        $tbl = $pdf->renderManifestCodeSection($result[0]['manifest_code'], $general->getBarcodeImageContent($result[0]['manifest_code']));
-
-        if (!empty($result)) {
-
-            $tbl .= '<br><table nobr="true" style="width:100%;" border="1" cellpadding="2">';
-            $tbl .= '<tr nobr="true">
-                        <td  style="font-size:11px;width:5%;"><strong>S/N</strong></td>
-                        <td  style="font-size:11px;width:12%;"><strong>SAMPLE ID</strong></td>
-                        <td  style="font-size:11px;width:15%;"><strong>HEALTH FACILITY, DISTRICT</strong></td>
-                        <td  style="font-size:11px;width:15%;"><strong>PATIENT</strong></td>
-                        <td  style="font-size:11px;width:5%;"><strong>AGE</strong></td>
-                        <td  style="font-size:11px;width:8%;"><strong>DATE OF BIRTH</strong></td>
-                        <td  style="font-size:11px;width:8%;"><strong>SEX</strong></td>
-                        <td  style="font-size:11px;width:8%;"><strong>SPECIMEN TYPE</strong></td>
-                        <td  style="font-size:11px;width:8%;"><strong>COLLECTION DATE</strong></td>
-                        <td  style="font-size:11px;width:20%;"><strong>SAMPLE BARCODE</strong></td>
-                    </tr>';
-
-            $sampleCounter = 1;
-
-            $tbl .= '</table>';
-
-            foreach ($result as $sample) {
-
-                $tbl .= '<table nobr="true" style="width:100%;" border="1" cellpadding="2">';
-                $tbl .= '<tr nobr="true">';
-
-
-
-                $tbl .= '<td style="font-size:11px;width:5%;">' . $sampleCounter . '.</td>';
-                $tbl .= '<td style="font-size:11px;width:12%;">' . $sample['remote_sample_code'] . '</td>';
-                $tbl .= '<td style="font-size:11px;width:15%;">' . ($sample['clinic_name']) . ', ' . ($sample['facility_district']) . '</td>';
-                if (!$showPatientName) {
-                    $tbl .= '<td style="font-size:11px;width:15%;">' . $sample['patient_art_no'] . '</td>';
-                } else {
-                    $tbl .= '<td style="font-size:11px;width:15%;">' . ($sample['patient_first_name'] . " " . $sample['patient_middle_name'] . " " . $sample['patient_last_name']) . '<br>' . $sample['patient_art_no'] . '</td>';
-                }
-                $tbl .= '<td style="font-size:11px;width:5%;">' . ($sample['patient_age_in_years']) . '</td>';
-                $tbl .= '<td style="font-size:11px;width:8%;">' . DateUtility::humanReadableDateFormat($sample['patient_dob'] ?? '') . '</td>';
-                $tbl .= '<td style="font-size:11px;width:8%;">' . ucwords(str_replace("_", " ", (string) $sample['patient_gender'])) . '</td>';
-                $tbl .= '<td style="font-size:11px;width:8%;">' . ucwords((string) $sample['sample_name']) . '</td>';
-                $tbl .= '<td style="font-size:11px;width:8%;">' . DateUtility::humanReadableDateFormat($sample['sample_collection_date'] ?? '') . '</td>';
-                $tbl .= '<td style="font-size:11px;width:20%;"><img style="width:180px;height:25px;" src="' . $general->getBarcodeImageContent($sample['remote_sample_code']) . '"/></td>';
-
-
-                $tbl .= '</tr>';
-                $tbl .= '</table>';
-
-                $sampleCounter++;
-            }
-        }
-
-        // Signature section
-        $tbl .= $pdf->renderSignatureSection($_SESSION['userName'], $labname);
-
-        // Change history
-        if (!empty($reasonHistory) && count($reasonHistory) > 0) {
-            $tbl .= $pdf->renderChangeHistory((array)$reasonHistory, function ($userId) use ($usersService) {
-                $userResult = $usersService->findUserByUserId($userId);
-                return $userResult['user_name'] ?? '';
-            });
-        }
-
-        $pdf->writeHTMLCell('', '', 11, $pdf->getY(), $tbl, 0, 1, 0, true, 'C');
-
-        echo $pdf->outputManifest($bResult['manifest_code']);
+        echo ContainerRegistry::get(ManifestSheet::class)->save(
+            title: _translate('CLUSTERS OF DIFFERENTIATION 4 Sample Referral Manifest'),
+            config: $globalConfig,
+            manifestCode: (string) $bResult['manifest_code'],
+            labName: $labname,
+            columns: [
+                [_translate('S/N'), 4],
+                [_translate('SAMPLE ID'), 12],
+                [_translate('HEALTH FACILITY, DISTRICT'), 15],
+                [_translate('PATIENT'), 13],
+                [_translate('AGE'), 4],
+                [_translate('DATE OF BIRTH'), 8],
+                [_translate('SEX'), 7],
+                [_translate('SPECIMEN TYPE'), 8],
+                [_translate('COLLECTION DATE'), 9],
+                [_translate('SAMPLE BARCODE'), 20],
+            ],
+            samples: $samples,
+            history: $bResult['manifest_change_history'] ?? null,
+            releaser: $globalConfig['vl_form'] == RWANDA ? $result[0] : null,
+        );
     }
 }

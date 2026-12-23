@@ -21,18 +21,25 @@ final class ResultReportHeader
      */
     public static function html(array $result, array $config, string $title, int $lineInset = 0): string
     {
-        // The configured header text keeps its line breaks. Any other tag is dropped, and its text kept.
-        $text = implode('<br>', array_map(
-            static fn(string $line): string => self::escape(strip_tags($line)),
-            preg_split('/<br\s*\/?>/i', (string) ($config['header'] ?? '')) ?: []
-        ));
         return '<div style="text-align:center;height:17.6mm;">' . self::logo($result, $config) . '</div>'
-            . '<div style="text-align:center;font-size:8pt;font-weight:bold;">' . $text . '</div>'
+            . '<div style="text-align:center;font-size:8pt;font-weight:bold;">' . self::text($config) . '</div>'
             . '<div style="text-align:center;font-size:9pt;text-transform:uppercase;">'
             . self::escape((string) ($result['labName'] ?? '')) . '</div>'
             . '<div style="text-align:center;font-size:14pt;">'
             . self::escape($title) . '</div>'
             . '<div style="border-bottom:0.75pt solid #000;margin:1mm 0 0 ' . $lineInset . 'mm;"></div>';
+    }
+
+    /**
+     * The configured header text, as HTML. It keeps its line breaks. Any other tag
+     * is dropped, and its text kept.
+     */
+    public static function text(array $config): string
+    {
+        return implode('<br>', array_map(
+            static fn(string $line): string => self::escape(strip_tags($line)),
+            preg_split('/<br\s*\/?>/i', (string) ($config['header'] ?? '')) ?: []
+        ));
     }
 
     /** The lab's own logo, or else the country's, as an image tag. */
