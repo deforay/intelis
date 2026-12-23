@@ -38,6 +38,9 @@ final readonly class AuditArchiveService
      */
     private const ARCHIVE_BATCH = 1000;
 
+    /** The web server's account and group read and write a history file; nobody else does. */
+    private const FILE_MODE = 0660;
+
     /** audit_log rows the drain reads per batch, in id order. */
     private const DRAIN_BATCH = 500;
 
@@ -646,8 +649,19 @@ final readonly class AuditArchiveService
         return $newRows;
     }
 
-    public function archiveSample(string $testType, string $sampleCode, ?callable $progress = null): void
-    {
+    /**
+     * File what is still waiting in the database for one sample, so the viewer
+     * shows it up to the latest change.
+     *
+     * The sample is named by its record id: its code can belong to other labs'
+     * samples too. $sampleCode is only for a legacy audit_form_* table.
+     */
+    public function archiveSample(
+        string $testType,
+        int $recordId,
+        string $sampleCode,
+        ?callable $progress = null
+    ): void {
         // Held for the whole call: the legacy path and the per-test drain below
         // both write the audit trail, and neither takes the guard itself.
         $guard = AuditBundleService::writeGuard();
@@ -671,7 +685,6 @@ final readonly class AuditArchiveService
         }
 
         $formTable  = $tests[$testType]['tableName'];
-        $primaryKey = $tests[$testType]['primaryKey'] ?? null;
         $auditTable = 'audit_' . $formTable;
 
         // Legacy path: archive remaining rows from audit_form_* for this sample.
@@ -679,23 +692,12 @@ final readonly class AuditArchiveService
         $this->runForTables([$auditTable => $testType], $sampleCode, $progress);
 
         // v2 path: drain audit_log → file for THIS sample's record_id so the
-        // view sees the latest revisions even between cron drains. Look up the
-        // record_id by sample_code on the form table (we accept sample_code,
-        // remote_sample_code or external_sample_code — mirroring how
-        // getUniqueIdFromSampleCode resolves a sample).
-        if ($primaryKey !== null && $this->tableExists('audit_log')) {
-            $recordId = $this->db->rawQueryValue(
-                "SELECT `{$primaryKey}` FROM `{$formTable}`
-                  WHERE sample_code = ? OR remote_sample_code = ? OR external_sample_code = ?
-                  LIMIT 1",
-                [$sampleCode, $sampleCode, $sampleCode]
-            );
-            if ($recordId !== null && $recordId !== false && $recordId !== '') {
-                $this->runFromAuditLog($formTable, (string) $recordId, $progress, false);
-                $child = TestsService::getChildResultTable($testType);
-                if ($child !== null) {
-                    $this->drainTestRowsFor($child['table'], $child['key'], (string) $recordId, $progress);
-                }
+        // view sees the latest revisions even between cron drains.
+        if ($this->tableExists('audit_log')) {
+            $this->runFromAuditLog($formTable, (string) $recordId, $progress, false);
+            $child = TestsService::getChildResultTable($testType);
+            if ($child !== null) {
+                $this->drainTestRowsFor($child['table'], $child['key'], (string) $recordId, $progress);
             }
         }
     }
@@ -1443,14 +1445,39 @@ final readonly class AuditArchiveService
         }
         fclose($csvH);
 
+        // tempnam() makes a file only its owner can read, and zstd copies that
+        // mode to the archive. The nightly drain runs as root, so the web server
+        // could not open any file it wrote.
+        chmod($tmpCsv, self::FILE_MODE);
+        // The other compressors make a new file, whose mode comes from the umask.
+        $umask = umask(~self::FILE_MODE & 0777);
+
         // Target without compression ext; ArchiveUtility appends .zst/.gz/.zip
         $target = $dstBaseNoExt . '.csv';
         try {
             $out = ArchiveUtility::compressFile($tmpCsv, $target, $backend);
+            $this->giveToTrailOwner($out);
         } finally {
+            umask($umask);
             MiscUtility::deleteFile($tmpCsv);
         }
         return $out;
+    }
+
+    /**
+     * As root, give a file to the account that owns the audit trail folder, the
+     * web server's. lchown never follows a link put in the file's place.
+     */
+    private function giveToTrailOwner(string $file): void
+    {
+        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+            return;
+        }
+        $owner = @stat($this->archiveRoot);
+        if ($owner !== false) {
+            @lchown($file, $owner['uid']);
+            @lchgrp($file, $owner['gid']);
+        }
     }
 
     /** Update metadata helper. */
@@ -1489,34 +1516,6 @@ final readonly class AuditArchiveService
             // default to echo for CLI usage
             MiscUtility::safeCliEcho($msg . PHP_EOL);
         }
-    }
-
-    public function getUniqueIdFromSampleCode($db, $tableName, $sampleCode)
-    {
-        $query = "SELECT unique_id FROM $tableName WHERE sample_code = ? OR remote_sample_code = ? OR external_sample_code = ?";
-        $result = $db->rawQuery($query, [$sampleCode, $sampleCode, $sampleCode]);
-        return $result[0]['unique_id'] ?? null; // Return unique_id if found, otherwise null
-    }
-
-    /**
-     * Whether the signed-in user may read this sample's audit trail.
-     *
-     * A cloud-LIS lab operator reads only samples of their own lab. Everyone
-     * else reads any sample the viewer finds.
-     */
-    public function mayViewSample(
-        DatabaseService $db,
-        CommonService $general,
-        string $tableName,
-        string $uniqueId
-    ): bool {
-        if (!$general->isCloudLisNonAdmin()) {
-            return true;
-        }
-        $myLab = (int) ($_SESSION['labId'] ?? 0);
-        $sampleLab = (int) $db->whereEq('unique_id', $uniqueId)->getValue($tableName, 'lab_id');
-
-        return $myLab > 0 && $sampleLab === $myLab;
     }
 
     // Function to get column names for a specified table
@@ -1597,6 +1596,17 @@ final readonly class AuditArchiveService
                 }
             }
         }
+
+        // Not loose, so a sample that went quiet may be in a month bundle.
+        foreach (array_unique(array_filter([$canonical, $testType, ...$aliases])) as $key) {
+            $bundled = AuditTrailService::extractFromBundle(
+                (string) preg_replace('/[^\w\-]+/', '-', (string) $key),
+                $uniqueId
+            );
+            if ($bundled !== null) {
+                return $bundled;
+            }
+        }
         return null;
     }
 
@@ -1655,22 +1665,22 @@ final readonly class AuditArchiveService
 
     public function readAuditDataFromCsvFlexible(string $filePath, ?string $testType = null): array
     {
-        if (!is_file($filePath)) {
+        try {
+            return $this->readAuditData($filePath, $testType);
+        } catch (Throwable) {
             return [];
         }
+    }
 
-        // Let ArchiveUtility detect and decompress. For plain CSV it can just read as-is.
-        // If your ArchiveUtility expects only compressed files, you can guard with extension
-        // and use file_get_contents for plain .csv; below assumes it handles both.
-        try {
-            $csvString = ArchiveUtility::decompressToString($filePath);
-        } catch (Throwable) {
-            // Fallback: plain CSV read
-            $csvString = @file_get_contents($filePath);
-            if ($csvString === false) {
-                return [];
-            }
-        }
+    /**
+     * The same, for a caller that has to tell "no history" from "history that
+     * could not be read".
+     *
+     * @throws RuntimeException when the file is missing, locked or damaged
+     */
+    public function readAuditData(string $filePath, ?string $testType = null): array
+    {
+        $csvString = ArchiveUtility::decompressToString($filePath);
 
         $parsed  = $this->parseCsv($csvString);
         $headers = $parsed['headers'];

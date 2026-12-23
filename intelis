@@ -767,8 +767,10 @@ run_composer() {
 # The download signing key is left to bin/provision.php: it deletes a key the
 # web server's account does not own, and the application makes a new one with
 # mode 0600. Handing the key over here would keep whatever mode it had.
-PROVISION_ONCE="var backups public/uploads public/temporary configs var/audit-trail var/metadata var/track-api"
-PROVISION_RECURSIVE="var/cache var/logs"
+# var/audit-trail in full: older releases left files in it that only root could
+# read, and the Audit Trail page then showed no records.
+PROVISION_ONCE="var backups public/uploads public/temporary configs var/metadata var/track-api"
+PROVISION_RECURSIVE="var/cache var/logs var/audit-trail"
 
 cmd_provision() {
     local runner path self

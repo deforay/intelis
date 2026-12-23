@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Registries\ContainerRegistry;
-use App\Services\AuditArchiveService;
-use App\Services\CommonService;
 use App\Utilities\MiscUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -317,46 +314,4 @@ final class LisCommandPagesTest extends TestCase
     }
 
     // ---- Audit trail -------------------------------------------------------
-
-    /** @return array<string, array{array<string, mixed>, ?int, bool}> session, the sample's lab, may view */
-    public static function auditViewers(): array
-    {
-        $cloudLab = ['roleId' => 2, 'accessType' => 'testing-lab', 'labId' => self::LAB];
-        return [
-            "cloud-LIS operator, own lab's sample" => [$cloudLab, self::LAB, true],
-            "cloud-LIS operator, another lab's sample" => [$cloudLab, self::OTHER_LAB, false],
-            'cloud-LIS operator with no lab, sample with no lab' => [['labId' => null] + $cloudLab, null, false],
-            'cloud-LIS admin' => [['roleId' => 1] + $cloudLab, self::OTHER_LAB, true],
-            'STS user who works as no lab' => [['accessType' => 'collection-site'] + $cloudLab, self::OTHER_LAB, true],
-        ];
-    }
-
-    /** @param array<string, mixed> $session */
-    #[DataProvider('auditViewers')]
-    public function testTheAuditTrailShowsACloudLisOperatorOnlyTheirOwnLabsSamples(
-        array $session,
-        ?int $sampleLab,
-        bool $mayView
-    ): void {
-        $db = LegacyAppHarness::db();
-        LegacyAppHarness::seedDefaults('r_sample_status');
-        // Sorted first: a lookup that lost its id would read this sample's lab.
-        $db->insert('form_vl', [
-            'unique_id' => 'a-sample', 'sample_code' => 'A', 'result_status' => 7,
-            'lab_id' => $sampleLab === self::LAB ? self::OTHER_LAB : self::LAB,
-        ]);
-        $db->insert('form_vl', [
-            'unique_id' => 'b-sample', 'sample_code' => 'B', 'lab_id' => $sampleLab, 'result_status' => 7,
-        ]);
-        LegacyAppHarness::withSession($session);
-
-        $allowed = ContainerRegistry::get(AuditArchiveService::class)->mayViewSample(
-            $db,
-            ContainerRegistry::get(CommonService::class),
-            'form_vl',
-            'b-sample'
-        );
-
-        self::assertSame($mayView, $allowed);
-    }
 }
