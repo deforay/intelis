@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Helpers\ResultPDFHelpers;
 
-use App\Helpers\ResultPDFHelpers\Cd4ReportHeader;
+use App\Helpers\ResultPDFHelpers\LogoReportHeader;
 use Dom\HTMLDocument;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * test may have set it outside WEB_ROOT, where no image is allowed.
  */
 #[RunTestsInSeparateProcesses]
-final class Cd4ReportHeaderTest extends TestCase
+final class LogoReportHeaderTest extends TestCase
 {
     private const LAB = '7';
 
@@ -44,14 +44,15 @@ final class Cd4ReportHeaderTest extends TestCase
         $lab = $this->image('facility-logo/' . self::LAB . '/lab.png');
         $this->image('logo/lab.png');
 
-        self::assertSame([realpath($lab)], $this->images(Cd4ReportHeader::html('lab.png', 'Header', 'Lab', self::LAB)));
+        $html = LogoReportHeader::html('lab.png', 'Header', 'Lab', self::LAB);
+        self::assertSame([realpath($lab)], $this->images($html));
     }
 
     public function testTheSharedLogoPrintsWhenTheLabHasNone(): void
     {
         $shared = $this->image('logo/shared.png');
 
-        $html = Cd4ReportHeader::html('shared.png', null, 'Lab', self::LAB);
+        $html = LogoReportHeader::html('shared.png', null, 'Lab', self::LAB);
 
         self::assertSame([realpath($shared)], $this->images($html));
     }
@@ -60,13 +61,13 @@ final class Cd4ReportHeaderTest extends TestCase
     {
         $file = $this->image('logo/full-path.png');
 
-        self::assertSame([realpath($file)], $this->images(Cd4ReportHeader::html($file, null, 'Lab', self::LAB)));
+        self::assertSame([realpath($file)], $this->images(LogoReportHeader::html($file, null, 'Lab', self::LAB)));
     }
 
     public function testNoLogoPrintsWhenNoneIsSetOrFound(): void
     {
-        self::assertSame([], $this->images(Cd4ReportHeader::html(null, 'Header', 'Lab', self::LAB)));
-        self::assertSame([], $this->images(Cd4ReportHeader::html('missing.png', 'Header', 'Lab', self::LAB)));
+        self::assertSame([], $this->images(LogoReportHeader::html(null, 'Header', 'Lab', self::LAB)));
+        self::assertSame([], $this->images(LogoReportHeader::html('missing.png', 'Header', 'Lab', self::LAB)));
     }
 
     public function testASecondLogoPrintsOnTheRightWhenTheFormGivesOne(): void
@@ -74,8 +75,8 @@ final class Cd4ReportHeaderTest extends TestCase
         $left = $this->image('logo/left.png');
         $right = $this->image('logo/right.png');
 
-        self::assertSame([realpath($left)], $this->images(Cd4ReportHeader::html('left.png', null, null, null)));
-        $html = Cd4ReportHeader::html('left.png', null, null, null, $right);
+        self::assertSame([realpath($left)], $this->images(LogoReportHeader::html('left.png', null, null, null)));
+        $html = LogoReportHeader::html('left.png', null, null, null, $right);
         self::assertSame([realpath($left), realpath($right)], $this->images($html));
     }
 
@@ -86,7 +87,7 @@ final class Cd4ReportHeaderTest extends TestCase
     public function testTheHeaderTextIsTextWithLineBreaks(): void
     {
         $text = '<b>Ministry</b> &amp; <i onclick="x()">Health</i><br/>R&D <img src="x.png"><title>Lab';
-        $html = Cd4ReportHeader::html(null, $text, 'A &lt;B&gt; <i>Lab</i>', self::LAB);
+        $html = LogoReportHeader::html(null, $text, 'A &lt;B&gt; <i>Lab</i>', self::LAB);
         $rows = $this->parse($html)->querySelectorAll('tr');
 
         self::assertSame('Ministry & HealthR&D Lab', trim($rows[0]->textContent));
@@ -97,7 +98,7 @@ final class Cd4ReportHeaderTest extends TestCase
 
     public function testTheHeaderTextAndLabPrintInCapitalsOnTheirOwnLines(): void
     {
-        $document = $this->parse(Cd4ReportHeader::html(null, 'Ministry<br>of Health', 'Central Lab', self::LAB));
+        $document = $this->parse(LogoReportHeader::html(null, 'Ministry<br>of Health', 'Central Lab', self::LAB));
         $rows = $document->querySelectorAll('tr');
 
         self::assertCount(2, $rows, 'the header text and the lab each have a row');
@@ -113,7 +114,7 @@ final class Cd4ReportHeaderTest extends TestCase
 
     public function testWithNoHeaderTextTheLabIsTheFirstLine(): void
     {
-        $rows = $this->parse(Cd4ReportHeader::html(null, '', 'Central Lab', self::LAB))->querySelectorAll('tr');
+        $rows = $this->parse(LogoReportHeader::html(null, '', 'Central Lab', self::LAB))->querySelectorAll('tr');
 
         self::assertCount(1, $rows);
         self::assertStringNotContainsString('padding-top', $this->textStyle($rows[0]));

@@ -224,6 +224,27 @@ final class DateUtility
         ];
     }
 
+    /**
+     * The patient's age when the sample was collected, for a printed result: in
+     * years, or in months or days before the first birthday. A later reprint
+     * keeps it. With no usable birth date, it is the age the request recorded.
+     *
+     * @param array<string, mixed> $sample a form row: patient_dob, patient_age_in_years, patient_age_in_months
+     */
+    public static function patientAgeAtCollection(array $sample): string
+    {
+        $age = self::ageInYearMonthDays($sample['patient_dob'] ?? null, $sample['sample_collection_date'] ?? null);
+        [$years, $months, $days] = $age === null
+            ? [(int) ($sample['patient_age_in_years'] ?? 0), (int) ($sample['patient_age_in_months'] ?? 0), 0]
+            : [$age['year'], $age['months'], $age['days']];
+        return match (true) {
+            $years > 0 => $years . ' ' . ($years > 1 ? _translate('years') : _translate('year')),
+            $months > 0 => $months . ' ' . ($months > 1 ? _translate('months') : _translate('month')),
+            $age !== null => $days . ' ' . ($days === 1 ? _translate('day') : _translate('days')),
+            default => _translate('Unknown'),
+        };
+    }
+
     public static function dateDiff($dateString1, $dateString2, $format = null): ?string
     {
         if (!self::isDateValid($dateString1) || !self::isDateValid($dateString2)) {

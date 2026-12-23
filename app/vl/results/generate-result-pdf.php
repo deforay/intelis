@@ -16,6 +16,7 @@ use const COUNTRY\CAMEROON;
 use const COUNTRY\PNG;
 use const COUNTRY\RWANDA;
 use const COUNTRY\BURKINA_FASO;
+use App\Helpers\Pdf\PdfJoiner;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -24,7 +25,6 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\ResultPrintRecorder;
 use App\Services\VlService;
-use App\Helpers\PdfConcatenateHelper;
 use App\Registries\ContainerRegistry;
 
 // Sanitized values from $request object
@@ -210,7 +210,7 @@ try {
 		}
 	}
 	if ($pages !== []) {
-		(new PdfConcatenateHelper())->mergeFiles($pages, $resultFile, 50);
+		ContainerRegistry::get(PdfJoiner::class)->joinFiles($pages, $resultFile);
 	}
 	$printRecorder->save();
 } catch (Throwable $e) {

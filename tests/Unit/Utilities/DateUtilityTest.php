@@ -103,4 +103,28 @@ final class DateUtilityTest extends TestCase
         $this->assertNull(DateUtility::getLowestDate('', '0000-00-00'));
         $this->assertNull(DateUtility::getHighestDate());
     }
+
+    /** @return array<string, array{array<string, mixed>, string}> a sample collected on 20 September 2026, and its age */
+    public static function patientAges(): array
+    {
+        return [
+            'years' => [['patient_dob' => '1990-05-10'], '36 years'],
+            'one year' => [['patient_dob' => '2025-09-20'], '1 year'],
+            'months, not 0 years' => [['patient_dob' => '2026-03-02'], '6 months'],
+            'days' => [['patient_dob' => '2026-09-08'], '12 days'],
+            'recorded years' => [['patient_age_in_years' => '41'], '41 years'],
+            'recorded months' => [['patient_age_in_years' => '0', 'patient_age_in_months' => '1'], '1 month'],
+            'a birth date after collection' => [
+                ['patient_dob' => '2026-09-25', 'patient_age_in_months' => '3'], '3 months',
+            ],
+            'nothing' => [[], 'Unknown'],
+        ];
+    }
+
+    #[DataProvider('patientAges')]
+    public function testPatientAgeIsTheAgeWhenTheSampleWasCollected(array $sample, string $expected): void
+    {
+        $sample += ['sample_collection_date' => '2026-09-20 10:00:00'];
+        $this->assertSame($expected, DateUtility::patientAgeAtCollection($sample));
+    }
 }
