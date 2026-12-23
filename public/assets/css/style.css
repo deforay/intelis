@@ -1387,3 +1387,13 @@ input.date-entry-invalid:focus {
     margin: 4px 5px 10px;
     padding: 9px 10px;
 }
+
+/* A list that shows its rows before its total: "Showing 1 to 100 · counting total..." */
+.dataTables_info .dt-counting {
+    color: #666;
+}
+
+.dataTables_info .dt-counting::before {
+    content: "\00b7";
+    margin: 0 6px;
+}

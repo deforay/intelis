@@ -19,7 +19,10 @@ const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/
 const start = page.indexOf('// The total comes later: a table');
 const end = page.indexOf('// Until the first page loads again');
 assert.ok(start > 0 && end > start, 'the block is found');
-const source = page.slice(start, end).replace('<?= _jsTranslate("Counting"); ?>', 'Counting');
+const source = page.slice(start, end).replace(
+    '<?= _jsEscape(htmlspecialchars(_translate("counting total..."))); ?>',
+    "'counting total...'"
+);
 
 function list({ later = true } = {}) {
     const events = {};
@@ -53,7 +56,10 @@ function list({ later = true } = {}) {
             return { val: (total) => { info.field = total; if (total !== '') { told.push(total); } } };
         }
         return target === info
-            ? { text: (text) => { info.text = text; } }
+            ? {
+                text: (text) => { info.text = text; },
+                append: (html) => { info.html = html; info.text += ` |${html.replace(/<[^>]+>/g, '')}`; },
+            }
             : { hasClass: () => later, data: () => 'total' };
     };
     $.each = (all, fn) => Object.entries(all).forEach(([key, value]) => fn(key, value));
@@ -115,8 +121,9 @@ function list({ later = true } = {}) {
 test('a full page shows at once, with one more page to go to, and its total follows', () => {
     const results = list();
     const { asked, total, info } = results.load(0, 10);
-    assert.deepEqual([asked, total, info], [1, 11, '1 to 10 of Counting...']);
+    assert.deepEqual([asked, total, info], [1, 11, '1 to 10 | counting total...']);
     assert.equal(results.info.field, '', 'the print checks have no total yet');
+    assert.match(results.info.html, /fa-spinner fa-spin/);
     assert.match(results.counts[0].data, /&lab=3&sSearch=&countOnly=1$/);
     assert.equal(results.counted(0, 57), '1 to 10 of 57');
     assert.deepEqual(results.told, [57]);
@@ -144,7 +151,7 @@ test('the total of an earlier search does not show under a newer one', () => {
     results.load(0, 10);
     results.load(0, 10, { filter: 'VL01' });
     assert.equal(results.counts.length, 2);
-    assert.equal(results.counted(0, 57), '1 to 10 of Counting...');
+    assert.equal(results.counted(0, 57), '1 to 10 | counting total...');
     assert.equal(results.counted(1, 12), '1 to 10 of 12');
 });
 
@@ -169,7 +176,7 @@ test('a print during a count starts it again, and the first total after it is ne
     results.print(2);
     assert.equal(results.counts.length, 2);
     assert.match(results.counts[1].data, /&countAgain=1&countOnly=1$/);
-    assert.equal(results.counted(0, 57), '1 to 10 of Counting...', 'the count from before the print');
+    assert.equal(results.counted(0, 57), '1 to 10 | counting total...', 'the count from before the print');
     assert.equal(results.counted(1, 55), '1 to 10 of 57', 'printed rows keep their place in the pages');
     assert.deepEqual(results.told, [55], 'the page itself gets the real total');
     results.print(1);
@@ -184,7 +191,7 @@ test('a reload after a print counts again, also while a count is running', () =>
     results.reload();
     assert.equal(results.load(0, 10).again, 1);
     assert.equal(results.counts.length, 2);
-    assert.equal(results.counted(0, 57), '1 to 10 of Counting...');
+    assert.equal(results.counted(0, 57), '1 to 10 | counting total...');
     assert.equal(results.counted(1, 47), '1 to 10 of 47');
 });
 
