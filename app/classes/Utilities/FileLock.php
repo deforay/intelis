@@ -26,8 +26,9 @@ final class FileLock
      */
     public static function take(string $path, bool $wait = false): ?self
     {
-        // Whoever did not create the file (root or the web server) opens it to read. That is enough to lock it.
-        $handle = @fopen($path, 'c') ?: @fopen($path, 'r');
+        // Mode x never follows a link. Whoever did not create the file (root or the
+        // web server) opens it to read, which is enough to lock it.
+        $handle = @fopen($path, 'x') ?: (is_link($path) ? false : @fopen($path, 'r'));
         if ($handle === false) {
             throw new RuntimeException("The lock file cannot be opened: $path");
         }

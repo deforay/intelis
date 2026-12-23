@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
+use ZipArchive;
 
 /**
  * Audit rows are filed once and stay whole: with several runs on one queue, with
@@ -130,7 +131,7 @@ final class AuditDrainSharedQueueTest extends TestCase
         $file = $this->historyFile(1);
         $before = file_get_contents($file);
         // A folder with the name of the unfinished file: nothing can be written there.
-        mkdir(dirname($file) . "/.{$this->prefix}-1.part." . pathinfo($file, PATHINFO_EXTENSION));
+        mkdir(dirname($file) . '/.' . basename($file) . '.part');
         LegacyAppHarness::db()->rawQuery('DELETE FROM audit_log');
         $this->queue(samples: 3, changes: 2);
 
@@ -198,10 +199,12 @@ final class AuditDrainSharedQueueTest extends TestCase
     /** Bundling packs a quiet file and removes it, unless history was added to it meanwhile. */
     public function testBundlingKeepsAFileThatChangedWhileItWasPacked(): void
     {
-        $this->queue(samples: 1, changes: 2);
+        $this->queue(samples: 2, changes: 2);
         $this->drain();
         $file = $this->historyFile(0);
+        $quiet = $this->historyFile(1);
         touch($file, (int) strtotime('2020-01-15'));
+        touch($quiet, (int) strtotime('2020-01-15'));
 
         // The removal waits for this lock. Hold it, and file more history before letting go.
         $lock = AuditBundleService::lockHistory('tb', "{$this->prefix}-0");
@@ -217,9 +220,16 @@ final class AuditDrainSharedQueueTest extends TestCase
         file_put_contents("$file.new", 'newer history');
         rename("$file.new", $file);
         $lock->release();
-        stream_get_contents($pipes[1]);
-        proc_close($run);
+        $result = json_decode((string) stream_get_contents($pipes[1]), true);
+        self::assertSame(0, proc_close($run));
 
+        // Both were packed. Only the file that did not change is gone.
+        self::assertSame([1, 0], [$result['bundled'], $result['errors']]);
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open(VAR_PATH . '/audit-trail/tb/2020-01.zip'));
+        self::assertSame(2, $zip->numFiles);
+        $zip->close();
+        self::assertFileDoesNotExist($quiet);
         self::assertFileExists($file);
         self::assertSame('newer history', file_get_contents($file));
     }
@@ -238,6 +248,51 @@ final class AuditDrainSharedQueueTest extends TestCase
         MiscUtility::deleteFile($path);
     }
 
+    /** The next run would file those changes a second time. */
+    public function testNothingIsFiledWhenTheRowsCannotBeDeleted(): void
+    {
+        $this->queue(samples: 1, changes: 2);
+        $db = LegacyAppHarness::db();
+        $db->mysqli()->query("CREATE TRIGGER audit_log_kept BEFORE DELETE ON audit_log
+            FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'not now'");
+        try {
+            $this->drain();
+            self::assertSame(2, self::waiting());
+            self::assertSame([], glob(VAR_PATH . "/audit-trail/tb/{$this->prefix}*") ?: []);
+        } finally {
+            $db->mysqli()->query('DROP TRIGGER audit_log_kept');
+        }
+        $this->drain();
+        $this->assertHistory(0, 2);
+    }
+
+    /** Root writes in folders the web server can change, so a planted link must lead nowhere. */
+    public function testALinkIsNeverWrittenThrough(): void
+    {
+        $outside = VAR_PATH . "/{$this->prefix}-outside.txt";
+        file_put_contents($outside, 'keep');
+        $lockLink = VAR_PATH . "/{$this->prefix}.lock";
+        symlink($outside, $lockLink);
+        $file = VAR_PATH . "/audit-trail/tb/{$this->prefix}-7.csv.zst";
+        MiscUtility::makeDirectory(dirname($file));
+        symlink($outside, dirname($file) . '/.' . basename($file) . '.part');
+
+        AuditBundleService::publish($file, 'history');
+
+        self::assertSame('keep', file_get_contents($outside));
+        self::assertFalse(is_link($file));
+        self::assertSame('history', file_get_contents($file));
+        try {
+            FileLock::take($lockLink);
+            self::fail('A lock file that is a link was used.');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString('cannot be opened', $e->getMessage());
+        } finally {
+            unlink($lockLink);
+            unlink($outside);
+        }
+    }
+
     public function testALockThatCannotBeUsedStopsTheWork(): void
     {
         $this->expectException(RuntimeException::class);
@@ -253,7 +308,7 @@ final class AuditDrainSharedQueueTest extends TestCase
         touch($file, (int) strtotime('2020-01-15'));
         AuditBundleService::run();
         self::assertFileDoesNotExist($file);
-        mkdir(dirname($file) . "/.{$this->prefix}-0.part");
+        mkdir(dirname($file) . '/.' . basename($file) . '.part');
         $this->queue(samples: 1, changes: 3);
 
         $this->drain();

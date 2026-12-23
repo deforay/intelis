@@ -52,6 +52,9 @@ use App\Utilities\MiscUtility;
  */
 final class AuditBundleService
 {
+    /** The web server's account and group read and write a history file; nobody else does. */
+    private const FILE_MODE = 0660;
+
     /** How many locks the history files share. */
     private const FILE_LOCKS = 64;
 
@@ -377,14 +380,66 @@ final class AuditBundleService
         if (!is_dir($locks)) {
             MiscUtility::makeDirectory($locks);
             // Made by root, it would refuse the web server's lock files.
-            $owner = @stat(VAR_PATH);
-            if ($owner !== false && function_exists('posix_geteuid') && posix_geteuid() === 0) {
-                @lchown($locks, $owner['uid']);
-                @lchgrp($locks, $owner['gid']);
-            }
+            self::giveToOwnerOf(VAR_PATH, $locks);
         }
         $path = $locks . '/' . (crc32("$folder/$uniqueId") % self::FILE_LOCKS) . '.lock';
         return FileLock::take($path, wait: true) ?? throw new RuntimeException("The lock cannot be taken: $path");
+    }
+
+    /**
+     * Put a history file in place, whole and saved to the disk.
+     *
+     * It is written beside the old file, then moved over it, so a reader or a
+     * crash finds the old file or the new one, never half of one. The name ends in
+     * ".part", so nothing takes an unfinished file for a history. Hold the file's
+     * lock: two writers share that name.
+     *
+     * Root writes here, in a folder the web server can change. Mode x makes a new
+     * file or fails, so a link put in its place is never written through.
+     */
+    public static function publish(string $target, string $contents): void
+    {
+        $part = dirname($target) . DIRECTORY_SEPARATOR . '.' . basename($target) . '.part';
+        // Left by a run that was cut off.
+        if (is_file($part) || is_link($part)) {
+            @unlink($part);
+        }
+        $umask = umask(~self::FILE_MODE & 0777);
+        $handle = @fopen($part, 'x');
+        umask($umask);
+        if ($handle === false) {
+            throw new RuntimeException("Could not create $part");
+        }
+        $saved = fwrite($handle, $contents) === strlen($contents) && fsync($handle);
+        fclose($handle);
+        self::giveToOwnerOf(self::archiveRoot(), $part);
+        if (!$saved || !rename($part, $target)) {
+            @unlink($part);
+            throw new RuntimeException("Could not save $target");
+        }
+        // The move itself. Not every file system can save a folder, and PHP does not
+        // say whether it cannot or failed, so this one is not checked.
+        $folder = @fopen(dirname($target), 'r');
+        if ($folder !== false) {
+            @fsync($folder);
+            fclose($folder);
+        }
+    }
+
+    /**
+     * As root, give a file to the account that owns the folder, the web server's.
+     * lchown never follows a link put in the file's place.
+     */
+    private static function giveToOwnerOf(string $folder, string $file): void
+    {
+        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+            return;
+        }
+        $owner = @stat($folder);
+        if ($owner !== false) {
+            @lchown($file, $owner['uid']);
+            @lchgrp($file, $owner['gid']);
+        }
     }
 
     /**
@@ -425,10 +480,7 @@ final class AuditBundleService
                 }
 
                 $loose = $dir . DIRECTORY_SEPARATOR . $member;
-                $part = $dir . DIRECTORY_SEPARATOR . ".$uniqueId.part";
-                if (@file_put_contents($part, $contents) !== strlen($contents) || !rename($part, $loose)) {
-                    throw new RuntimeException("Could not take $member out of $bundlePath");
-                }
+                self::publish($loose, $contents);
 
                 return $loose;
             }
