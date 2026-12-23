@@ -233,11 +233,10 @@ final class BatchPdfPrintTest extends TestCase
         }
         if ($path === '/batch/generate-compact-batch-pdf.php') {
             // Two cells to a row, so the text does not come out in order: read
-            // the number each sample's cell carries (a control's carries none
-            // with A1 to H12 positions).
+            // the number each sample's cell carries.
             foreach ($printed as $n => $item) {
                 if (str_starts_with($item, 'VL-')) {
-                    $cell = '~' . ($n + 1) . '\. ?Sample ID : ' . $item . '~';
+                    $cell = '~\b' . ($n + 1) . '\. ?Sample ID : ' . $item . '~';
                     self::assertMatchesRegularExpression($cell, $text, "$item in cell " . ($n + 1));
                 }
             }
@@ -331,7 +330,7 @@ final class BatchPdfPrintTest extends TestCase
             'vl_sample_id' => 2, 'unique_id' => 'batch-pdf-test-2', 'sample_code' => 'VL-TEST-0000',
             'lab_id' => 5, 'sample_batch_id' => self::BATCH_ID, 'result_status' => ACCEPTED,
         ]);
-        // The compact list leaves out samples that have a result: sample 3's.
+        // Sample 3 has a result. The compact sheet lists it, as the full sheet does.
         $db->whereEq('vl_sample_id', 1);
         $db->update('form_vl', ['result' => null]);
         $db->insert('form_vl', [
@@ -365,7 +364,8 @@ final class BatchPdfPrintTest extends TestCase
         $row = static fn(string $first, string $second): string => '~^.*' . $first . '.*' . $second . '.*$~m';
         $because = 'neither the old instrument columns nor another test\'s controls count';
         self::assertStringNotContainsString('Manufacturer Control', $text, $because);
-        self::assertStringNotContainsString('VL-TEST-0003', $text, 'a sample with a result is left out');
+        self::assertSame(1, substr_count($text, 'VL-TEST-0003'), 'a sample with a result is listed');
+        self::assertStringContainsString('Target Not Detected', $text);
         if ($calibrators === 1) {
             $controlsRow = $row('In-House Control 1', 'Calibrator 1');
             self::assertMatchesRegularExpression($controlsRow, $text, 'the controls share a row');
@@ -374,6 +374,8 @@ final class BatchPdfPrintTest extends TestCase
             // By sample code, as the positions page lists them, not by insertion.
             $samplesRow = $row('VL-TEST-0000', 'VL-TEST-0001');
             self::assertMatchesRegularExpression($samplesRow, $text, 'the samples share the next');
+            $last = $row('VL-TEST-0001', 'VL-TEST-0003');
+            self::assertDoesNotMatchRegularExpression($last, $text, 'the third sample starts a row');
         } else {
             // One control: the first sample takes the other cell of its row.
             $shared = $row('In-House Control 1', 'VL-TEST-0000');
@@ -381,6 +383,8 @@ final class BatchPdfPrintTest extends TestCase
             self::assertSame(1, substr_count($text, 'VL-TEST-0001'), 'the second sample is printed');
             $samplesRow = $row('VL-TEST-0000', 'VL-TEST-0001');
             self::assertDoesNotMatchRegularExpression($samplesRow, $text, 'the second starts a row');
+            $last = $row('VL-TEST-0001', 'VL-TEST-0003');
+            self::assertMatchesRegularExpression($last, $text, 'and the third shares it');
         }
     }
 
