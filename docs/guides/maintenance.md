@@ -199,6 +199,10 @@ stop.
     If the line is missing or starts with `#`, run `intelis update`. The update
     adds the line back.
 
+    Each installation has one line. If an older line starts
+    `vendor/bin/crunz schedule:run`, every task runs twice. `intelis update`
+    removes that line. `sudo intelis doctor` reports a second line.
+
 3. Check for a pause marker:
 
     ```bash

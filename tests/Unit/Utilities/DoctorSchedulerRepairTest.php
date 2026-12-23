@@ -25,6 +25,9 @@ final class DoctorSchedulerRepairTest extends TestCase
     private const OTHERS = "0 1 * * * /usr/local/bin/other-task\n"
         . "* * * * * cd DIR/intelis2 && ./cron.sh\n# * * * * * a note";
 
+    /** www-data has no crontab */
+    private const NO_WEB_TAB = '[ "$1" != -u ] || exit 1; ';
+
     private string $dir;
 
     protected function setUp(): void
@@ -33,7 +36,8 @@ final class DoctorSchedulerRepairTest extends TestCase
         mkdir($this->dir . '/intelis', 0755, true);
         file_put_contents($this->dir . '/intelis/cron.sh', "#!/bin/bash\n");
         // Root's crontab, and a cron service that runs while the file "running" exists
-        $this->stub('crontab', 'if [ "$1" = -l ]; then cat "$DIR/tab"; '
+        $this->stub('crontab', 'if [ "$1" = -u ]; then cat "$DIR/web-tab" 2>/dev/null; '
+            . 'elif [ "$1" = -l ]; then cat "$DIR/tab"; '
             . 'else cat > "$DIR/new"; mv "$DIR/new" "$DIR/tab"; fi');
         $this->stub('systemctl', '[ "${!#}" = cron ] || exit 1
             case "$1 $2" in "enable --now") touch "$DIR/running" ;;
@@ -69,6 +73,10 @@ final class DoctorSchedulerRepairTest extends TestCase
             . self::functionOf('shared-functions.sh', 'intelis_cron_line')
             . self::functionOf('shared-functions.sh', 'root_task_lines')
             . self::functionOf('shared-functions.sh', 'setup_intelis_cron')
+            . self::functionOf('shared-functions.sh', 'scheduler_lines')
+            . self::functionOf('shared-functions.sh', 'crunz_lines_to_cron_sh')
+            . self::functionOf('shared-functions.sh', 'warn_second_scheduler')
+            . self::functionOf('intelis-doctor.sh', 'scheduler_line_count')
             . self::functionOf('intelis-doctor.sh', 'scheduler_line_saved')
             . self::functionOf('intelis-doctor.sh', 'scheduler_entry')
             . self::functionOf('intelis-doctor.sh', 'fix_scheduler') . $call;
@@ -219,8 +227,99 @@ final class DoctorSchedulerRepairTest extends TestCase
         file_put_contents("$this->dir/tab", "$line\n");
 
         [, $said] = $this->inShell('print() { echo "$2"; }; setup_intelis_cron "$INSTALL_PATH"');
-        self::assertStringContainsString("runs the tasks as root too", $said);
+        self::assertStringContainsString('every task runs more than once', $said);
         self::assertStringContainsString($line, $said);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function crunzLines(): array
+    {
+        return [
+            'as one server had it' => ['* * * * * cd DIR/intelis/ && ./vendor/bin/crunz schedule:run'],
+            'with php and a log' => ['* * * * * cd DIR/intelis && php vendor/bin/crunz schedule:run >> /dev/null 2>&1'],
+            'by its full path' => ["*/5 * * * *\t/usr/bin/php8.4 DIR/intelis/vendor/bin/crunz schedule:run"],
+        ];
+    }
+
+    /** One server ran every task twice, once as root, because of a line like these. */
+    #[DataProvider('crunzLines')]
+    public function testCronShReplacesCrunz(string $crunz): void
+    {
+        $others = "0 3 * * * /usr/local/bin/other\n* * * * * cd DIR/intelis2 && ./vendor/bin/crunz schedule:run\n"
+            . "* * * * * cd DIR/dash && ./vendor/bin/crunz schedule:run\n";
+        $tabs = ["$crunz\n", "$crunz\n" . self::LINE . "\n", self::LINE . "\n$crunz\n", "$crunz\n$crunz\n"];
+        foreach ($tabs as $lines) {
+            file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, $others . $lines));
+            self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
+            self::assertSame($others . self::LINE . "\n", $this->tab(), $lines);
+        }
+    }
+
+    #[DataProvider('crunzLines')]
+    public function testTheTasksStartOnceWhileTheyStillNeedRoot(string $crunz): void
+    {
+        touch("$this->dir/not-ready");
+        foreach (["$crunz\n", "$crunz\n" . self::LINE_AS_ROOT . "\n"] as $lines) {
+            file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, $lines));
+            self::assertSame([0, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
+            self::assertStringContainsString('cd DIR/intelis && ./cron.sh', $this->tab());
+            self::assertStringNotContainsString('crunz', $this->tab());
+            self::assertSame(1, substr_count($this->tab(), "\n"));
+        }
+    }
+
+    public function testACrunzLineThatDoesMoreIsLeftAndNamed(): void
+    {
+        $line = "* * * * * flock -n /tmp/x bash -c 'cd DIR/intelis && ./vendor/bin/crunz schedule:run'";
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$line\n"));
+
+        [, $said] = $this->inShell('print() { echo "$2"; }; setup_intelis_cron "$INSTALL_PATH"');
+        self::assertSame($line . "\n" . self::LINE . "\n", $this->tab());
+        self::assertStringContainsString(str_replace('DIR', $this->dir, $line), $said);
+    }
+
+    /** @return array<string, array{string, string, int}> */
+    public static function crontabs(): array
+    {
+        return [
+            'one line' => [self::LINE, '', 1],
+            'none' => ['0 3 * * * /usr/local/bin/refresh -p DIR/intelis -m quick', '', 0],
+            'cron.sh and crunz' => [
+                self::LINE . "\n* * * * * cd DIR/intelis/ && ./vendor/bin/crunz schedule:run", '', 2,
+            ],
+            'one more in the crontab of www-data' => [self::LINE, '* * * * * DIR/intelis/cron.sh >> /tmp/log 2>&1', 2],
+            'switched off' => [self::LINE . "\n#" . self::LINE, '', 1],
+            'other installations and environments' => [
+                self::LINE . "\n* * * * * cd DIR/intelis2 && ./cron.sh\n* * * * * cd /old/DIR/intelis && ./cron.sh\n"
+                    . '*/5 * * * * cd DIR/intelis && ./cron.sh staging',
+                '* * * * * DIR/dash/cron.sh', 1,
+            ],
+        ];
+    }
+
+    #[DataProvider('crontabs')]
+    public function testTheLinesThatStartTheTasksAreCounted(string $root, string $web, int $count): void
+    {
+        file_put_contents("$this->dir/tab", str_replace('DIR', $this->dir, "$root\n"));
+        file_put_contents("$this->dir/web-tab", str_replace('DIR', $this->dir, "$web\n"));
+
+        self::assertSame((string) $count, $this->inShell('scheduler_line_count')[1]);
+        $said = $this->inShell('print() { echo "$2"; }; warn_second_scheduler "$INSTALL_PATH"')[1];
+        self::assertSame($count > 1, str_contains($said, 'more than once'), $said);
+    }
+
+    /** An update stops at any command that fails. Most accounts have no crontab, and then crontab -l fails. */
+    public function testAnAccountWithoutACrontabDoesNotStopAnUpdate(): void
+    {
+        touch("$this->dir/tab");
+        $call = 'set -Eeuo pipefail; setup_intelis_cron "$INSTALL_PATH"; setup_intelis_cron "$INSTALL_PATH"; echo done';
+        self::assertSame([0, 'done'], $this->inShell($call));
+        self::assertSame(self::LINE . "\n", ltrim($this->tab()));
+    }
+
+    private function tab(): string
+    {
+        return str_replace($this->dir, 'DIR', (string) file_get_contents("$this->dir/tab"));
     }
 
     public function testACommandThatFollowsTheTasksIsKept(): void
@@ -275,7 +374,8 @@ final class DoctorSchedulerRepairTest extends TestCase
     {
         file_put_contents("$this->dir/tab", self::OTHERS . "\n");
         touch("$this->dir/running");
-        $this->stub('crontab', 'if [ "$1" = -l ]; then cat "$DIR/tab"; else cat > /dev/null; exit 1; fi');
+        $this->stub('crontab', self::NO_WEB_TAB
+            . 'if [ "$1" = -l ]; then cat "$DIR/tab"; else cat > /dev/null; exit 1; fi');
 
         self::assertSame([1, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
         self::assertSame([1, ''], $this->inShell('fix_scheduler'));
@@ -293,7 +393,8 @@ final class DoctorSchedulerRepairTest extends TestCase
     public function testOnlyAMissingCrontabIsTakenForAnEmptyOne(string $said, int $status, string $kept): void
     {
         file_put_contents("$this->dir/tab", 'the other jobs');
-        $this->stub('crontab', 'if [ "$1" = -l ]; then echo "' . $said . '" >&2; exit 1; fi; cat > "$DIR/tab"');
+        $this->stub('crontab', self::NO_WEB_TAB
+            . 'if [ "$1" = -l ]; then echo "' . $said . '" >&2; exit 1; fi; cat > "$DIR/tab"');
 
         self::assertSame([$status, ''], $this->inShell('setup_intelis_cron "$INSTALL_PATH"'));
         $saved = str_replace($this->dir, 'DIR', trim((string) file_get_contents("$this->dir/tab")));
@@ -336,7 +437,7 @@ final class DoctorSchedulerRepairTest extends TestCase
     {
         file_put_contents("$this->dir/tab", self::OTHERS . "\n");
         touch("$this->dir/running");
-        $this->stub('crontab', 'if [ "$1" = -l ]; then cat "$DIR/tab"; else cat > /dev/null; fi');
+        $this->stub('crontab', self::NO_WEB_TAB . 'if [ "$1" = -l ]; then cat "$DIR/tab"; else cat > /dev/null; fi');
 
         self::assertSame([1, ''], $this->inShell('fix_scheduler'));
     }

@@ -207,6 +207,11 @@ la synchronisation et les sauvegardes s'arrêtent.
     Si la ligne est absente ou commence par `#`, lancer `intelis update`. La
     mise à jour rajoute la ligne.
 
+    Chaque installation a une seule ligne. Si une ancienne ligne lance
+    `vendor/bin/crunz schedule:run`, chaque tâche s'exécute deux fois.
+    `intelis update` supprime cette ligne. `sudo intelis doctor` signale une
+    deuxième ligne.
+
 3. Rechercher un marqueur de pause :
 
     ```bash
