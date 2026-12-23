@@ -468,41 +468,116 @@ final class LabConnectServiceTest extends TestCase
         $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
         $other->query('SELECT COUNT(*) FROM s_vlsm_instance FOR UPDATE');
         $other->query("INSERT INTO s_vlsm_instance (vlsm_instance_id, sts_token) VALUES ('first-run', 'sts_first')");
-        $second = proc_open(
-            [
-                PHP_BINARY,
-                dirname(__DIR__) . '/Support/save-sts-token.php',
-                TestRun::database(self::DATABASE),
-                'sts_second',
-            ],
-            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes
-        );
-        self::assertIsResource($second);
         try {
-            // The child sends its connection id before it starts the save.
-            $connectionId = (int) fgets($pipes[1]);
-            if ($connectionId === 0 || !self::waitForALockWait($connectionId, 10)) {
-                proc_terminate($second);
-                $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
-                self::fail("the second save never waited while the first was open: $output");
-            }
-
-            $other->commit();
-            $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
-            $code = proc_close($second);
-            $second = null;
-            self::assertSame(0, $code, "the second save goes on and commits: $output");
+            $this->commitOnceItWaits($other, [
+                dirname(__DIR__) . '/Support/save-sts-token.php', TestRun::database(self::DATABASE), 'sts_second',
+            ]);
             self::assertSame(
                 [['vlsm_instance_id' => 'first-run', 'sts_token' => 'sts_second']],
                 self::committedInstances()
             );
         } finally {
-            if ($second !== null) {
-                proc_terminate($second);
-                proc_close($second);
-            }
             $other->close();
+        }
+    }
+
+    /**
+     * A token saved while the web setup waits to replace the instance is kept,
+     * with the lab it is for: the setup reads the token only once it holds the
+     * locks, and the lab picked in its form does not replace the token's.
+     */
+    public function testReplacingTheInstanceKeepsATokenAndLabSavedWhileItWaited(): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', ['vlsm_instance_id' => 'old-instance']);
+        $other = self::otherConnection();
+        $other->begin_transaction();
+        $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
+        $other->query("UPDATE s_vlsm_instance SET sts_token = 'sts_newer'");
+        $other->query("UPDATE system_config SET value = '7' WHERE name = 'sc_testing_lab_id'");
+        try {
+            $kept = $this->commitOnceItWaits($other, [
+                dirname(__DIR__) . '/Support/replace-instance.php',
+                TestRun::database(self::DATABASE),
+                'new-instance',
+                '3',
+            ]);
+            self::assertSame('sts_newer', $kept);
+            self::assertSame(
+                [['vlsm_instance_id' => 'new-instance', 'sts_token' => 'sts_newer']],
+                self::committedInstances()
+            );
+            self::assertSame('7', self::saved()['labId']);
+        } finally {
+            $other->close();
+        }
+    }
+
+    /** With no token kept, the lab picked in the web setup is this LIS's lab. */
+    public function testReplacingAnInstanceWithoutATokenSavesTheLab(): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', ['vlsm_instance_id' => 'old-instance']);
+
+        self::assertSame('', $this->service([])->replaceInstance(['vlsm_instance_id' => 'new-instance'], '3'));
+
+        self::assertSame(['token' => null, 'labId' => '3'], self::saved());
+    }
+
+    /**
+     * The lab is saved in the replace's own transaction. Saved after it, a token
+     * and lab that sts-setup saves between the two would lose their lab.
+     */
+    public function testALabThatCannotBeSavedLeavesTheInstanceAsItWas(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'old-instance']);
+        $db->mysqli()->query(
+            "CREATE TRIGGER refuse_lab BEFORE UPDATE ON system_config FOR EACH ROW
+             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused'"
+        );
+
+        $refused = false;
+        try {
+            $this->service([])->replaceInstance(['vlsm_instance_id' => 'new-instance'], '3');
+        } catch (\Throwable) {
+            $refused = true;
+        }
+
+        self::assertTrue($refused);
+        self::assertSame([['vlsm_instance_id' => 'old-instance', 'sts_token' => null]], self::committedInstances());
+    }
+
+    /**
+     * Runs a script in a process of its own, commits $other once that process
+     * waits on a lock, and returns what the script printed after its connection
+     * id. Fails when it never waits, or does not finish.
+     *
+     * @param list<string> $command the script and its arguments
+     */
+    private function commitOnceItWaits(mysqli $other, array $command): string
+    {
+        $process = proc_open([PHP_BINARY, ...$command], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        self::assertIsResource($process);
+        try {
+            // The script sends its connection id before it starts to write.
+            $connectionId = (int) fgets($pipes[1]);
+            if ($connectionId === 0 || !self::waitForALockWait($connectionId, 10)) {
+                proc_terminate($process);
+                $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+                self::fail("the second write never waited while the first was open: $output");
+            }
+
+            $other->commit();
+            $output = (string) stream_get_contents($pipes[1]);
+            $errors = stream_get_contents($pipes[2]);
+            $code = proc_close($process);
+            $process = null;
+            self::assertSame(0, $code, "the second write goes on and commits: $output$errors");
+            return $output;
+        } finally {
+            if ($process !== null) {
+                proc_terminate($process);
+                proc_close($process);
+            }
         }
     }
 
