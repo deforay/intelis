@@ -38,7 +38,7 @@ final class LisCommandPagesTest extends TestCase
         }
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'system_config', 'global_config', 'facility_details', 's_lis_remote_commands', 'roles', 'user_details',
-            'track_api_requests', 'r_sample_status', 'form_vl',
+            'track_api_requests', 'r_sample_status', 'form_vl', 'form_eid',
         ]);
         $db->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
@@ -51,7 +51,8 @@ final class LisCommandPagesTest extends TestCase
             $db->rawQuery(
                 "UPDATE facility_details SET facility_attributes = JSON_OBJECT(
                     'capabilities', JSON_OBJECT('commandPlane', true, 'supports',
-                        JSON_ARRAY('ping', 'refresh-cache', 'upgrade-prepare', 'upgrade-apply', 'rollback')),
+                        JSON_ARRAY('ping', 'refresh-cache', 'upgrade-prepare', 'upgrade-apply', 'rollback',
+                            'sample-history')),
                     'capabilitiesSeenAt', ?) WHERE facility_id = ?",
                 [date('c'), $lab]
             );
@@ -275,6 +276,91 @@ final class LisCommandPagesTest extends TestCase
         self::assertStringNotContainsString('Lab ' . self::LAB, $answer['body']);
         self::assertStringContainsString('Target User', $answer['body']);
         self::assertStringNotContainsString('Decoy User', $answer['body']);
+    }
+
+    // ---- Sample history ----------------------------------------------------
+
+    private static function vlSample(string $code, string $stsCode, int $lab): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT IGNORE INTO r_sample_status (status_id, status_name, status) VALUES (7, 'Accepted', 'active')"
+        );
+        LegacyAppHarness::db()->insert('form_vl', [
+            'unique_id' => "u-$stsCode", 'sample_code' => $code, 'remote_sample_code' => $stsCode, 'lab_id' => $lab,
+            'vlsm_instance_id' => 'i', 'vlsm_country_id' => 1, 'result_status' => 7,
+        ]);
+    }
+
+    public function testASampleHistoryIsQueuedWithBothCodesOfEachSample(): void
+    {
+        self::vlSample('VL1', 'RVL1', self::LAB);
+        self::vlSample('VL2', 'RVL2', self::LAB);
+        self::vlSample('VL1', 'RVL9', self::OTHER_LAB);
+
+        $answer = self::post('queue-lis-command.php', [
+            'labId' => self::LAB, 'command' => 'sample-history',
+            'testType' => 'vl', 'sampleCodes' => "VL1,\n rvl2 ; VL1",
+        ]);
+
+        self::assertSame(200, $answer['status'], $answer['body']);
+        $row = LegacyAppHarness::db()->rawQueryOne("SELECT lab_id, params FROM s_lis_remote_commands");
+        self::assertSame(self::LAB, (int) $row['lab_id']);
+        self::assertEquals(
+            ['testType' => 'vl', 'codes' => ['VL1', 'RVL1', 'VL2', 'RVL2']],
+            json_decode((string) $row['params'], true)
+        );
+    }
+
+    /** @return iterable<string, array{array<string, string>, string}> */
+    public static function refusedSampleHistories(): iterable
+    {
+        yield 'a sample of another lab' => [['testType' => 'vl', 'sampleCodes' => 'VL1 VL3'], 'VL3'];
+        yield 'another test type' => [['testType' => 'eid', 'sampleCodes' => 'VL1'], 'VL1'];
+        yield 'no samples' => [['testType' => 'vl', 'sampleCodes' => ' , '], 'at least one'];
+        yield 'too many samples' => [
+            ['testType' => 'vl', 'sampleCodes' => implode(' ', range(1, 201))], 'at most 200',
+        ];
+        yield 'an unknown test type' => [['testType' => 'user_details', 'sampleCodes' => 'VL1'], 'test type'];
+    }
+
+    /** @param array<string, string> $post */
+    #[DataProvider('refusedSampleHistories')]
+    public function testASampleHistoryIsRefused(array $post, string $why): void
+    {
+        self::vlSample('VL1', 'RVL1', self::LAB);
+        self::vlSample('VL3', 'RVL3', self::OTHER_LAB);
+
+        $answer = self::post('queue-lis-command.php', $post + ['labId' => self::LAB, 'command' => 'sample-history']);
+
+        self::assertSame(400, $answer['status'], $answer['body']);
+        self::assertStringContainsString($why, json_decode($answer['body'], true)['error']);
+        self::assertSame(0, self::pendingFor(self::LAB, 'sample-history'));
+    }
+
+    public function testTheDetailPaneShowsTheLabsVersionsSideBySide(): void
+    {
+        $id = self::command(1, self::LAB, 'sample-history', 'completed', ['result' => json_encode(['samples' => [[
+            'sampleCode' => 'VL1', 'remoteSampleCode' => 'RVL1',
+            'versions' => [
+                ['replacedOn' => '2026-12-05 17:45:00', 'replacedBy' => 'interface',
+                    'fields' => ['result' => '&lt; 20', 'import_machine_file_name' => '<b>run1</b>', 'locked' => 'no']],
+                ['replacedOn' => null, 'replacedBy' => null,
+                    'fields' => [
+                        'result' => 'Target Not Detected', 'locked' => 'no', 'patient_first_name' => 'Unasked',
+                    ]],
+            ],
+        ], 'not a sample', ['versions' => 'nor this']]])]);
+
+        $answer = self::post('get-lis-command-history.php', ['detailFor' => $id]);
+
+        self::assertSame(200, $answer['status'], $answer['body']);
+        self::assertStringContainsString('VL1 / RVL1', $answer['body']);
+        self::assertStringContainsString('Replaced by an analyzer result', $answer['body']);
+        self::assertStringContainsString('<td>&lt; 20</td>', $answer['body']);
+        self::assertStringContainsString('<td class="warning">Target Not Detected</td>', $answer['body']);
+        self::assertStringContainsString('&lt;b&gt;run1&lt;/b&gt;', $answer['body']);
+        self::assertStringNotContainsString('<td class="warning">no</td>', $answer['body']);
+        self::assertStringNotContainsString('Unasked', $answer['body']);
     }
 
     // ---- API call parameters -----------------------------------------------

@@ -12,6 +12,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleSnapshotService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -92,10 +93,15 @@ try {
     $resultOutput = '';
     $resultExtras = [];
     $resultPretty = '';
+    $labSamples = null;
 
     if (!empty($row['result'])) {
         $decoded = json_decode((string) $row['result'], true);
         if (is_array($decoded)) {
+            if ($row['command'] === SampleSnapshotService::COMMAND && is_array($decoded['samples'] ?? null)) {
+                $labSamples = $decoded['samples'];
+                unset($decoded['samples']);
+            }
             $resultExitCode = $decoded['exitCode'] ?? null;
             $resultOutput = (string) ($decoded['outputTail'] ?? '');
 
@@ -156,7 +162,10 @@ try {
             <dt><?= _translate('Depends on'); ?></dt><dd><code><?= htmlspecialchars((string) $row['depends_on']); ?></code></dd>
         <?php } ?>
     </dl>
-    <?php if ($paramsPretty !== '') { ?>
+    <?php if ($labSamples !== null) {
+        require __DIR__ . '/partials/lab-sample-history.php';
+    } ?>
+    <?php if ($paramsPretty !== '' && $labSamples === null) { ?>
         <h5><?= _translate('Params'); ?></h5>
         <pre class="result-tail-box"><?= htmlspecialchars($paramsPretty); ?></pre>
     <?php } ?>
@@ -260,6 +269,12 @@ foreach ($rows as $r) {
                 $bits[] = htmlspecialchars((string) $k) . '=' . htmlspecialchars(is_scalar($v) ? (string) $v : json_encode($v));
             }
             $paramsShort = implode(' ', $bits);
+            // Up to 400 sample codes. The details pane shows the samples themselves.
+            if ($r['command'] === SampleSnapshotService::COMMAND) {
+                $paramsShort = htmlspecialchars(
+                    ($decoded['testType'] ?? '') . ' ' . mb_strimwidth(implode(', ', (array) ($decoded['codes'] ?? [])), 0, 80, '…')
+                );
+            }
         }
     }
 

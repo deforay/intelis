@@ -71,6 +71,7 @@ For how the plane works and why, see the
     | Module (optional) | Resend results, Resend requests | A module, or leave **All enabled modules**. |
     | Resend data from last N days | Resend results, Resend requests | A number of days from 1 to 3650. Leave blank to send only records not yet synced. For **Resend requests**, the lab pulls every request changed in those days again, including requests it already received. |
     | Only these sample statuses (optional) | Resend results | The statuses to send, for example **Rejected**. Leave all unticked to send every status. A lab on an older release cannot use this field until it is updated. |
+    | Test Type, Sample IDs | Get the lab's sample history | Up to 200 Sample IDs of one test type, separated by commas, spaces or new lines. Each must already be on the STS for this lab. |
     | Prepared staging to apply | Apply a prepared upgrade | The staged release to install. |
     | Not before (optional) | Upgrade, Prepare upgrade only, Apply a prepared upgrade | The earliest time the lab may start, by the STS clock. Leave blank to start at the next sync. |
     | Show maintenance page to users during apply | Upgrade, Apply a prepared upgrade | Select it when the release runs database migrations or changes composer dependencies. |
@@ -98,6 +99,7 @@ To see how it ended, follow [Check a command's result](#check-a-commands-result)
 | Command | What it does | Needs the runner |
 | --- | --- | --- |
 | Ping (self-test, no side effects) | Confirms the lab picks up and reports commands. Changes nothing. | No |
+| Get the lab's sample history (read only) | Asks the lab what it holds for some samples: each one as it is now, and every earlier result it kept. Changes nothing. | No |
 | Resend results | Sends results to the STS again. | No |
 | Resend requests | Pulls test requests from the STS again. | No |
 | Metadata resync (force) | Pulls all reference data from the STS, ignoring the last sync time, and sends the lab's metadata. | No |
@@ -352,6 +354,16 @@ After a rollback, fix the cause, then upgrade again with a corrected release.
 | `failed` | Finished with an error. Read the output. |
 | `expired` | Passed its deadline before the lab ran it. |
 | `cancelled` | Cancelled while `pending`. |
+
+??? info "How to read a lab's sample history"
+
+    **Details** shows one table for each sample. The columns are the results the
+    lab has held, the oldest first, and **Now** is the record as it is at the
+    lab. Each column shows the result, the file it came from, its dates and who
+    last changed it. A marked value differs from the one before it.
+
+    The lab keeps an earlier result only when another one replaces it, and only
+    since its release began to do so. Patient details are never sent.
 
 To run a finished command again with the same settings, select **Replay** on
 its row.
