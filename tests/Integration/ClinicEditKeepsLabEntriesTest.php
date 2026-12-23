@@ -40,10 +40,14 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
             'hepatitis' => ['result' => 'positive', 'is_result_authorised' => 'yes', 'hcv_vl_count' => '310',
                 'hepatitis_test_platform' => 'Abbott',
                 'authorized_by' => 'u2', 'lab_technician' => 'u2', 'external_sample_code' => 'EMR-1'],
-            'generic-tests' => ['result' => 'positive', 'external_sample_code' => 'EMR-1'],
+            'generic-tests' => ['result' => 'positive', 'external_sample_code' => 'EMR-1',
+                'testing_lab_focal_person' => 'Focal', 'testing_lab_focal_person_phone_number' => '123',
+                'test_platform' => 'Abbott', 'instrument_id' => 'I-1', 'lab_tech_comments' => 'Hemolysed',
+                'sample_received_at_hub_datetime' => '2026-09-25 08:00:00',
+                'result_dispatched_datetime' => '2026-09-28 08:00:00'],
         ];
         foreach (FundingSourceKeptOnEditTest::editHandlers() as $name => $handler) {
-            $entered = $entries[$name] + ($name === 'generic-tests' ? [] : $received);
+            $entered = $entries[$name] + $received;
             yield $name => [...$handler, $entered, 'no'];
             yield "$name, with a result changed before" => [...$handler, $entered, 'yes'];
         }
@@ -124,6 +128,69 @@ final class ClinicEditKeepsLabEntriesTest extends SampleLabScopeTestCase
         foreach ($cleared as $column) {
             self::assertNull($saved[$column], "$column is cleared");
         }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function covid19Saves(): array
+    {
+        return ['the request edit' => ['/covid-19/requests/covid-19-edit-request-helper.php'],
+            'the result page' => ['/covid-19/results/covid-19-update-result-helper.php']];
+    }
+
+    /** One country's COVID-19 form asks whether the result is authorized, and not by whom. */
+    #[RunInSeparateProcess]
+    #[DataProvider('covid19Saves')]
+    public function testASaveKeepsAnAuthorizerItsFormDoesNotShow(string $path): void
+    {
+        self::assertSame(['u2', '2026-09-27'], self::authorizerAfter($path, 'yes'));
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('covid19Saves')]
+    public function testASaveClearsTheAuthorizerOfAResultNoLongerAuthorized(string $path): void
+    {
+        self::assertSame([null, null], self::authorizerAfter($path, 'no'));
+    }
+
+    /** @return list<?string> the authorizer and the date, after a save with this answer */
+    private static function authorizerAfter(string $path, string $answer): array
+    {
+        $id = self::seed('covid19', self::LAB, ['result' => 'positive', 'is_result_authorised' => 'yes',
+            'authorized_by' => 'u2', 'authorized_on' => '2026-09-27', 'result_status' => self::AWAITING_APPROVAL]);
+        self::signIn();
+        self::assertNull(self::drive($path, ['isResultAuthorized' => $answer, 'isSampleRejected' => 'no']
+            + self::addPost('covid19', 'covid19SampleId', $id) + [
+                'facilityCode' => '', 'oldStatus' => (string) self::AWAITING_APPROVAL, 'status' => '',
+                'specimenType' => '', 'patientFirstName' => 'Amina', 'result' => 'positive',
+            ]));
+        $saved = self::row('covid19', $id);
+        self::assertSame($answer, $saved['is_result_authorised'], 'the save is done');
+        return [$saved['authorized_by'], $saved['authorized_on'] === null ? null
+            : substr((string) $saved['authorized_on'], 0, 10)];
+    }
+
+    /** A test card saved with the edit writes the sample's lab fields too, when it is given them. */
+    #[RunInSeparateProcess]
+    public function testAnEditWithATestCardKeepsTheLabFieldsItDoesNotShow(): void
+    {
+        $entered = ['testing_lab_focal_person' => 'Focal', 'test_platform' => 'Abbott',
+            'sample_received_at_hub_datetime' => '2026-09-25 08:00:00',
+            'result_dispatched_datetime' => '2026-09-28 08:00:00'];
+        $id = self::seed('generic-tests', self::LAB, $entered + ['result_status' => self::AWAITING_APPROVAL]);
+        self::signIn();
+        self::assertNull(self::drive(
+            '/generic-tests/requests/edit-request-helper.php',
+            self::addPost('generic-tests', 'requestSampleId', $id) + [
+                'facilityCode' => '', 'oldStatus' => (string) self::AWAITING_APPROVAL, 'status' => '',
+                'specimenType' => '', 'patientFirstName' => 'Amina',
+                'testResult' => ['labId' => [(string) self::LAB], 'testType' => ['Method A'],
+                    'testResult' => ['Negative'], 'sampleReceivedDate' => ['26-Sep-2026 08:00']],
+            ]
+        ));
+
+        $saved = self::row('generic-tests', $id);
+        self::assertSame('2026-09-26 08:00:00', $saved['sample_received_at_lab_datetime'], 'the card is saved');
+        self::assertEquals($entered, array_intersect_key($saved, $entered));
     }
 
     /** One country's VL form names its result field differently, and its rejection question can stay unanswered. */

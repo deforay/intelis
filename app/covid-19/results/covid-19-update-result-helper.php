@@ -89,10 +89,14 @@ $_POST['reviewedOn'] = DateUtility::isoDateFormat($_POST['reviewedOn'] ?? '', tr
 $resultColumnsOwnedByTheForm = [
     'result_approved_by'       => 'approvedBy',
     'result_approved_datetime' => 'approvedOn',
+    'authorized_by'            => 'authorizedBy',
+    'authorized_on'            => 'authorizedOn',
 ];
 $resultColumnsPosted = [];
 foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
-    if (array_key_exists($postKey, (array) $_POST)) {
+    // An authorization answer other than yes switches the authorizer's fields off, and clears them.
+    $switchedOff = str_starts_with($column, 'authorized_') && ($_POST['isResultAuthorized'] ?? null) !== 'yes';
+    if ($switchedOff || array_key_exists($postKey, (array) $_POST)) {
         $resultColumnsPosted[] = $column;
     }
 }

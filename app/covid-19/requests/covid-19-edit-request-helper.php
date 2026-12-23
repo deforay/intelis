@@ -78,6 +78,13 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     }
 }
 
+// One country's form shows the authorization answer without the authorizer. An
+// answer other than yes switches the authorizer's fields off, and clears them.
+foreach (['authorized_by' => 'authorizedBy', 'authorized_on' => 'authorizedOn'] as $column => $postKey) {
+    if (($_POST['isResultAuthorized'] ?? null) === 'yes' && !array_key_exists($postKey, (array) $_POST)) {
+        $resultColumnsPosted = array_diff($resultColumnsPosted, [$column]);
+    }
+}
 
 try {
 	// Acting as a LIS: the Testing Lab is this install's own lab, not a free
