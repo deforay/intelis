@@ -28,7 +28,9 @@ final class FileLock
     {
         // Mode x never follows a link. Whoever did not create the file (root or the
         // web server) opens it to read, which is enough to lock it.
+        $umask = umask(0022);
         $handle = @fopen($path, 'x') ?: (is_link($path) ? false : @fopen($path, 'r'));
+        umask($umask);
         if ($handle === false) {
             throw new RuntimeException("The lock file cannot be opened: $path");
         }

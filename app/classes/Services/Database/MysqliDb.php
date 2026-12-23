@@ -208,6 +208,11 @@ class MysqliDb
     protected $_transaction_in_progress = false;
 
     /**
+     * @var bool Whether the shutdown handler of startTransaction() is registered
+     */
+    private bool $_transaction_check_registered = false;
+
+    /**
      * @param string $host
      * @param string $username
      * @param string $password
@@ -1702,7 +1707,11 @@ class MysqliDb
     {
         $this->mysqli()->autocommit(false);
         $this->_transaction_in_progress = true;
-        register_shutdown_function(array($this, "_transaction_status_check"));
+        // Once: PHP keeps each one until the process ends, and a long run starts many transactions.
+        if (!$this->_transaction_check_registered) {
+            $this->_transaction_check_registered = true;
+            register_shutdown_function(array($this, "_transaction_status_check"));
+        }
     }
 
     /**

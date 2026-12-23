@@ -305,16 +305,61 @@ final class AuditDrainSharedQueueTest extends TestCase
         $this->queue(samples: 1, changes: 2);
         $this->drain();
         $file = $this->historyFile(0);
+        $history = (string) file_get_contents($file);
         touch($file, (int) strtotime('2020-01-15'));
         AuditBundleService::run();
         self::assertFileDoesNotExist($file);
-        mkdir(dirname($file) . '/.' . basename($file) . '.part');
+        // Damage the packed copy. The zip still opens, and a new file can still be written.
+        $zip = VAR_PATH . '/audit-trail/tb/2020-01.zip';
+        $damaged = substr($history, 0, -1) . chr(ord(substr($history, -1)) ^ 0xFF);
+        $packed = (string) file_get_contents($zip);
+        self::assertSame(1, substr_count($packed, $history));
+        file_put_contents($zip, str_replace($history, $damaged, $packed));
         $this->queue(samples: 1, changes: 3);
 
         $this->drain();
 
         self::assertSame(3, self::waiting());
         self::assertFileDoesNotExist($file);
+
+        // The same when the whole bundle cannot be opened.
+        file_put_contents($zip, 'not a zip');
+        $this->drain();
+        self::assertSame(3, self::waiting());
+        self::assertFileDoesNotExist($file);
+    }
+
+    /**
+     * Rows moved from an old table have negative revisions, and one at the same second
+     * as a live change is that change. The live one is at the front, so it is filed first.
+     */
+    public function testALongQueueIsFiledInTheOrderItWasWritten(): void
+    {
+        $this->queue(samples: 1, changes: 5200);
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE audit_log SET revision = revision - 10000 WHERE revision > 1');
+        $db->rawQuery("UPDATE audit_log SET dt_datetime = '2026-10-22 00:00:01' WHERE revision = 1");
+
+        $this->drain();
+
+        $rows = (new AuditArchiveService($db))->readAuditDataFromCsvFlexible($this->historyFile(0));
+        self::assertSame(['c1', 'c3', 'c4'], array_slice(array_column($rows, 'result'), 0, 3));
+        self::assertCount(5199, $rows);
+    }
+
+    /** Whoever makes the lock file, the other account must be able to open it. */
+    public function testALockFileCanBeReadByOtherAccounts(): void
+    {
+        $path = VAR_PATH . "/{$this->prefix}-mode.lock";
+        $umask = umask(0077);
+        try {
+            FileLock::take($path)?->release();
+            self::assertSame(0077, umask());
+        } finally {
+            umask($umask);
+        }
+        self::assertSame(0644, fileperms($path) & 0777);
+        MiscUtility::deleteFile($path);
     }
 
     /** @return array<string, array{string}> */

@@ -1081,6 +1081,8 @@ final readonly class AuditArchiveService
      *
      * Only u_rec_rev is read (the primary key is part of every secondary index).
      * record_id is a varchar and is bound as a string, or MySQL cannot use it.
+     * Rows moved from an old table have negative revisions, so the order is by id.
+     * With a plain "ORDER BY id" MySQL may read the whole queue instead.
      *
      * @param list<array<string, mixed>> $front the first rows of the queue, in id order
      * @param array<string, true> $leftAlone records to pass over
@@ -1100,7 +1102,7 @@ final readonly class AuditArchiveService
             $room = self::DRAIN_ROWS - count($ids);
             $found = $room <= 0 ? [] : array_column($this->db->rawQuery(
                 'SELECT id FROM audit_log WHERE form_table = ? AND record_id = ?
-                  ORDER BY revision LIMIT ' . ($room + 1),
+                  ORDER BY id + 0 LIMIT ' . ($room + 1),
                 [(string) $row['form_table'], (string) $row['record_id']]
             ) ?: [], 'id');
             if ($room > 0 && count($found) <= $room) {

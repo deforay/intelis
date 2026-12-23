@@ -451,44 +451,19 @@ final class AuditBundleService
      * and the next bundling pass overwrites the stale member by name.
      *
      * Returns the loose path, or null if the sample is not in any bundle.
+     *
+     * @throws RuntimeException when a bundle that may hold it cannot be read. The new
+     *                          changes then wait, and are not filed without the old ones.
      */
     public static function unbundleSample(string $testType, string $uniqueId): ?string
     {
-        $dir = self::archiveRoot() . DIRECTORY_SEPARATOR . $testType;
-        if (!is_dir($dir)) {
+        $found = self::readSample($testType, $uniqueId);
+        if ($found === null) {
             return null;
         }
-
-        foreach (self::bundles($dir) as $bundlePath) {
-            $zip = new ZipArchive();
-            if ($zip->open($bundlePath) !== true) {
-                continue;
-            }
-
-            foreach (self::memberNamesFor($uniqueId) as $member) {
-                if ($zip->locateName($member) === false) {
-                    continue;
-                }
-
-                $contents = $zip->getFromName($member);
-                $zip->close();
-
-                // Never null here: the caller would take it for a sample with no
-                // history, and file the new changes without the old ones.
-                if ($contents === false) {
-                    throw new RuntimeException("Could not read $member from $bundlePath");
-                }
-
-                $loose = $dir . DIRECTORY_SEPARATOR . $member;
-                self::publish($loose, $contents);
-
-                return $loose;
-            }
-
-            $zip->close();
-        }
-
-        return null;
+        $loose = implode(DIRECTORY_SEPARATOR, [self::archiveRoot(), $testType, $found['name']]);
+        self::publish($loose, $found['contents']);
+        return $loose;
     }
 
     /**
@@ -522,7 +497,7 @@ final class AuditBundleService
                 if ($zip->locateName($member) === false) {
                     continue;
                 }
-                $contents = $zip->getFromName($member);
+                $contents = @$zip->getFromName($member);
                 $zip->close();
                 if ($contents === false) {
                     throw new RuntimeException("Could not read $member in audit bundle $bundlePath");
