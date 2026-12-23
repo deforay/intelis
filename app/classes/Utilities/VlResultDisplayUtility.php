@@ -41,6 +41,10 @@ final class VlResultDisplayUtility
     /** No log value reaches this, and no assay quantifies below it. */
     private const float LOWEST_ROUNDED = 10.0;
 
+    /** The texts that say no virus was found, as the analyzers and VlService's list word them. */
+    private const string NOT_DETECTED = '/\bnot detected\b|^(?:tnd|bdl|negat(?:ive)?)$'
+        . '|^below detection (?:limit|level)$|< ?titer min/i';
+
     /** An HIV viral load result in copies/mL. */
     public static function copies(mixed $result): string
     {
@@ -62,6 +66,9 @@ final class VlResultDisplayUtility
      * A stored log more than 0.5 from the result's own log belongs to another
      * result, so the result's own prints. A plain number below 10 may itself be
      * a log, so it has none. No log above the highest one VlService accepts prints.
+     *
+     * A result that found no virus has no log, whatever is stored. A result above
+     * a limit, such as "> 10000000", prints no stored log below that limit's log.
      */
     public static function log(mixed $result, mixed $storedLog): string
     {
@@ -70,6 +77,14 @@ final class VlResultDisplayUtility
             $stored = '';
         }
         $text = trim(html_entity_decode((string) $result, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if (preg_match(self::NOT_DETECTED, $text) === 1 || (is_numeric($text) && (float) $text <= 0)) {
+            return '';
+        }
+        if (preg_match('/^>\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $limit) === 1) {
+            // A log stored with one decimal can be a little below the limit's own.
+            $isBelow = (float) $limit[1] >= self::LOWEST_ROUNDED && (float) $stored < log10((float) $limit[1]) - 0.1;
+            return $isBelow ? '' : $stored;
+        }
         if (preg_match('/^(?:HIV-?1 Detected\s*)?<?\s*(\d+(?:\.\d+)?(?:E[+-]?\d+)?)$/i', $text, $number) !== 1) {
             return $stored;
         }

@@ -186,28 +186,66 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         );
     }
 
-    /** @return array<string, array{array<string, ?string>, int}> the changes, and the stamps */
+    /** @return array<string, array{?string, bool}> the date recorded for both, and whether the two sign */
+    public static function instrumentSigners(): array
+    {
+        return ['with a date' => ['2026-09-30 15:00:00', true], 'with no date' => [null, false]];
+    }
+
+    /** The instrument's signers sign only a review and an approval that have a date. */
+    #[RunInSeparateProcess]
+    #[DataProvider('instrumentSigners')]
+    public function testTheInstrumentsSignersNeedADate(?string $date, bool $sign): void
+    {
+        $this->approvedStampReady();
+        $this->formReady([
+            'vl_test_platform' => 'GeneXpert', 'instrument_id' => 'signers-1',
+            'result_reviewed_by' => null, 'result_reviewed_datetime' => $date,
+            'result_approved_by' => null, 'result_approved_datetime' => $date,
+        ]);
+        $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'signers-1', 'machine_name' => 'Platform S', 'status' => 'active',
+            'reviewed_by' => '{"vl": "2"}', 'approved_by' => '{"vl": "3"}',
+        ]);
+        $pdf = $this->vlPdf('1');
+        $text = self::pageText($pdf, 1);
+
+        $printed = array_values(array_intersect($this->imageHashes($pdf, 1), $signatures));
+        self::assertSame($sign ? $signatures : [], $printed);
+        self::assertStringContainsString('Platform S', $text);
+        self::assertSame($sign ? 1 : 0, substr_count($text, 'Usual Reviewer'));
+        self::assertSame($sign ? 1 : 0, substr_count($text, 'Usual Approver'));
+    }
+
+    /** @return array<string, array{array<string, ?string>, int, string}> the changes, the stamps, the last signer */
     public static function approvals(): array
     {
+        $approved = 'APPROVED BY\s+SIGNATURE\s+DATE\s+Test User\s+30-Sep-2026 \d\d:\d\d\s+Lab Comments';
         return [
-            'GeneXpert, approved' => [['vl_test_platform' => 'GeneXpert'], 1],
+            'GeneXpert, approved' => [['vl_test_platform' => 'GeneXpert'], 1, $approved],
             'GeneXpert, no approval date' => [
                 ['vl_test_platform' => 'GeneXpert', 'result_approved_datetime' => null], 0,
+                'APPROVED BY\s+SIGNATURE\s+DATE\s+Test User\s+Lab Comments',
             ],
-            'GeneXpert, no approver' => [['vl_test_platform' => 'GeneXpert', 'result_approved_by' => null], 0],
-            'another platform' => [[], 0],
+            'GeneXpert, no approver' => [
+                ['vl_test_platform' => 'GeneXpert', 'result_approved_by' => null], 0,
+                'REVIEWED BY\s+SIGNATURE\s+DATE\s+Test User\s+30-Sep-2026 \d\d:\d\d\s+Lab Comments',
+            ],
+            'another platform' => [[], 0, $approved],
         ];
     }
 
     /** The approved stamp needs an approver and a date. The date of the test does not stand in for it. */
     #[RunInSeparateProcess]
     #[DataProvider('approvals')]
-    public function testAnApprovedResultIsStamped(array $sample, int $stamps): void
+    public function testAnApprovedResultIsStamped(array $sample, int $stamps, string $row): void
     {
         $this->approvedStampReady();
         $this->formReady($sample);
         $pdf = $this->vlPdf('1');
 
+        self::assertMatchesRegularExpression("/$row/", self::pageText($pdf, 1));
         // The harness copies the stamp's picture for the logo and each signature.
         $signatures = substr_count(self::pageText($pdf, 1), 'SIGNATURE');
         self::assertSame(1 + $signatures + $stamps, max(array_count_values($this->imageHashes($pdf, 1))));

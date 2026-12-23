@@ -519,6 +519,38 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertSame(1, substr_count($text, 'Seen <twice>'), 'the comments print once');
     }
 
+    /** @return array<string, array{?string, bool}> the date recorded for both, and whether the two sign */
+    public static function instrumentSigners(): array
+    {
+        return ['with a date' => ['2026-09-30 15:00:00', true], 'with no date' => [null, false]];
+    }
+
+    /** The instrument's signers sign only a review and an approval that have a date. */
+    #[RunInSeparateProcess]
+    #[DataProvider('instrumentSigners')]
+    public function testSouthSudanInstrumentsSignersNeedADate(?string $date, bool $sign): void
+    {
+        $this->approvedStampReady();
+        $this->formReady(SOUTH_SUDAN, [
+            'eid_test_platform' => 'GeneXpert', 'instrument_id' => 'signers-1',
+            'result_reviewed_by' => null, 'result_reviewed_datetime' => $date,
+            'result_approved_by' => null, 'result_approved_datetime' => $date,
+        ]);
+        $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'signers-1', 'machine_name' => 'Platform S', 'status' => 'active',
+            'reviewed_by' => '{"eid": "2"}', 'approved_by' => '{"eid": "3"}',
+        ]);
+        $pdf = $this->eidPdf();
+        $text = self::pageText($pdf, 1);
+
+        $printed = array_values(array_intersect($this->imageHashes($pdf, 1), $signatures));
+        self::assertSame($sign ? $signatures : [], $printed);
+        self::assertStringContainsString('Platform S', $text);
+        self::assertSame($sign ? 1 : 0, substr_count($text, 'Usual Reviewer'));
+        self::assertSame($sign ? 1 : 0, substr_count($text, 'Usual Approver'));
+    }
+
     /** @return array<string, array{array<string, mixed>, int, string}> the changes, the stamps, the approver's row */
     public static function approvals(): array
     {
