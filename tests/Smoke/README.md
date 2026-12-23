@@ -2,7 +2,8 @@
 
 Run these checks by hand to confirm that nothing major broke. They are not part of CI.
 
-The checks sign in, open the request grid of each module, and sign out. A grid page fails when:
+The checks sign in, open the request grid of each module, save a snapshot from the audit trail
+page, and sign out. A grid page fails when:
 
 - the page redirects, for example to the password change page;
 - the page answers with an HTTP error, or shows a PHP error;
@@ -13,6 +14,15 @@ The checks sign in, open the request grid of each module, and sign out. A grid p
 
 A page that answers 403 is reported as `SKIP`: the module is switched off, or the user has no
 access. The run fails when no grid is checked at all.
+
+The audit trail check opens the audit trail of the first sample in the Viral Load grid, and clicks
+its first Snapshot button twice:
+
+- with `csv-cell.js`, the button must save a CSV file;
+- without `csv-cell.js`, the button must show the "CSV export is not available" message.
+
+It also fails on a script error, an answer of 500 or above, or a new line in the app log. It is
+reported as `SKIP` only when the Viral Load grid has no rows, or a page answers 403.
 
 ## Run the checks
 
@@ -35,6 +45,8 @@ The script starts PHP's built-in server on port 8765 and stops it at the end, al
 If the port is already in use, the script stops before it signs in. The server uses
 `configs/config.production.php`, so it reads the same database as your local instance.
 
+The user must have English as their language: the audit trail check compares the English message.
+
 Sign in by hand once first if the user must change their password: the checks fail on that page.
 
 The last line says `ALL PASSED`, or how many checks failed. The exit code is 0 when all checks pass.
@@ -49,7 +61,7 @@ The last line says `ALL PASSED`, or how many checks failed. The exit code is 0 w
 | `SMOKE_PORT` | Port for the built-in server. | `8765` |
 | `APPLICATION_ENV` | Passed to the built-in server, which reads `configs/config.<APPLICATION_ENV>.php`. | `production` |
 | `SMOKE_CHROME` | Path to the Chrome binary. | The macOS Google Chrome app |
-| `SMOKE_SCREENSHOTS` | Folder for a screenshot of each grid page. | Unset (no screenshots) |
+| `SMOKE_SCREENSHOTS` | Folder for a screenshot of each grid page and the audit trail page. | Unset (no screenshots) |
 | `SMOKE_TIMEOUT_MS` | Longest wait for one grid to load, in milliseconds. | `120000` |
 
 ## Limits
