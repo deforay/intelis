@@ -71,7 +71,7 @@ final class ListCodeSearchTest extends TestCase
 
     #[RunInSeparateProcess]
     #[DataProvider('lists')]
-    public function testTheListAcceptsASearchForACodeAndForAWord(string $page): void
+    public function testTheListAcceptsASearchForAWord(string $page): void
     {
         LegacyAppHarness::boot(
             TestRun::database('intelis_list_code_search_test'),
@@ -81,13 +81,13 @@ final class ListCodeSearchTest extends TestCase
 
         $failures = self::failedLookups();
 
-        foreach (['VL0001', 'Hill'] as $text) {
-            [$json, $body] = ListingSortProbe::post(
-                $page,
-                ['sSearch' => $text, 'sampleType' => '1'] + ListingSortProbe::FIRST_COLUMN_SORT
-            );
-            self::assertIsArray($json, "Page did not return JSON: $body");
-        }
+        // A word goes through every lookup: codes, names, places, then anywhere.
+        [$json, $body] = ListingSortProbe::post(
+            $page,
+            ['sSearch' => 'Hill', 'sampleType' => '1'] + ListingSortProbe::FIRST_COLUMN_SORT
+        );
+
+        self::assertIsArray($json, "Page did not return JSON: $body");
         self::assertSame($failures, self::failedLookups(), 'MySQL accepts the quick lookup of this list');
     }
 
