@@ -114,6 +114,14 @@ if (isset($_POST['reportedDate']) && trim((string) $_POST['reportedDate']) !== '
     $sQuery = $sQuery . ' AND vl.sample_tested_datetime BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
 }
 
+if (!empty($_SESSION['facilityMap'])) {
+    $sQuery .= " AND vl.facility_id IN ({$_SESSION['facilityMap']})";
+}
+
+if ($labScope = $general->labScopeWhere('vl')) {
+    $sQuery .= " AND $labScope";
+}
+
 $sQuery .= ' GROUP BY lab_name, vl.facility_id';
 
 $resultSet = $db->rawQuery($sQuery);

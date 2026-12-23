@@ -4,6 +4,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
+use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
@@ -85,29 +86,32 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
     [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
     [$sTestDate, $eTestDate] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
 
-    $sWhere = [];
+    // Every question counts the samples the list on the page can show
+    $filters = ListingFilterClauseBuilder::clauses($db, $_POST, [
+        'facilityName' => ['vl.lab_id', ListingFilterClauseBuilder::EQUALS],
+        'district' => ['f.facility_district_id', ListingFilterClauseBuilder::INT],
+        'state' => ['f.facility_state_id', ListingFilterClauseBuilder::INT],
+    ]);
     if (!empty($_POST['sampleCollectionDate'])) {
-        $sWhere[] =  ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
+        $filters[] = "vl.sample_collection_date BETWEEN '$start_date' AND '$end_date'";
     }
-    if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-        $sWhere[] = " f.facility_district LIKE '%" . $db->escapeLike($_POST['district']) . "%' ";
+    if (!empty($_SESSION['facilityMap'])) {
+        $filters[] = "vl.facility_id IN ({$_SESSION['facilityMap']})";
     }
-    if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-        $sWhere[] = " f.facility_state LIKE '%" . $db->escapeLike($_POST['state']) . "%' ";
-    }
-    if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-        $sWhere[] =  ' f.facility_id = "' . $db->escape((string) $_POST['facilityName']) . '"';
+    if ($labScope = $general->labScopeWhere('vl')) {
+        $filters[] = $labScope;
     }
     // A cancelled sample was called off before testing, so it is not
     // work this report should count.
-    $sWhere[] = SampleCountUtility::countableWhere('vl');
-    $sQuery = $sQuery . ' AND ' . implode(" AND ", $sWhere) . ' AND vl.result!=""';
+    $filters[] = SampleCountUtility::countableWhere('vl');
+    $filters = implode(' AND ', $filters);
+
+    $sQuery = $sQuery . ' AND ' . $filters . ' AND vl.result!=""';
 
     $sResult = $db->rawQuery($sQuery);
 
     //question two query
     //first check empty results
-    $sWhere = [];
     $checkEmptyResultQuery = "SELECT vl.sample_collection_date,
                                 vl.sample_tested_datetime,
                                 f.facility_name,
@@ -116,30 +120,13 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
                                 f.facility_district
                                 FROM form_vl as vl
                                 JOIN facility_details as f ON vl.facility_id=f.facility_id";
-    if (!empty($_POST['sampleCollectionDate'])) {
-        $sWhere[] = ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-    }
-    if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-        $sWhere[] = " f.facility_district LIKE '%" . $db->escapeLike($_POST['district']) . "%' ";
-    }
-    if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-        $sWhere[] =  " f.facility_state LIKE '%" . $db->escapeLike($_POST['state']) . "%' ";
-    }
-    if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-        $sWhere[] = ' f.facility_id = "' . $db->escape((string) $_POST['facilityName']) . '"';
-    }
-
-    // A cancelled sample was called off before testing, so it is not
-    // work this report should count.
-    $sWhere[] = SampleCountUtility::countableWhere('vl');
-    $checkEmptyResultQuery = $checkEmptyResultQuery . ' WHERE ' . implode(" AND ", $sWhere) . ' AND vl.sample_tested_datetime IS NULL AND vl.specimen_type!="" AND vl.sample_collection_date < "' . DateUtility::getCurrentDateTime() . '" - INTERVAL 1 MONTH AND IFNULL(reason_for_vl_testing, 0)  != 9999';
+    $checkEmptyResultQuery = $checkEmptyResultQuery . ' WHERE ' . $filters . ' AND vl.sample_tested_datetime IS NULL AND vl.specimen_type!="" AND vl.sample_collection_date < "' . DateUtility::getCurrentDateTime() . '" - INTERVAL 1 MONTH AND IFNULL(reason_for_vl_testing, 0)  != 9999';
     $checkEmptyResult = $db->rawQuery($checkEmptyResultQuery);
     //get all sample type
     $sampleType = "Select * from r_vl_sample_type where status='active'";
     $sampleTypeResult = $db->rawQuery($sampleType);
     if (count($checkEmptyResult) > 0) {
         foreach ($sampleTypeResult as $sample) {
-            $sWhere = [];
             $checkEmptyResultSampleQuery = 'SELECT vl.sample_collection_date,
                                                 vl.sample_tested_datetime,
                                                 COUNT(vl_sample_id) as total,
@@ -154,23 +141,7 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
                                                 AND vl.sample_collection_date < "' . DateUtility::getCurrentDateTime() . '" - INTERVAL 1 MONTH
                                                 AND IFNULL(reason_for_vl_testing, 0)  != 9999';
 
-            if (!empty($_POST['sampleCollectionDate'])) {
-                $sWhere[] =  '  vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-            }
-
-            if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-                $sWhere[] =  "  f.facility_district LIKE '%" . $db->escapeLike($_POST['district']) . "%' ";
-            }
-            if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-                $sWhere[] = " f.facility_state LIKE '%" . $db->escapeLike($_POST['state']) . "%' ";
-            }
-            if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-                $sWhere[] = ' f.facility_id = "' . $db->escape((string) $_POST['facilityName']) . '"';
-            }
-            // A cancelled sample was called off before testing, so it is not
-            // work this report should count.
-            $sWhere[] = SampleCountUtility::countableWhere('vl');
-            $checkEmptyResultSampleQuery .= ' AND ' . implode(" AND ", $sWhere);
+            $checkEmptyResultSampleQuery .= ' AND ' . $filters;
             $checkEmptySampleResult[$sample['sample_name']] = $db->rawQuery($checkEmptyResultSampleQuery);
         }
     }
@@ -185,7 +156,6 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
     $j = 0;
     $avgResult = [];
     while ($month <= $end) {
-        $sWhere = [];
         $mnth = date('m', $month);
         $year = date('Y', $month);
         $dFormat = date("M-Y", $month);
@@ -195,25 +165,10 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
                                 WHERE vl.sample_tested_datetime IS NOT NULL
                                 AND MONTH(sample_collection_date)='$mnth'
                                 AND YEAR(sample_collection_date)='$year'";
-        if (!empty($_POST['sampleCollectionDate'])) {
-            $sWhere[] =  '  vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-        }
+        $sWhere = [$filters];
         if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
             $sWhere[] =  '  vl.sample_tested_datetime BETWEEN "' . $sTestDate . '" AND "' . $eTestDate . '"';
         }
-        if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-            $sWhere[] = "  f.facility_district LIKE '%" . $db->escapeLike($_POST['district']) . "%' ";
-        }
-        if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-            $sWhere[] =  "  f.facility_state LIKE '%" . $db->escapeLike($_POST['state']) . "%' ";
-        }
-
-        if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-            $sWhere[] =  '  f.facility_id = "' . $db->escape((string) $_POST['facilityName']) . '"';
-        }
-        // A cancelled sample was called off before testing, so it is not
-        // work this report should count.
-        $sWhere[] = SampleCountUtility::countableWhere('vl');
         $checkResultAvgQuery = $checkResultAvgQuery . ' AND ' . implode(" AND ", $sWhere) . ' AND IFNULL(vl.result, "") != ""';
         // A month with no tested samples averages to NULL and is skipped
         $avgDays = $db->rawQueryOne($checkResultAvgQuery)['avgDays'] ?? null;
@@ -288,9 +243,14 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
     if (($_POST['fyName'] ?? '') === '-- Select --') {
         $_POST['fyName'] = '';
     }
+    // The page sends the id of the province and of the district
+    $geoNames = array_column($db->rawQuery(
+        'SELECT geo_id, geo_name FROM geographical_divisions WHERE geo_id IN (?, ?)',
+        [(int) ($_POST['state'] ?? 0), (int) ($_POST['district'] ?? 0)]
+    ), 'geo_name', 'geo_id');
     $atomcolumns = '';
-    $atomcolumns .= "Region/Province/State:" . ($_POST['state'] ?? '') . "&nbsp;&nbsp;&nbsp;";
-    $atomcolumns .= "District/County:" . ($_POST['district'] ?? '') . "\n\n";
+    $atomcolumns .= "Region/Province/State:" . ($geoNames[(int) ($_POST['state'] ?? 0)] ?? '') . "&nbsp;&nbsp;&nbsp;";
+    $atomcolumns .= "District/County:" . ($geoNames[(int) ($_POST['district'] ?? 0)] ?? '') . "\n\n";
     $atomcolumns .= "Laboratory Name:" . ($_POST['fyName'] ?? '') . "\n\n";
     $atomcolumns .= "Reporting POC Name:________________";
     $atomcolumns .= "Title:________________";
@@ -432,7 +392,7 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
                     JOIN facility_details as f ON vl.facility_id=f.facility_id
                     WHERE MONTH(sample_collection_date)='$mnth'
                     AND YEAR(sample_collection_date)='$year'
-                    AND " . SampleCountUtility::countableWhere('vl');
+                    AND $filters";
             $invalidResult = $db->rawQuery($invalidResultQuery);
 
             $block("G$row", date('M-Y', $month));

@@ -79,6 +79,7 @@ $sQuery = "SELECT vl.sample_code,
                     vl.patient_art_no,
                     vl.sample_collection_date,
                     vl.sample_tested_datetime,
+                    vl.result,
                     vl.is_encrypted,
                     s.sample_name,
                     b.batch_code,
@@ -171,7 +172,7 @@ foreach ($rResult as $aRow) {
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
      $row[] = ($aRow['sample_name']);
-     $row[] = VlResultDisplayUtility::copies($aRow['result']);
+     $row[] = _escapeRequestValue(VlResultDisplayUtility::copies($aRow['result']));
      $row[] = ($aRow['status_name']);
      $output['aaData'][] = $row;
 }
