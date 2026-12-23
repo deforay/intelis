@@ -118,7 +118,7 @@ final class FixedFilterReportSearchTest extends TestCase
     }
 
     /**
-     * These lists also search the External Sample ID, which the lookup does not know.
+     * These lists also search the External Sample ID.
      * Another sample whose code starts with the text must not hide the one asked for.
      */
     #[RunInSeparateProcess]

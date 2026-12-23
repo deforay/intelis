@@ -131,7 +131,10 @@ final readonly class SampleCodeSearch
             return null;
         }
         $starts = array_intersect(
-            ['vl.sample_code', 'vl.remote_sample_code', 'vl.' . $test['patientId'], 'b.batch_code'],
+            [
+                'vl.sample_code', 'vl.remote_sample_code', 'vl.external_sample_code',
+                'vl.' . $test['patientId'], 'b.batch_code',
+            ],
             $columns
         );
         $places = [];
