@@ -91,6 +91,20 @@ final class ListCodeSearchTest extends TestCase
         self::assertSame($failures, self::failedLookups(), 'MySQL accepts the quick lookup of this list');
     }
 
+    /** A joined name the search cannot look up first makes the whole list slow when nothing matches. */
+    public function testEveryJoinedNameAListSearchesIsLookedUpFirst(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/app/classes/Services/SampleCodeSearch.php');
+        foreach (self::lists() as [$page]) {
+            $list = (string) file_get_contents(dirname(__DIR__, 2) . '/app' . $page);
+            self::assertSame(1, preg_match('/\$aColumns\s*=\s*(?:\[|array\().*?;/s', $list, $columns), $page);
+            preg_match_all("/'(\w+)\.\w+'/", $columns[0], $aliases);
+            foreach (array_diff($aliases[1], ['vl']) as $alias) {
+                self::assertStringContainsString("'$alias' => ", $source, "$page searches a name in $alias");
+            }
+        }
+    }
+
     private static function failedLookups(): int
     {
         $log = implode('', array_map(file_get_contents(...), glob(LOG_PATH . '/*') ?: []));
