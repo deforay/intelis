@@ -474,7 +474,7 @@ final class AuditBundleService
      * extension, exactly as it would for a loose file.
      *
      * @return array{name:string, contents:string}|null
-     * @throws RuntimeException when no bundle gave the sample and one that may hold it could not be read
+     * @throws RuntimeException when a bundle that may hold the sample, or a newer copy of it, could not be read
      */
     public static function readSample(string $testType, string $uniqueId): ?array
     {
@@ -496,6 +496,10 @@ final class AuditBundleService
             foreach (self::memberNamesFor($uniqueId) as $member) {
                 if ($zip->locateName($member) === false) {
                     continue;
+                }
+                // A newer bundle that cannot be opened may hold a newer copy.
+                if ($unreadable !== null) {
+                    break 2;
                 }
                 $contents = @$zip->getFromName($member);
                 $zip->close();
