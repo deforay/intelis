@@ -24,12 +24,17 @@ use SimpleXMLElement;
  * new test file still lands in a shard. The times only decide the balance. Every
  * file runs in exactly one shard whatever the times say.
  *
- * The PDF tests need poppler, which only the pdf shard installs, so they go there
- * and nowhere else.
+ * The PDF tests need poppler, which only the PDF shards install, so they go there
+ * and nowhere else. The PDF shards are "pdf" and the last EXTRA_PDF_SHARDS numbers.
+ * They keep numbers for names because the ruleset on master requires each
+ * shard's check by name.
  */
 final class IntegrationShards
 {
     public const string PDF_SHARD = 'pdf';
+
+    /** The PDF tests are nearly half of the suite's time, so one shard is not enough. */
+    public const int EXTRA_PDF_SHARDS = 2;
 
     /**
      * Seconds a test run in its own process costs beyond what JUnit records:
@@ -64,8 +69,13 @@ final class IntegrationShards
             }
         }
 
+        $plainShards = $shardCount - self::EXTRA_PDF_SHARDS;
+        if ($plainShards < 1) {
+            throw new RuntimeException('There must be at least ' . (self::EXTRA_PDF_SHARDS + 1) . ' numbered shards.');
+        }
+        $pdfShards = self::split($pdf, $timings, self::EXTRA_PDF_SHARDS + 1);
         if ($shard === self::PDF_SHARD) {
-            return $pdf;
+            return $pdfShards[0];
         }
 
         $range = ['options' => ['min_range' => 1, 'max_range' => $shardCount]];
@@ -76,7 +86,9 @@ final class IntegrationShards
             );
         }
 
-        return self::split($rest, $timings, $shardCount)[$index - 1];
+        return $index > $plainShards
+            ? $pdfShards[$index - $plainShards]
+            : self::split($rest, $timings, $plainShards)[$index - 1];
     }
 
     /**

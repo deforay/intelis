@@ -12,7 +12,8 @@
  *   php bin/dev/integration-shards.php ci [<run-id>]
  *
  * files prints the test files that one CI shard runs, one per line. The shard
- * is "pdf" or a number from 1 to <count>.
+ * is "pdf" or a number from 1 to <count>. The PDF tests go to "pdf" and the
+ * last two numbers.
  *
  * measure prints the seconds each test file took, as JSON, from a JUnit
  * report, plus what starting a process costs for each test that runs in its
