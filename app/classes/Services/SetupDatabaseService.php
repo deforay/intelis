@@ -65,18 +65,19 @@ final class SetupDatabaseService
             }
         }
 
-        // The page itself opened with the saved details.
-        if ($changed === []) {
+        // The page itself opened with the saved details. A typed password counts as a
+        // try even when it is the saved one, or the answer tells a guess is right.
+        $passwordTyped = is_scalar($typed['dbPassword'] ?? null) && (string) $typed['dbPassword'] !== '';
+        if ($changed === [] && !$passwordTyped) {
             return ['result' => self::OK, 'settings' => $settings];
         }
-        $passwordTyped = is_string($typed['dbPassword'] ?? null) && $typed['dbPassword'] !== '';
         if (!$passwordTyped && array_intersect(['host', 'port', 'username'], $changed) !== []) {
             return ['result' => self::PASSWORD_NEEDED, 'settings' => $settings];
         }
         if (RateLimitUtility::exceeded('setup-database:' . RateLimitUtility::clientIp(), self::TRIES_PER_MINUTE, 60)) {
             return ['result' => self::TOO_MANY, 'settings' => $settings];
         }
-        return ['result' => $this->connect($settings), 'settings' => $settings];
+        return ['result' => $changed === [] ? self::OK : $this->connect($settings), 'settings' => $settings];
     }
 
     /** What the person setting up reads. Empty when the details work. */
