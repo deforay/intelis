@@ -941,11 +941,16 @@ final class UsersService
         }
 
         $result = $this->db->rawQueryOne($uQuery, $params);
+        $storedName = InputSanitizer::withoutTags($name);
+        if ($result == null && $storedName !== $name) {
+            // An earlier call may have created this user, with the name as stored below
+            $result = $this->db->rawQueryOne($uQuery, array_replace($params, [$storedName, $storedName]));
+        }
         if ($result == null) {
             $userId = MiscUtility::generateUUID();
             $userData = [
                 'user_id' => $userId,
-                'user_name' => $name,
+                'user_name' => $storedName,
                 'role_id' => $role,
                 'status' => $status,
                 'testing_lab_id' => $labId,

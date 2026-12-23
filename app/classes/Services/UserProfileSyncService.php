@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Utilities\DateUtility;
 use App\Utilities\ImageResizeUtility;
+use App\Utilities\InputSanitizer;
 use App\Utilities\LoggerUtility;
 use App\Utilities\MiscUtility;
 use DomainException;
@@ -67,7 +68,7 @@ final class UserProfileSyncService
 
         $userId = trim((string) ($profile['userId'] ?? ''));
         $email = trim((string) ($profile['email'] ?? ''));
-        $userName = trim((string) ($profile['userName'] ?? ''));
+        $userName = InputSanitizer::withoutTags(trim((string) ($profile['userName'] ?? '')));
 
         if ($userName === '') {
             throw new InvalidArgumentException(_translate('userName is required'));
@@ -113,7 +114,7 @@ final class UserProfileSyncService
             $data['email'] = $email !== '' ? $email : null;
         }
         if (array_key_exists('phoneNo', $profile)) {
-            $phone = trim((string) $profile['phoneNo']);
+            $phone = InputSanitizer::withoutTags(trim((string) $profile['phoneNo']));
             $data['phone_number'] = $phone !== '' ? $phone : null;
         }
         if (array_key_exists('interfaceUserName', $profile)) {

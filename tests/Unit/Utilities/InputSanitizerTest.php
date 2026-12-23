@@ -91,6 +91,43 @@ final class InputSanitizerTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/<\/?\p{L}[^<]*>/u', $decoded);
     }
 
+    /** @return iterable<string, array{string}> tags whose characters are sent as entities */
+    public static function codedMarkup(): iterable
+    {
+        $values = [
+            '&lt;img src=x&gt;', '&lt;&#98;&gt;', '&lt;&#x62;&gt;', '<&#98;>', '&#60&#98;&gt;', '&#x3C;b>',
+            '<&sol;script>', '&lt;&excl;--',
+        ];
+        foreach ($values as $value) {
+            yield $value => [$value];
+        }
+    }
+
+    /** Analyzer text gains a space where a tag could start, and loses nothing. */
+    #[DataProvider('labText')]
+    #[DataProvider('markup')]
+    #[DataProvider('codedMarkup')]
+    public function testAnalyzerTextLosesNoCharacter(string $sent): void
+    {
+        $stored = InputSanitizer::withoutTags($sent);
+        $decoded = html_entity_decode($stored, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        self::assertSame(str_replace(' ', '', $sent), str_replace(' ', '', $stored));
+        self::assertDoesNotMatchRegularExpression('~<[a-z/!?]~i', $decoded);
+        self::assertSame($stored, InputSanitizer::withoutTags($stored));
+    }
+
+    public function testAnalyzerTextThatCannotStartATagIsNotTouched(): void
+    {
+        $sent = [
+            '< 20', '<20', '> 10000000', '<1.30 log', '1250', "O'Brien", 'say "hi"', 'Smith & Sons', 'A&amp;B',
+            '&lt; 20', '<', 'x > y < z', "line1\nline2", '', null, 12.5, 0, false,
+        ];
+
+        self::assertSame($sent, InputSanitizer::withoutTags($sent));
+        self::assertSame('< LDL', InputSanitizer::withoutTags('<LDL'));
+    }
+
     /** A value saved again, as a re-posted form does, does not change. */
     #[DataProvider('labText')]
     #[DataProvider('markup')]

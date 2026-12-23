@@ -556,7 +556,7 @@ foreach ($rejectionTypeResult as $type) {
 										foreach ($userResult as $uName) {
 											?>
 											<option value="<?= _escapeRequestValue($uName['user_id']); ?>" <?php echo ($uName['user_id'] == $reviewBy) ? "selected=selected" : ""; ?>>
-												<?php echo ($uName['user_name']); ?>
+												<?= _escapeRequestValue($uName['user_name']); ?>
 											</option>
 											<?php
 										}
@@ -575,7 +575,7 @@ foreach ($rejectionTypeResult as $type) {
 										foreach ($userResult as $uName) {
 											?>
 											<option value="<?= _escapeRequestValue($uName['user_id']); ?>" <?php echo ($uName['user_id'] == $approveBy) ? "selected=selected" : ""; ?>>
-												<?php echo ($uName['user_name']); ?>
+												<?= _escapeRequestValue($uName['user_name']); ?>
 											</option>
 											<?php
 										}

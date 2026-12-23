@@ -612,7 +612,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <th scope="row" class="labels">Result</th>
                                             <td>
                                                 <select class="form-control" name="result" id="result"
-                                                    data-result="<?= $eidInfo['result']; ?>"
+                                                    data-result="<?= _escapeRequestValue($eidInfo['result']); ?>"
                                                     title="<?= _htmlTranslate("Select the result"); ?>">
                                                     <option value=''> -- Select -- </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>

@@ -12,6 +12,7 @@ use App\Services\CommonService;
 use App\Services\FacilitiesService;
 use App\Services\ImportedSampleMatcher;
 use App\Services\UsersService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -156,6 +157,50 @@ final class ResultImportLabScopeTest extends TestCase
         self::assertSame('1', (string) $this->row($own)['lab_id']);
         self::assertNull($this->row($other)['result'], "another lab's sample with the same code is untouched");
         self::assertSame('2', (string) $this->row($other)['lab_id']);
+    }
+
+    /** The new sample's ID is stored as text that no page reads as a tag. */
+    #[RunInSeparateProcess]
+    public function testANewSampleWithATagInItsIdIsFoundByTheNextImport(): void
+    {
+        $tempId = $this->staged('A<B');
+
+        $this->process(['value' => (string) $tempId, 'status' => '7']);
+
+        $samples = LegacyAppHarness::db()->rawQuery('SELECT vl_sample_id, sample_code FROM form_vl');
+        self::assertSame(['A< B'], array_column($samples, 'sample_code'));
+        $match = ContainerRegistry::get(ImportedSampleMatcher::class)->find('vl', 'A<B', 1);
+        self::assertSame((int) $samples[0]['vl_sample_id'], $match['id']);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function importedTables(): iterable
+    {
+        yield 'VL' => ['vl', 'form_vl'];
+        yield 'EID' => ['eid', 'form_eid'];
+        yield 'COVID-19' => ['covid19', 'form_covid19'];
+    }
+
+    /** A result for a sample already here never writes the file's ID over the sample's own. */
+    #[RunInSeparateProcess]
+    #[DataProvider('importedTables')]
+    public function testAnImportLeavesTheIdOfASampleItFinds(string $module, string $table): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert($table, [
+            'vlsm_instance_id' => 'test', 'unique_id' => 'u1', 'sample_code' => 'A< B', 'facility_id' => 10,
+            'lab_id' => 1, 'result_status' => 6,
+        ]);
+        $result = $module === 'vl' ? '500' : 'negative';
+        $db->insert('temp_sample_import', ContainerRegistry::get(ImportedSampleMatcher::class)->stage($module, [
+            'module' => $module, 'lab_id' => 1, 'sample_code' => 'A<B', 'sample_type' => 'S', 'result' => $result,
+            'sample_tested_datetime' => '2026-10-01 10:00:00', 'result_status' => 7, 'imported_by' => 'importer',
+        ]));
+
+        $this->process(['module' => $module, 'value' => (string) $db->getInsertId(), 'status' => '7']);
+
+        $samples = $db->rawQuery("SELECT sample_code, result FROM $table");
+        self::assertSame([['sample_code' => 'A< B', 'result' => $result]], $samples);
     }
 
     #[RunInSeparateProcess]

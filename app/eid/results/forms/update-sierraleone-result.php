@@ -457,7 +457,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         </td>
                                         <th scope="row">Result<span class="mandatory">*</span></th>
                                         <td>
-                                            <select class="form-control isRequired" name="result" id="result" data-result="<?= $eidInfo['result']; ?>" title="<?= _htmlTranslate("Enter the EID test result"); ?>">
+                                            <select class="form-control isRequired" name="result" id="result" data-result="<?= _escapeRequestValue($eidInfo['result']); ?>" title="<?= _htmlTranslate("Enter the EID test result"); ?>">
                                                 <option value=''> -- Select -- </option>
                                                 <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
                                                     <option value="<?= _escapeRequestValue($eidResultKey); ?>" <?php echo ($eidInfo['result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?> </option>

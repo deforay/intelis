@@ -79,6 +79,27 @@ final class InterfacingCustomTestImportTest extends TestCase
         }
     }
 
+    /** The assay in the analyzer's message selects the test by its name as sent. */
+    #[RunInSeparateProcess]
+    public function testAnAssayNameWithATagSelectsItsTest(): void
+    {
+        $this->seedTestType(77, [
+            'sub_test_name' => ['1' => 'Load'], 'methods' => ['1' => [1]],
+            'result_type' => ['1' => 'quantitative'], 'analyzer_names' => ['1' => 'HPV<B'],
+        ]);
+        $id = $this->seedSample(['test_type' => 77]);
+
+        $this->import(['test_type' => 'ALL', 'results' => '1250', 'raw_text' => implode("\r", [
+            'H|\^&|||m2000^8.1.9.0^275000001^H1P1O1R1C1L1|||||||P|1|20260112122248',
+            'P|1',
+            'O|1|0733|0733^HIV120126A^F7|^^^HPV<B^HPV<B|||||||||||||||||||||F',
+            'R|1|^^^HPV<B^HPV<B^395139^10004558^^F|1250|Copies / mL||||F||admin||20260112122150|275000001',
+            'L|1',
+        ])]);
+
+        self::assertSame(['1250'], array_column($this->tests($id), 'result'));
+    }
+
     /** @param array<string, mixed> $config */
     private function seedTestType(int $id, array $config, string $status = 'active'): void
     {

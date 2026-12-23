@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Utilities\InputSanitizer;
+
 /**
  * Finds the sample a row of an imported result file belongs to.
  *
@@ -54,10 +56,13 @@ final class ImportedSampleMatcher
 
         $table = TestsService::getTestTableName($testType);
         $primaryKey = TestsService::getPrimaryColumn($testType);
-        $candidates = $this->db->rawQuery(
-            "SELECT * FROM $table WHERE sample_code = ?",
-            [$sampleCode]
-        ) ?: [];
+        $byCode = "SELECT * FROM $table WHERE sample_code = ?";
+        $candidates = $this->db->rawQuery($byCode, [$sampleCode]) ?: [];
+        $storedCode = InputSanitizer::withoutTags($sampleCode);
+        if ($candidates === [] && $storedCode !== $sampleCode) {
+            // An earlier import may have created the sample, with its ID in this form
+            $candidates = $this->db->rawQuery($byCode, [$storedCode]) ?: [];
+        }
         if ($candidates === []) {
             return ['status' => self::NONE, 'id' => null, 'row' => null];
         }
@@ -168,6 +173,9 @@ final class ImportedSampleMatcher
      */
     public function stage(string $testType, array $data): array
     {
+        // The columns come from a result file. The sample ID finds the sample and the
+        // sample type finds the control, so both stay as sent.
+        $data = InputSanitizer::rowWithoutTags($data, ['sample_code', 'sample_type']);
         $match = $this->findForWrite(
             $testType,
             $data['sample_code'] ?? null,

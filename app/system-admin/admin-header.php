@@ -114,7 +114,7 @@ $skin = "skin-blue";
 							<a href="#" class="dropdown-toggle" data-toggle="dropdown">
 								<img src="/assets/img/default-user.png" class="user-image" alt="User Image">
 								<span class="hidden-xs"><?php if (isset($_SESSION['_systemAdmin']['userName'])) {
-															echo $_SESSION['_systemAdmin']['userName'];
+															echo _escapeRequestValue($_SESSION['_systemAdmin']['userName']);
 														} ?></span>
 							</a>
 							<ul class="dropdown-menu">

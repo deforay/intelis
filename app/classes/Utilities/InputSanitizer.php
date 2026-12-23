@@ -60,6 +60,49 @@ final class InputSanitizer
     }
 
     /**
+     * Text from an analyzer or another program, with nothing deleted.
+     *
+     * A "<" that could start a tag gets a space after it, so "<LDL" becomes
+     * "< LDL". A browser never reads "< " as a tag, not even when a page decodes
+     * the text and shows it again. "< 20", "<20" and "A & B" stay as they are.
+     *
+     * Quotes stay too, so a page still escapes the text it prints. Not for a value
+     * that finds a record, such as a sample ID: the space makes it another value.
+     *
+     * @template T
+     * @param T $value a string, or an array whose strings are all handled
+     * @return T
+     */
+    public static function withoutTags(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map(self::withoutTags(...), $value);
+        }
+        if (!is_string($value)) {
+            return $value;
+        }
+        return preg_replace('~(?:<|&(?:lt|#0*60|#x0*3c);?)(?=[a-z/!?]|&(?:#|sol|excl|quest))~i', '$0 ', $value) ?? $value;
+    }
+
+    /**
+     * withoutTags() on a row about to be written. The ids in it, such as the
+     * tester's, name a record and stay as they are.
+     *
+     * @param array<string, mixed> $row
+     * @param list<string> $keep other columns that find a record
+     * @return array<string, mixed>
+     */
+    public static function rowWithoutTags(array $row, array $keep = []): array
+    {
+        foreach ($row as $column => $value) {
+            if (!in_array($column, $keep, true) && preg_match('/_(?:by|id)$/', $column) !== 1) {
+                $row[$column] = self::withoutTags($value);
+            }
+        }
+        return $row;
+    }
+
+    /**
      * A JSON object or list sent as one text value, with each string in it
      * cleaned on its own, when the purifier broke it.
      *
