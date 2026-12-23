@@ -67,8 +67,8 @@ final class VlResultDisplayUtility
      * "> 10000000". Otherwise it belongs to another result, and the log of the
      * count or of the lower limit prints. An upper limit then prints none.
      *
-     * A number below 10 may itself be a log, so only the stored log prints with
-     * it. No log above the highest one VlService accepts prints.
+     * A number below 10 with no unit may itself be a log, so only the stored log
+     * prints with it. No log above the highest one VlService accepts prints.
      */
     public static function log(mixed $result, mixed $storedLog): string
     {
@@ -80,9 +80,9 @@ final class VlResultDisplayUtility
         if (!is_numeric($stored) || (float) $stored <= 0 || (float) $stored > VlService::MAX_PLAUSIBLE_VL_LOG) {
             $stored = '';
         }
-        [$sign, $copies] = $number;
+        [$sign, $copies, $hasUnit] = $number;
         $log = log10($copies);
-        if ($copies < self::LOWEST_ROUNDED || $log > VlService::MAX_PLAUSIBLE_VL_LOG) {
+        if (($copies < self::LOWEST_ROUNDED && !$hasUnit) || $log > VlService::MAX_PLAUSIBLE_VL_LOG) {
             return $stored;
         }
         $above = (float) $stored - $log;
@@ -98,12 +98,12 @@ final class VlResultDisplayUtility
     }
 
     /**
-     * The sign ("<", ">" or "") and the number of a viral load result, or null
-     * when it holds words alone. The number may follow the detection GeneXpert
+     * The sign ("<", ">" or "") and the number of a viral load result, and
+     * whether its unit follows. Null when it holds words alone. The number may follow the detection GeneXpert
      * reports, have commas between its thousands, as "100,000" or "1,00,000",
      * and end with its unit or with its log in brackets.
      *
-     * @return array{string, float}|null
+     * @return array{string, float, bool}|null
      */
     private static function number(mixed $result): ?array
     {
@@ -111,11 +111,11 @@ final class VlResultDisplayUtility
         $found = preg_match(
             '/^(?:HIV[\s-]*1?\s*D[eé]tect(?:ed|é)\s*)?([<>]?)\s*'
                 . '(-?\d{1,3}(?:,\d{2,3})*,\d{3}|-?\d+(?:\.\d+)?(?:E[+-]?\d+)?)'
-                . '\s*(?:(?:copies|cp|c)(?:\s*\/\s*mL)?)?\s*(?:\(\d+(?:\.\d+)?\))?$/iu',
+                . '\s*((?:copies|cp|c)(?:\s*\/\s*mL)?)?\s*(?:\(\d+(?:\.\d+)?\))?$/iu',
             $text,
             $match
         );
-        return $found === 1 ? [$match[1], (float) str_replace(',', '', $match[2])] : null;
+        return $found === 1 ? [$match[1], (float) str_replace(',', '', $match[2]), ($match[3] ?? '') !== ''] : null;
     }
 
     private static function wholeNumber(mixed $result): string
