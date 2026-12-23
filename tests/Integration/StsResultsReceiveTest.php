@@ -630,6 +630,21 @@ final class StsResultsReceiveTest extends TestCase
         self::assertSame('no', $rows['u-lab']['remote_sample']);
     }
 
+    #[RunInSeparateProcess]
+    public function testAClearedTbResultIsNoLongerFinal(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_tb', 'u-1', ['result' => 'MTB detected', 'is_result_finalized' => 'yes']);
+
+        self::sts()->receiveResults('tb', self::payload([['form_data' => self::vlResult('u-1', [
+            'result' => null, 'result_status' => 6, 'is_result_finalized' => '',
+        ])]]));
+
+        $row = $this->committed('form_tb')['u-1'];
+        self::assertNull($row['result']);
+        self::assertSame('no', $row['is_result_finalized']);
+    }
+
     /** It must not be saved under the approval of the result before it. */
     #[RunInSeparateProcess]
     public function testAChangedResultWithNoStatusIsNotSaved(): void

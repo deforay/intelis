@@ -304,6 +304,14 @@ final class ResultsService
                         && trim((string) $resultFromLab['result']) !== ''
                     ) {
                         $resultFromLab['is_result_finalized'] = 'yes';
+                    } elseif (
+                        $testType === 'tb'
+                        && array_key_exists('result', $originalLISRecord)
+                        && array_key_exists('is_result_finalized', $originalLISRecord)
+                        && $originalLISRecord['is_result_finalized'] === null
+                    ) {
+                        // Sent empty with no result: a result the lab cleared is not final.
+                        $resultFromLab['is_result_finalized'] = 'no';
                     }
 
                     // if (
