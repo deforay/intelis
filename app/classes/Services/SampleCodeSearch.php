@@ -41,7 +41,16 @@ final readonly class SampleCodeSearch
         'fd' => ['lab_id', 'facility_details', 'facility_id'],
         'b' => ['sample_batch_id', 'batch_details', 'batch_id'],
         'ts' => ['result_status', 'r_sample_status', 'status_id'],
+        'ty' => ['test_type', 'r_test_types', 'test_type_id'],
+        'r_f_s' => ['funding_source', 'r_funding_sources', 'funding_source_id'],
+        'r_i_p' => ['implementing_partner', 'r_implementation_partners', 'i_partner_id'],
+        'r_c_a' => [
+            'recommended_corrective_action', 'r_recommended_corrective_actions', 'recommended_corrective_action_id',
+        ],
     ];
+
+    /** The names of joined tables that lists search without an alias. Any other bare column is the sample's. */
+    private const array BARE = ['funding_source_name' => 'r_f_s', 'i_partner_name' => 'r_i_p'];
 
     /** The sample types of each test, joined as "s". */
     private const array SAMPLE_TYPES = [
@@ -115,9 +124,8 @@ final readonly class SampleCodeSearch
         );
         $places = [];
         if (preg_match('/\d/', $text) !== 1) {
-            preg_match_all('/\bvl\.\w*name\w*/', implode(' ', $columns), $names);
-            $starts = [...$starts, ...$names[0]];
-            $places = preg_grep('/^(f|testingLab|l_f|l|fd)\.facility_(name|state|district)$/', $columns) ?: [];
+            $starts = [...$starts, ...$this->nameColumns($columns)];
+            $places = preg_grep('/\bfacility_(name|state|district)\b/', $columns) ?: [];
         }
 
         $escaped = $this->db->escapeLike($text);
@@ -140,6 +148,25 @@ final readonly class SampleCodeSearch
     }
 
     /**
+     * The sample's own name columns among the searched ones, such as vl.patient_first_name.
+     *
+     * @param list<string> $columns
+     * @return list<string>
+     */
+    private function nameColumns(array $columns): array
+    {
+        $names = [];
+        foreach (array_diff($columns, array_keys(self::BARE)) as $column) {
+            if (preg_match('/^\w*name\w*$/', $column) === 1) {
+                $names[] = "vl.$column";
+            } elseif (preg_match_all('/\bvl\.\w*name\w*/', $column, $found) > 0) {
+                $names = [...$names, ...$found[0]];
+            }
+        }
+        return $names;
+    }
+
+    /**
      * Step 2. Null when the list's own search is as good: it finds many samples, so its
      * first page comes at once.
      *
@@ -148,7 +175,8 @@ final readonly class SampleCodeSearch
      */
     private function anywhere(string $search, array $test, array $within): ?string
     {
-        if (!$this->onlySamples([$search], 'vl')) {
+        // cd and cp are the districts and provinces CollectionArea looks up in a subquery of its own.
+        if (!$this->onlySamples([$search], 'vl|f|b|cd|cp')) {
             return null;
         }
         $ids = $this->ids($search, $test, $within, self::MAX_ANYWHERE);
@@ -169,7 +197,9 @@ final readonly class SampleCodeSearch
     {
         $joined = [...self::JOINED, 's' => self::SAMPLE_TYPES[$table] ?? null];
         foreach (array_unique($columns) as $column) {
-            [$alias, $name] = explode('.', $column, 2) + [1 => ''];
+            [$alias, $name] = isset(self::BARE[$column])
+                ? [self::BARE[$column], $column]
+                : explode('.', $column, 2) + [1 => ''];
             if (!isset($joined[$alias]) || preg_match('/^\w+$/', $name) !== 1) {
                 continue;
             }

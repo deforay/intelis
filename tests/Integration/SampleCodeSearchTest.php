@@ -26,6 +26,7 @@ final class SampleCodeSearchTest extends TestCase
     private const array COLUMNS = [
         'vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', 'f.facility_name',
         'testingLab.facility_name', 'f.facility_state', 's.sample_name', 'ts.status_name', 'vl.result',
+        'lab_name', 'i_partner_name',
         "CONCAT_WS(' ', NULLIF(TRIM(vl.patient_first_name),''), NULLIF(TRIM(vl.patient_last_name),''))",
     ];
 
@@ -34,7 +35,8 @@ final class SampleCodeSearchTest extends TestCase
         LEFT JOIN facility_details AS testingLab ON testingLab.facility_id = vl.lab_id
         LEFT JOIN batch_details AS b ON b.batch_id = vl.sample_batch_id
         LEFT JOIN r_vl_sample_type AS s ON s.sample_id = vl.specimen_type
-        LEFT JOIN r_sample_status AS ts ON ts.status_id = vl.result_status';
+        LEFT JOIN r_sample_status AS ts ON ts.status_id = vl.result_status
+        LEFT JOIN r_implementation_partners AS r_i_p ON r_i_p.i_partner_id = vl.implementing_partner';
 
     protected function setUp(): void
     {
@@ -44,9 +46,12 @@ final class SampleCodeSearchTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database('intelis_sample_code_search_test'), [
             'r_sample_status', 'instruments', 'facility_details', 'batch_details', 'form_vl',
             'global_config', 'system_config', 'r_vl_sample_type',
+            'r_implementation_partners',
         ]);
         LegacyAppHarness::seedDefaults('r_sample_status');
         $db->insert('batch_details', ['batch_id' => 7, 'batch_code' => 'BT2026', 'test_type' => 'vl']);
+        $partner = ['i_partner_id' => 9, 'i_partner_name' => 'Helping Hands', 'i_partner_status' => 'active'];
+        $db->insert('r_implementation_partners', $partner);
         $db->insert('r_vl_sample_type', ['sample_id' => 5, 'sample_name' => 'Dried Spot', 'status' => 'active']);
         foreach ([1 => 'Hill Clinic', 2 => 'River Clinic', 3 => 'Central Lab', 4 => 'Empty Post'] as $id => $name) {
             $db->insert('facility_details', [
@@ -61,7 +66,10 @@ final class SampleCodeSearchTest extends TestCase
                 3 => ['remote_sample_code' => 'R0001', 'facility_id' => 2, 'patient_first_name' => 'Hilla'],
                 4 => ['sample_code' => 'XX9', 'sample_batch_id' => 7, 'facility_id' => 2],
                 5 => ['sample_code' => 'A%9', 'facility_id' => 2, 'patient_last_name' => "O'Hara"],
-                6 => ['sample_code' => 'ABC9', 'facility_id' => 2, 'specimen_type' => 5, 'result' => '<20'],
+                6 => [
+                    'sample_code' => 'ABC9', 'facility_id' => 2, 'specimen_type' => 5, 'result' => '<20',
+                    'implementing_partner' => 9,
+                ],
             ] as $id => $row
         ) {
             $db->insert('form_vl', $row + [
@@ -104,6 +112,7 @@ final class SampleCodeSearchTest extends TestCase
             'two characters' => ['R0', [3]],
             'the middle of a name, with a quote' => ["'har", [5]],
             'a sample type' => ['dried', [6]],
+            'a partner, searched without its table' => ['helping', [6]],
             'a status' => ['ccepted', [1, 2, 3, 4, 5, 6]],
             'a result' => ['<20', [6]],
             'a facility with no sample' => ['Empty Post', []],
@@ -124,6 +133,27 @@ final class SampleCodeSearchTest extends TestCase
         self::assertSame($expected, $this->matching($this->ownSearch($text)), 'the list itself');
         self::assertSame($expected, $this->found($text));
         self::assertDoesNotMatchRegularExpression('/\b(f|testingLab|b|s|ts)\./', $this->search($text));
+    }
+
+    /** The first step answers a word. Without it, the middle of a name would be found too. */
+    public function testAWordFoundThroughAnIndexLeavesOutTheMiddleOfAName(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE form_vl SET patient_last_name = 'Uphill' WHERE vl_sample_id = 4");
+        $db->rawQuery("UPDATE form_vl SET lab_name = 'Hillside' WHERE vl_sample_id = 6");
+
+        self::assertSame([1, 2, 3, 4, 6], $this->matching($this->ownSearch('hill')));
+        self::assertSame([1, 2, 3, 6], $this->found('hill'));
+    }
+
+    /** Custom Tests names the place of an Outreach sample with an expression over the facility. */
+    public function testAPlaceBuiltByAnExpressionIsSearchedToo(): void
+    {
+        $place = "IF(vl.lab_id IS NULL, f.facility_name, CONCAT(f.facility_name, ' - ', 'Market'))";
+        $columns = ['vl.sample_code', 'vl.patient_first_name', $place];
+
+        self::assertSame([1, 2, 3], $this->matching($this->search('hill', columns: $columns)));
+        self::assertSame([2], $this->matching($this->search('market', columns: $columns)));
     }
 
     public function testAListOfOtherSamplesDoesNotGetThem(): void
