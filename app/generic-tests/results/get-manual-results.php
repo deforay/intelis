@@ -4,6 +4,7 @@ use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\ACCEPTED;
+use App\Utilities\CollectionArea;
 use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -28,11 +29,14 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 /** @var SampleAccessService $sampleAccess */
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
+// An Outreach sample has its own province, district and place.
+$area = CollectionArea::columns();
+
 $tableName = "form_generic";
 $primaryKey = "sample_id";
 
 $sampleCode = 'sample_code';
-$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), $area['facility'], 'testingLab.facility_name', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
 // Each sortable column by the name its <th data-name> gives it. The table sends
 // the names, so a column shown only on some installs cannot shift the sort.
 $orderColumns = [
@@ -41,7 +45,7 @@ $orderColumns = [
      'batch_code'         => 'b.batch_code',
      'patient_id'         => 'vl.patient_id',
      'patient_name'       => ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'),
-     'facility'           => 'f.facility_name',
+     'facility'           => $area['facility'],
      'testing_lab'        => 'testingLab.facility_name',
      'sample_type'        => 's.sample_type_name',
      'result'             => 'vl.result',
@@ -87,9 +91,9 @@ vl.patient_id,
 vl.patient_first_name,
 vl.patient_middle_name,
 vl.patient_last_name,
-f.facility_name,
-f.facility_district,
-f.facility_state,
+{$area['facility']} AS facility_name,
+{$area['district']} AS facility_district,
+{$area['province']} AS facility_state,
 testingLab.facility_name as lab_name,
 UPPER(s.sample_type_name) as sample_type_name,
 vl.result,
@@ -135,8 +139,8 @@ if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
      'batchCode' => ['b.batch_code', ListingFilterClauseBuilder::EQUALS],
      'manifestCode' => ['vl.sample_package_code', ListingFilterClauseBuilder::EQUALS],
-     'district' => ['f.facility_district_id', ListingFilterClauseBuilder::EQUALS],
-     'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
+     'district' => [$area['districtId'], ListingFilterClauseBuilder::EQUALS],
+     'state' => [$area['provinceId'], ListingFilterClauseBuilder::EQUALS],
      'patientId' => ['vl.patient_id', ListingFilterClauseBuilder::CONTAINS],
      'patientName' => [ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), ListingFilterClauseBuilder::CONTAINS],
 ])];

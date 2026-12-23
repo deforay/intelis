@@ -1,5 +1,6 @@
 <?php
 // get-duplicate-suspects.php - Aggregated by facility
+use App\Utilities\CollectionArea;
 use App\Utilities\AdminFilterClauseBuilder;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\TestsService;
@@ -32,8 +33,8 @@ try {
     $sWhere = array_merge($sWhere, AdminFilterClauseBuilder::buildStandardFilters($_POST, [
         'dateColumn' => 't1.request_created_datetime',
         'labColumn' => 't1.lab_id',
-        'stateColumn' => 'f.facility_state_id',
-        'districtColumn' => 'f.facility_district_id',
+        'stateColumn' => CollectionArea::provinceId('t1', 'f', $testType),
+        'districtColumn' => CollectionArea::districtId('t1', 'f', $testType),
         'facilityColumn' => 't1.facility_id',
     ]));
 

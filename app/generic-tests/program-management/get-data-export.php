@@ -4,6 +4,7 @@ use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
+use App\Utilities\CollectionArea;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Services\CommonService;
@@ -33,10 +34,13 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 $gconfig = $general->getGlobalConfig();
 $sarr = $general->getSystemConfig();
 
+// An Outreach sample has its own province, district and place.
+$area = CollectionArea::columns();
+
 $tableName = "form_generic";
 $primaryKey = "sample_id";
 
-$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 'vl.sample_collection_date', 's.sample_type_name', 'vl.sample_tested_datetime', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name', 'vl.request_created_datetime', 'vl.last_modified_datetime'];
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), $area['facility'], 'testingLab.facility_name', 'vl.sample_collection_date', 's.sample_type_name', 'vl.sample_tested_datetime', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name', 'vl.request_created_datetime', 'vl.last_modified_datetime'];
 // Each sortable column by the name its <th data-name> gives it. The table sends
 // the names, so a column shown only on some installs cannot shift the sort.
 $orderColumns = [
@@ -45,7 +49,7 @@ $orderColumns = [
     'batch_code'             => 'b.batch_code',
     'patient_id'             => 'vl.patient_id',
     'patient_name'           => 'vl.patient_first_name',
-    'facility'               => 'f.facility_name',
+    'facility'               => $area['facility'],
     'lab'                    => 'testingLab.facility_name',
     'sample_collection_date' => 'vl.sample_collection_date',
     'sample_type'            => 's.sample_type_name',
@@ -122,11 +126,11 @@ $sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */
                         UPPER(s.sample_type_name) as sample_type_name,
                         b.batch_code,
                         ts.status_name,
-                        f.facility_name,
+                        {$area['facility']} AS facility_name,
                         testingLab.facility_name as lab_name,
                         f.facility_code,
-                        f.facility_state,
-                        f.facility_district,
+                        {$area['province']} AS facility_state,
+                        {$area['district']} AS facility_district,
                         u_d.user_name as reviewedBy,
                         a_u_d.user_name as approvedBy,
                         rs.rejection_reason_name,
@@ -157,10 +161,10 @@ if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
      $sWhere[] =  ' vl.specimen_type IN (' . $db->inIntList($_POST['sampleType']) . ')';
 }
 if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-     $sWhere[] = ' f.facility_state_id = ' . (int) $_POST['state'] . ' ';
+     $sWhere[] = " {$area['provinceId']} = " . (int) $_POST['state'] . ' ';
 }
 if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-     $sWhere[] = ' f.facility_district_id = ' . (int) $_POST['district'] . ' ';
+     $sWhere[] = " {$area['districtId']} = " . (int) $_POST['district'] . ' ';
 }
 /* Facility id filter */
 if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {

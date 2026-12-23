@@ -505,6 +505,9 @@ return [
         '/vl/results/vl-result-approval.php',
         '/vl/results/vl-test-result.php',
     ],
+    '/assets/js/outreach.js' => [
+        '/includes/outreach-fields.php',
+    ],
     '/assets/js/patient-timeline.js' => [
         '/cd4/management/cd4-clinic-report.php',
         '/covid-19/management/covid-19-clinic-report.php',
@@ -3427,6 +3430,9 @@ return [
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
         '/generic-tests/results/update-generic-test-result.php',
+    ],
+    '/includes/outreach-fields.php' => [
+        '/generic-tests/requests/_request-form-body.php',
     ],
     '/includes/purge-cache.php' => [
         '/assets/js/main.js.php',

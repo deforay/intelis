@@ -211,3 +211,22 @@ mandatory.
 
     Next, send the samples to the testing lab. See
     [Send samples to a testing lab on a manifest](send-samples-on-a-manifest.md).
+
+## Register an Outreach sample
+
+An Outreach sample is collected outside any clinic, such as at a school or in a
+village. Only the Custom Tests form accepts one, and only for the tests that
+allow it. If the form shows no **Outreach (no clinic)** tick box for the test,
+ask the administrator to
+[allow Outreach samples](admin-module-configuration.md#allow-samples-collected-outside-any-clinic).
+
+1. Go to **OTHER LAB TESTS → Request Management → Add New Request**.
+2. Choose the **Test Type**.
+3. Choose the province and the district where the sample was collected.
+4. Tick **Outreach (no clinic)**. The clinic box disappears.
+5. Enter the **Place of Collection**, if known.
+6. Fill in the rest of the form and save it.
+
+Lists, reports and printed results show the sample under **Outreach**, with its
+own district and place. To find these samples, choose **Outreach** in a list's
+facility filter.

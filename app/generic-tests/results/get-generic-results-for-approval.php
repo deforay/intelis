@@ -5,6 +5,7 @@ use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Utilities\CollectionArea;
 use App\Utilities\DateUtility;
 use App\Utilities\DataTableUtility;
 use App\Utilities\ListingFilterClauseBuilder;
@@ -21,6 +22,9 @@ $general = ContainerRegistry::get(CommonService::class);
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
+// An Outreach sample has its own province, district and place.
+$area = CollectionArea::columns();
+
 $tableName = "form_generic";
 $primaryKey = "sample_id";
 
@@ -28,7 +32,7 @@ $vlsmFormId = (int) $general->getGlobalConfig('vl_form');
 
 
 $sampleCode = 'sample_code';
-$aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'f.facility_code', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), $area['facility'], 'f.facility_code', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
 // Each sortable column by the name its <th data-name> gives it. The table sends
 // the names, so a column shown only on some installs cannot shift the sort.
 $orderColumns = [
@@ -42,7 +46,7 @@ $orderColumns = [
           'vl.patient_middle_name',
           'vl.patient_last_name'
      ),
-     'facility'               => 'f.facility_name',
+     'facility'               => $area['facility'],
      'sample_type'            => 's.sample_type_name',
      'result'                 => 'vl.result',
      'last_modified'          => 'vl.last_modified_datetime',
@@ -50,7 +54,7 @@ $orderColumns = [
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
-     $aColumns = ['vl.sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'f.facility_code', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
+     $aColumns = ['vl.sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), $area['facility'], 'f.facility_code', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -98,7 +102,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 // reads the samples in the order of the index its sort follows and stops at the
 // page, instead of sorting every matching sample first.
 $sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */ vl.*,
-          f.facility_name,
+          {$area['facility']} AS facility_name,
           s.sample_type_name,
           b.batch_code,
           ts.status_id

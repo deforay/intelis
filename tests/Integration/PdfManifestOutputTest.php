@@ -116,6 +116,35 @@ final class PdfManifestOutputTest extends PdfOutputTestCase
         self::assertSame(!$prints, str_contains(self::pageText($pdf, 1), 'SAMPLE ID'));
     }
 
+    /** Outreach serves every district, so its samples print their own district and place. */
+    #[RunInSeparateProcess]
+    #[DataProvider('customTestsManifests')]
+    public function testAnOutreachSamplePrintsItsDistrictAndPlace(string $name): void
+    {
+        $this->bootForm(RWANDA);
+        $db = LegacyAppHarness::db();
+        $db->insert('facility_details', [
+            'facility_id' => 90, 'facility_name' => 'Outreach', 'facility_type' => 1, 'status' => 'active',
+            'facility_attributes' => '{"outreach":"yes"}',
+        ]);
+        $db->insert('geographical_divisions', ['geo_id' => 812, 'geo_name' => 'Lakeside', 'geo_parent' => '1']);
+        $db->rawQuery("UPDATE form_generic
+            SET facility_id = 90, collection_district_id = 812, collection_place = 'Market'");
+
+        // Narrow columns wrap the words.
+        $text = (string) preg_replace('/\s+/', '', self::pageText($this->manifestPdf($name), 1));
+
+        self::assertStringContainsString('Outreach-Market', $text);
+        self::assertStringContainsString('Lakeside', $text);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function customTestsManifests(): iterable
+    {
+        yield 'collection' => ['generic-tests-manifest'];
+        yield 'referral' => ['generic-tests-referral-manifest'];
+    }
+
     /** The DRC sheet has neither the child's name nor the mother's. */
     #[RunInSeparateProcess]
     public function testDrcEidManifestPrintsNoNames(): void

@@ -11,7 +11,7 @@ $list = [];
 
 if (isset($_POST['provinceId'])) {
     $provinceId = $_POST['provinceId'];
-    $result = $geolocationService->getByProvinceId($provinceId, true, true, true);
+    $result = $geolocationService->getByProvinceId($provinceId, true, true, true, isset($_POST['outreach']));
 
     //Get Districts by province
     if (isset($_POST['districts'])) {

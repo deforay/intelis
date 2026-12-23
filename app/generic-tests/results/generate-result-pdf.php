@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\CollectionArea;
 use App\Helpers\Pdf\PdfJoiner;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\ResultPDFHelpers\CustomTestResultReport;
@@ -43,8 +44,13 @@ $requestResult = null;
 $sampleIds = trim((string) ($_POST['id'] ?? ''));
 $sampleCodes = trim((string) ($_POST['sampleCodes'] ?? ''));
 if (!in_array($sampleIds, ['', '0'], true) || !in_array($sampleCodes, ['', '0'], true)) {
+    // An Outreach sample has its own province, district and place.
+    $area = CollectionArea::columns();
     $searchQuery = "SELECT vl.*,
                     f.*,
+                    {$area['facility']} AS facility_name,
+                    {$area['province']} AS facility_state,
+                    {$area['district']} AS facility_district,
                     vl.test_type as testType,
                     imp.i_partner_name,
                     rst.*,

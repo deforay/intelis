@@ -48,6 +48,7 @@ final class SampleStatusDetailsModulesTest extends TestCase
         }
 
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'geographical_divisions',
             'r_sample_status', 'facility_details', 'batch_details', 'roles', 'user_details',
             'r_eid_sample_type', 'r_covid19_sample_type', 'r_tb_sample_type', 'r_cd4_sample_types',
             'r_hepatitis_sample_type', 'r_generic_sample_types',

@@ -232,3 +232,23 @@ astérisque rouge sont obligatoires.
 
     Ensuite, envoyer les échantillons au laboratoire de test. Voir
     [Envoyer des échantillons à un laboratoire avec un manifeste](send-samples-on-a-manifest.md).
+
+## Enregistrer un échantillon Outreach
+
+Un échantillon Outreach est prélevé hors de toute clinique, par exemple dans une
+école ou un village. Seul le formulaire des Tests personnalisés l'accepte, et
+seulement pour les tests qui l'autorisent. Si le formulaire n'affiche pas la case
+**Outreach (no clinic)** pour le test, contacter l'administrateur. Voir
+[Autoriser les échantillons prélevés hors de toute clinique](admin-module-configuration.md#autoriser-les-echantillons-preleves-hors-de-toute-clinique).
+
+1. Aller à **AUTRES EXAMENS DE LABORATOIRE → Gestion des demandes → Ajouter une
+   nouvelle demande**.
+2. Choisir le **Type de test**.
+3. Choisir la province et le district où l'échantillon a été prélevé.
+4. Cocher **Outreach (no clinic)**. La case de la clinique disparaît.
+5. Saisir le lieu de prélèvement (**Place of Collection**), s'il est connu.
+6. Remplir le reste du formulaire et l'enregistrer.
+
+Les listes, les rapports et les résultats imprimés montrent l'échantillon sous
+**Outreach**, avec son propre district et son lieu. Pour trouver ces
+échantillons, choisir **Outreach** dans le filtre des structures d'une liste.

@@ -56,7 +56,8 @@ final class StsResultsReceiveTest extends TestCase
             'system_config', 'global_config', 's_vlsm_instance', 'r_sample_status', 'form_vl', 'form_tb', 'form_eid',
             'r_eid_sample_rejection_reasons',
             'tb_tests', 'roles', 'user_details', 'r_vl_sample_rejection_reasons', 'r_tb_sample_rejection_reasons',
-            'facility_details', 'specimen_manifests', 'form_covid19', 'covid19_tests', 'audit_log',
+            'facility_details', 'geographical_divisions', 'form_generic', 'generic_test_results',
+            'r_generic_sample_rejection_reasons', 'specimen_manifests', 'form_covid19', 'covid19_tests', 'audit_log',
         ]);
         $this->booted = true;
         LegacyAppHarness::withAuditTriggers(['tb_tests' => 'tb_test_id']);
@@ -173,6 +174,63 @@ final class StsResultsReceiveTest extends TestCase
             'cleared by the lab' => [['Nothing', 3.5], [null, null], [null, null]],
             'nothing stored yet' => [[null, null], ['Nothing', 4], ['Nothing', 4.0]],
         ];
+    }
+
+    /** @return array<string, array{array{?int, ?string}, array{int, ?string}}> what the lab sent, what is kept */
+    public static function outreachDistricts(): array
+    {
+        return [
+            'none, from a lab that never had the columns' => [[null, null], [12, 'Market']],
+            'one merged here, not yet known to the lab' => [[14, 'School'], [12, 'School']],
+            'one the lab corrected' => [[13, 'School'], [13, 'School']],
+        ];
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('outreachDistricts')]
+    public function testALabsOldDistrictDoesNotReplaceAnOutreachSamplesOwn(array $sent, array $kept): void
+    {
+        $db = $this->boot();
+        foreach ([12 => 'active', 13 => 'active', 14 => 'inactive'] as $id => $status) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => "District $id", 'geo_parent' => '1', 'geo_status' => $status,
+            ]);
+        }
+        self::stsRequest($db, 'form_generic', 'u-1', [
+            'sample_id' => 1, 'test_type' => 1, 'collection_district_id' => 12, 'collection_place' => 'Market',
+        ]);
+
+        self::sts()->receiveResults('generic-tests', self::payload([[
+            'form_data' => self::vlResult('u-1', [
+                'result' => 'positive', 'test_type' => 1,
+                'collection_district_id' => $sent[0], 'collection_place' => $sent[1],
+            ]),
+            'data_from_tests' => [],
+        ]]));
+
+        $row = $this->committed('form_generic')['u-1'];
+        self::assertSame('positive', $row['result'], 'the rest of the result is taken');
+        self::assertSame($kept, [(int) $row['collection_district_id'], $row['collection_place']]);
+    }
+
+    /** A lab without the two columns sends neither, so the STS clears them itself. */
+    #[RunInSeparateProcess]
+    public function testAnOlderLabGivesAnOutreachSampleAClinic(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_generic', 'u-1', [
+            'sample_id' => 1, 'test_type' => 1, 'facility_id' => 90,
+            'collection_district_id' => 12, 'collection_place' => 'Market',
+        ]);
+
+        self::sts()->receiveResults('generic-tests', self::payload([[
+            'form_data' => self::vlResult('u-1', ['result' => 'positive', 'test_type' => 1, 'facility_id' => 11]),
+            'data_from_tests' => [],
+        ]]));
+
+        $row = $this->committed('form_generic')['u-1'];
+        self::assertSame(11, (int) $row['facility_id']);
+        self::assertSame([null, null], [$row['collection_district_id'], $row['collection_place']]);
     }
 
     /** Before 5.9.30 a lab kept both as whole numbers, and still sends what it kept. */

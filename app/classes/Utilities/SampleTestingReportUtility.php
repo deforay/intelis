@@ -68,12 +68,19 @@ final class SampleTestingReportUtility
             $sums[] = "SUM($a.result_status IN (" . implode(',', $statuses) . ")) AS `$bucket`";
         }
 
-        $sql = "SELECT f.facility_id, f.facility_name, f.facility_state, f.facility_district,
+        // Outreach is one facility for every district, so it gets a row for each district.
+        $outreachDistrict = CollectionArea::supports($testType)
+            ? ", IF(f.facility_district_id IS NULL, $a.collection_district_id, NULL)"
+            : '';
+
+        $sql = "SELECT f.facility_id, f.facility_name,
+                    ANY_VALUE(" . CollectionArea::province($a, 'f', $testType) . ") AS facility_state,
+                    ANY_VALUE(" . CollectionArea::district($a, 'f', $testType) . ") AS facility_district,
                     COUNT(*) AS total, " . implode(', ', $sums) . "
                 FROM $table AS $a
                 JOIN facility_details AS f ON f.facility_id = $a.facility_id
                 WHERE " . implode(' AND ', $where) . "
-                GROUP BY f.facility_id
+                GROUP BY f.facility_id$outreachDistrict
                 ORDER BY total DESC, f.facility_name";
         $rows = array_map(self::shapeRow(...), $db->rawQuery($sql) ?: []);
 

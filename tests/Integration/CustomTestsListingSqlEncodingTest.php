@@ -55,6 +55,7 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
         }
 
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'geographical_divisions',
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_generic_sample_types', 'r_generic_sample_rejection_reasons', 'r_generic_test_reasons',
             'r_test_types', 'r_funding_sources', 'r_implementation_partners',

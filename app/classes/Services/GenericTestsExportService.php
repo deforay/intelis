@@ -114,7 +114,7 @@ final class GenericTestsExportService extends AbstractSampleExportService
 
     protected function fetchDetails(array $ids, string $key): array
     {
-        $shared = X::sharedDetailsSql('vl');
+        $shared = X::sharedDetailsSql('vl', 'generic-tests');
         $rows = $this->db->rawQuery("SELECT vl.*, {$shared['select']},
                     ty.test_standard_name,
                     s.sample_type_name,

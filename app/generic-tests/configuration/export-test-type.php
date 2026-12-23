@@ -147,6 +147,7 @@ try {
             'test_short_code' => $testType['test_short_code'],
             'test_loinc_code' => $testType['test_loinc_code'],
             'test_status' => $testType['test_status'],
+            'allow_outreach' => $testType['allow_outreach'],
             'category' => $categoryName,
             'test_form_config' => $formConfig,
             'advanced_form_config' => (object) $advancedFormConfig,

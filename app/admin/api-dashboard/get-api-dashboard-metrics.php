@@ -1,5 +1,6 @@
 <?php
 // get-api-dashboard-metrics.php
+use App\Utilities\CollectionArea;
 use App\Utilities\AdminFilterClauseBuilder;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\TestsService;
@@ -32,8 +33,8 @@ try {
     $sWhere = array_merge($sWhere, AdminFilterClauseBuilder::buildStandardFilters($_POST, [
         'dateColumn' => 't.request_created_datetime',
         'labColumn' => 't.lab_id',
-        'stateColumn' => 'f.facility_state_id',
-        'districtColumn' => 'f.facility_district_id',
+        'stateColumn' => CollectionArea::provinceId('t', 'f', $testType),
+        'districtColumn' => CollectionArea::districtId('t', 'f', $testType),
         'facilityColumn' => 't.facility_id',
     ]));
 
@@ -106,8 +107,8 @@ SUM(CASE WHEN t.result_pulled_via_api_datetime IS NOT NULL AND (t.source_of_requ
         $duplicatesFacilityJoin = ' LEFT JOIN facility_details as f1 ON t1.facility_id = f1.facility_id ';
 
         $duplicatesWhere = array_merge($duplicatesWhere, AdminFilterClauseBuilder::buildStandardFilters($_POST, [
-            'stateColumn' => 'f1.facility_state_id',
-            'districtColumn' => 'f1.facility_district_id',
+            'stateColumn' => CollectionArea::provinceId('t1', 'f1', $testType),
+            'districtColumn' => CollectionArea::districtId('t1', 'f1', $testType),
         ]));
     }
 

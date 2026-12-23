@@ -593,6 +593,7 @@ $state = $geolocationService->getProvinces("yes");
                 provinceId: provinceId,
                 districts: true,
                 facilities: true,
+                outreach: true,
                 labs: true
             },
             function(data) {
@@ -609,6 +610,7 @@ $state = $geolocationService->getProvinces("yes");
         $.post("/common/get-by-district-id.php", {
                 districtId: districtId,
                 facilities: true,
+                outreach: true,
                 labs: true
             },
             function(data) {

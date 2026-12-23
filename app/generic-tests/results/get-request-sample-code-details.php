@@ -1,6 +1,7 @@
 <?php
 
 
+use App\Utilities\CollectionArea;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
@@ -39,7 +40,7 @@ $type = $_POST['type'];
 //print_r($_POST);die;
 [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
 
-$query = "SELECT vl.sample_code,vl.sample_id,vl.facility_id,f.facility_name,f.facility_code
+$query = "SELECT vl.sample_code,vl.sample_id,vl.facility_id," . CollectionArea::facilityName() . " AS facility_name,f.facility_code
         FROM form_generic as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
         WHERE sample_code is not null ";
 // Facility isolation: a mapped STS user only sees their own facilities' samples.
@@ -67,10 +68,10 @@ if (trim((string) $urgent) !== '') {
   $query = $query . " AND vl.test_urgency='" . $db->escape((string) $urgent) . "'";
 }
 if (trim((string) $state) !== '') {
-  $query = $query . " AND f.facility_state LIKE '%" . $db->escapeLike((string) $state) . "%' ";
+  $query = $query . " AND " . CollectionArea::province() . " LIKE '%" . $db->escapeLike((string) $state) . "%' ";
 }
 if (trim((string) $district) !== '') {
-  $query = $query . " AND f.facility_district LIKE '%" . $db->escapeLike((string) $district) . "%' ";
+  $query = $query . " AND " . CollectionArea::district() . " LIKE '%" . $db->escapeLike((string) $district) . "%' ";
 }
 if (isset($batch) && array_filter($batch) !== []) {
   $query = $query . " AND vl.sample_batch_id IN (" . $db->inIntList($batch) . ")";

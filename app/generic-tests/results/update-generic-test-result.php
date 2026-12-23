@@ -8,6 +8,7 @@ use App\Services\FacilitiesService;
 use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
 use App\Services\GenericTestsService;
+use App\Services\OutreachService;
 
 require_once APPLICATION_PATH . '/header.php';
 
@@ -71,6 +72,10 @@ $testReason = $db->query($vlTestReasonQuery);
 
 //get suspected treatment failure at
 $genericResultInfo = $sampleAccess->load('generic-tests', $_GET['id'] ?? null);
+
+// The tick box stands for the Outreach facility, so the clinic list leaves it out.
+$outreach = ContainerRegistry::get(OutreachService::class)->formState('generic-tests', $genericResultInfo ?: null);
+unset($healthFacilities[$outreach['facilityId']]);
 // The stored row, for the run history: the country forms rewrite some values for display.
 $runHistorySample = $genericResultInfo;
 $id = (int) $genericResultInfo['sample_id'];
