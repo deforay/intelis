@@ -2239,6 +2239,44 @@ final class ApiResultsEndpointTest extends TestCase
     }
 
     /**
+     * Staff accounts and facilities hold passwords and tokens. The answer names who
+     * tested the sample and its lab, and has nothing else of the account.
+     */
+    #[RunInSeparateProcess]
+    public function testGenericGetRequestSendsNoPasswordOrToken(): void
+    {
+        $db = LegacyAppHarness::db();
+        $signers = ['tested_by', 'result_reviewed_by', 'result_approved_by', 'revised_by', 'lab_technician'];
+        foreach ($signers as $signer) {
+            $db->insert('user_details', [
+                'user_id' => "id-$signer", 'user_name' => "Name $signer", 'login_id' => "SECRET-login-$signer",
+                'password' => "SECRET-hash-$signer", 'api_token' => "SECRET-token-$signer",
+                'api_token_previous' => "SECRET-previous-$signer", 'email' => "SECRET-$signer@example.org",
+                'phone_number' => "SECRET-phone-$signer", 'user_signature' => "SECRET-signature-$signer",
+                'status' => 'active',
+            ]);
+        }
+        $db->rawQuery(
+            "UPDATE facility_details SET sts_token = 'SECRET-sts', facility_attributes = ?",
+            ['{"previousToken": "SECRET-previous-sts"}']
+        );
+        $this->seedGeneric('PT-1', 1, array_combine($signers, array_map(static fn($s) => "id-$s", $signers)));
+
+        $row = self::firstRow($this->drive('/api/v1.1/generic-tests/get-request.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]));
+
+        self::assertStringNotContainsString('SECRET', (string) json_encode($row));
+        foreach (['password', 'login_id', 'api_token', 'api_token_previous', 'sts_token'] as $column) {
+            self::assertArrayNotHasKey($column, $row);
+        }
+        self::assertSame('Name tested_by', $row['user_name']);
+        self::assertSame('id-result_approved_by', $row['result_approved_by']);
+        self::assertSame(1, (int) $row['facility_id']);
+        self::assertNotEmpty($row['facility_name']);
+    }
+
+    /**
      * One test row for the sample, and one for a sample at a facility the user
      * cannot see. Each sample must carry only its own tests: the endpoints once
      * looked them up by a key their query did not return, which fetched every

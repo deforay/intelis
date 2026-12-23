@@ -64,17 +64,28 @@ $requestUrl .= $_SERVER['REQUEST_URI'];
 $authToken = ApiService::extractBearerToken($request);
 $user = $usersService->findUserByApiToken($authToken);
 try {
-    $sQuery = "SELECT* FROM form_generic as vl
+    // Never a plain "*": the answer goes to other systems, and the staff and facility tables
+    // hold password hashes, API tokens and STS tokens. Clients read these column names. Where
+    // two tables share one, the later table's value is sent, so keep the order.
+    $facilityColumns = static fn(string $alias): string => implode(', ', array_map(
+        static fn(string $column): string => "$alias.$column",
+        [
+            'facility_id', 'facility_name', 'facility_code', 'vlsm_instance_id', 'other_id', 'facility_emails',
+            'report_email', 'contact_person', 'facility_mobile_numbers', 'address', 'country', 'facility_state_id',
+            'facility_district_id', 'facility_state', 'facility_district', 'facility_hub_name', 'latitude',
+            'longitude', 'facility_type', 'testing_points', 'facility_logo', 'header_text', 'status',
+            'updated_datetime', 'data_sync', 'test_type', 'report_format',
+        ]
+    ));
+    $sQuery = "SELECT vl.*, " . $facilityColumns('f') . ", " . $facilityColumns('l_f') . ",
+            gdd.*, gdp.*, ts.*, b.*, t_b.user_id, t_b.user_name, rst.*, rs.*, r_f_s.*, r_i_p.*
+        FROM form_generic as vl
         LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
         LEFT JOIN facility_details as l_f ON vl.lab_id=l_f.facility_id
         LEFT JOIN geographical_divisions as gdd ON gdd.geo_id = " . CollectionArea::districtId() . "
         LEFT JOIN geographical_divisions as gdp ON vl.province_id=gdp.geo_id
         LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status
         LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-        LEFT JOIN user_details as u_d ON u_d.user_id=vl.result_reviewed_by
-        LEFT JOIN user_details as a_u_d ON a_u_d.user_id=vl.result_approved_by
-        LEFT JOIN user_details as r_r_b ON r_r_b.user_id=vl.revised_by
-        LEFT JOIN user_details as lt_u_d ON lt_u_d.user_id=vl.lab_technician
         LEFT JOIN user_details as t_b ON t_b.user_id=vl.tested_by
         LEFT JOIN r_generic_sample_types as rst ON rst.sample_type_id=vl.specimen_type
         LEFT JOIN r_generic_sample_rejection_reasons as rs ON rs.rejection_reason_id=vl.reason_for_sample_rejection
