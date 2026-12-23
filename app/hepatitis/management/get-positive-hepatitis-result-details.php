@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
@@ -56,17 +57,17 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
 $sQuery = "SELECT vl.*,f.facility_name,s.sample_id,b.batch_code,fd.facility_name as labName
-FROM form_hepatitis as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_hepatitis_sample_type as s ON s.sample_id=vl.specimen_type LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id where vl.result_status=7
-    -- Parenthesised. AND binds tighter than OR, so this read as
-    -- (status=7 AND hcv='positive') OR (hbv='positive'), and the hbv branch
-    -- carried no status filter at all.
-    AND (vl.hcv_vl_count = 'positive' OR vl.hbv_vl_count = 'positive')
-    AND " . SampleCountUtility::countableWhere('vl') . "";
+FROM form_hepatitis as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_hepatitis_sample_type as s ON s.sample_id=vl.specimen_type LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
+
+$sWhere[] = ' vl.result_status = 7';
+// Parenthesised, or the hbv branch would skip every other condition.
+$sWhere[] = " (vl.hcv_vl_count = 'positive' OR vl.hbv_vl_count = 'positive')";
+$sWhere[] = SampleCountUtility::countableWhere('vl');
 $start_date = '';
 $end_date = '';
 
@@ -113,8 +114,9 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
-$sWhere = $sWhere === [] ? "" : ' AND ' . implode(' AND ', $sWhere);
-$sQuery .= $sWhere;
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_hepatitis');
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 
 $sQuery .= ' group by vl.hepatitis_id';
 if (!empty($sOrder) && $sOrder !== '') {
