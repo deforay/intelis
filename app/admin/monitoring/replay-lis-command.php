@@ -68,7 +68,7 @@ try {
         'command_id, lab_id, command, params, status, depends_on'
     );
 
-    if (empty($source)) {
+    if (empty($source) || !$general->mayActForLab((int) $source['lab_id'])) {
         http_response_code(404);
         echo json_encode(['status' => 'error', 'error' => 'Source command not found']);
         exit;
@@ -119,10 +119,7 @@ try {
     if ($source['command'] === SampleSnapshotService::COMMAND) {
         $snapshots = ContainerRegistry::get(SampleSnapshotService::class);
         $asked = json_decode((string) $source['params'], true);
-        if (
-            !$snapshots->mayReadLab((int) $source['lab_id'])
-            || $snapshots->codesOfLab($asked['testType'], $asked['codes'], (int) $source['lab_id'])['unknown'] !== []
-        ) {
+        if ($snapshots->codesOfLab($asked['testType'], $asked['codes'], (int) $source['lab_id'])['unknown'] !== []) {
             http_response_code(409);
             echo json_encode([
                 'status' => 'error',

@@ -315,7 +315,7 @@ final class LisCommandPagesTest extends TestCase
     private static function asOperatorOf(int $lab, string $page, array $post): array
     {
         $pages = [];
-        foreach (['queue-lis-command', 'lis-command-history', 'replay-lis-command'] as $name) {
+        foreach (['queue-lis-command', 'lis-command-history', 'replay-lis-command', 'cancel-lis-command'] as $name) {
             $pages["/admin/monitoring/$name.php"] = "/admin/monitoring/$name.php";
         }
         return LegacyAppHarness::runPageInProcess("/admin/monitoring/$page", $post, [
@@ -346,6 +346,26 @@ final class LisCommandPagesTest extends TestCase
             $own = self::asOperatorOf(self::LAB, 'get-lis-command-history.php', $post);
             self::assertStringContainsString('VL1', $own['body']);
         }
+    }
+
+    public function testAnOperatorOfOneLabSendsNoCommandToAnother(): void
+    {
+        $done = self::command(1, self::LAB, 'rollback', 'completed');
+        $waiting = self::command(2, self::LAB, 'refresh-cache', 'pending');
+        $queue = ['labId' => self::LAB, 'command' => 'rollback'];
+
+        self::assertSame(403, self::asOperatorOf(self::OTHER_LAB, 'queue-lis-command.php', $queue)['status']);
+        foreach (['replay-lis-command.php' => $done, 'cancel-lis-command.php' => $waiting] as $page => $id) {
+            $answer = self::asOperatorOf(self::OTHER_LAB, $page, ['commandId' => $id]);
+            self::assertSame(404, $answer['status'], $answer['body']);
+        }
+        self::assertSame(0, self::pendingFor(self::LAB, 'rollback'));
+        self::assertSame('pending', self::statusOf($waiting));
+
+        // The lab's own operator still can.
+        self::assertSame(200, self::asOperatorOf(self::LAB, 'queue-lis-command.php', $queue)['status']);
+        $answer = self::asOperatorOf(self::LAB, 'cancel-lis-command.php', ['commandId' => $waiting]);
+        self::assertSame(200, $answer['status'], $answer['body']);
     }
 
     public function testASampleHistoryIsReplayedOnlyWhileTheLabHasTheSample(): void
