@@ -148,12 +148,21 @@ final class ApiUpdateScopeTest extends TestCase
      */
     private function call(string $path, array $body, ?string $token = self::TOKEN): array
     {
+        return $this->callRaw($path, json_encode($body, JSON_THROW_ON_ERROR), $body, $token);
+    }
+
+    /**
+     * @param array<string, mixed>|null $parsed
+     * @return array<string, mixed>
+     */
+    private function callRaw(string $path, string $body, ?array $parsed = null, ?string $token = self::TOKEN): array
+    {
         $_SERVER['REQUEST_URI'] = $path;
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', $path)
             ->withHeader('Content-Type', 'application/json')
-            ->withParsedBody($body)
-            ->withBody((new StreamFactory())->createStream(json_encode($body, JSON_THROW_ON_ERROR)));
+            ->withParsedBody($parsed)
+            ->withBody((new StreamFactory())->createStream($body));
         if ($token !== null) {
             $request = $request->withHeader('Authorization', "Bearer $token");
         }
@@ -321,6 +330,62 @@ final class ApiUpdateScopeTest extends TestCase
         self::assertSame([], $this->rows('SELECT * FROM generic_test_results WHERE generic_id = 70'));
         self::assertSame($formBefore, $this->rows($form));
         self::assertSame($testsBefore, $this->rows($tests));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function saveRequestEndpoints(): iterable
+    {
+        yield 'VL' => ['vl', 'form_vl'];
+        yield 'EID' => ['eid', 'form_eid'];
+        yield 'COVID-19' => ['covid-19', 'form_covid19'];
+        yield 'TB' => ['tb', 'form_tb'];
+        yield 'Custom Tests' => ['generic-tests', 'form_generic'];
+    }
+
+    /**
+     * A body that is not JSON is the client's mistake, not the server's. It used
+     * to be answered 500.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('saveRequestEndpoints')]
+    public function testABodyThatIsNotJsonIsABadRequest(string $module, string $table): void
+    {
+        $before = $this->rows("SELECT * FROM $table");
+
+        $response = $this->callRaw("/api/v1.1/$module/save-request.php", 'this is not JSON');
+
+        self::assertSame(400, http_response_code());
+        self::assertSame('failed', $response['status'] ?? null, (string) json_encode($response));
+        self::assertSame($before, $this->rows("SELECT * FROM $table"));
+    }
+
+    /** The sample is valid, so a save the database refuses is still the server's failure. */
+    #[RunInSeparateProcess]
+    public function testAnInsertTheDatabaseRefusesIsAServerError(): void
+    {
+        LegacyAppHarness::db()->mysqli()->query(
+            "CREATE TRIGGER refuse_covid_tests BEFORE INSERT ON covid19_tests FOR EACH ROW
+             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused'"
+        );
+        $before = $this->rows('SELECT * FROM form_covid19');
+
+        $response = $this->call('/api/v1.1/covid-19/save-request.php', ['appVersion' => '1.5.1', 'data' => [[
+            'appSampleCode' => 'APP-POSTED',
+            'labId' => '5',
+            'facilityId' => '1',
+            'sampleCollectionDate' => self::COLLECTED,
+            'instanceId' => 'test-instance',
+            'patientId' => 'P-POSTED',
+            'isSampleRejected' => 'no',
+            'c19Tests' => [[
+                'testName' => 'RDT', 'testDate' => '2026-09-21 11:00:00', 'testingPlatform' => 'abbott',
+                'testResult' => 'positive', 'kitLotNo' => 'L1', 'kitExpiryDate' => '2027-01-01',
+            ]],
+        ]]]);
+
+        self::assertSame(500, http_response_code());
+        self::assertSame('failed', $response['status'] ?? null, (string) json_encode($response));
+        self::assertSame($before, $this->rows('SELECT * FROM form_covid19'), 'Rolled back');
     }
 
     /**

@@ -128,8 +128,13 @@ try {
     // Collect all items from the streaming parser into an array
     // so we can sort by sortOrder if provided
     $dataItems = [];
-    foreach ($input as $key => $item) {
-        $dataItems[$key] = $item;
+    try {
+        foreach ($input as $key => $item) {
+            $dataItems[$key] = $item;
+        }
+    } catch (Throwable $e) {
+        // The parser reads the body only here, so a body it cannot read fails here.
+        throw new SystemException("Invalid request", 400, $e);
     }
 
     // Sort by sortOrder if any items have it
@@ -775,7 +780,8 @@ try {
     }
 } catch (Throwable $exc) {
     $db->rollbackTransaction();
-    http_response_code(500);
+    // 400 when the request body could not be read, 500 for any other failure.
+    http_response_code($exc instanceof SystemException && $exc->getCode() === 400 ? 400 : 500);
     $payload = [
         'status' => 'failed',
         'timestamp' => time(),
