@@ -449,8 +449,8 @@ final readonly class BatchWorksheet
     private function barcode(?string $code, float $widthMm, float $heightMm): string
     {
         $format = $this->barcodeFormat();
-        // A QR code is square, and needs more height to scan
-        return BarcodeImage::html(trim((string) $code), $format, $widthMm, $format === 'QRCODE' ? 13 : $heightMm);
+        // A QR code is square. At 12 mm, a scanner reads each one on a page full of them
+        return BarcodeImage::html(trim((string) $code), $format, $widthMm, $format === 'QRCODE' ? 12 : $heightMm);
     }
 
     private function barcodeFormat(): string
