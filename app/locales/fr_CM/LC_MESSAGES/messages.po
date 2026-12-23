@@ -48617,6 +48617,16 @@ msgstr "Demander à nouveau"
 msgid "Answered on:"
 msgstr "Réponse reçue le :"
 
+msgid "You can ask only about your own lab."
+msgstr "Vous ne pouvez interroger que votre propre laboratoire."
+
+msgid "Some of these samples are no longer with this lab. Ask again from the queue dialog."
+msgstr "Certains de ces échantillons ne sont plus dans ce laboratoire. Refaites la demande depuis la fenêtre de mise en file d'attente."
+
+#, php-format
+msgid "%d older results are left out."
+msgstr "%d résultats plus anciens ne sont pas affichés."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

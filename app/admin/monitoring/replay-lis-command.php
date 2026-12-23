@@ -13,6 +13,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\LabCapabilityService;
+use App\Services\SampleSnapshotService;
 
 // Every signed-in user can reach this file without the page privilege, so
 // it checks the privilege of the page that calls it.
@@ -112,6 +113,23 @@ try {
             'error' => "Lab's courier does not support the '{$source['command']}' command.",
         ]);
         exit;
+    }
+
+    // The samples may have moved to another lab since they were asked about.
+    if ($source['command'] === SampleSnapshotService::COMMAND) {
+        $snapshots = ContainerRegistry::get(SampleSnapshotService::class);
+        $asked = json_decode((string) $source['params'], true);
+        if (
+            !$snapshots->mayReadLab((int) $source['lab_id'])
+            || $snapshots->codesOfLab($asked['testType'], $asked['codes'], (int) $source['lab_id'])['unknown'] !== []
+        ) {
+            http_response_code(409);
+            echo json_encode([
+                'status' => 'error',
+                'error' => _translate('Some of these samples are no longer with this lab. Ask again from the queue dialog.'),
+            ]);
+            exit;
+        }
     }
 
     // upgrade-apply needs its dependsOn to still be a valid 'prepared' row.

@@ -84,7 +84,7 @@ the runner decides whether that name means anything.
 | `metadata-resync` | www-data | `command-handlers/metadata-resync.php`, which runs `sts-metadata-receiver.php -f` and `lab-metadata-sender.php -f`. |
 | `refresh-cache` | www-data | `command-handlers/refresh-cache.php`. Clears the file cache, or only the given tags. |
 | `rotate-token` | www-data | `command-handlers/rotate-token.php`. Drops the STS token and fetches a new one. |
-| `sample-history` | www-data | `command-handlers/sample-history.php`. Returns the key fields of up to 200 samples as the lab holds them now, and of each earlier result kept in `test_result_attempts`. Reads only. The fields are listed in `SampleSnapshotService::FIELDS` and hold no patient details. |
+| `sample-history` | www-data | `command-handlers/sample-history.php`. Returns the key fields of up to 200 samples as the lab holds them now, and of each earlier result kept in `test_result_attempts`, up to the newest 20 per sample. Reads only. The fields are listed in `SampleSnapshotService::FIELDS` and hold no patient details. |
 | `withdraw-samples` | www-data | `command-handlers/withdraw-samples.php`. Cancels the lab's copies of samples that **Move Manifest** gave to another lab, except any the lab tested since its last sync. |
 | `refresh-perms` | root | `intelis-refresh -p <path> -m full` |
 | `restart-apache` | root | `apache2ctl -k graceful`, or `systemctl reload apache2` without `apache2ctl` |
