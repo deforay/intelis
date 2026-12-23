@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
@@ -36,7 +37,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 if (!empty($columnSearch) && $columnSearch != '') {
-	$sWhere[] = $columnSearch;
+	$sWhere['search'] = $columnSearch;
 }
 
 $sQuery = "SELECT vl.sample_code,
@@ -53,15 +54,19 @@ $sQuery = "SELECT vl.sample_code,
 			FROM form_vl as vl
 			INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
 			LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
-			LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-			WHERE " . implode(' AND ', TurnaroundTimeUtility::eligibilityConditions('vl', 'result'));
+			LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
 
 if (!empty($sWhere)) {
 	// A cancelled sample was called off before testing, so it is not work
 	// this report should count.
 	$sWhere[] = SampleCountUtility::countableWhere('vl');
-	$sQuery = "$sQuery AND " . implode(" AND ", $sWhere);
 }
+array_push($sWhere, ...TurnaroundTimeUtility::eligibilityConditions('vl', 'result'));
+
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+	->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl', $params);
+$sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
+
 if (!empty($sOrder) && $sOrder !== '') {
 	$sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
 	$sQuery = "$sQuery ORDER BY $sOrder";

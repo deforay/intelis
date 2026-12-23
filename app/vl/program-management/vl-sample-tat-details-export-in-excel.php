@@ -5,6 +5,7 @@ use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\SampleCodeSearch;
 use App\Services\VlService;
 use App\Abstracts\AbstractTestService;
 use App\Registries\ContainerRegistry;
@@ -59,17 +60,22 @@ try {
 
     [$sWhere, $params] = vlSampleTatFilterConditions($_POST, $general);
 
-    // Keep the free-text search from the on-screen table in sync with the export.
-    $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.external_sample_code'];
+    // The columns the on-screen table searches.
+    $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.external_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_dispatched_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_received_at_lab_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_tested_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_printed_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_printed_on_sts_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_printed_on_lis_datetime,'%d-%b-%Y')"];
     $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? '', $aColumns);
     if (!empty($columnSearch)) {
-        $sWhere[] = $columnSearch;
+        $sWhere['search'] = $columnSearch;
     }
 
     if ($sWhere !== []) {
         // A cancelled sample was called off before testing, so it is not work
         // this report should count.
         $sWhere[] = SampleCountUtility::countableWhere('vl');
+        // Looked for among the samples of the table, so the file has the ones it shows.
+        $onScreen = [...$sWhere, ...TurnaroundTimeUtility::eligibilityConditions('vl', 'result')];
+        $found = ContainerRegistry::get(SampleCodeSearch::class)
+            ->apply($onScreen, $_POST['sSearch'] ?? null, $aColumns, 'form_vl', $params);
+        $sWhere = array_intersect_key($found, $sWhere);
         $sQuery .= " AND " . implode(" AND ", $sWhere);
     }
     // Same plausibility guards the chart applies, so the export reconciles
