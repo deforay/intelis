@@ -796,13 +796,17 @@ final class ApiResultsEndpointTest extends TestCase
     }
 
     /**
-     * A user with no facility map sees every facility, including requests
-     * other users created: one integration account serves many sites.
+     * An integration account sees every facility, including requests other
+     * users created: one account serves many sites.
      */
     #[RunInSeparateProcess]
-    public function testSampleStatusForAnUnmappedUserReturnsEveryFacility(): void
+    public function testSampleStatusForAnIntegrationAccountReturnsEveryFacility(): void
     {
         LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE user_details SET api_integration_account = 'yes' WHERE user_id = ?",
+            [self::USER]
+        );
         $this->seedVl('ART-1', 1, ['unique_id' => 'uid-1']);
         $this->seedVl('ART-2', 2, ['unique_id' => 'uid-2', 'request_created_by' => 'someone-else']);
 
@@ -886,13 +890,17 @@ final class ApiResultsEndpointTest extends TestCase
     }
 
     /**
-     * A user with no facility map sees every facility, including requests
-     * other users created: one integration account serves many sites.
+     * An integration account sees every facility, including requests other
+     * users created: one account serves many sites.
      */
     #[RunInSeparateProcess]
-    public function testVlRecencyResultsForAnUnmappedUserReturnEveryFacility(): void
+    public function testVlRecencyResultsForAnIntegrationAccountReturnEveryFacility(): void
     {
         LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE user_details SET api_integration_account = 'yes' WHERE user_id = ?",
+            [self::USER]
+        );
         $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1']);
         $this->seedVl('ART-2', 2, ['external_sample_code' => 'REC-2', 'request_created_by' => 'someone-else']);
 

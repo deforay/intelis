@@ -3,6 +3,7 @@
 // api/v1.1/vl/fetch-results.php
 use Slim\Psr7\Request;
 use App\Services\ApiService;
+use App\Services\ApiUserScope;
 use App\Services\TestsService;
 use App\Services\UsersService;
 use App\Utilities\SavedResultGuard;
@@ -201,14 +202,9 @@ try {
 
 
     $where = [];
-    if (!empty($user)) {
-        $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
-        if (!empty($facilityMap)) {
-            $where[] = " vl.facility_id IN ($facilityMap)";
-        } else {
-            $where[] = " (vl.request_created_by = '{$user['user_id']}') ";
-        }
-    }
+    [$scopeSql, $scopeParams] = ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap((string) ($user['user_id'] ?? '')))
+        ->requestsAndResults();
+    $where[] = " $scopeSql ";
 
     /* To check the uniqueId filter */
     $uniqueId = $input['uniqueId'] ?? [];
@@ -266,8 +262,8 @@ try {
     // One snapshot for the samples, their tests and their result versions, so a
     // result the lab saves meanwhile cannot go out under the version of another.
     $db->beginReadOnlyTransaction('REPEATABLE READ');
-    $rowData = $db->rawQuery($sQuery);
-    $total = (int) ($db->rawQueryOne("SELECT COUNT(*) AS total FROM form_vl AS vl $whereString")['total'] ?? 0);
+    $rowData = $db->rawQuery($sQuery, $scopeParams);
+    $total = (int) ($db->rawQueryOne("SELECT COUNT(*) AS total FROM form_vl AS vl $whereString", $scopeParams)['total'] ?? 0);
 
     $now = DateUtility::getCurrentDateTime();
     $affectedSamples = array_values(array_filter(array_unique(array_column($rowData, 'testRequestId'))));

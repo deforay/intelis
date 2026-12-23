@@ -5,6 +5,7 @@ use const COUNTRY\DRC;
 use App\Services\TbService;
 use App\Services\VlService;
 use App\Services\ApiService;
+use App\Services\ApiUserScope;
 use App\Services\EidService;
 use App\Services\TestsService;
 use App\Services\UsersService;
@@ -122,8 +123,10 @@ try {
         $commonResultsList[$key]['show'] = ($result);
     }
     /* Lab Technician Details */
-    $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
-    $userResult = $usersService->getActiveUsers($facilityMap, $updatedDateTime);
+    $userResult = $usersService->getActiveUsersInApiScope(
+        ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap((string) $user['user_id'])),
+        $updatedDateTime
+    );
     $labTechniciansList = [];
     $userList = [];
     foreach ($userResult as $row) {

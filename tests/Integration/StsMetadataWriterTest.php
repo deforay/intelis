@@ -94,7 +94,7 @@ final class StsMetadataWriterTest extends TestCase
             'user_id' => 'u-1', 'user_name' => 'Old', 'login_id' => 'lab-login', 'password' => 'lab-hash',
             'role_id' => 4, 'status' => 'active', 'api_token' => 'lab-token',
             'api_token_generated_datetime' => '2026-11-01 09:00:00', 'api_token_exipiration_days' => 30,
-            'force_password_reset' => 1, 'app_access' => 'yes',
+            'force_password_reset' => 1, 'app_access' => 'yes', 'api_integration_account' => 'yes',
             'api_token_previous' => 'lab-previous', 'api_token_previous_until' => '2026-12-20 09:00:00',
             'api_token_previous_last_used' => '2026-12-19 09:00:00',
         ]);
@@ -104,7 +104,7 @@ final class StsMetadataWriterTest extends TestCase
             'user_id' => 'u-1', 'user_name' => 'New', 'login_id' => 'sts-login', 'password' => 'sts-hash',
             'role_id' => 1, 'status' => 'inactive', 'api_token' => 'sts-token',
             'api_token_generated_datetime' => '2026-12-01 09:00:00', 'api_token_exipiration_days' => 0,
-            'force_password_reset' => 0, 'app_access' => 'no',
+            'force_password_reset' => 0, 'app_access' => 'no', 'api_integration_account' => 'no',
             'api_token_previous' => 'sts-previous', 'api_token_previous_until' => null,
             'api_token_previous_last_used' => null,
         ], 'user_id');
@@ -123,6 +123,7 @@ final class StsMetadataWriterTest extends TestCase
         self::assertSame(30, (int) $row['api_token_exipiration_days']);
         self::assertSame(1, (int) $row['force_password_reset'], "the lab's forced reset stays");
         self::assertSame('yes', $row['app_access']);
+        self::assertSame('yes', $row['api_integration_account']);
     }
 
     #[RunInSeparateProcess]

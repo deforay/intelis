@@ -77,6 +77,21 @@ final class BinOperatorScriptsScopeTest extends TestCase
         self::assertTrue(password_verify('NewPassword2', (string) self::value($password, ['u-b'])));
         self::assertTrue(password_verify(self::OLD_PASSWORD, (string) self::value($password, ['u-a'])));
     }
+    public function testOnlyANewApiUserWithNoFacilityIsAnIntegrationAccount(): void
+    {
+        self::boot(['roles', 'user_details', 'user_facility_map']);
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO roles (role_id, role_name, role_code, status) VALUES (4, 'API User', 'API', 'active')"
+        );
+
+        self::runScript('bin/create-api-user.php', ['--name', 'EMR', '--login', 'emr']);
+        self::runScript('bin/create-api-user.php', ['--name', 'Clinic', '--login', 'clinic', '--facility', '1']);
+
+        $setting = 'SELECT api_integration_account FROM user_details WHERE login_id = ?';
+        self::assertSame('yes', self::value($setting, ['emr']));
+        self::assertSame('no', self::value($setting, ['clinic']));
+    }
+
     /** @param array<string, mixed> $row */
     private static function escrow(int $lab, int $version, array $row = []): int
     {

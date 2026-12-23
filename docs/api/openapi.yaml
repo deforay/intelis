@@ -2286,9 +2286,11 @@ paths:
         Each value in sampleCode matches a sample code or a remote sample code.
         Each value in uniqueId matches a unique ID. When the request sends both,
         a sample must match both. A user mapped to facilities gets only samples
-        from those facilities. A user with no facility map gets samples from
-        every facility, so one integration account can serve every site. A
-        sample outside the user's facilities is left out of data.
+        from those facilities. An integration account gets samples from every
+        facility and every testing lab, so one account can serve every site. A
+        user with no facilities gets only samples of their testing lab, or, with
+        no testing lab, only samples of requests they created. A sample outside
+        the user's scope is left out of data.
       requestBody:
         required: true
         content:

@@ -70,6 +70,7 @@ final class MetadataContactPersonsTest extends TestCase
         $secrets = [
             'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
             'api_token_previous', 'api_token_previous_until', 'api_token_previous_last_used',
+            'api_integration_account',
         ];
         foreach ($users as $id => $user) {
             foreach ($secrets as $secret) {

@@ -1482,17 +1482,21 @@ final class CommonService
 
     /**
      * Check whether an API-supplied facility/lab id is within the
-     * authenticated API user's facilityMap. Returns true on LIS and
-     * non-STS instances (no facility-map concept). On STS, returns true
-     * iff $facilityId is in $facilityMap; on a mismatch it logs a warning
-     * so operators can audit observe-mode behaviour before flipping
-     * isApiFacilityScopeEnforced() to 'yes'.
+     * authenticated API user's scope (see ApiUserScope). Returns true on
+     * LIS and non-STS instances (no facility-map concept). On STS, an
+     * integration account passes for every facility, a user with a facility
+     * map for the facilities in it, and a user with no map and a testing lab
+     * for that lab. On a mismatch it logs a warning so operators can audit
+     * observe-mode behaviour before flipping isApiFacilityScopeEnforced()
+     * to 'yes'.
      *
      * Unlike assertFacilityAllowed(), this does NOT throw -- API
      * endpoints typically process batches and decide per-item whether
      * to skip or reject based on isApiFacilityScopeEnforced().
+     *
+     * @param array<string, mixed>|null $user the row UsersService::findUserByApiToken() returns
      */
-    public function checkApiFacilityAllowed(int $facilityId, ?string $facilityMap, $userId = null, string $context = ''): bool
+    public function checkApiFacilityAllowed(int $facilityId, ?string $facilityMap, ?array $user, string $context = ''): bool
     {
         if ($this->isLISInstance()) {
             return true;
@@ -1500,18 +1504,11 @@ final class CommonService
         if (!$this->isSTSInstance()) {
             return true;
         }
-        $allowed = $facilityId > 0
-            && !empty($facilityMap)
-            && in_array(
-                $facilityId,
-                array_map('intval', explode(',', (string) $facilityMap)),
-                true
-            );
-        if ($allowed) {
+        if (ApiUserScope::of($user, $facilityMap)->allowsFacility($facilityId)) {
             return true;
         }
         LoggerUtility::logWarning('API facility-scope check failed', [
-            'userId' => $userId,
+            'userId' => $user['user_id'] ?? null,
             'facilityId' => $facilityId,
             'facilityMap' => $facilityMap,
             'context' => $context,

@@ -190,8 +190,12 @@ passe.
 2. Sélectionner **Modifier** sur l'utilisateur.
 3. Régler **Rôle** sur le rôle API. Le champ **AuthToken** apparaît.
 4. Sélectionner **Générer un autre jeton**.
-5. Sélectionner **Envoyer**.
-6. Copier le jeton du champ **AuthToken** dans le système qui se connecte.
+5. Régler **Compte d'intégration** sur **Oui** pour un autre système qui dessert
+   tous les sites, comme un DME. L'API lui donne alors toutes les structures et
+   tous les laboratoires. Laisser **Non** pour une personne : elle reçoit ses
+   structures, ou son laboratoire, ou seulement les demandes qu'elle a créées.
+6. Sélectionner **Envoyer**.
+7. Copier le jeton du champ **AuthToken** dans le système qui se connecte.
 
 Sur **Ajouter un utilisateur**, choisir le rôle API remplit **AuthToken**
 automatiquement. Un utilisateur enregistré avec **Accès à l'application
