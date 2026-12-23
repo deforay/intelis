@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
+use const SAMPLE_STATUS\ACCEPTED;
+use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REFERRED;
 
@@ -237,5 +239,57 @@ final class BinCronScriptsScopeTest extends TestCase
                 $db->rawQuery('SELECT tb_id, from_lab_id, to_lab_id FROM tb_referral_history')
             )
         );
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function vlSample(array $row): int
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_vl', $row + [
+            'unique_id' => bin2hex(random_bytes(8)), 'vlsm_instance_id' => 'probe', 'vlsm_country_id' => 1,
+            'result_status' => ACCEPTED, 'last_modified_datetime' => date('Y-m-d H:i:s'),
+        ]);
+        return (int) $db->getInsertId();
+    }
+
+    /**
+     * An accepted sample with no result goes back to received. Every run finds one
+     * changed in the last day. An older one is found by the run a day that reads them all.
+     */
+    public function testAcceptedSamplesWithNoResultGoBackToReceived(): void
+    {
+        self::boot(['r_sample_status', 'form_vl', 'instruments']);
+        LegacyAppHarness::seedDefaults('r_sample_status');
+        $marker = CACHE_PATH . '/vl-accepted-without-result.checked';
+        $status = static fn(int $id): int
+            => (int) self::value('SELECT result_status FROM form_vl WHERE vl_sample_id = ?', [$id]);
+        $atLab = self::vlSample(['sample_code' => 'VL1', 'result' => null]);
+        $atClinic = self::vlSample(['result' => '']);
+        $withResult = self::vlSample(['sample_code' => 'VL2', 'result' => '50']);
+        $old = self::vlSample(['sample_code' => 'VL3', 'result' => '', 'last_modified_datetime' => self::LONG_AGO]);
+        @mkdir(CACHE_PATH, 0777, true);
+
+        try {
+            touch($marker, time() - 3600);
+            self::runScript('bin/update-vl-suppression.php');
+            self::assertSame(RECEIVED_AT_TESTING_LAB, $status($atLab));
+            self::assertSame(RECEIVED_AT_CLINIC, $status($atClinic));
+            self::assertSame(ACCEPTED, $status($withResult));
+            self::assertSame(ACCEPTED, $status($old), 'an old sample waits for the check of all samples');
+
+            touch($marker, time() - 90000);
+            self::runScript('bin/update-vl-suppression.php');
+            self::assertSame(RECEIVED_AT_TESTING_LAB, $status($old));
+            self::assertSame(ACCEPTED, $status($withResult));
+            clearstatcache();
+            self::assertLessThan(60, time() - (int) filemtime($marker), 'the next check of all samples is a day away');
+
+            unlink($marker);
+            $older = self::vlSample(['sample_code' => 'VL4', 'last_modified_datetime' => self::LONG_AGO]);
+            self::runScript('bin/update-vl-suppression.php');
+            self::assertSame(RECEIVED_AT_TESTING_LAB, $status($older), 'the first run checks all samples');
+        } finally {
+            @unlink($marker);
+        }
     }
 }
