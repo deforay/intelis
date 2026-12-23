@@ -65,6 +65,20 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
     }
 
+    /** The footer follows the sample's own sync, not its clinic's. Another disease found prints with the result. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testTheReportPrintsTheSamplesOwnValues(int $form): void
+    {
+        $this->formReady($form, ['data_sync' => 1, 'result' => 'negative', 'other_diseases' => 'Influenza A']);
+        LegacyAppHarness::db()->rawQuery('UPDATE facility_details SET data_sync = 0');
+        $pdf = $this->covidPdf('1,2');
+
+        self::assertStringContainsString('Influenza A', self::pageText($pdf, 1));
+        self::assertStringNotContainsString('generated at Testing Lab', self::pageText($pdf, 1));
+        self::assertStringContainsString('generated at Testing Lab', self::pageText($pdf, 2));
+    }
+
     /** With no birth date, the age the request holds prints. With neither, no age of another sample does. */
     #[RunInSeparateProcess]
     #[DataProvider('forms')]
@@ -411,9 +425,10 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
     {
         $this->formReady(RWANDA);
         $db = LegacyAppHarness::db();
-        $this->addManifests('C19-7', 'C19-77');
+        // Two manifests may have the same code
+        $this->addManifests('C19-7', 'C19-7');
         $db->rawQuery('UPDATE form_covid19 SET positive_test_manifest_id = IF(covid19_id = 3, 2, 1)');
-        $pdf = $this->confirmationManifest('C19-7');
+        $pdf = $this->confirmationManifest(1);
         $text = self::pageText($pdf, 1);
 
         self::assertMatchesRegularExpression('/COV-TEST-0001 +Amina Kamara +COVP-0001/', $text);
@@ -449,7 +464,7 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
             ['sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '10', 'sSearch' => ''],
             '/covid-19/results/get-confirm-manifest-in-grid-helper.php'
         ));
-        $text = self::pageText($this->confirmationManifest('C19-7'), 1);
+        $text = self::pageText($this->confirmationManifest(1), 1);
 
         self::assertStringContainsString('"C19-7"', $list);
         self::assertStringNotContainsString('C19-8', $list);
@@ -457,14 +472,13 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         self::assertStringNotContainsString('COV-TEST-0002', $text);
     }
 
-    /** A part of a code is not a manifest's code. */
     #[RunInSeparateProcess]
-    public function testPartOfAConfirmationManifestCodePrintsNothing(): void
+    public function testAnUnknownConfirmationManifestPrintsNothing(): void
     {
         $this->formReady(RWANDA);
         $this->addManifests('C19-7');
 
-        self::assertStringStartsNotWith('%PDF', $this->confirmationManifest('C19-'));
+        self::assertStringStartsNotWith('%PDF', $this->confirmationManifest(9));
     }
 
     /** Each manifest's id is its place in the list, from 1. */
@@ -478,11 +492,11 @@ final class PdfCovid19ResultTest extends PdfOutputTestCase
         }
     }
 
-    private function confirmationManifest(string $code): string
+    private function confirmationManifest(int $id): string
     {
         return $this->body($this->get(
             '/covid-19/results/generate-confirmation-manifest.php',
-            ['id' => base64_encode($code)]
+            ['id' => base64_encode((string) $id)]
         ));
     }
 

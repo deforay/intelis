@@ -126,6 +126,10 @@ if ($rejected && trim((string) $result['rejection_reason_name']) !== '') {
     $html .= '<p class="reason">' . $e(_translate('Rejection Reason')) . ' : '
         . $e(_translate($result['rejection_reason_name'])) . '</p>';
 }
+if (!$rejected && trim((string) $result['other_diseases']) !== '') {
+    $html .= '<p class="comments"><b>' . $e(_translate('Other Diseases')) . ' :</b> '
+        . $e(_translate($result['other_diseases'])) . '</p>';
+}
 if ($result['result_modified'] === 'yes') {
     $change = MiscUtility::latestResultChangeReason($result['reason_for_changing'] ?? null);
     $previous = (string) ($change['previousResult'] ?? '');

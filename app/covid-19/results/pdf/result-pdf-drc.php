@@ -122,6 +122,10 @@ if ($rejected && trim((string) $result['rejection_reason_name']) !== '') {
     $html .= '<p class="reason"><b>Motif de rejet :</b> ' . $e($result['rejection_reason_name'])
         . '<br><span class="english">(Rejection Reason)</span></p>';
 }
+if (!$rejected && trim((string) $result['other_diseases']) !== '') {
+    $html .= '<p class="reason"><b>Autres maladies :</b> ' . $e($result['other_diseases'])
+        . '<br><span class="english">(Other Diseases)</span></p>';
+}
 
 $city = $labLines['city'];
 $html .= '<div class="done"><b>' . ($city === '' ? 'Fait le' : 'Fait à ' . $e($city) . ', le') . ' :</b> '

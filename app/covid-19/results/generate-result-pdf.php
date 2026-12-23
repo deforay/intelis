@@ -73,7 +73,7 @@ if ($ids !== '') {
                 rfs.funding_source_name,
                 c.iso_name as nationality,
                 rst.sample_name,
-                vl.data_sync as dataSync,
+                vl.data_sync,
                 testres.test_reason_name as reasonForTesting,
                 i.machine_name AS instrument_machine_name
                 FROM form_covid19 as vl
