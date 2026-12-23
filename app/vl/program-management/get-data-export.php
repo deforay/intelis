@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const COUNTRY\CAMEROON;
 use const SAMPLE_STATUS\CANCELLED;
 use App\Utilities\WebSession;
@@ -87,7 +88,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 $sWhere[] = " IFNULL(reason_for_vl_testing, 0)  != 9999 ";
@@ -295,6 +296,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 $sWhere[] = ' vl.result_status != ' . CANCELLED;
 
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
      $sWhere = implode(" AND ", $sWhere);
 }
 

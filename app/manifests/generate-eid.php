@@ -24,6 +24,9 @@ $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 $_GET = _sanitizeInput($request->getQueryParams());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 $id = base64_decode((string) $_POST['id']);
 if (isset($_POST['frmSrc']) && trim((string) $_POST['frmSrc']) === 'pk2') {
     $id = $_POST['ids'];

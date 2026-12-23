@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\ACCEPTED;
@@ -89,7 +90,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 // NO_BNL: the lookup tables are tiny, so MySQL picks a hash join for them,
@@ -263,6 +264,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 }
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::groupingClauses($_POST['groupingFilter'] ?? null)];
 if (!empty($sWhere)) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
      $_SESSION['eidRequestData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
      $sQuery = "$sQuery WHERE $sWhere";
 }

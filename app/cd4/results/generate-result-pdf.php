@@ -29,6 +29,9 @@ use App\Registries\ContainerRegistry;
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 $tableName2 = "form_cd4";
 
 /** @var DatabaseService $db */
@@ -141,7 +144,6 @@ $printRecorder = new ResultPrintRecorder(
 	isset($_POST['source']) && trim((string) $_POST['source']) === 'print'
 );
 $page = 1;
-$_SESSION['aliasPage'] = 1;
 $resultFilename = 'InteLIS-CD4-Test-result-' . date('d-M-Y-H-i-s') . "-" . MiscUtility::generateRandomString(6) . '.pdf';
 $resultFile = TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename;
 // A print that fails, at any step, leaves no report and no pages behind.

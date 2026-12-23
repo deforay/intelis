@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REJECTED;
@@ -112,7 +113,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -188,6 +189,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
 $sWhere = $sWhere === [] ? [] : ' WHERE ' . implode(' AND ', $sWhere);
 
 $sQuery .= $sWhere;

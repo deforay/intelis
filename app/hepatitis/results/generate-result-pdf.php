@@ -32,6 +32,9 @@ $usersService = ContainerRegistry::get(UsersService::class);
 $arr = $general->getGlobalConfig();
 $formId = (int) $general->getGlobalConfig('vl_form');
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 //set print time
 $printedTime = date('Y-m-d H:i:s');
 $expStr = explode(" ", $printedTime);
@@ -103,7 +106,6 @@ $pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . time() . '-' . MiscUtility::gener
 MiscUtility::makeDirectory($pathFront);
 $pages = [];
 $page = 1;
-$_SESSION['aliasPage'] = $page;
 // Saves the print once the PDF is written: see ResultPrintRecorder. A standalone
 // install's first print also sets the dispatch date.
 $printRecorder = new ResultPrintRecorder(

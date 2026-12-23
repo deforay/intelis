@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use App\Utilities\SampleCountUtility;
 use Psr\Http\Message\ServerRequestInterface;
@@ -57,7 +58,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, 'vl.tb_id');
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -129,6 +130,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // A cancelled sample was called off before testing, so it is not a result to
 // report either.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
 $sWhere = $sWhere === [] ? "" : ' WHERE ' . implode(" AND ", $sWhere);
 $sQuery .= $sWhere;
 $sQuery .= ' group by vl.tb_id';

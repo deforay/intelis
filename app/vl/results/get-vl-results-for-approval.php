@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\LOST_OR_MISSING;
@@ -59,7 +60,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 // NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
@@ -125,6 +126,8 @@ if (!$cancellableFilter) {
      $sWhere[] = ' vl.result not like "" AND vl.result is not null ';
 }
 
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
 $sWhere = $sWhere !== [] ? ' WHERE ' . implode(' AND ', $sWhere) : '';
 
 $sQuery .= $sWhere;

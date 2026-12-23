@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
@@ -87,7 +88,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -151,6 +152,8 @@ if (!$cancellableFilter) {
 }
 
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_generic');
      $sWhere = ' WHERE ' . implode(" AND ", $sWhere);
 }
 

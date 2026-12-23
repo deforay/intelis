@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use Psr\Http\Message\ServerRequestInterface;
 use const COUNTRY\CAMEROON;
 use const SAMPLE_STATUS\REJECTED;
@@ -82,7 +83,7 @@ $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 // NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
@@ -217,6 +218,8 @@ if ($sWhere !== []) {
      // A cancelled sample was called off before testing, so it does not belong
      // in this list.
      $sWhere[] = SampleCountUtility::countableWhere('vl');
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
      $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
 }
 

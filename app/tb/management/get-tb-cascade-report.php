@@ -14,6 +14,9 @@ use App\Utilities\DataTableUtility;
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 

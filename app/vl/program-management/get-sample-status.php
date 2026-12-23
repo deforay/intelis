@@ -20,6 +20,9 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 $isRecency = isset($_POST['type']) && trim((string) $_POST['type']) === 'recency';
 $testType = $isRecency ? 'recency' : 'vl';
 if ($isRecency) {

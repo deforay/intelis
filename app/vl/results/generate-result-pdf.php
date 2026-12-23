@@ -32,6 +32,9 @@ use App\Registries\ContainerRegistry;
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
@@ -158,7 +161,6 @@ MiscUtility::makeDirectory($pathFront);
 
 $pages = [];
 $page = 1;
-$_SESSION['aliasPage'] = 1;
 // Saves the print once the PDF is written: see ResultPrintRecorder. A standalone
 // install's first print also sets the dispatch date.
 $printRecorder = new ResultPrintRecorder(

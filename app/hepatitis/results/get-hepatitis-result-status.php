@@ -1,4 +1,5 @@
 <?php
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\EXPIRED;
@@ -72,7 +73,7 @@ $sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.hepatiti
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -136,6 +137,8 @@ if (!$cancellableFilter) {
 
 /* Implode all the where fields for filtering the data */
 if ($sWhere !== []) {
+    $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+        ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_hepatitis');
     $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
 }
 

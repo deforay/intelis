@@ -1,6 +1,7 @@
 <?php
 
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\ON_HOLD;
 use const SAMPLE_STATUS\LOST_OR_MISSING;
 use const SAMPLE_STATUS\TEST_FAILED;
@@ -37,9 +38,10 @@ $primaryKey = "sample_id";
 
 
 $sampleCode = 'sample_code';
-$aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'lab_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
 
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'lab_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// The first column of the list is the tick box, which has no sort.
+$orderColumns = [null, 'vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_type_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
 if ($general->isSTSInstance()) {
     $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
@@ -80,7 +82,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
         }
         $sWhereSub .= ")";
     }
-    $sWhere[] = $sWhereSub;
+    $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -123,7 +125,7 @@ if (!empty($_POST['sampleCollectionDate'])) {
     $sWhere[] = ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
 }
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
-    'sampleType' => ['s.sample_id', ListingFilterClauseBuilder::EQUALS],
+    'sampleType' => ['s.sample_type_id', ListingFilterClauseBuilder::EQUALS],
     'facilityName' => ['f.facility_id', ListingFilterClauseBuilder::INT_LIST],
     'district' => ['f.facility_district_id', ListingFilterClauseBuilder::EQUALS],
     'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
@@ -147,6 +149,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 }
 
 if ($sWhere !== []) {
+    $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+        ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_generic');
     $sWhere = implode(' AND ', $sWhere);
     $sQuery = $sQuery . ' WHERE ' . $sWhere;
 }

@@ -20,6 +20,9 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /*
  * One filter set for the whole page. The status pie, the positivity pie and
  * the turnaround time chart used to build their own subsets of these

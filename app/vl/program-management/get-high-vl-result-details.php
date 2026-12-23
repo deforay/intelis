@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -66,7 +67,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -138,6 +139,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // this report should count. Applied unconditionally so an unfiltered view
 // excludes cancelled samples too.
 $sWhere[] = SampleCountUtility::countableWhere('vl');
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
 $sQuery = $sQuery . ' AND ' . implode(" AND ", $sWhere);
 
 

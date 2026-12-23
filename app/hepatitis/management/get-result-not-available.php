@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use App\Utilities\SampleCountUtility;
 use Psr\Http\Message\ServerRequestInterface;
@@ -56,7 +57,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-    $sWhere[] = $columnSearch;
+    $sWhere['search'] = $columnSearch;
 }
 
 
@@ -126,6 +127,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_hepatitis');
 $sWhere = $sWhere === [] ? "" : ' AND ' . implode(' AND ', $sWhere);
 $sQuery = $sQuery . ' ' . $sWhere;
 $sQuery .= ' group by vl.hepatitis_id';

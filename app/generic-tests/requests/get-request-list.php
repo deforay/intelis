@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\WebSession;
 use App\Utilities\DateUtility;
@@ -42,7 +43,7 @@ $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, 'vl.sample_id');
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
 if (!empty($columnSearch) && $columnSearch != '') {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
@@ -104,6 +105,8 @@ if (!empty($_POST['status'])) {
 
 $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::groupingClauses($_POST['groupingFilter'] ?? null)];
 if (!empty($sWhere)) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_generic');
      $sWhere = ' WHERE ' . implode(' AND ', $sWhere);
      $sQuery = "$sQuery $sWhere";
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\DataTableUtility;
 use App\Utilities\DateUtility;
@@ -81,7 +82,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
         }
         $sWhereSub .= ")";
     }
-    $sWhere[] = $sWhereSub;
+    $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -149,6 +150,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 if (!$cancellableFilter) {
     $sWhere[] =  ' vl.result not like "" AND vl.result is not null ';
 }
+$sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+    ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_covid19');
 $sWhere = $sWhere !== [] ? ' WHERE ' . implode(' AND ', $sWhere) : '';
 
 $sQuery = $sQuery . ' ' . $sWhere;

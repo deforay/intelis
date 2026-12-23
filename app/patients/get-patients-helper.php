@@ -81,12 +81,14 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 //die($sQuery);
 // echo $sQuery;
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
 $rResult = $db->rawQuery($sQuery);
 // print_r($rResult);
 /* Data set length after filtering */
 
-$aResultFilterTotal = $db->rawQuery("SELECT * FROM $tableName $sWhere");
-$iFilteredTotal = count($aResultFilterTotal);
+$aResultFilterTotal = $db->rawQueryOne("SELECT COUNT(*) AS total FROM $tableName $sWhere");
+$iFilteredTotal = $aResultFilterTotal['total'];
 
 /* Total data set length */
 $aResultTotal = $db->rawQuery("select COUNT($primaryKey) as total FROM $tableName");

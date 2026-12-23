@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\DataTableUtility;
 use const SAMPLE_STATUS\REJECTED;
@@ -84,7 +85,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
         }
         $sWhereSub .= ")";
     }
-    $sWhere[] = $sWhereSub;
+    $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -124,7 +125,7 @@ $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
     'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
     'patientId' => ['vl.patient_id', ListingFilterClauseBuilder::CONTAINS],
     'patientName' => [ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), ListingFilterClauseBuilder::CONTAINS],
-    'sampleType' => ['s.sample_id', ListingFilterClauseBuilder::EQUALS],
+    'sampleType' => ['vl.specimen_type', ListingFilterClauseBuilder::EQUALS],
     'facilityName' => ['f.facility_id', ListingFilterClauseBuilder::INT_LIST],
     'labId' => ['vl.lab_id', ListingFilterClauseBuilder::INT_LIST],
     'artNo' => ['vl.child_id', ListingFilterClauseBuilder::CONTAINS],
@@ -188,6 +189,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $sWhere[] = $labScope;
 }
 if ($sWhere !== []) {
+    $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+        ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_tb');
     $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
 }
 if (!empty($sOrder) && $sOrder !== '') {

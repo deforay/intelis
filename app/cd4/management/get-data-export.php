@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use App\Utilities\WebSession;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\CD4Service;
@@ -75,7 +76,7 @@ $sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.cd4_id')
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
 if (!empty($columnSearch)) {
-     $sWhere[] = $columnSearch;
+     $sWhere['search'] = $columnSearch;
 }
 
 
@@ -201,6 +202,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 $sWhere[] = " result_status is NOT NULL";
 
 if ($sWhere !== []) {
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_cd4');
      $sWhere = ' where ' . implode(" AND ", $sWhere);
 }
 $sQuery = $sQuery . ' ' . $sWhere;

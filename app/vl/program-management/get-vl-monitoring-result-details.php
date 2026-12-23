@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SampleCodeSearch;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
@@ -67,7 +68,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
           }
           $sWhereSub .= ")";
      }
-     $sWhere[] = $sWhereSub;
+     $sWhere['search'] = $sWhereSub;
 }
 
 
@@ -129,6 +130,8 @@ if ($sWhere !== []) {
      // A cancelled sample was called off before testing, so it does not belong
      // in this list.
      $sWhere[] = SampleCountUtility::countableWhere('vl');
+     $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
+         ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_vl');
      $sWhere = implode(' AND ', $sWhere);
 }
 $sQuery = $sQuery . ' ' . $sWhere;
