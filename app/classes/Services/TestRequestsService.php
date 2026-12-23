@@ -2398,6 +2398,20 @@ final class TestRequestsService
         return " AND $scope ";
     }
 
+    /**
+     * The condition that keeps a COVID-19 confirmation manifest page to the samples
+     * this session may see: its own lab's, and for an STS user mapped to facilities,
+     * those facilities'. Empty for everyone else.
+     */
+    public function confirmationManifestScope(string $alias = 'vl'): string
+    {
+        $scope = $this->manifestPrintScope(alias: $alias);
+        if ($this->commonService->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
+            $scope .= " AND $alias.facility_id IN (" . $this->db->inIntList($_SESSION['facilityMap']) . ') ';
+        }
+        return $scope;
+    }
+
     /** The samples of a referral a lab sent or receives. */
     private static function referralScope(string $alias, int $labId): string
     {

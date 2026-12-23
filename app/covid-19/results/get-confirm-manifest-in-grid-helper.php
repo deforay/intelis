@@ -5,6 +5,7 @@ use App\Utilities\DataTableUtility;
 use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\TestRequestsService;
 use App\Registries\ContainerRegistry;
 
 $sCode = 'sample_code';
@@ -44,20 +45,14 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
     $sWhere .= $sWhereSub;
 }
 
-$facilityQuery = '';
-
 $tableName = "form_covid19";
 $primaryKey = "covid19_id";
 $sQuery = "select p.request_created_datetime, p.manifest_code, p.manifest_status, p.module, p.manifest_id,count(vl." . $sCode . ") as sample_code from form_covid19 vl right join covid19_positive_confirmation_manifest p on vl.positive_test_manifest_id = p.manifest_id";
 
 
-if ($sWhere !== '' && $sWhere !== '0') {
-    $sWhere = ' WHERE ' . $sWhere;
-}
-if (isset($vlfmResult[0]['facilityId'])) {
-    $sWhere = $sWhere . " AND facility_id IN(" . $vlfmResult[0]['facilityId'] . ")";
-    $facilityQuery = " AND facility_id IN(" . $vlfmResult[0]['facilityId'] . ")";
-}
+// A user who sees some samples only finds the manifests that hold one of them.
+$sWhere = ' WHERE ' . ($sWhere === '' ? '1=1' : $sWhere)
+    . ContainerRegistry::get(TestRequestsService::class)->confirmationManifestScope();
 $sQuery = $sQuery . ' ' . $sWhere;
 $sQuery .= ' GROUP BY p.manifest_code';
 if (!empty($sOrder) && $sOrder !== '') {

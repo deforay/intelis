@@ -129,9 +129,11 @@ $html .= '<div class="done"><b>' . ($city === '' ? 'Fait le' : 'Fait à ' . $e($
     . ($city === '' ? 'Done on' : 'Done in ' . $e($city) . ', on') . ')</span></div>';
 
 // The sample's lab manager, or else the lab's contact person
-$managerId = $result['lab_manager'] ?: (
-    ContainerRegistry::get(FacilitiesService::class)->getFacilityById($result['lab_id'])['contact_person'] ?? null
-);
+$managerId = $result['lab_manager'];
+if (empty($managerId) && !empty($result['lab_id'])) {
+    $lab = ContainerRegistry::get(FacilitiesService::class)->getFacilityById($result['lab_id']);
+    $managerId = $lab['contact_person'] ?? null;
+}
 $manager = empty($managerId) ? null : $usersService->getUserByID($managerId, ['user_name']);
 $html .= '<div class="manager">' . $signature($manager ? $managerId : null)
     . '<div><b>' . $e($manager['user_name'] ?? '') . '</b></div>' . $e($labLines['chief'])

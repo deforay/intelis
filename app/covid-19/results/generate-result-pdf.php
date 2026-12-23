@@ -46,9 +46,15 @@ if (isset($arr['r_mandatory_fields']) && trim((string) $arr['r_mandatory_fields'
     $mFieldArray = explode(',', (string) $arr['r_mandatory_fields']);
 }
 
-//set query
-$allQuery = $_SESSION['covid19PrintQuery'] ?? '';
-if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
+// The samples picked, or else every sample of the last list the session made.
+// Both print from the query below, so a sample prints the same report from either.
+$ids = trim((string) ($_POST['id'] ?? ''));
+if ($ids === '' && !empty($_SESSION['covid19PrintQuery'])) {
+    $ids = implode(',', array_column($db->rawQuery($_SESSION['covid19PrintQuery']) ?: [], 'covid19_id'));
+}
+
+$requestResult = [];
+if ($ids !== '') {
     $searchQuery = "SELECT vl.*,f.*,
                 l.facility_name as labName,
                 l.facility_emails as labEmail,
@@ -83,7 +89,7 @@ if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
                 LEFT JOIN r_funding_sources as rfs ON rfs.funding_source_id=vl.funding_source
                 LEFT JOIN r_covid19_sample_type as rst ON rst.sample_id=vl.specimen_type
                 LEFT JOIN instruments as i ON i.instrument_id = vl.instrument_id
-                WHERE vl.covid19_id IN(" . $db->inIntList($_POST['id']) . ")";
+                WHERE vl.covid19_id IN(" . $db->inIntList($ids) . ")";
     // Facility isolation: a mapped STS user only gets PDFs for their own
     // facilities. No-op on LIS and for unmapped (all-access) users.
     if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
@@ -93,17 +99,14 @@ if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
         $searchQuery .= " AND $labScope";
     }
     // One page per sample, in the order they were picked. MySQL keeps no order by itself.
-    $searchQuery .= " ORDER BY FIELD(vl.covid19_id, " . $db->inIntList($_POST['id']) . ")";
-} else {
-    $searchQuery = $allQuery;
+    $searchQuery .= " ORDER BY FIELD(vl.covid19_id, " . $db->inIntList($ids) . ")";
+    $requestResult = $db->rawQuery($searchQuery) ?: [];
 }
-//echo($searchQuery);die;
-$requestResult = $db->query($searchQuery);
 
 $currentDateTime = DateUtility::getCurrentDateTime();
 
 /* Test Results */
-if (isset($_POST['type']) && $_POST['type'] == "qr") {
+if ($requestResult !== [] && ($_POST['type'] ?? '') === 'qr') {
     try {
         $general->trackQRPageViews('covid19', $requestResult[0]['covid19_id'], $requestResult[0]['sample_code']);
     } catch (Exception $exc) {
