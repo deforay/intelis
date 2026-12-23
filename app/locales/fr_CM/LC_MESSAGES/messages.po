@@ -46396,6 +46396,1508 @@ msgstr "Un autre groupe de résultats a la même méthode de test. Un groupe de 
 msgid "Two result groups have the same Analyzer Test Name. Each name can be in only one group."
 msgstr "Deux groupes de résultats ont le même nom du test sur l'analyseur. Chaque nom ne peut figurer que dans un seul groupe."
 
+#: app/admin/monitoring/audit-trail.php:82
+msgid "Deleted"
+msgstr "Supprimé"
+
+#: app/admin/monitoring/audit-trail.php:107
+msgid "(emptied)"
+msgstr "(vidé)"
+
+#: app/admin/monitoring/audit-trail.php:266
+msgid "All Tests"
+msgstr "Tous les tests"
+
+#: app/admin/monitoring/audit-trail.php:287
+msgid "Enter a Sample ID or Remote Sample ID to see its history."
+msgstr "Saisissez un ID de l'échantillon ou un ID de l'échantillon à distance pour voir son historique."
+
+#: app/admin/monitoring/audit-trail.php:289
+msgid "No sample with this ID was found."
+msgstr "Aucun échantillon avec cet ID n'a été trouvé."
+
+#: app/admin/monitoring/audit-trail.php:295
+#, php-format
+msgid "%d samples have this ID. Choose the one to open:"
+msgstr "%d échantillons ont cet ID. Choisissez celui à ouvrir :"
+
+#: app/admin/monitoring/audit-trail.php:297
+msgid "Samples with this ID"
+msgstr "Échantillons avec cet ID"
+
+#: app/admin/monitoring/audit-trail.php:325
+msgid "Shown below"
+msgstr "Affiché ci-dessous"
+
+#: app/admin/monitoring/audit-trail.php:365
+msgid "The latest changes could not be added to the history, so they may be missing below."
+msgstr "Les dernières modifications n'ont pas pu être ajoutées à l'historique ; elles peuvent donc manquer ci-dessous."
+
+#: app/admin/monitoring/audit-trail.php:369
+msgid "The history of this sample could not be read. Ask your system administrator to run this command on the server:"
+msgstr "L'historique de cet échantillon n'a pas pu être lu. Demandez à votre administrateur système d'exécuter cette commande sur le serveur :"
+
+#: app/admin/monitoring/audit-trail.php:378
+msgid "No changes have been recorded for this sample."
+msgstr "Aucune modification n'a été enregistrée pour cet échantillon."
+
+#: app/admin/monitoring/audit-trail.php:394
+msgid "Show only these columns"
+msgstr "Afficher uniquement ces colonnes"
+
+#: app/admin/monitoring/audit-trail.php:399
+msgid "Columns that changed"
+msgstr "Colonnes modifiées"
+
+#: app/admin/monitoring/audit-trail.php:400
+msgid "All columns"
+msgstr "Toutes les colonnes"
+
+#: app/admin/monitoring/audit-trail.php:403
+msgid "Show technical changes, such as sync flags"
+msgstr "Afficher les modifications techniques, comme les indicateurs de synchronisation"
+
+#: app/admin/monitoring/audit-trail.php:407
+msgid "Oldest first. Each revision lists only what changed in it: the new value in green, the value it replaced crossed out."
+msgstr "De la plus ancienne à la plus récente. Chaque révision indique uniquement ce qui a changé : la nouvelle valeur en vert, l'ancienne valeur barrée."
+
+#: app/admin/monitoring/audit-trail.php:431
+msgid "(empty before)"
+msgstr "(vide auparavant)"
+
+#: app/admin/monitoring/audit-trail.php:436
+msgid "The sample was deleted."
+msgstr "L'échantillon a été supprimé."
+
+#: app/admin/monitoring/audit-trail.php:438
+msgid "No fields were changed in this revision."
+msgstr "Aucun champ n'a été modifié dans cette révision."
+
+#: app/admin/monitoring/audit-trail.php:442
+msgid "Nothing to show with these choices."
+msgstr "Rien à afficher avec ces choix."
+
+#: app/admin/monitoring/audit-trail.php:478
+msgid "From Version"
+msgstr "De la version"
+
+#: app/admin/monitoring/audit-trail.php:496
+msgid "Also show fields that are the same"
+msgstr "Afficher aussi les champs identiques"
+
+#: app/admin/monitoring/audit-trail.php:565
+msgid "Find a column or value"
+msgstr "Rechercher une colonne ou une valeur"
+
+#: app/admin/monitoring/audit-trail.php:568
+msgid "Also show empty columns"
+msgstr "Afficher aussi les colonnes vides"
+
+#: app/admin/monitoring/audit-trail.php:676
+msgid "Revisions not shown, where the chosen columns did not change:"
+msgstr "Révisions non affichées, où les colonnes choisies n'ont pas changé :"
+
+#: app/admin/monitoring/audit-trail.php:677
+msgid "Revisions not shown, with only technical changes or none:"
+msgstr "Révisions non affichées, avec uniquement des modifications techniques ou aucune modification :"
+
+#: app/admin/monitoring/audit-trail.php:706
+msgid "Show only these columns: type a name, such as result"
+msgstr "Afficher uniquement ces colonnes : saisissez un nom, par exemple résultat"
+
+#: app/admin/monitoring/audit-trail.php:758
+msgid "No differences found between these revisions."
+msgstr "Aucune différence trouvée entre ces révisions."
+
+#: app/admin/monitoring/sync-status.php:419
+#, php-format
+msgid "%d active labs do not send their STS token yet. Until each one is updated, the STS sends the shared patient data key and Smart Connect key to requests without a token."
+msgstr "%d laboratoires actifs n'envoient pas encore leur jeton STS. Tant que chacun d'eux n'est pas mis à jour, le STS envoie la clé partagée des données des patients et la clé Smart Connect aux requêtes sans jeton."
+
+#: app/admin/monitoring/sync-status.php:430
+msgid "These labs could not get an STS token, so they cannot sync. Create a setup key on the lab's edit page, and give it to the lab."
+msgstr "Ces laboratoires n'ont pas pu obtenir de jeton STS et ne peuvent donc pas se synchroniser. Créez une clé de configuration sur la page de modification du laboratoire et donnez-la au laboratoire."
+
+#: app/admin/monitoring/sync-status.php:438
+msgid "refused on"
+msgstr "refusé le"
+
+#: app/admin/monitoring/system-settings.php:145
+msgid "The STS refused this lab's token, so this LIS cannot sync. Ask your STS admin for a setup key, then run: sudo intelis sts-setup"
+msgstr "Le STS a refusé le jeton de ce laboratoire ; ce LIS ne peut donc pas se synchroniser. Demandez une clé de configuration à votre administrateur STS, puis exécutez : sudo intelis sts-setup"
+
+#: app/api/v1.1/save-facilities.php:198
+msgid "Province or district name is too long"
+msgstr "Le nom de la province ou du district est trop long"
+
+#: app/api/v1.1/save-facilities.php:220
+#, php-format
+msgid "%s added a new province %s"
+msgstr "%s a ajouté une nouvelle province %s"
+
+#: app/api/v1.1/save-facilities.php:221
+#, php-format
+msgid "%s added a new district %s"
+msgstr "%s a ajouté un nouveau district %s"
+
+#: app/api/v1.1/save-facilities.php:235
+msgid "Inactive province or district"
+msgstr "Province ou district inactif"
+
+#: app/api/v1.1/save-facilities.php:271
+msgid "Unknown facility type"
+msgstr "Type d'établissement inconnu"
+
+#: app/api/v1.1/save-facilities.php:501
+msgid "Another change was being saved at the same time, so nothing was saved. Send the request again."
+msgstr "Une autre modification était en cours d'enregistrement au même moment ; rien n'a été enregistré. Envoyez à nouveau la requête."
+
+#: app/classes/ErrorHandlers/ErrorResponseGenerator.php:31
+msgid "Too Many Requests"
+msgstr "Trop de requêtes"
+
+#: app/classes/ErrorHandlers/ErrorResponseGenerator.php:43
+msgid "Too many requests. Wait a moment, then try again."
+msgstr "Trop de requêtes. Patientez un instant, puis réessayez."
+
+#: app/classes/HttpHandlers/Internal/SampleTypesHandler.php:66
+msgid "Unknown test type."
+msgstr "Type de test inconnu."
+
+#: app/classes/HttpHandlers/Internal/SiteOptionsHandler.php:78
+msgid "Unknown facility type."
+msgstr "Type d'établissement inconnu."
+
+#: app/classes/HttpHandlers/Internal/ValueInUseHandler.php:47
+msgid "Unknown check."
+msgstr "Vérification inconnue."
+
+#: app/classes/HttpHandlers/Internal/ValueInUseHandler.php:50
+msgid "This check needs a scope."
+msgstr "Cette vérification nécessite un périmètre."
+
+#: app/classes/HttpHandlers/Internal/ValueInUseHandler.php:73
+msgid "The check could not be done."
+msgstr "La vérification n'a pas pu être effectuée."
+
+#: app/classes/Middlewares/App/ActiveModuleMiddleware.php:40
+msgid "This test is not available on this system."
+msgstr "Ce test n'est pas disponible sur ce système."
+
+#: app/classes/Middlewares/App/InternalRequestGuardMiddleware.php:35
+msgid "Your session has expired. Please sign in again."
+msgstr "Votre session a expiré. Veuillez vous reconnecter."
+
+#: app/classes/Services/AuditTrailViewService.php:223
+msgid "Times printed on LIS"
+msgstr "Nombre d'impressions sur le LIS"
+
+#: app/classes/Services/AuditTrailViewService.php:224
+msgid "Times printed on STS"
+msgstr "Nombre d'impressions sur le STS"
+
+#: app/classes/Services/BatchService.php:188
+msgid "Enter label name"
+msgstr "Saisir le nom de l'étiquette"
+
+#: app/classes/Services/CommonService.php:412
+msgid "No printer selected. Please select a printer first."
+msgstr "Aucune imprimante sélectionnée. Veuillez d'abord sélectionner une imprimante."
+
+#: app/classes/Services/CommonService.php:413
+msgid "Invalid barcode data. Please provide a valid barcode."
+msgstr "Données de code-barres non valides. Veuillez fournir un code-barres valide."
+
+#: app/classes/Services/CommonService.php:414
+msgid "Label format is not defined. Please ensure the format template is loaded."
+msgstr "Le format de l'étiquette n'est pas défini. Veuillez vérifier que le modèle de format est chargé."
+
+#: app/classes/Services/CommonService.php:416
+msgid "The label did not print. Please check your printer connection and try again."
+msgstr "L'étiquette n'a pas été imprimée. Veuillez vérifier la connexion de l'imprimante et réessayer."
+
+#: app/classes/Services/LabResultsSenderService.php:119
+msgid "Looking for results to send..."
+msgstr "Recherche des résultats à envoyer..."
+
+#: app/classes/Services/LabResultsSenderService.php:145
+msgid "Reading the database"
+msgstr "Lecture de la base de données"
+
+#: app/classes/Services/LabResultsSenderService.php:169
+msgid "No results to send."
+msgstr "Aucun résultat à envoyer."
+
+#: app/classes/Services/LabResultsSenderService.php:173
+#, php-format
+msgid "Found %d sample to send (%ss)."
+msgstr "%d échantillon à envoyer trouvé (%ss)."
+
+#: app/classes/Services/LabResultsSenderService.php:174
+#, php-format
+msgid "Found %d samples to send (%ss)."
+msgstr "%d échantillons à envoyer trouvés (%ss)."
+
+#: app/classes/Services/LabResultsSenderService.php:199
+msgid "Preparing the next batch..."
+msgstr "Préparation du lot suivant..."
+
+#: app/classes/Services/LabResultsSenderService.php:201
+msgid "Preparing the next batch"
+msgstr "Préparation du lot suivant"
+
+#: app/classes/Services/LabResultsSenderService.php:213
+#, php-format
+msgid "Batch %d: %d sample (%.1f MB)"
+msgstr "Lot %d : %d échantillon (%.1f Mo)"
+
+#: app/classes/Services/LabResultsSenderService.php:214
+#, php-format
+msgid "Batch %d: %d samples (%.1f MB)"
+msgstr "Lot %d : %d échantillons (%.1f Mo)"
+
+#: app/classes/Services/LabResultsSenderService.php:220
+#, php-format
+msgid "Sending to %s..."
+msgstr "Envoi à %s..."
+
+#: app/classes/Services/LabResultsSenderService.php:222
+msgid "Sending to the STS..."
+msgstr "Envoi au STS..."
+
+#: app/classes/Services/LabResultsSenderService.php:249
+#, php-format
+msgid "The STS accepted %d of %d (%ss)."
+msgstr "Le STS en a accepté %d sur %d (%ss)."
+
+#: app/classes/Services/LabResultsSenderService.php:256
+msgid "Marking as sent..."
+msgstr "Marquage comme envoyés..."
+
+#: app/classes/Services/LabResultsSenderService.php:258
+msgid "Marking as sent"
+msgstr "Marquage comme envoyés"
+
+#: app/classes/Services/LabResultsSenderService.php:279
+#, php-format
+msgid "Progress: %d of %d samples sent."
+msgstr "Progression : %d échantillons envoyés sur %d."
+
+#: app/classes/Services/LabResultsSenderService.php:306
+#, php-format
+msgid "%s: the STS accepted %d of %d sample(s) in %ss."
+msgstr "%s : le STS a accepté %d échantillon(s) sur %d en %ss."
+
+#: app/classes/Services/LabResultsSenderService.php:483
+#, php-format
+msgid "Marked %d as sent in this lab (%ss)."
+msgstr "%d marqué(s) comme envoyé(s) dans ce laboratoire (%ss)."
+
+#: app/classes/Services/LabResultsSenderService.php:486
+#, php-format
+msgid "%d sample(s) stay unsent. Someone edited them during sending, or the STS answered with a sample code this lab did not send. The next run sends them again."
+msgstr "%d échantillon(s) restent non envoyés. Quelqu'un les a modifiés pendant l'envoi, ou le STS a répondu avec un code d'échantillon que ce laboratoire n'a pas envoyé. La prochaine exécution les enverra à nouveau."
+
+#: app/classes/Services/LabResultsSenderService.php:512
+#, php-format
+msgid "%s sending stopped at batch %d: %s. The next run sends the samples the STS did not accept. Moving on to the next test type."
+msgstr "L'envoi %s s'est arrêté au lot %d : %s. La prochaine exécution enverra les échantillons que le STS n'a pas acceptés. Passage au type de test suivant."
+
+#: app/classes/Services/LabResultsSenderService.php:558
+msgid "One sample is larger than the size limit for a batch. It goes in a batch of its own."
+msgstr "Un échantillon dépasse la taille maximale d'un lot. Il est placé seul dans un lot."
+
+#: app/classes/Services/LabResultsSenderService.php:565
+#, php-format
+msgid "Source batch preparation: parent rows %.1f ms, child data/payload %.1f ms"
+msgstr "Préparation du lot source : lignes parentes %.1f ms, données enfants/contenu %.1f ms"
+
+#: app/classes/Services/LabResultsSenderService.php:570
+#, php-format
+msgid "JSON payload: %s bytes before gzip"
+msgstr "Contenu JSON : %s octets avant gzip"
+
+#: app/classes/Services/LabResultsSenderService.php:599
+#, php-format
+msgid "Dry run: would send %d %s sample(s) in at least %d batch(es)."
+msgstr "Simulation : enverrait %d échantillon(s) %s en au moins %d lot(s)."
+
+#: app/classes/Services/LabResultsSenderService.php:606
+msgid "Sample codes:"
+msgstr "Codes des échantillons :"
+
+#: app/classes/Services/OutreachService.php:137
+msgid "Tick Outreach (no clinic) and select the district."
+msgstr "Cochez Stratégie avancée (sans clinique) et sélectionnez le district."
+
+#: app/classes/Services/OutreachService.php:144
+msgid "Outreach is not set up here yet. Sync with the STS and try again."
+msgstr "La stratégie avancée n'est pas encore configurée ici. Synchronisez avec le STS et réessayez."
+
+#: app/classes/Services/OutreachService.php:149
+msgid "This test does not allow Outreach samples. Select the clinic."
+msgstr "Ce test n'autorise pas les échantillons de stratégie avancée. Sélectionnez la clinique."
+
+#: app/classes/Services/OutreachService.php:155
+msgid "Select the district where the Outreach sample was collected."
+msgstr "Sélectionnez le district où l'échantillon de stratégie avancée a été prélevé."
+
+#: app/classes/Services/OutreachService.php:162
+msgid "The Place of Collection is too long. Shorten it."
+msgstr "Le lieu de prélèvement est trop long. Raccourcissez-le."
+
+#: app/classes/Services/ResultPrintRecorder.php:94
+#, php-format
+msgid "%1$s printed the %2$s result of sample %3$s"
+msgstr "%1$s a imprimé le résultat %2$s de l'échantillon %3$s"
+
+#: app/classes/Services/SampleAccessService.php:305
+msgid "This batch belongs to another lab"
+msgstr "Ce lot appartient à un autre laboratoire"
+
+#: app/common/reference/save-geographical-divisions-helper.php:23
+msgid "Changing geographical divisions is not allowed for this account."
+msgstr "Ce compte n'est pas autorisé à modifier les divisions géographiques."
+
+#: app/covid-19/results/edit-covid-19-qc-data.php:28
+msgid "This QC record was not found"
+msgstr "Cet enregistrement de CQ est introuvable"
+
+#: app/covid-19/results/save-covid-19-qc-data.php:36
+msgid "You can save QC data only for your own lab"
+msgstr "Vous ne pouvez enregistrer des données de CQ que pour votre propre laboratoire"
+
+#: app/eid/results/eid-print-results.php:1041
+msgid "The results are still being counted. Wait a moment, or select the results to print."
+msgstr "Le comptage des résultats est encore en cours. Patientez un instant ou sélectionnez les résultats à imprimer."
+
+#: app/facilities/partials/sts-setup-key.php:12
+msgid "A setup key is waiting to be used. It expires on"
+msgstr "Une clé de configuration est en attente d'utilisation. Elle expire le"
+
+#: app/facilities/partials/sts-setup-key.php:13
+msgid "Create a new setup key? The key made before stops working."
+msgstr "Créer une nouvelle clé de configuration ? La clé créée précédemment cessera de fonctionner."
+
+#: app/facilities/partials/sts-setup-key.php:23
+msgid "Setup Key"
+msgstr "Clé de configuration"
+
+#: app/facilities/partials/sts-setup-key.php:29
+msgid "A lab enters this key when it sets up a new or reinstalled LIS. The key works once, for 7 days, and is shown only once."
+msgstr "Un laboratoire saisit cette clé lorsqu'il configure un LIS nouveau ou réinstallé. La clé ne fonctionne qu'une fois, pendant 7 jours, et n'est affichée qu'une seule fois."
+
+#: app/facilities/partials/sts-setup-key.php:39
+msgid "Cancel Key"
+msgstr "Annuler la clé"
+
+#: app/facilities/partials/sts-setup-key.php:53
+msgid "Create Setup Key"
+msgstr "Créer une clé de configuration"
+
+#: app/facilities/sts-setup-key-action.php:38
+msgid "This action requires POST."
+msgstr "Cette action nécessite POST."
+
+#: app/facilities/sts-setup-key-action.php:42
+msgid "Only an STS admin can manage setup keys."
+msgstr "Seul un administrateur STS peut gérer les clés de configuration."
+
+#: app/facilities/sts-setup-key-action.php:49
+msgid "No testing lab with this id."
+msgstr "Aucun laboratoire d'analyse avec cet ID."
+
+#: app/facilities/sts-setup-key-action.php:75
+msgid "The requested action is invalid."
+msgstr "L'action demandée n'est pas valide."
+
+#: app/generic-tests/configuration/_advanced-config-box.php:138
+msgid "Capture Lab Assigned Code"
+msgstr "Saisir le code attribué par le laboratoire"
+
+#: app/generic-tests/configuration/_advanced-config-box.php:177
+msgid "Interpretation note"
+msgstr "Note d'interprétation"
+
+#: app/generic-tests/configuration/_advanced-config-box.php:180
+msgid "For example: what a positive or negative result means, and the recommended next step."
+msgstr "Par exemple : la signification d'un résultat positif ou négatif et l'étape suivante recommandée."
+
+#: app/generic-tests/configuration/_advanced-config-box.php:181
+msgid "Printed under the result on every result PDF of this test. Leave blank to print nothing."
+msgstr "Imprimée sous le résultat sur chaque PDF de résultat de ce test. Laissez vide pour ne rien imprimer."
+
+#: app/generic-tests/configuration/_test-type-form.php:67
+msgid "Mark this answer as a critical result. The result PDF flags it."
+msgstr "Marquer cette réponse comme un résultat critique. Le PDF de résultat le signale."
+
+#: app/generic-tests/configuration/_test-type-form.php:480
+msgid "Allow Outreach samples (no clinic)"
+msgstr "Autoriser les échantillons de stratégie avancée (sans clinique)"
+
+#: app/generic-tests/configuration/_test-type-form.php:483
+msgid "Select whether samples for this test can be collected outside any clinic"
+msgstr "Indiquez si les échantillons de ce test peuvent être prélevés en dehors de toute clinique"
+
+#: app/generic-tests/configuration/add-test-type-helper.php:20
+msgid "Changing Custom Tests is not allowed for this account."
+msgstr "Ce compte n'est pas autorisé à modifier les tests personnalisés."
+
+#: app/import-result/get-imported-results.php:238
+msgid "This sample already has an approved or printed result for this test. The result will not be saved."
+msgstr "Cet échantillon a déjà un résultat approuvé ou imprimé pour ce test. Le résultat ne sera pas enregistré."
+
+#: app/includes/_page-notices.php:93
+#, php-format
+msgid "App version %s, database version %s."
+msgstr "Version de l'application %s, version de la base de données %s."
+
+#: app/includes/_page-notices.php:118
+msgid "Sync, sample codes, backups and health checks wait until they run again."
+msgstr "La synchronisation, les codes d'échantillon, les sauvegardes et les contrôles d'état sont en attente jusqu'à leur reprise."
+
+#: app/includes/_page-notices.php:575
+msgid "Dismiss all"
+msgstr "Tout ignorer"
+
+#: app/includes/_page-notices.php:577
+msgid "Hide"
+msgstr "Masquer"
+
+#: app/includes/_page-notices.php:578
+msgid "To fix this, ask your system administrator to run on the server:"
+msgstr "Pour corriger ce problème, demandez à votre administrateur système d'exécuter sur le serveur :"
+
+#: app/includes/_page-notices.php:579
+msgid "To fix these, ask your system administrator to run on the server:"
+msgstr "Pour corriger ces problèmes, demandez à votre administrateur système d'exécuter sur le serveur :"
+
+#: app/includes/_page-notices.php:580
+msgid "For the server problems, ask your system administrator to run:"
+msgstr "Pour les problèmes du serveur, demandez à votre administrateur système d'exécuter :"
+
+#: app/includes/_page-notices.php:582
+msgid "Copied"
+msgstr "Copié"
+
+#: app/includes/outreach-fields.php:18
+msgid "Outreach (no clinic)"
+msgstr "Stratégie avancée (sans clinique)"
+
+#: app/includes/outreach-fields.php:22
+msgid "Tick when the sample was collected outside any clinic"
+msgstr "Cochez lorsque l'échantillon a été prélevé en dehors de toute clinique"
+
+#: app/includes/outreach-fields.php:24
+msgid "Not received from the STS yet. Sync with the STS, then reload this page."
+msgstr "Pas encore reçu du STS. Synchronisez avec le STS, puis rechargez cette page."
+
+#: app/includes/outreach-fields.php:29
+msgid "Place of Collection"
+msgstr "Lieu de prélèvement"
+
+#: app/includes/outreach-fields.php:33
+msgid "e.g. school or village"
+msgstr "p. ex. école ou village"
+
+#: app/includes/outreach-fields.php:34
+msgid "Enter the place where the sample was collected"
+msgstr "Saisissez le lieu où l'échantillon a été prélevé"
+
+#: app/remote/v2/get-token.php:39
+msgid "Too many token requests. Retry in a moment."
+msgstr "Trop de demandes de jeton. Réessayez dans un instant."
+
+#: app/remote/v2/get-token.php:50
+msgid "Lab ID is missing in the request"
+msgstr "L'ID du laboratoire est absent de la requête"
+
+#: app/remote/v2/get-token.php:100
+msgid "Unauthorized: Invalid API Key"
+msgstr "Non autorisé : clé API non valide"
+
+#: app/remote/v2/get-token.php:109
+msgid "No lab with this ID on this STS"
+msgstr "Aucun laboratoire avec cet ID sur ce STS"
+
+#: app/remote/v2/request-receipts.php:59
+msgid "Test Type is missing in the request"
+msgstr "Le type de test est absent de la requête"
+
+#: app/remote/v2/request-receipts.php:62
+msgid "saved and failed must be lists"
+msgstr "saved et failed doivent être des listes"
+
+#: app/remote/v2/requests.php:66
+msgid "Lab ID in the request is not a lab ID"
+msgstr "L'ID du laboratoire dans la requête n'est pas un ID de laboratoire"
+
+#: app/setup/index.php:400
+msgid "Setup key, from your STS admin"
+msgstr "Clé de configuration, fournie par votre administrateur STS"
+
+#: app/setup/index.php:401
+msgid "Enter the setup key your STS admin gave you"
+msgstr "Saisissez la clé de configuration fournie par votre administrateur STS"
+
+#: app/setup/index.php:410
+msgid "Download the STS lists again"
+msgstr "Télécharger à nouveau les listes du STS"
+
+#: app/setup/index.php:633
+msgid "Connected to the STS as lab:"
+msgstr "Connecté au STS en tant que laboratoire :"
+
+#: app/setup/index.php:668
+msgid "Enter the STS URL and the setup key."
+msgstr "Saisissez l'URL du STS et la clé de configuration."
+
+#: app/setup/index.php:694
+msgid "This setup key is wrong, used or expired. Check it, or ask your STS admin for a new one."
+msgstr "Cette clé de configuration est incorrecte, déjà utilisée ou expirée. Vérifiez-la ou demandez-en une nouvelle à votre administrateur STS."
+
+#: app/setup/index.php:697
+msgid "Could not connect to the STS. Check the STS URL and try again."
+msgstr "Impossible de se connecter au STS. Vérifiez l'URL du STS et réessayez."
+
+#: app/setup/index.php:763
+msgid "Could not download the lists from the STS. Check the network, then download them again."
+msgstr "Impossible de télécharger les listes du STS. Vérifiez le réseau, puis téléchargez-les à nouveau."
+
+#: app/setup/register-process.php:54
+msgid "Another user is being saved. Try again in a moment."
+msgstr "Un autre utilisateur est en cours d'enregistrement. Réessayez dans un instant."
+
+#: app/setup/register-process.php:70
+msgid "Login ID can be at most 255 characters long."
+msgstr "L'identifiant de connexion peut comporter au maximum 255 caractères."
+
+#: app/tasks/remote/results-sender.php:64
+msgid "This instance is not configured as LIS. Exiting."
+msgstr "Cette instance n'est pas configurée comme LIS. Arrêt."
+
+#: app/tasks/remote/results-sender.php:73
+msgid "Testing Lab ID is not set in System Config. Exiting."
+msgstr "L'ID du laboratoire d'analyse n'est pas défini dans la configuration du système. Arrêt."
+
+#: app/tasks/remote/results-sender.php:158
+msgid "Sending results to the STS"
+msgstr "Envoi des résultats au STS"
+
+#: app/tasks/remote/results-sender.php:165
+msgid "STS URL is not set in System Config. Exiting."
+msgstr "L'URL du STS n'est pas définie dans la configuration du système. Arrêt."
+
+#: app/tasks/remote/results-sender.php:207
+#, php-format
+msgid "Payload byte limit must be a positive integer. Received: %s"
+msgstr "La limite d'octets du contenu doit être un entier positif. Reçu : %s"
+
+#: app/tasks/remote/results-sender.php:230
+#, php-format
+msgid "Invalid test type specified for %s: %s"
+msgstr "Type de test non valide indiqué pour %s : %s"
+
+#: app/tasks/remote/results-sender.php:240
+#, php-format
+msgid "Chunk size must be a positive integer. Received: %s"
+msgstr "La taille de lot doit être un entier positif. Reçu : %s"
+
+#: app/tasks/remote/results-sender.php:263
+#, php-format
+msgid "Lock wait must be a positive number of seconds. Received: %s"
+msgstr "L'attente du verrou doit être un nombre positif de secondes. Reçu : %s"
+
+#: app/tasks/remote/results-sender.php:296
+#, php-format
+msgid "Invalid argument: %s"
+msgstr "Argument non valide : %s"
+
+#: app/tasks/remote/results-sender.php:302
+#, php-format
+msgid "Missing value after %s"
+msgstr "Valeur manquante après %s"
+
+#: app/tasks/remote/results-sender.php:312
+#, php-format
+msgid "Missing test type value after %s"
+msgstr "Type de test manquant après %s"
+
+#: app/tasks/remote/results-sender.php:317
+#, php-format
+msgid "Missing chunk size value after %s"
+msgstr "Taille de lot manquante après %s"
+
+#: app/tasks/remote/results-sender.php:323
+#, php-format
+msgid "Results changed since: %s"
+msgstr "Résultats modifiés depuis : %s"
+
+#: app/tasks/remote/results-sender.php:327
+#, php-format
+msgid "Test type: %s"
+msgstr "Type de test : %s"
+
+#: app/tasks/remote/results-sender.php:331
+msgid "Statuses:"
+msgstr "Statuts :"
+
+#: app/tasks/remote/results-sender.php:335
+#, php-format
+msgid "Up to %d samples per batch"
+msgstr "Jusqu'à %d échantillons par lot"
+
+#: app/tasks/remote/results-sender.php:338
+#, php-format
+msgid "Maximum JSON bytes before gzip: %d (except oversized single samples)"
+msgstr "Nombre maximal d'octets JSON avant gzip : %d (sauf échantillons isolés trop volumineux)"
+
+#: app/tasks/remote/results-sender.php:344
+msgid "Dry run: nothing goes to the STS and no sample is marked as sent."
+msgstr "Simulation : rien n'est envoyé au STS et aucun échantillon n'est marqué comme envoyé."
+
+#: app/tasks/remote/results-sender.php:362
+#, php-format
+msgid "Another results sending run is in progress. Waiting up to %ds..."
+msgstr "Un autre envoi de résultats est en cours. Attente de %ds au maximum..."
+
+#: app/tasks/remote/results-sender.php:380
+msgid "Another results sending run is still in progress. Nothing was sent. Try again later."
+msgstr "Un autre envoi de résultats est toujours en cours. Rien n'a été envoyé. Réessayez plus tard."
+
+#: app/tasks/remote/results-sender.php:381
+msgid "Another results sending run is already in progress. Exiting."
+msgstr "Un autre envoi de résultats est déjà en cours. Arrêt."
+
+#: app/tasks/remote/results-sender.php:470
+#, php-format
+msgid "%s sending failed: %s. The next run sends these results again. Moving on to the next test type."
+msgstr "L'envoi %s a échoué : %s. La prochaine exécution enverra à nouveau ces résultats. Passage au type de test suivant."
+
+#: app/tasks/remote/results-sender.php:482
+msgid "Dry run complete. Nothing was sent and nothing was updated."
+msgstr "Simulation terminée. Rien n'a été envoyé et rien n'a été mis à jour."
+
+#: app/tasks/remote/results-sender.php:486
+msgid "Finishing"
+msgstr "Finalisation"
+
+#: app/tasks/remote/results-sender.php:487
+msgid "Saving the time of this run..."
+msgstr "Enregistrement de l'heure de cette exécution..."
+
+#: app/tasks/remote/results-sender.php:494
+#, php-format
+msgid "Done in %ss."
+msgstr "Terminé en %ss."
+
+#: app/tasks/remote/sts-metadata-receiver.php:143
+#, php-format
+msgid "Cannot reach the STS at %s."
+msgstr "Impossible de joindre le STS à l'adresse %s."
+
+#: app/tasks/remote/sts-metadata-receiver.php:747
+msgid "Could not receive metadata from the STS."
+msgstr "Impossible de recevoir les métadonnées du STS."
+
+#: app/tb/requests/forms/add-rwanda.php:169
+msgid "Source of Funding"
+msgstr "Source de financement"
+
+#: app/tb/requests/tb-edit-request-helper.php:554
+msgid "The lab changed the results of this sample while this page was open. The results saved by the lab were kept. Open the sample again to check them."
+msgstr "Le laboratoire a modifié les résultats de cet échantillon pendant que cette page était ouverte. Les résultats enregistrés par le laboratoire ont été conservés. Ouvrez à nouveau l'échantillon pour les vérifier."
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Unique ID"
+msgstr "ID unique"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Remote sample code"
+msgstr "Code de l'échantillon à distance"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "External sample code"
+msgstr "Code externe de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Facility sample ID"
+msgstr "ID de l'échantillon de l'établissement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample batch"
+msgstr "Lot de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample package code"
+msgstr "Code du manifeste de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample reordered"
+msgstr "Échantillon redemandé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample code"
+msgstr "Code de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab assigned code"
+msgstr "Code attribué par le laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Test urgency"
+msgstr "Urgence du test"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Implementing partner"
+msgstr "Partenaire de mise en œuvre"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "System patient code"
+msgstr "Code patient du système"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient first name"
+msgstr "Prénom du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient middle name"
+msgstr "Deuxième prénom du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient last name"
+msgstr "Nom de famille du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient name"
+msgstr "Nom du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient surname"
+msgstr "Nom de famille du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient responsible person"
+msgstr "Personne responsable du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient nationality"
+msgstr "Nationalité du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient province"
+msgstr "Province du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient district"
+msgstr "District du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient city"
+msgstr "Ville du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient group"
+msgstr "Groupe du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient dob"
+msgstr "Date de naissance du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient below five years"
+msgstr "Patient de moins de cinq ans"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient sex"
+msgstr "Sexe du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient age"
+msgstr "Âge du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient age in years"
+msgstr "Âge du patient en années"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient age in months"
+msgstr "Âge du patient en mois"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient other ID"
+msgstr "Autre ID du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient occupation"
+msgstr "Profession du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient location"
+msgstr "Localisation du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient mobile number"
+msgstr "Numéro de portable du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Patient phone number"
+msgstr "Numéro de téléphone du patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Health insurance code"
+msgstr "Code d'assurance maladie"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is encrypted"
+msgstr "Est chiffré"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample dispatched date"
+msgstr "Date d'expédition de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Location of sample collection"
+msgstr "Lieu de prélèvement de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is patient new"
+msgstr "Nouveau patient"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Treatment initiation"
+msgstr "Début du traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Treatment initiated date"
+msgstr "Date de début du traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Treatment indication"
+msgstr "Indication du traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Treatment details"
+msgstr "Détails du traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Line of treatment"
+msgstr "Ligne de traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Date of initiation of current regimen"
+msgstr "Date de début du traitement actuel"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is patient pregnant"
+msgstr "Patiente enceinte"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "No of pregnancy weeks"
+msgstr "Nombre de semaines de grossesse"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is patient breastfeeding"
+msgstr "Patiente allaitante"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "No of breastfeeding weeks"
+msgstr "Nombre de semaines d'allaitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Pregnancy trimester"
+msgstr "Trimestre de grossesse"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Consent to receive SMS"
+msgstr "Consentement à recevoir des SMS"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Request clinician name"
+msgstr "Nom du clinicien demandeur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Request clinician phone number"
+msgstr "Numéro de téléphone du clinicien demandeur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Clinician name"
+msgstr "Nom du clinicien"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Physician name"
+msgstr "Nom du médecin"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Test requested on"
+msgstr "Test demandé le"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample testing date"
+msgstr "Date d'analyse de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample tested date"
+msgstr "Date de test de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample received at hub date"
+msgstr "Date de réception de l'échantillon au hub"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample received at lab date"
+msgstr "Date de réception de l'échantillon au laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result dispatched date"
+msgstr "Date d'expédition du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is sample rejected"
+msgstr "Échantillon rejeté"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample rejection facility"
+msgstr "Établissement ayant rejeté l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Rejection on"
+msgstr "Date du rejet"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Request created by"
+msgstr "Demande créée par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Request created date"
+msgstr "Date de création de la demande"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Last modified by"
+msgstr "Dernière modification par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Last modified date"
+msgstr "Date de dernière modification"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab name"
+msgstr "Nom du laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab code"
+msgstr "Code du laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab technician"
+msgstr "Technicien de laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab contact person"
+msgstr "Personne de contact du laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab phone number"
+msgstr "Numéro de téléphone du laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab tech comments"
+msgstr "Commentaires du technicien de laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lab reception person"
+msgstr "Réceptionnaire du laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Samples referred date"
+msgstr "Date de référence des échantillons"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Referring lab"
+msgstr "Laboratoire référent"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Referred by lab"
+msgstr "Référé par le laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Referred to lab"
+msgstr "Référé au laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Referred by"
+msgstr "Référé par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Referred on date"
+msgstr "Date de référence"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Reason for referral"
+msgstr "Motif de la référence"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Referral manifest code"
+msgstr "Code du manifeste de référence"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result value log"
+msgstr "Valeur du résultat (log)"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result value absolute"
+msgstr "Valeur absolue du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result value absolute decimal"
+msgstr "Valeur absolue décimale du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result value text"
+msgstr "Texte du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result status"
+msgstr "Statut du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result modified"
+msgstr "Résultat modifié"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Reason for result changes"
+msgstr "Motif de modification du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Reason for changing"
+msgstr "Motif de la modification"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Reason for VL testing"
+msgstr "Motif du test de charge virale"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Reason for failure"
+msgstr "Motif de l'échec"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Approver comments"
+msgstr "Commentaires de l'approbateur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Facility comments"
+msgstr "Commentaires de l'établissement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Lot expiration date"
+msgstr "Date d'expiration du lot du réactif"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Tested by"
+msgstr "Testé par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result approved by"
+msgstr "Résultat approuvé par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result approved date"
+msgstr "Date d'approbation du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result reviewed by"
+msgstr "Résultat examiné par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result reviewed date"
+msgstr "Date d'examen du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Revised by"
+msgstr "Révisé par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Revised on"
+msgstr "Révisé le"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample collected by"
+msgstr "Échantillon prélevé par"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "VL test platform"
+msgstr "Plateforme de test de charge virale"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Instrument ID"
+msgstr "ID de l'instrument"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Assay name"
+msgstr "Nom de l'essai"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Instrument model"
+msgstr "Modèle de l'instrument"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Instrument serial"
+msgstr "Numéro de série de l'instrument"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Analyzer run ID"
+msgstr "ID de la série de l'analyseur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Analyzer message"
+msgstr "Message de l'analyseur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Analyzer readings"
+msgstr "Lectures de l'analyseur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Import machine name"
+msgstr "Nom de la machine d'importation"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Import machine file name"
+msgstr "Nom du fichier de la machine d'importation"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Facility support partner"
+msgstr "Partenaire d'appui de l'établissement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Has patient changed regimen"
+msgstr "Le patient a changé de traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Reason for regimen change"
+msgstr "Motif du changement de traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Regimen change date"
+msgstr "Date du changement de traitement"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Date test ordered by physician"
+msgstr "Date de prescription du test par le médecin"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Date dispatched from clinic to lab"
+msgstr "Date d'expédition de la clinique au laboratoire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result printed date"
+msgstr "Date d'impression du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result printed on STS date"
+msgstr "Date d'impression du résultat sur le STS"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result printed on LIS date"
+msgstr "Date d'impression du résultat sur le LIS"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result SMS sent date"
+msgstr "Date d'envoi du SMS de résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is request mail sent"
+msgstr "E-mail de demande envoyé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Request mail date"
+msgstr "Date de l'e-mail de demande"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is result mail sent"
+msgstr "E-mail de résultat envoyé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result mail date"
+msgstr "Date de l'e-mail de résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is result SMS sent"
+msgstr "SMS de résultat envoyé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Manual result entry"
+msgstr "Saisie manuelle du résultat"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Source of request"
+msgstr "Source de la demande"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result sent to source"
+msgstr "Résultat envoyé à la source"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result sent to source date"
+msgstr "Date d'envoi du résultat à la source"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Result pulled via API date"
+msgstr "Date de récupération du résultat par l'API"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Form attributes"
+msgstr "Attributs du formulaire"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Remote sample"
+msgstr "Échantillon à distance"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Requesting facility"
+msgstr "Établissement demandeur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Requesting person"
+msgstr "Personne à l'origine de la demande"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Requesting phone"
+msgstr "Téléphone du demandeur"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Requesting date"
+msgstr "Date de la demande"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample requestor name"
+msgstr "Nom du demandeur de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample requestor phone"
+msgstr "Téléphone du demandeur de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Specimen quality"
+msgstr "Qualité de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Sample condition"
+msgstr "État de l'échantillon"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is sample collected"
+msgstr "Échantillon prélevé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Type of test requested"
+msgstr "Type de test demandé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Priority status"
+msgstr "Niveau de priorité"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Testing point"
+msgstr "Point de test"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Test number"
+msgstr "Numéro du test"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Is result authorised"
+msgstr "Résultat autorisé"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Child sex"
+msgstr "Sexe de l'enfant"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Child name"
+msgstr "Nom de l'enfant"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Child surname"
+msgstr "Nom de famille de l'enfant"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Child dob"
+msgstr "Date de naissance de l'enfant"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Child age"
+msgstr "Âge de l'enfant"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Mother surname"
+msgstr "Nom de famille de la mère"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Mother dob"
+msgstr "Date de naissance de la mère"
+
+#. A database column's title on the Audit Trail page
+#: app/classes/Services/AuditTrailViewService.php
+msgid "Mother HIV status"
+msgstr "Statut VIH de la mère"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
