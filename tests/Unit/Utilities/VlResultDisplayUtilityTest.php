@@ -170,6 +170,8 @@ final class VlResultDisplayUtilityTest extends TestCase
             'detected, with a unit' => ['HIV-1 DETECTED 121 COPIES/ML', '5.2', '2.08'],
             'detected, in French' => ['HIV-1 DÉTECTÉ &lt; 40', null, '1.60'],
             'commas between the thousands' => ['1,250', '5.2', '3.10'],
+            'a low count, with the log of another result' => ['5 copies/mL', '5.2', '0.70'],
+            'a low count, with its log' => ['5 copies/mL', '0.7', '0.7'],
             'commas as in lakhs' => ['1,00,000', '5.0', '5.0'],
             'a unit' => ['1250 cp/ml', null, '3.10'],
             'its log in brackets' => ['1.25E+3 (3.0969)', '3.0969', '3.0969'],
