@@ -59,18 +59,28 @@ try {
     // First, fix any ACCEPTED results that have blank/null result values
     // Set status based on whether sample_code is created or not
     // if sample_code is set, it means sample has been registered at lab
+    //
+    // This runs every minute, and most accepted samples have a result, so a check of the
+    // whole table reads nearly every sample. It takes seconds on a large database. So each
+    // run checks the samples changed in the last day, and one run a day checks them all.
     $fixInvalidBatchSize = 500;
+    $fullCheckMarker = CACHE_PATH . DIRECTORY_SEPARATOR . 'vl-accepted-without-result.checked';
+    $lastFullCheck = is_file($fullCheckMarker) ? (int) filemtime($fullCheckMarker) : 0;
+    $isFullCheck = abs(time() - $lastFullCheck) >= 86400;
+    $changedSince = $isFullCheck ? '' : 'AND last_modified_datetime >= ?';
+    $changedSinceParams = $isFullCheck ? [] : [date('Y-m-d H:i:s', strtotime('-1 day'))];
     $fixInvalidSelectSql = "SELECT vl_sample_id
                         FROM form_vl
-                        WHERE IFNULL(result_status, 0) = ?
+                        WHERE result_status = ?
                         AND (result IS NULL OR result = '')
+                        $changedSince
                         LIMIT ?";
 
     $maxAttempts = 3;
 
     do {
         $affected = 0;
-        $rows = $db->rawQuery($fixInvalidSelectSql, [ACCEPTED, $fixInvalidBatchSize]);
+        $rows = $db->rawQuery($fixInvalidSelectSql, [ACCEPTED, ...$changedSinceParams, $fixInvalidBatchSize]);
         if ($rows === false || $rows === []) {
             break;
         }
@@ -90,7 +100,7 @@ try {
                                 END,
                                 data_sync = 0
                             WHERE vl_sample_id IN ($placeholders)
-                            AND IFNULL(result_status, 0) = ?
+                            AND result_status = ?
                             AND (result IS NULL OR result = '')";
 
         $attempt = 0;
@@ -125,6 +135,10 @@ try {
         }
         MiscUtility::touchLockFile($lockTargetFile);
     } while ($affected >= $fixInvalidBatchSize);
+
+    if ($isFullCheck) {
+        touch($fullCheckMarker);
+    }
 
     $sql = "SELECT vl_sample_id, result_status, result
         FROM form_vl
