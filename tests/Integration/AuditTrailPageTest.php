@@ -334,6 +334,31 @@ final class AuditTrailPageTest extends TestCase
         self::assertStringContainsString('&lt;img src=x', $page);
     }
 
+    /** A typed result is saved with < as &lt;. Escaped as it was, the page showed "&lt; 40". */
+    public function testASavedLessThanSignReadsAsOneEverywhere(): void
+    {
+        $this->log(2, 1, ['result' => '&lt; 40', 'sample_code' => self::CODE]);
+        $this->log(2, 2, ['result' => '&lt; 20', 'sample_code' => self::CODE]);
+        $this->log(2, 3, ['result' => '< 20', 'sample_code' => self::CODE]);
+        LegacyAppHarness::db()->rawQuery("UPDATE form_vl SET result = '&lt; 20'");
+
+        $page = $this->open(['uniqueId' => $this->uid(2)]);
+
+        self::assertStringContainsString(
+            '<span class="audit-old">&lt; 40</span> <span class="audit-new">&lt; 20</span>',
+            $page
+        );
+        self::assertStringContainsString('<dd>&lt; 20</dd>', $page, 'the summary');
+        self::assertStringContainsString('<td>&lt; 20</td>', $page, 'the current data and the list of samples');
+        self::assertStringContainsString('\u0026lt; 40":"\u003C 40"', $page, 'Compare Versions');
+        // Only where the two forms are what changed does the stored one show.
+        self::assertStringContainsString(
+            '<span class="audit-old">&amp;lt; 20</span> <span class="audit-new">&lt; 20</span>',
+            $page
+        );
+        self::assertSame(2, substr_count($page, '&amp;lt;'), 'once in the timeline and once in the table');
+    }
+
     /** @return array<string, array{array<string, mixed>, list<int>}> session, the samples found */
     public static function viewers(): array
     {
