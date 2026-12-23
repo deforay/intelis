@@ -100,9 +100,9 @@ try {
     // Saved text holds < as &lt;, so it is decoded before it is escaped for the page.
     $text = static fn(mixed $value): string => htmlspecialchars(_plainText((string) $value));
     $diff = static function (string $from, string $to) use ($text): string {
-        // Saved two ways, but the same text: only the stored form shows what changed.
+        // Saved two ways, such as < and &lt;, but the same to a reader.
         if ($text($from) === $text($to)) {
-            $text = htmlspecialchars(...);
+            return $text($to) . ' <em class="text-muted">' . _htmlTranslate("(same text, saved differently)") . '</em>';
         }
         $html = '';
         if ($from !== '') {
@@ -427,8 +427,10 @@ try {
                                                     <em class="fa-solid fa-download"></em> <?= _htmlTranslate("Export Snapshot at Revision"); ?> <?= htmlspecialchars($revision); ?>
                                                 </button>
                                             </h4>
-                                            <?php foreach ($changes as $change) { ?>
-                                                <div class="audit-change <?= AuditTrailViewService::isTechnical($change['column'], $change['key']) ? 'is-technical' : ''; ?>" data-column="<?= htmlspecialchars($change['column']); ?>">
+                                            <?php foreach ($changes as $change) {
+                                                $technical = AuditTrailViewService::isTechnical($change['column'], $change['key'])
+                                                    || $text($show($change['column'], $change['from'])) === $text($show($change['column'], $change['to'])); ?>
+                                                <div class="audit-change <?= $technical ? 'is-technical' : ''; ?>" data-column="<?= htmlspecialchars($change['column']); ?>">
                                                     <span class="audit-field" title="<?= htmlspecialchars($change['column'] . ($change['key'] === '' ? '' : ' › ' . $change['key'])); ?>"><?= htmlspecialchars(AuditTrailViewService::changeTitle($change['column'], $change['key'])); ?>:</span>
                                                     <?= $change['key'] === ''
                                                         ? $diff($show($change['column'], $change['from']), $show($change['column'], $change['to']))
@@ -755,16 +757,16 @@ try {
                 (chosen.length ? chosen : withoutTechnical(auditColumns)).forEach(function(column) {
                     const was = String(from[column] ?? '');
                     const is = String(to[column] ?? '');
-                    if (was === is && !same) {
+                    // Saved two ways, such as < and &lt;, but the same to a reader.
+                    const equal = auditValue(column, was) === auditValue(column, is);
+                    if (equal && !same) {
                         return;
                     }
-                    // Saved two ways, but the same text: only the stored form shows what changed.
-                    const sameText = was !== is && auditValue(column, was) === auditValue(column, is);
                     // Stored values are text, never markup.
-                    $('<tr>').toggleClass('audit-row-changed', was !== is).append(
+                    $('<tr>').toggleClass('audit-row-changed', !equal).append(
                         $('<th scope="row">').attr('title', column).text(columnTitles[column]),
-                        $('<td>').text(sameText ? was : auditValue(column, was)),
-                        $('<td>').text(sameText ? is : auditValue(column, is))
+                        $('<td>').text(auditValue(column, was)),
+                        $('<td>').text(auditValue(column, is))
                     ).appendTo(body);
                 });
 

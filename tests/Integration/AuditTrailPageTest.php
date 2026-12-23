@@ -351,12 +351,13 @@ final class AuditTrailPageTest extends TestCase
         self::assertStringContainsString('<dd>&lt; 20</dd>', $page, 'the summary');
         self::assertStringContainsString('<td>&lt; 20</td>', $page, 'the current data and the list of samples');
         self::assertStringContainsString('\u0026lt; 40":"\u003C 40"', $page, 'Compare Versions');
-        // Only where the two forms are what changed does the stored one show.
-        self::assertStringContainsString(
-            '<span class="audit-old">&amp;lt; 20</span> <span class="audit-new">&lt; 20</span>',
+        self::assertStringNotContainsString('&amp;lt;', $page, 'the stored form is never shown');
+        // Revision 3 changed only the stored form, so it is hidden with the technical changes.
+        self::assertMatchesRegularExpression(
+            '/<div class="audit-change is-technical" data-column="result">.*?'
+                . '&lt; 20 <em class="text-muted">\(same text, saved differently\)<\/em>/s',
             $page
         );
-        self::assertSame(2, substr_count($page, '&amp;lt;'), 'once in the timeline and once in the table');
     }
 
     /** @return array<string, array{array<string, mixed>, list<int>}> session, the samples found */
