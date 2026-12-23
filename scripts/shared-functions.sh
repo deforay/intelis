@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=77
+SHARED_FN_VERSION=78
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3418,8 +3418,13 @@ scheduler_lines() { # scheduler_lines <install path>
                 before = at > 1 ? substr(line, at - 1, 1) : " "
                 line = substr(line, at + length(path))
                 if (before !~ /[ "=(;&]/ && before != "\047") continue
-                if (line ~ /^\/(\.\/)?(cron\.sh|vendor\/bin\/crunz schedule:run)/ ||
-                    line ~ /^\/?["\047]? ?[;&].*(cron\.sh|crunz schedule:run)/) { print; next }
+                # Its own cron.sh or crunz, by the full path or from its folder
+                rest = line " "
+                if (rest ~ /^\/(\.\/)?(cron\.sh|vendor\/bin\/crunz schedule:run)[ "\047;&|<>)]/ ||
+                    rest ~ /^\/?["\047]? ?[;&](.*[ "\047;&(])?(\.\/)?(cron\.sh|vendor\/bin\/crunz schedule:run)[ "\047;&|<>)]/) {
+                    print
+                    next
+                }
             }
         }'
 }
@@ -3447,6 +3452,12 @@ crunz_lines_to_cron_sh() { # crunz_lines_to_cron_sh <install path>, crontab on s
         {
             schedule = substr($0, 1, RSTART - 1)
             rest = substr($0, RSTART + RLENGTH)
+            # cron.sh takes no options. These change only what crunz prints.
+            while (match(rest, /^[ \t]+(-[vqn]+|--(verbose|quiet|ansi|no-ansi|no-interaction))([ \t]|$)/)) {
+                rest = substr(rest, RSTART + RLENGTH - (substr(rest, RLENGTH, 1) ~ /[ \t]/))
+            }
+            # Another option, such as --task, does something else: that line stays
+            if (rest ~ /^[ \t]+[^ \t0-9<>;&|#]/) { print; next }
             # Only the five time fields may come before it
             if (split(schedule, fields, " ") != 5 || schedule !~ /[ \t]$/ || rest !~ /^([ \t>;&|]|$)/) { print; next }
             alone = rest ~ /^[ \t]*([0-9]*>>?[ \t]*(&[0-9]|[^ \t;&|]+)[ \t]*)*(#.*)?$/
