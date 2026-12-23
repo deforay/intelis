@@ -310,12 +310,12 @@ if (!empty($testResultsAttribute)) {
                             if (!empty($testResultsAttribute[$resultType])) {
                                 foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
                                     $selected = isset($row['result']) && $row['result'] == trim((string) $r) ? "selected='selected'" : "";
-                                    $resultSection .= '<option value="' . trim((string) $r) . '" ' . $selected . '>' . $r . '</option>';
+                                    $resultSection .= '<option value="' . _escapeRequestValue(trim((string) $r)) . '" ' . $selected . '>' . _escapeRequestValue($r) . '</option>';
                                 }
                             }
                             $resultSection .= '</select>';
                         } else {
-                            $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="' . _htmlTranslate('Enter result') . '" title="' . _htmlTranslate('Enter the final result') . '">';
+                            $resultSection .= '<input type="text" value="' . _escapeRequestValue($row['result']) . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="' . _htmlTranslate('Enter result') . '" title="' . _htmlTranslate('Enter the final result') . '">';
                         }
 
                         $resultSection .= '</td>';
@@ -364,7 +364,7 @@ if (!empty($testResultsAttribute)) {
                     }
                     $resultSection .= '</select>';
                 } else {
-                    $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="' . _htmlTranslate('Enter result') . '" title="' . _htmlTranslate('Enter the final result') . '">';
+                    $resultSection .= '<input type="text" value="' . _escapeRequestValue($row['result']) . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="' . _htmlTranslate('Enter result') . '" title="' . _htmlTranslate('Enter the final result') . '">';
                 }
 
                 $resultSection .= '</td>';

@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Utilities\AnalyzerRawText;
 use App\Utilities\DateUtility;
+use App\Utilities\InputSanitizer;
 use App\Utilities\LoggerUtility;
 use App\Utilities\MiscUtility;
 use Normalizer;
@@ -236,8 +237,8 @@ final class InterfacingService
         // The assay the analyzer ran, as it names it, and the reagent lot when the
         // analyzer reports one. Programs count tests by instrument and assay for
         // reagent planning and failure rates.
-        $runDetails = in_array($table, self::ASSAY_TABLES, true) ? self::runDetails($row) : [];
-        $data = array_merge($data, $runDetails);
+        $runDetails = in_array($table, self::ASSAY_TABLES, true) ? self::storedRunDetails($row) : [];
+        $data = InputSanitizer::rowWithoutTags($data) + $runDetails;
 
         // A result from the analyzer means the sample was tested, so it is no longer
         // rejected. The builders above already move result_status off Rejected; without
@@ -704,6 +705,17 @@ final class InterfacingService
     }
 
     /**
+     * runDetails() as the columns hold it. A Custom Test is matched on the assay name as sent.
+     *
+     * @param array<string, mixed> $row
+     * @return array<string, ?string>
+     */
+    private static function storedRunDetails(array $row): array
+    {
+        return InputSanitizer::withoutTags(self::runDetails($row));
+    }
+
+    /**
      * Fills in the assay and lot on a row the analyzer re-sent unchanged, each only
      * where the row has none, so nothing a user typed is replaced.
      *
@@ -802,7 +814,7 @@ final class InterfacingService
         $outcomes = [];
         $pending = [];
         foreach ($rows as $index => $row) {
-            $details = array_filter(self::runDetails($row), static fn(?string $value): bool => $value !== null);
+            $details = array_filter(self::storedRunDetails($row), static fn(?string $value): bool => $value !== null);
             if ($this->isTbTest($row)) {
                 $outcomes[$index] = 'no_sample';
             } elseif ($details === []) {
@@ -1175,7 +1187,7 @@ final class InterfacingService
 
         $data = [
             'lab_id' => $labId,
-            'tested_by' => $row['tested_by'],
+            'tested_by' => InputSanitizer::withoutTags($row['tested_by']),
             'instrument_id' => $instrument['instrument_id'] ?? null,
             'result_approved_datetime' => $row['authorised_date_time'],
             'sample_tested_datetime' => $row['result_accepted_date_time'],
@@ -1340,7 +1352,7 @@ final class InterfacingService
         // An analyzer InteLIS does not know is named as it names itself, as plain text.
         $platform = $instrument['machine_name']
             ?? mb_substr(trim(strip_tags((string) ($row['machine_used'] ?? ''))), 0, 255);
-        $details = self::runDetails($row);
+        $details = self::storedRunDetails($row);
         // Called once the result can be recorded, so a refused one adds no user.
         $testedBy = fn(): mixed => $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
         $reason = $this->customTests()->record(
@@ -1816,6 +1828,8 @@ final class InterfacingService
             'manual_result_entry' => 'no',
             'import_machine_file_name' => 'interface',
         ];
+        $formData = InputSanitizer::rowWithoutTags($formData);
+        $comment = InputSanitizer::withoutTags($comment);
         // A sample referred in from another lab keeps that lab, as on the result page.
         if (empty($existing['lab_id'])) {
             $formData['lab_id'] = (string) $labId;

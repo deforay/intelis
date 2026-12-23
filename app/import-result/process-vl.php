@@ -8,6 +8,7 @@ use const SAMPLE_STATUS\TEST_FAILED;
 use const SAMPLE_STATUS\ACCEPTED;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
+use App\Utilities\InputSanitizer;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -222,7 +223,6 @@ try {
                     }
 
                     $data['cv_number'] = $rResult['cv_number'];
-                    $data['sample_code'] = $rResult['sample_code'];
                     if ($match['id'] !== null) {
                         $data['vlsm_country_id'] = $arr['vl_form'];
                         $data['data_sync'] = 0;
@@ -239,7 +239,7 @@ try {
                         $vlSampleId = $match['id'];
                     } else {
                         $data['unique_id'] = MiscUtility::generateULID();
-                        $data['sample_code'] = $rResult['sample_code'];
+                        $data['sample_code'] = InputSanitizer::withoutTags($rResult['sample_code']);
                         $data['vlsm_country_id'] = $arr['vl_form'];
                         $data['vlsm_instance_id'] = $instanceId;
                         $vlSampleId = $db->insert('form_vl', $data);

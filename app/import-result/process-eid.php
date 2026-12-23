@@ -5,6 +5,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\ON_HOLD;
 use App\Utilities\DateUtility;
+use App\Utilities\InputSanitizer;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -146,7 +147,6 @@ if ($_POST['value'] != '' && !empty($_POST['value'])) {
                     continue;
                 }
                 $data['result_status'] = $status[$i];
-                $data['sample_code'] = $rResult['sample_code'];
 
                 if ($match['id'] !== null) {
                     $data['vlsm_country_id'] = $arr['vl_form'];
@@ -161,7 +161,7 @@ if ($_POST['value'] != '' && !empty($_POST['value'])) {
                     $result = $db->update("form_eid", $data);
                     $eidId = $match['id'];
                 } else {
-                    $data['sample_code'] = $rResult['sample_code'];
+                    $data['sample_code'] = InputSanitizer::withoutTags($rResult['sample_code']);
                     $data['vlsm_country_id'] = $arr['vl_form'];
                     $data['vlsm_instance_id'] = $instanceResult[0]['vlsm_instance_id'];
                     // Created here, so this is its creation; an update above is not.

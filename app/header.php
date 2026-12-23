@@ -282,7 +282,7 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 							<a href="#" class="dropdown-toggle<?= $navRoleLine !== '' ? ' has-identity' : ''; ?>" data-toggle="dropdown">
 								<i class="fa-solid fa-hospital-user"></i>
 								<span class="hidden-xs user-identity">
-									<span class="user-identity-name"><?= $_SESSION['userName'] ?? ''; ?></span>
+									<span class="user-identity-name"><?= _escapeRequestValue($_SESSION['userName'] ?? ''); ?></span>
 									<?php if ($navRoleLine !== ''): ?>
 										<span class="user-identity-role"><?= _escapeRequestValue($navRoleLine); ?></span>
 									<?php endif; ?>

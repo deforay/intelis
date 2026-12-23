@@ -5,6 +5,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\ON_HOLD;
 use App\Utilities\DateUtility;
+use App\Utilities\InputSanitizer;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -166,10 +167,6 @@ try {
                         continue;
                     }
 
-
-
-                    $data['sample_code'] = $rResult['sample_code'];
-
                     if ($match['id'] !== null) {
                         $data['vlsm_country_id'] = $arr['vl_form'];
                         $data['data_sync'] = 0;
@@ -184,7 +181,7 @@ try {
                         $result = $db->update($tableName1, $data);
                         $covid19Id = $match['id'];
                     } else {
-                        $data['sample_code'] = $rResult['sample_code'];
+                        $data['sample_code'] = InputSanitizer::withoutTags($rResult['sample_code']);
                         $data['vlsm_country_id'] = $arr['vl_form'];
                         $data['vlsm_instance_id'] = $instanceResult[0]['vlsm_instance_id'];
                         // Created here, so this is its creation; an update above is not.

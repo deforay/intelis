@@ -8,6 +8,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\ListTotal;
 use App\Utilities\MiscUtility;
+use App\Utilities\OutputEscapeUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -208,19 +209,19 @@ foreach ($rResult as $aRow) {
     }
 
     if (($aRow['total_samples'] == 0 || $aRow['testcount'] == 0) && $delete) {
-        $deleteBatch = '<a href="javascript:void(0);" class="btn btn-danger btn-xs" style="" title="' . _translate("Delete") . '" onclick="deleteBatchCode(\'' . base64_encode((string) $aRow['batch_id']) . '\',\'' . $aRow['batch_code'] . '\');"><em class="fa-solid fa-xmark"></em> ' . _translate("Delete") . '</a>';
+        $deleteBatch = '<a href="javascript:void(0);" class="btn btn-danger btn-xs" style="" title="' . _translate("Delete") . '" onclick="deleteBatchCode(\'' . base64_encode((string) $aRow['batch_id']) . '\',' . OutputEscapeUtility::jsInAttribute(_plainText($aRow['batch_code'])) . ');"><em class="fa-solid fa-xmark"></em> ' . _translate("Delete") . '</a>';
     }
 
     $date = '';
     $lastDate = DateUtility::humanReadableDateFormat($aRow['last_tested_date'] ?? '');
 
     $row = [];
-    $row[] = $aRow['batch_code'];
+    $row[] = _escapeRequestValue($aRow['batch_code']);
     if (!empty($batchType) && $batchType == 'generic-tests') {
         $row[] = $testTypes[$aRow['test_type']];
     }
     if ($formId == CAMEROON) {
-        $row[] = $aRow['lab_assigned_batch_code'];
+        $row[] = _escapeRequestValue($aRow['lab_assigned_batch_code']);
     }
     $row[] = $aRow['total_samples'];
     $row[] = $aRow['testcount'];

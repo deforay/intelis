@@ -7,6 +7,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\Covid19Service;
 use App\Utilities\JsonUtility;
+use App\Utilities\OutputEscapeUtility;
 use const SAMPLE_STATUS\ON_HOLD;
 use App\Services\DatabaseService;
 use App\Services\TestsService;
@@ -180,16 +181,18 @@ $refno = abs($sampleTypeTotal - $totalControls);
 foreach ($rResult as $aRow) {
     $row = [];
     $rsDetails = '';
-    $sampleCode = "'" . $aRow['sample_code'] . "'";
-    $batchCode = "'" . $aRow['batch_code'] . "'";
-    $controlCode = "'" . $aRow['sample_type'] . "'";
+    // For the onchange handlers, which get the text as the lab reads it
+    $jsText = static fn(mixed $stored): string => OutputEscapeUtility::jsInAttribute(_plainText($stored));
+    $sampleCode = $jsText($aRow['sample_code']);
+    $batchCode = $jsText($aRow['batch_code']);
+    $controlCode = $jsText($aRow['sample_type']);
     $color = '';
     $status = '';
     if (!empty($aRow['matched_sample_id'])) {
         $batchCodeQuery = "SELECT batch_code from batch_details as b_d INNER JOIN $mainTableName as vl ON vl.sample_batch_id = b_d.batch_id WHERE vl.$primaryKey = ?";
         $batchCodeResult = $db->rawQueryOne($batchCodeQuery, [$aRow['matched_sample_id']]);
         if (!empty($batchCodeResult)) {
-            $batchCode = "'" . $batchCodeResult['batch_code'] . "'";
+            $batchCode = $jsText($batchCodeResult['batch_code']);
             $aRow['batch_code'] = $batchCodeResult['batch_code'];
         }
     }
@@ -268,27 +271,27 @@ foreach ($rResult as $aRow) {
 
     foreach ($scResult as $control) {
         if (trim((string) $control['r_sample_control_name']) !== '') {
-            $controlName .= '<option value="' . $control['r_sample_control_name'] . '" ' . ($aRow['sample_type'] == ($control['r_sample_control_name']) ? "selected=selected" : "") . '>' . ($control['r_sample_control_name']) . '</option>';
+            $controlName .= '<option value="' . _escapeRequestValue($control['r_sample_control_name']) . '" ' . ($aRow['sample_type'] == ($control['r_sample_control_name']) ? "selected=selected" : "") . '>' . _escapeRequestValue($control['r_sample_control_name']) . '</option>';
         }
     }
     $controlName .= '</select><br><br>';
-    $row[] = '<div class="sample-source-block ' . $sampleSourceClass . '" title="' . $rsDetails . '"><input style="width:90%;" type="text" name="sampleCode" id="sampleCode' . $aRow['temp_sample_id'] . '" title="' . $rsDetails . '" value="' . $aRow['sample_code'] . '" onchange="updateSampleCode(this,' . $sampleCode . ',' . $aRow['temp_sample_id'] . ');"/></div>';
+    $row[] = '<div class="sample-source-block ' . $sampleSourceClass . '" title="' . $rsDetails . '"><input style="width:90%;" type="text" name="sampleCode" id="sampleCode' . $aRow['temp_sample_id'] . '" title="' . $rsDetails . '" value="' . _escapeRequestValue($aRow['sample_code']) . '" onchange="updateSampleCode(this,' . $sampleCode . ',' . $aRow['temp_sample_id'] . ');"/></div>';
     $row[] = '<span class="collection-date-text">' . $sampleCollectionDate . '</span>';
     $row[] = $aRow['sample_tested_datetime'];
-    $row[] = $aRow['facility_name'];
-    $row[] = '<input style="width:90%;" type="text" name="batchCode" id="batchCode' . $aRow['temp_sample_id'] . '" value="' . $aRow['batch_code'] . '" onchange="updateBatchCode(this,' . $batchCode . ',' . $aRow['temp_sample_id'] . ');"/>';
-    $row[] = $aRow['lot_number'];
+    $row[] = _escapeRequestValue($aRow['facility_name']);
+    $row[] = '<input style="width:90%;" type="text" name="batchCode" id="batchCode' . $aRow['temp_sample_id'] . '" value="' . _escapeRequestValue($aRow['batch_code']) . '" onchange="updateBatchCode(this,' . $batchCode . ',' . $aRow['temp_sample_id'] . ');"/>';
+    $row[] = _escapeRequestValue($aRow['lot_number']);
     $row[] = DateUtility::humanReadableDateFormat($aRow['lot_expiration_date']);
     $row[] = '<span id="rejectReasonName' . $aRow['temp_sample_id'] . '"><input type="hidden" id="rejectedReasonId' . $aRow['temp_sample_id'] . '" name="rejectedReasonId[]"/>'
-        . $aRow['rejection_reason_name'] .
+        . _escapeRequestValue($aRow['rejection_reason_name']) .
         '</span>';
     $row[] = $controlName;
     if ($aRow['module'] == 'eid') {
-        $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
+        $row[] = _escapeRequestValue($eidResults[(string) $aRow['result']] ?? $aRow['result']);
     } elseif ($aRow['module'] == 'covid19') {
-        $row[] = $covid19Results[(string) $aRow['result']] ?? $aRow['result'];
+        $row[] = _escapeRequestValue($covid19Results[(string) $aRow['result']] ?? $aRow['result']);
     } else {
-        $row[] = $aRow['result'];
+        $row[] = _escapeRequestValue($aRow['result']);
     }
 
     $row[] = $status;

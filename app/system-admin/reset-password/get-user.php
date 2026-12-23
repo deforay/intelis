@@ -29,7 +29,7 @@ $userInfo = $usersService->getUserByID($userId);
         <div class="form-group">
           <label for="status" class="col-lg-4 control-label"><?php echo _translate("User Name"); ?> </label>
           <div class="col-lg-7">
-           <span class="info-box-text"><?= $userInfo['user_name']; ?></span>
+           <span class="info-box-text"><?= _escapeRequestValue($userInfo['user_name']); ?></span>
           </div>
         </div>
       </div>
