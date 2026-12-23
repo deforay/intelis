@@ -77,3 +77,55 @@ The last line says `ALL PASSED`, or how many checks failed. The exit code is 0 w
 Add a page to the `GRIDS` list in `smoke.cjs` to check another request grid. For a new kind of
 check, add a block in the main function. Use `settledGrid()` to wait for a grid, and never wait a
 fixed time: a grid request on a large database can take 50 seconds.
+
+## Crawl every page
+
+`crawl.cjs` opens every page the side menu leads to, and the pages linked from the first row of
+each list. It reports each fault, grouped by message:
+
+- an answer of 400 or above, or no answer, to the page or to any request it makes;
+- a script error, or a pop-up message;
+- a PHP message on the page;
+- a list that shows its failure row, or is still loading after the timeout;
+- a menu button that does not open and close the side menu, on a wide screen or a phone;
+- a new line at WARNING or above in the app log.
+
+```sh
+SMOKE_LOGIN=<login id> SMOKE_PASSWORD=<password> node crawl.cjs
+```
+
+Use a practice database with made-up samples. An edit page runs its scripts when it opens, and the
+pictures show what is on the page. The crawl follows links only. It skips a link that names an
+action, such as delete, approve or export.
+
+The crawl opens only what the signed-in user sees. To reach every page, run it for each type of
+install (`sc_user_type` in `system_config`: `vluser`, `remoteuser` and `standalone`). To reach the
+manifest pages, sign in as a collection site user of an STS.
+
+### Compare pictures before and after a change
+
+1. Take the pictures before the change:
+
+   ```sh
+   CRAWL_SHOTS=/tmp/before node crawl.cjs
+   ```
+
+2. Make the change.
+3. Take the pictures again and compare them:
+
+   ```sh
+   CRAWL_SHOTS=/tmp/after CRAWL_COMPARE=/tmp/before node crawl.cjs
+   ```
+
+The list shows how much of each picture differs, the largest first. Each page has three pictures:
+`wide`, `mini` (the side menu closed) and `phone`. The log and activity pages always differ,
+because each visit adds rows to them.
+
+| Name | Description | Default |
+|---|---|---|
+| `CRAWL_SHOTS` | Folder to save the pictures in. The run deletes the pictures already there. | Unset: no pictures |
+| `CRAWL_COMPARE` | Folder of an earlier run to compare with. Needs `CRAWL_SHOTS`. | Unset |
+| `CRAWL_WORKERS` | Pages open at the same time. Set `PHP_CLI_SERVER_WORKERS` to at least twice this. | `3` |
+| `CRAWL_MAX` | Most pages to open. | `400` |
+
+The settings above that start with `SMOKE_` apply too, except `SMOKE_SCREENSHOTS`.
