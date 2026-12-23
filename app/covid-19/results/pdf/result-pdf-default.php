@@ -100,12 +100,14 @@ $html .= '<div class="line"></div>' . $fields([
 ]) . '<div class="line"></div>';
 
 if (!$rejected && $covid19TestInfo !== [] && ($arr['covid19_tests_table_in_results_pdf'] ?? '') === 'yes') {
-    $html .= '<table class="tests"><tr><th style="width:15%;">' . $e(_translate('Test No.')) . '</th>'
-        . '<th style="width:45%;">' . $e(_translate('Name of the Testkit (or) Test Method used')) . '</th>'
-        . '<th style="width:25%;">' . $e(_translate('Date of Testing')) . '</th>'
+    $html .= '<table class="tests"><tr><th style="width:10%;">' . $e(_translate('Test No.')) . '</th>'
+        . '<th style="width:35%;">' . $e(_translate('Name of the Testkit (or) Test Method used')) . '</th>'
+        . '<th style="width:20%;">' . $e(_translate('Test Platform')) . '</th>'
+        . '<th style="width:20%;">' . $e(_translate('Date of Testing')) . '</th>'
         . '<th style="width:15%;">' . $e(_translate('Test Result')) . '</th></tr>';
     foreach (array_values($covid19TestInfo) as $index => $test) {
         $html .= '<tr><td>' . ($index + 1) . '</td><td>' . $e($test['test_name']) . '</td>'
+            . '<td>' . $e($test['testing_platform']) . '</td>'
             . '<td>' . $e($date($test['sample_tested_datetime'])) . '</td>'
             . '<td>' . $e(_translate($covid19Results[$test['result']] ?? (string) $test['result'])) . '</td></tr>';
     }
