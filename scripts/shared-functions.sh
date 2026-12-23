@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=56
+SHARED_FN_VERSION=57
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3168,8 +3168,12 @@ setup_intelis_cron() {
     local lis_path="$1"
     local cron_job="* * * * * cd ${lis_path} && ./cron.sh"
 
-    # Ensure cron.sh is executable
-    chmod +x "${lis_path}/cron.sh"
+    # Without the script, the line would only fail every minute.
+    if [ ! -f "${lis_path}/cron.sh" ] || ! chmod +x "${lis_path}/cron.sh"; then
+        print error "The scheduled tasks need ${lis_path}/cron.sh, which is missing or cannot be run."
+        log_action "cron.sh is missing or cannot be run. Cron job for LIS not added."
+        return 1
+    fi
 
     # Root may have no crontab yet. Any other failure to read it stops here:
     # writing it back would delete root's other jobs.
@@ -3217,6 +3221,15 @@ setup_intelis_cron() {
 
     print success "Cron job for LIS added/replaced in root's crontab."
     log_action "Cron job for LIS added/replaced in root's crontab."
+}
+
+# The last lines of a setup or update that could not add the scheduled tasks.
+# Everything else works, so nobody would notice until results stop syncing.
+warn_scheduled_tasks_off() {
+    print error "The scheduled tasks are OFF for $1."
+    print error "  Sync with the central server, sample codes and backups do not run."
+    print error "  Repair them with: sudo intelis doctor"
+    log_action "Finished with the scheduled tasks off for $1"
 }
 
 
