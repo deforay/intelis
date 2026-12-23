@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 53
+intelis_require_shared_fn_version 56
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -2934,7 +2934,7 @@ upgrade_instance() {
 
     phase_mark "cron + smoke check"
     # Cron job setup
-    setup_intelis_cron "${lis_path}"
+    setup_intelis_cron "${lis_path}" || true
 
     # Smoke check BEFORE we disable maintenance so users never see a broken app.
     if ! smoke_check "${lis_path}"; then

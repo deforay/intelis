@@ -1195,15 +1195,26 @@ check_disk() {
 # says so: the health check is one of the tasks that stopped. ScheduledTasks.php
 # touches var/.cron_heartbeat every minute. An upgrade pauses it on purpose with
 # var/cron-paused, which cron.sh honours for 30 minutes.
-SCHEDULER_TIMER=""
 SCHEDULER_STATE=unchecked   # ok | stale | never | paused | unchecked
 SCHEDULER_MINUTES=0
+
+# Says whether cron runs, and whether root's crontab starts this install's tasks.
+scheduler_line_saved() {
+  grep -Fxq "* * * * * cd ${INSTALL_PATH} && ./cron.sh" <<<"$(crontab -l 2>/dev/null)"
+}
+scheduler_entry() {
+  if ! systemctl is-active --quiet cron 2>/dev/null; then
+    echo "The cron service is not running."
+  elif scheduler_line_saved; then
+    echo "Their line is in root's crontab."
+  else
+    echo "Their line is missing from root's crontab."
+  fi
+}
+
 check_scheduler() {
-  local base heartbeat paused now last
+  local heartbeat paused now last
   [ -n "$INSTALL_PATH" ] || return 0
-  base="$(basename "$INSTALL_PATH")"
-  # The same name setup_intelis_scheduler gives the timer.
-  if [ "$base" = vlsm ] || [ "$base" = intelis ]; then SCHEDULER_TIMER=intelis; else SCHEDULER_TIMER="intelis-${base}"; fi
 
   heartbeat="${INSTALL_PATH}/var/.cron_heartbeat"
   paused="${INSTALL_PATH}/var/cron-paused"
@@ -1216,7 +1227,7 @@ check_scheduler() {
     SCHEDULER_STATE=never
     finding warning scheduler \
       "Scheduled tasks have never run on this machine." \
-      "Sync with the central server, sample codes, backups and health checks do not happen until they do. The timer ${SCHEDULER_TIMER}.timer is $(systemctl is-active "${SCHEDULER_TIMER}.timer" 2>/dev/null || echo 'not installed')."
+      "Sync with the central server, sample codes, backups and health checks do not happen until they do. $(scheduler_entry)"
     return 0
   fi
   last="$(stat -c %Y "$heartbeat" 2>/dev/null || echo "$now")"
@@ -1225,7 +1236,7 @@ check_scheduler() {
     SCHEDULER_STATE=stale
     finding warning scheduler \
       "Scheduled tasks stopped ${SCHEDULER_MINUTES} minutes ago." \
-      "Sync with the central server, sample codes, backups and health checks wait until they run again. The timer ${SCHEDULER_TIMER}.timer is $(systemctl is-active "${SCHEDULER_TIMER}.timer" 2>/dev/null || echo 'not installed')."
+      "Sync with the central server, sample codes, backups and health checks wait until they run again. $(scheduler_entry)"
   else
     SCHEDULER_STATE=ok
   fi
@@ -1831,16 +1842,16 @@ fix_permissions() {
   return 0
 }
 
-# Starts the scheduler's timer, installing it first when it is missing and the
-# installer from shared-functions.sh is loaded. Both are safe to repeat.
+# Puts the tasks' line back in root's crontab, as an update does, and starts cron.
+# Offline, the shared function may be an older copy. Before version 55 it could
+# lose root's other jobs, so the repair then waits for a connection.
 fix_scheduler() {
-  [ -n "$INSTALL_PATH" ] && [ -n "$SCHEDULER_TIMER" ] || return 1
-  if [ ! -f "/etc/systemd/system/${SCHEDULER_TIMER}.timer" ]; then
-    declare -F setup_intelis_scheduler >/dev/null || return 1
-    setup_intelis_scheduler "$INSTALL_PATH" >/dev/null 2>&1 || return 1
-  fi
-  systemctl enable --now "${SCHEDULER_TIMER}.timer" >/dev/null 2>&1 || return 1
-  systemctl is-active --quiet "${SCHEDULER_TIMER}.timer"
+  [ -n "$INSTALL_PATH" ] || return 1
+  declare -F setup_intelis_cron >/dev/null && [ "${SHARED_FN_VERSION:-0}" -ge 55 ] || return 1
+  setup_intelis_cron "$INSTALL_PATH" >/dev/null 2>&1 || return 1
+  scheduler_line_saved && [ -x "${INSTALL_PATH}/cron.sh" ] || return 1
+  systemctl enable --now cron >/dev/null 2>&1 || return 1
+  systemctl is-active --quiet cron
 }
 
 fix_stop_foreign() {

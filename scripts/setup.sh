@@ -210,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 53
+intelis_require_shared_fn_version 56
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -2573,7 +2573,7 @@ permissions_pid=$!
 
 # The database is restored and migrated: the cron jobs and the site can run
 # against it now.
-setup_intelis_cron "${lis_path}"
+setup_intelis_cron "${lis_path}" || true
 if ! $is_lis; then
     a2ensite -q "${hostname}.conf"
 fi
