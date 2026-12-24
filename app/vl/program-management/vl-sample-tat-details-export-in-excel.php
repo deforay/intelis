@@ -78,9 +78,8 @@ try {
         $sWhere = array_intersect_key($found, $sWhere);
         $sQuery .= " AND " . implode(" AND ", $sWhere);
     }
-    // Same plausibility guards the chart applies, so the export reconciles
-    // against the chart drawn from the same filters.
-    $sWhere = array_merge($sWhere, TurnaroundTimeUtility::plausibleDateConditions('vl'));
+    // The test dates the chart and the table leave out, so the file has the samples they have.
+    $sQuery .= ' AND ' . implode(' AND ', TurnaroundTimeUtility::plausibleDateConditions('vl'));
 
     $sQuery .= " ORDER BY vl.sample_collection_date DESC, vl.sample_code ASC";
 
