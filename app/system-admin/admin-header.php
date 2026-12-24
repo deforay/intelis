@@ -19,7 +19,6 @@ $skin = "skin-blue";
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
 
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui-timepicker-addon.css') ?>" />
 
 	<!-- Bootstrap 3.3.6 -->
 	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">

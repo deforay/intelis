@@ -183,11 +183,6 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
                     ids.forEach((id) => {
                         options[id] = { ...options[id], [name]: value };
                         limits.push(value);
-                        // jQuery UI writes its own reading of the field back,
-                        // and the timepicker reads 14:30:15 as 00:00.
-                        if (fields[id]) {
-                            fields[id] = fields[id].replace(/ \d{2}:\d{2}(:\d{2})?$/, ' 00:00');
-                        }
                     });
                 }
                 return set;

@@ -10,7 +10,7 @@
  * The script is loaded the way a page loads it: run as a plain script, with
  * jQuery and dayjs as globals, so it wraps $.fn.mask and sets
  * IntelisDateEntry. dayjs is the copy the pages load. jQuery and the calendar
- * ($.datepicker) are stand-ins that keep only what the script uses. The date
+ * (IntelisDatePicker) are stand-ins that keep only what the script uses. The date
  * fields are stand-ins too. They dispatch events in the browser's order:
  * capture listeners on a field run before its other listeners, whichever was
  * added first.
@@ -85,7 +85,7 @@ function fakeJQuery() {
     const data = new WeakMap();
     const jqHandlers = new WeakMap();
     const log = {
-        keyups: 0, masks: [], hides: 0, redraws: [],
+        masks: [], hides: 0, refreshed: [],
         jqChangeHandlers: (el) => (jqHandlers.get(el) || []).filter(([name]) => name === 'change').length,
     };
 
@@ -137,12 +137,6 @@ function fakeJQuery() {
                 }
                 return set;
             },
-            triggerHandler(event) {
-                if (event === 'keyup') {
-                    log.keyups++;
-                }
-                return set.trigger(event);
-            },
             find() {
                 return wrap(els.flatMap((el) => el.inputs || []));
             },
@@ -165,34 +159,20 @@ function fakeJQuery() {
         },
     };
 
-    // The parts of jQuery UI's datepicker the script reaches into.
-    $.datepicker = {
-        _curInst: null,
-        _datepickerShowing: false,
-        _getInst: (el) => el.picker,
-        _get: (inst, key) => inst.settings[key],
-        _updateDatepicker: (inst) => log.redraws.push(inst),
-        _hideDatepicker: () => log.hides++,
-        // jQuery UI gives the field's first and last day with no time, or null.
-        _getMinMaxDate: (inst, which) => inst[which + 'Date'] || null,
+    // The parts of date-picker.js that the script uses.
+    const calendar = {
+        limits: (el) => el.limits || { min: null, max: null },
+        refresh: (el) => log.refreshed.push(el.value),
+        hide: () => log.hides++,
     };
 
-    return { $, log };
-}
-
-function picker() {
-    return {
-        settings: { timepicker: { timeDefined: true } },
-        selectedDay: 1, currentDay: 1,
-        selectedMonth: 0, currentMonth: 0, drawMonth: 0,
-        selectedYear: 2020, currentYear: 2020, drawYear: 2020,
-    };
+    return { $, log, calendar };
 }
 
 // Load the script the way a page does: as a plain script with globals.
 function load(options = { displayFormat: 'DD-MMM-YYYY', dateMask: '99-aaa-9999' }) {
-    const { $, log } = fakeJQuery();
-    const context = vm.createContext({ jQuery: $, $, dayjs });
+    const { $, log, calendar } = fakeJQuery();
+    const context = vm.createContext({ jQuery: $, $, dayjs, IntelisDatePicker: calendar });
     vm.runInContext(source, context);
     const api = context.IntelisDateEntry;
     assert.ok(api, 'the script sets IntelisDateEntry');
@@ -314,8 +294,6 @@ test('leaving the field rewrites the typed value before the page sees it', () =>
     assert.equal(el.value, '06-Nov-2026 14:30');
     assert.equal(seenByPage, '06-Nov-2026 14:30');
     assert.equal(el.flagged, false);
-    // The calendar reads the field on keyup.
-    assert.equal(env.log.keyups, 1);
 });
 
 test('a value already in the display format is left as it is', () => {
@@ -326,7 +304,6 @@ test('a value already in the display format is left as it is', () => {
     leave(el);
 
     assert.equal(el.value, '06-Nov-2026');
-    assert.equal(env.log.keyups, 0);
 });
 
 test('an unreadable value is kept and flagged, and typing clears the flag', () => {
@@ -411,63 +388,14 @@ test('Enter on an empty field and other keys go to the calendar', () => {
     assert.equal(env.log.hides, 0);
 });
 
-test('the calendar\'s key filter never sees a key press', () => {
-    // It lets through only characters of the display format, so it would
-    // drop / and . on DD-MM-YYYY instances.
+test('typing tells the calendar, once per change', () => {
     const env = load();
-    const el = new Field();
-    let filterRan = false;
-    el.addEventListener('keypress', () => { filterRan = true; });
-    env.$(el).mask('99-aaa-9999 99:99');
+    const el = field(env);
 
-    fire(el, 'keypress', { key: '/' });
-
-    assert.equal(filterRan, false);
-});
-
-test('typing stops the calendar writing its old date back on close', () => {
-    const env = load();
-    const el = new Field();
-    el.picker = picker();
-    env.$(el).mask('99-aaa-9999 99:99');
-
-    type(el, '0');
-
-    assert.equal(el.picker.settings.timepicker.timeDefined, false);
-});
-
-test('typing moves the calendar to the typed date', () => {
-    // Picking an hour writes the calendar's selected day with that hour.
-    const env = load();
-    const el = new Field();
-    el.picker = picker();
-    env.$(el).mask('99-aaa-9999 99:99');
-
-    type(el, '06112026');
-
-    const p = el.picker;
-    assert.deepEqual(
-        [p.selectedDay, p.currentDay, p.selectedMonth, p.currentMonth, p.drawMonth, p.selectedYear, p.currentYear, p.drawYear],
-        [6, 6, 10, 10, 10, 2026, 2026, 2026]
-    );
-    // Closed, so nothing to redraw.
-    assert.equal(env.log.redraws.length, 0);
-});
-
-test('an open calendar is redrawn on the typed date', () => {
-    const env = load();
-    const el = new Field();
-    el.picker = picker();
-    env.$(el).mask('99-aaa-9999 99:99');
-    env.$.datepicker._curInst = el.picker;
-    env.$.datepicker._datepickerShowing = true;
-
-    type(el, '0611');
     type(el, '06');
+    type(el, '0611');
 
-    // Only "0611" is a date. "06" leaves the calendar where it was.
-    assert.equal(env.log.redraws.length, 1);
-    assert.equal(el.picker.selectedMonth, 10);
+    assert.deepEqual(env.log.refreshed, ['06', '0611']);
 });
 
 test('a date picked in the calendar clears a flag left from typing', () => {
@@ -529,7 +457,7 @@ test('setting a field up twice adds no second set of listeners', () => {
     const el = field(env);
     env.$(el).mask('99-aaa-9999 99:99');
 
-    for (const event of ['change', 'keydown', 'keypress', 'input']) {
+    for (const event of ['change', 'keydown', 'input']) {
         assert.equal(el.listenerCount(event), 1, event);
     }
     assert.equal(env.log.jqChangeHandlers(el), 1);
@@ -611,7 +539,9 @@ test('the save check for a whole form names the first bad field', () => {
 // A field whose calendar offers only the days from minDate to maxDate.
 function limitedField(env, { minDate = null, maxDate = null, withTime = true } = {}) {
     const el = field(env, '', { withTime });
-    el.picker = { ...picker(), minDate, maxDate };
+    // The calendar gives whole days, whatever time the page's limit has.
+    const day = (date) => date && new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    el.limits = { min: day(minDate), max: day(maxDate) };
     return el;
 }
 
@@ -631,8 +561,7 @@ test('a typed day after the calendar\'s last day is flagged with that day, and s
 
 test('a typed day before the calendar\'s first day is flagged with that day', () => {
     const env = load();
-    // Pages set minDate to the collection date and time.
-    const el = limitedField(env, { minDate: new Date(2026, 10, 6, 14, 30) });
+    const el = limitedField(env, { minDate: new Date(2026, 10, 6) });
 
     type(el, '05112026 2300');
     leave(el);
@@ -698,7 +627,7 @@ test('an untouched value from the server is not held to the limits', () => {
     const env = load();
     const el = new Field('01-Jan-2030 10:00');
     env.$(el).mask('99-aaa-9999 99:99');
-    el.picker = { ...picker(), maxDate: new Date(2026, 11, 9) };
+    el.limits = { min: null, max: new Date(2026, 11, 9) };
 
     assert.equal(env.api.problem(el), '');
 });
@@ -712,11 +641,9 @@ test('a range filter is never read as a single date, even when set up as one', (
     type(el, '01-Nov-2026 to 07-Nov-2026');
     leave(el);
     const enter = fire(el, 'keydown', { key: 'Enter' });
-    const keypress = fire(el, 'keypress', { key: '1' });
 
     assert.equal(el.value, '01-Nov-2026 to 07-Nov-2026');
     assert.equal(el.flagged, false);
     assert.equal(env.api.problem(el), '');
     assert.equal(enter.defaultPrevented, false);
-    assert.equal(keypress.defaultPrevented, false);
 });

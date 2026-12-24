@@ -206,6 +206,9 @@ return [
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
     ],
+    '/assets/js/date-picker.js' => [
+        '/assets/js/main.js.php',
+    ],
     '/assets/js/dates.js' => [
         '/assets/js/main.js.php',
     ],
@@ -261,9 +264,6 @@ return [
         '/global-config/edit-global-config.php',
         '/users/add-user.php',
         '/users/edit-user.php',
-    ],
-    '/assets/js/jquery-ui-timepicker-addon.js' => [
-        '/assets/js/main.js.php',
     ],
     '/assets/js/jquery-ui.min.js' => [
         '/header.php',

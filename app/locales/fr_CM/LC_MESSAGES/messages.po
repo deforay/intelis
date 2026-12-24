@@ -48738,6 +48738,12 @@ msgstr "Sélectionnez le type de test"
 msgid "Please choose VL Testing Platform"
 msgstr "Sélectionnez la plateforme de test CV"
 
+msgid "Previous month"
+msgstr "Mois précédent"
+
+msgid "Next month"
+msgstr "Mois suivant"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

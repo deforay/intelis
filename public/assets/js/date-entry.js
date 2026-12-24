@@ -158,20 +158,11 @@
         return { value: out };
     }
 
-    function dayOf(date) {
-        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    }
-
     // The first and last day the field's calendar offers, or null for no
     // limit. Pages set them as minDate and maxDate, and change them as other
     // dates are entered (the receipt date cannot be before collection).
     function calendarLimit(el, which) {
-        if (!$.datepicker || !$.datepicker._getInst || !$.datepicker._getMinMaxDate) {
-            return null;
-        }
-        var inst = $.datepicker._getInst(el);
-        var limit = inst ? $.datepicker._getMinMaxDate(inst, which) : null;
-        return limit && typeof limit.getTime === 'function' && !isNaN(limit.getTime()) ? dayOf(limit) : null;
+        return root.IntelisDatePicker ? root.IntelisDatePicker.limits(el)[which] : null;
     }
 
     /**
@@ -247,9 +238,6 @@
         }
         if (result.value !== value) {
             el.value = result.value;
-            // The calendar reads the field on keyup. It could not read the typed
-            // digits, so getDate() would stay empty for the page's change handlers.
-            $(el).triggerHandler('keyup');
         }
         // A date outside the calendar's days is shown as read, and flagged.
         var checked = check(el, withTime);
@@ -260,45 +248,9 @@
         }
     }
 
-    // When the calendar closes, the timepicker writes the date and time it
-    // last knew back into the field, which would undo what the user typed.
-    // It does so only while its time is "defined", so clear that on typing.
-    // It is set again when the calendar is next opened or used.
-    function forgetPickerTime(el) {
-        if (!$.datepicker || !$.datepicker._getInst) {
-            return;
-        }
-        var inst = $.datepicker._getInst(el);
-        var tp = inst && $.datepicker._get(inst, 'timepicker');
-        if (tp) {
-            tp.timeDefined = false;
-        }
-    }
-
-    // Keep the calendar's selected day on the date being typed. Picking an hour
-    // or minute in the open calendar writes the calendar's selected day with
-    // the new time, so without this, typing 06112026 and then choosing 14:00
-    // would save today's date (or the old one) at 14:00.
-    function syncPickerDate(el) {
-        var p = parse(el.value);
-        if (!p.ok || !$.datepicker || !$.datepicker._getInst) {
-            return;
-        }
-        var inst = $.datepicker._getInst(el);
-        if (!inst) {
-            return;
-        }
-        inst.selectedDay = inst.currentDay = p.day;
-        inst.selectedMonth = inst.currentMonth = inst.drawMonth = p.month - 1;
-        inst.selectedYear = inst.currentYear = inst.drawYear = p.year;
-        if ($.datepicker._curInst === inst && $.datepicker._datepickerShowing) {
-            $.datepicker._updateDatepicker(inst);
-        }
-    }
-
     function hidePicker() {
-        if ($.datepicker && $.datepicker._hideDatepicker) {
-            $.datepicker._hideDatepicker();
+        if (root.IntelisDatePicker) {
+            root.IntelisDatePicker.hide();
         }
     }
 
@@ -337,15 +289,6 @@
                 hidePicker();
             }, true);
 
-            // The timepicker's key filter only lets through characters of the
-            // display format, which drops / and . on DD-MM-YYYY instances.
-            // The input listener below does the filtering instead.
-            el.addEventListener('keypress', function (e) {
-                if (!isRange(el)) {
-                    e.stopImmediatePropagation();
-                }
-            }, true);
-
             // The calendar announces its own writes (picking a day or a time)
             // with a jQuery change event, which the listener above never sees.
             // A picked value is readable and in range, so drop a flag left from typing.
@@ -361,8 +304,10 @@
                     el.value = cleaned;
                 }
                 clearInvalid(el);
-                forgetPickerTime(el);
-                syncPickerDate(el);
+                // An open calendar shows the date being typed.
+                if (root.IntelisDatePicker) {
+                    root.IntelisDatePicker.refresh(el);
+                }
             });
         });
     }
