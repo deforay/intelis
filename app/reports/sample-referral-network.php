@@ -29,7 +29,6 @@ $activeTests = TestsService::getActiveTests();
 <link rel="stylesheet" href="<?= _asset('/assets/plugins/leaflet/leaflet.css') ?>" />
 <link rel="stylesheet" href="<?= _asset('/assets/plugins/leaflet/MarkerCluster.css') ?>" />
 <link rel="stylesheet" href="<?= _asset('/assets/plugins/leaflet/MarkerCluster.Default.css') ?>" />
-<link rel="stylesheet" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <style>
     #referralMap {
         height: 75vh;
@@ -314,26 +313,6 @@ $activeTests = TestsService::getActiveTests();
         margin-bottom: 4px;
     }
 
-    /* Tom Select copies the `.form-control` class onto its wrapper, which then
-       draws a second box around the real control. Neutralise the outer box. */
-    .ts-wrapper.form-control,
-    .ts-wrapper.form-select {
-        padding: 0;
-        height: auto;
-        border: 0;
-        box-shadow: none;
-    }
-
-    /* The Test Type list sits just above the map; Leaflet panes/controls have a
-       high z-index, so lift the open dropdown above them or it renders behind
-       the map. */
-    .referral-filters .ts-dropdown {
-        z-index: 10001;
-    }
-
-    .select2-selection__choice {
-        color: black !important;
-    }
 </style>
 <div class="content-wrapper">
     <section class="content-header">
@@ -486,7 +465,6 @@ $activeTests = TestsService::getActiveTests();
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/leaflet/leaflet.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/leaflet/leaflet.markercluster.js') ?>"></script>
-<script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script src="<?= _asset('/assets/js/dom-to-image-more.min.js') ?>"></script>
 <script type="text/javascript">
     // Base tile layer — OpenStreetMap. Swap this URL for a self-hosted/offline
@@ -511,7 +489,6 @@ $activeTests = TestsService::getActiveTests();
     // Volume the map cannot draw, reported in the note under it.
     var unmappedFacilities = 0,
         unmappedSamples = 0;
-    var tsState, tsDistrict, tsLab, tsTest;
 
     // Escape DB-sourced text before it goes into Leaflet popup/tooltip HTML.
     function esc(s) {
@@ -1326,21 +1303,10 @@ $activeTests = TestsService::getActiveTests();
         }
     }
 
-    // Replace a Tom Select's options from a server-rendered <option> HTML string.
-    function loadTomFromOptionHtml(ts, html) {
-        var tmp = document.createElement('select');
-        tmp.innerHTML = html || '';
-        ts.clear(true);
-        ts.clearOptions();
-        Array.prototype.forEach.call(tmp.options, function(o) {
-            if (o.value !== '') {
-                ts.addOption({
-                    value: o.value,
-                    text: o.text
-                });
-            }
-        });
-        ts.refreshOptions(false);
+    // Fill a list from the server's <option> HTML, with nothing chosen.
+    function fillList(list, html) {
+        $(list).html(html || '').find('option[value=""]').remove();
+        $(list).val([]).trigger('change.select2');
     }
 
     function getByProvince() {
@@ -1351,20 +1317,16 @@ $activeTests = TestsService::getActiveTests();
             labs: true
         }, function(data) {
             var obj = $.parseJSON(data);
-            loadTomFromOptionHtml(tsDistrict, obj['districts']);
-            loadTomFromOptionHtml(tsLab, obj['labs']);
+            fillList('#district', obj['districts']);
+            fillList('#labName', obj['labs']);
         });
     }
 
     $(document).ready(function() {
-        var tsOpts = {
-            plugins: ['remove_button'],
-            placeholder: '<?= _translate("-- All --", true); ?>'
-        };
-        tsState = new TomSelect('#state', tsOpts);
-        tsDistrict = new TomSelect('#district', tsOpts);
-        tsLab = new TomSelect('#labName', tsOpts);
-        tsTest = new TomSelect('#testType', tsOpts);
+        $('#state, #district, #labName, #testType').mentat({
+            placeholder: '<?= _translate("-- All --", true); ?>',
+            width: '100%'
+        }).find('option[value=""]').remove();
 
         $('#dateRange').daterangepicker({
             locale: {

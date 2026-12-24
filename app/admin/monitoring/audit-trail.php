@@ -125,7 +125,6 @@ try {
     $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
 ?>
     <link href="<?= _asset('/assets/css/buttons.dataTables.min.css') ?>" rel="stylesheet" />
-    <link href="<?= _asset('/assets/css/tom-select.css') ?>" rel="stylesheet" />
     <style>
         .audit-old {
             text-decoration: line-through;
@@ -175,19 +174,8 @@ try {
             margin-bottom: 15px;
         }
 
-        .audit-columns .ts-wrapper {
+        .audit-columns .select2-container {
             flex: 1 1 400px;
-        }
-
-        /* Room to type on a new line when the chosen columns fill the first. */
-        .audit-columns .ts-control {
-            flex-wrap: wrap;
-            padding-right: 34px;
-        }
-
-        .audit-columns .ts-control > input {
-            flex: 1 1 180px;
-            min-width: 180px !important;
         }
 
         .audit-revision {
@@ -595,7 +583,6 @@ try {
         </section>
     </div>
 
-    <script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
     <script type="text/javascript">
         const auditRows = <?= json_encode($rows, $jsonFlags); ?>;
         const auditColumns = <?= json_encode($columns, $jsonFlags); ?>;
@@ -665,7 +652,7 @@ try {
 
             // A column the user picked is shown even when it is a technical one.
             function filterTimeline() {
-                const chosen = picker.getValue();
+                const chosen = picker.val();
                 const technical = $('#showTechnical').is(':checked');
                 let any = false;
                 const hidden = [];
@@ -704,34 +691,45 @@ try {
 
             // all: show every column, not only those that changed, while none are picked.
             function applyColumns(all) {
-                const chosen = picker.getValue();
+                const chosen = picker.val();
                 $('#shownColumns').val(chosen.join(','));
                 showTableColumns(chosen.length ? chosen : (all ? auditColumns : withoutTechnical(changedColumns)));
                 filterTimeline();
                 compareVersions();
             }
 
-            const picker = new TomSelect('#auditColumn', {
-                plugins: ['remove_button', 'clear_button'],
-                maxOptions: null,
-                hidePlaceholder: false,
-                // Search at once: with the default wait, a quick Enter picks from the old list.
-                refreshThrottle: 0,
-                // Ready for the next column name as soon as one is picked.
-                clearAfterSelect: true,
+            let typedName = '';
+            const picker = $('#auditColumn').mentat({
                 placeholder: <?= json_encode(_translate("Show only these columns: type a name, such as result"), $jsonFlags); ?>,
+                allowClear: true,
                 // Found by its words or by its name in the database.
-                searchField: ['text', 'value'],
-                onChange: function() {
-                    applyColumns(false);
+                matcher: function(params, option) {
+                    typedName = (params.term || '').trim().toLowerCase();
+                    const name = (option.text + ' ' + option.id).toLowerCase();
+                    return typedName.split(/\s+/).every(word => name.includes(word)) ? option : null;
+                },
+                // A quick Enter takes the first row: the exact name, then the names that start with the text.
+                sorter: function(options) {
+                    const place = option => Math.min(...[option.text, option.id].map(function(name) {
+                        name = String(name).toLowerCase();
+                        return name === typedName ? 0 : (name.startsWith(typedName) ? 1 : 2);
+                    }));
+                    return options.sort((a, b) => place(a) - place(b));
                 }
+            }).on('change', function() {
+                applyColumns(false);
             });
+
+            // Sets the picker alone: the caller draws the page.
+            function setPicked(columns) {
+                picker.val(columns).trigger('change.select2');
+            }
             $('#showChangedColumns').on('click', function() {
-                picker.clear(true);
+                setPicked([]);
                 applyColumns(false);
             });
             $('#showAllColumns').on('click', function() {
-                picker.clear(true);
+                setPicked([]);
                 applyColumns(true);
             });
             $('#showTechnical').on('change', function() {
@@ -751,7 +749,7 @@ try {
             function compareVersions() {
                 const from = auditRows[$('#versionFrom').val()];
                 const to = auditRows[$('#versionTo').val()];
-                const chosen = picker.getValue();
+                const chosen = picker.val();
                 const same = $('#compareAll').is(':checked');
                 const result = $('#comparisonResult').empty();
                 const body = $('<tbody>');
@@ -790,7 +788,7 @@ try {
 
             // The columns picked before the last search are kept, when this test has them.
             const kept = $('#shownColumns').val().split(',').filter(column => auditColumns.includes(column));
-            picker.setValue(kept, true);
+            setPicked(kept);
             applyColumns(false);
 
             $(document).on('click', '.snapshot-btn', function() {

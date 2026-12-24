@@ -1,4 +1,3 @@
-<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 
 <?php
 // imported in tb-add-request.php based on country in global config
@@ -1001,9 +1000,12 @@ if ($isLisInstance) {
                                             <?php echo _translate("Final Interpretation"); ?>
                                         </label>
                                         <div class="resultInputContainer">
-                                            <?php $resultValues = implode(',',$tbResults); ?>
-                                            <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" autocomplete="off"
-                                            placeholder="<?php echo _htmlTranslate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
+                                            <input type="text" list="possibleFinalResults" class="form-control" id="finalResult" name="finalResult" value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
+                                            <datalist id="possibleFinalResults">
+                                                <?php foreach ($tbResults as $resultValue) { ?>
+                                                    <option value="<?= _escapeRequestValue($resultValue); ?>"><?= _escapeRequestValue($resultValue); ?></option>
+                                                <?php } ?>
+                                            </datalist>
                                         </div>
                                     </div>
                                 </div>
@@ -1075,13 +1077,10 @@ if ($isLisInstance) {
         border-bottom: 2px solid #3c8dbc;
     }
 </style>
-<script type="text/javascript"
-    src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
     let provinceName = true;
     let facilityName = true;
     let testCount = $('.test-section').length || 1;
-    let isFirstChange = true;
 
     // Test result options for each test type
     const testResultOptions = {
@@ -1662,13 +1661,10 @@ if ($isLisInstance) {
 
     // Document ready function
     $(document).ready(function () {
-        if (document.getElementById('finalResult')) {
-            window.finalResultTS = new TomSelect("#finalResult",{
-                maxItems: 1,
-                closeAfterSelect: true,
-                allowEmptyOption: true
-            });
-            window.finalResultTS.setValue("<?php echo _jsStringEscape($tbInfo['result']); ?>");
+        const finalResult = document.getElementById('finalResult');
+        if (finalResult) {
+            finalResult.dataset.previousValue = finalResult.value;
+            $('.refer-inputs').toggle(finalResult.value === '');
         }
         // Initialize Select2 for main form elements
         $("#facilityId").mentat({
@@ -1780,12 +1776,6 @@ if ($isLisInstance) {
     });
 
     function handleFinalInterpretationChange(input) {
-        if (isFirstChange) {
-            isFirstChange = false;
-            input.dataset.previousValue = input.value;
-            (input.value !== '') ? $('.refer-inputs').hide() : $('.refer-inputs').show();
-            return;
-        }
         var newVal = input.value;
         var prevVal = input.dataset.previousValue || '';
 
@@ -1801,11 +1791,7 @@ if ($isLisInstance) {
                 $('.refer-inputs').hide();
             },
             onCancel: function () {
-                if (window.finalResultTS) {
-                    window.finalResultTS.setValue(prevVal, true);
-                } else {
-                    input.value = prevVal;
-                }
+                input.value = prevVal;
                 input.dataset.previousValue = prevVal;
                 (prevVal !== '') ? $('.refer-inputs').hide() : $('.refer-inputs').show();
             }
@@ -1859,10 +1845,6 @@ if ($isLisInstance) {
         $modal.modal('show');
     }
 
-    // Store initial value on focus
-    document.getElementById('finalResult')?.addEventListener('focus', function () {
-        this.dataset.previousValue = this.value;
-    });
 
     function finalResultChange() {
         $('.finalResult').toggle();

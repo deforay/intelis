@@ -1,4 +1,3 @@
-<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 
 <?php
 // imported in tb-add-request.php based on country in global config
@@ -1129,34 +1128,17 @@ if ($isLisInstance) {
                                             </option>
                                         </select>
                                     </div>
-                                   <!-- <div class="col-md-6 finalResult" <?php echo (isset($tbInfo['is_result_finalized']) && $tbInfo['is_result_finalized'] == "yes") ? '' : 'style="display:none;"'; ?>>
-                                        <label class="label-control" for="finalResult">
-                                            <?php echo _translate("Final Interpretation"); ?>
-                                        </label>
-                                        <div class="resultInputContainer">
-                                            <input type="text" list="possibleFinalResults" class="form-control"
-                                                id="finalResult" name="finalResult"
-                                                value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>"
-                                                placeholder="<?php echo _htmlTranslate('Select or Type Final Interpretation'); ?>"
-                                                title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>"
-                                                onchange="if(confirmFinalInterpretation(this)) { (this.value != '') ? $('.refer-inputs').hide(): $('.refer-inputs').show(); }" />
-                                            <datalist id="possibleFinalResults">
-                                                <?php foreach ($tbResults as $resultValue) { ?>
-                                                    <option value="<?= _escapeRequestValue($resultValue); ?>">
-                                                        <?php echo $resultValue; ?>
-                                                    </option>
-                                                <?php } ?>
-                                            </datalist>
-                                        </div>
-                                    </div>-->
                                     <div class="col-md-6 finalResult" <?php echo (isset($tbInfo['is_result_finalized']) && $tbInfo['is_result_finalized'] == "yes") ? '' : 'style="display:none;"'; ?>>
                                         <label class="label-control" for="finalResult">
                                             <?php echo _translate("Final Interpretation"); ?>
                                         </label>
                                         <div class="resultInputContainer">
-                                            <?php $resultValues = implode(',',$tbResults); ?>
-                                            <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" autocomplete="off"
-                                            placeholder="<?php echo _htmlTranslate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
+                                            <input type="text" list="possibleFinalResults" class="form-control" id="finalResult" name="finalResult" value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
+                                            <datalist id="possibleFinalResults">
+                                                <?php foreach ($tbResults as $resultValue) { ?>
+                                                    <option value="<?= _escapeRequestValue($resultValue); ?>"><?= _escapeRequestValue($resultValue); ?></option>
+                                                <?php } ?>
+                                            </datalist>
                                         </div>
                                     </div>
 
@@ -1209,13 +1191,10 @@ if ($isLisInstance) {
     </div>
 </div>
 
-<script type="text/javascript"
-    src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
     let testCount = $('.test-section').length || 1;
     let provinceName = true;
     let facilityName = true;
-    let isFirstChange = true;
 
     // Test result options for each test type
     const testResultOptions = {
@@ -1780,13 +1759,10 @@ if ($isLisInstance) {
 
     // Document ready initialization
     $(document).ready(function () {
-        if (document.getElementById('finalResult')) {
-            window.finalResultTS = new TomSelect("#finalResult",{
-                maxItems: 1,
-                closeAfterSelect: true,
-                allowEmptyOption: true
-            });
-            window.finalResultTS.setValue("<?php echo _jsStringEscape($tbInfo['result']); ?>");
+        const finalResult = document.getElementById('finalResult');
+        if (finalResult) {
+            finalResult.dataset.previousValue = finalResult.value;
+            $('.refer-inputs').toggle(finalResult.value === '');
         }
         //TS.clear();
         // Initialize Select2 for main form elements
@@ -1891,12 +1867,6 @@ if ($isLisInstance) {
     });
 
     function handleFinalInterpretationChange(input) {
-        if (isFirstChange) {
-            isFirstChange = false;
-            input.dataset.previousValue = input.value;
-            (input.value !== '') ? $('.refer-inputs').hide() : $('.refer-inputs').show();
-            return;
-        }
         var newVal = input.value;
         var prevVal = input.dataset.previousValue || '';
 
@@ -1912,11 +1882,7 @@ if ($isLisInstance) {
                 $('.refer-inputs').hide();
             },
             onCancel: function () {
-                if (window.finalResultTS) {
-                    window.finalResultTS.setValue(prevVal, true);
-                } else {
-                    input.value = prevVal;
-                }
+                input.value = prevVal;
                 input.dataset.previousValue = prevVal;
                 (prevVal !== '') ? $('.refer-inputs').hide() : $('.refer-inputs').show();
             }
@@ -1970,10 +1936,4 @@ if ($isLisInstance) {
         $modal.modal('show');
     }
 
-    // Store initial value on focus
-    document.getElementById('finalResult')?.addEventListener('focus', function () {
-        this.dataset.previousValue = this.value;
-    });
 </script>
-<script type="text/javascript"
-    src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>

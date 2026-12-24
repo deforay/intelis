@@ -1656,10 +1656,6 @@ $remoteURL = $general->getRemoteURL();
         function clear(controls) {
             controls.each(function() {
                 const el = $(this);
-                if (this.tomselect) {
-                    this.tomselect.clear();
-                    return;
-                }
                 el.val(el.is('select[multiple]') ? [] : '').trigger('change');
             });
         }
