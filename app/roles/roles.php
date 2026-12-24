@@ -157,7 +157,7 @@ if ($activeModules !== []) {
         $btn.find('.text').text('<?= _jsTranslate("Advanced Search") ?>');
       });
 
-    $("#permission").select2({
+    $("#permission").mentat({
       placeholder: "<?php echo _jsTranslate("Select Permission"); ?>",
       allowClear: true
     });

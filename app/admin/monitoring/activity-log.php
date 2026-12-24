@@ -1034,7 +1034,7 @@ foreach ($actions as $list) {
 		$feed = $('#auditFeed'); $summary = $('#auditSummary'); $pager = $('#auditPager');
 		$pageInfo = $('#pageInfo'); $prev = $('#prevPage'); $next = $('#nextPage'); $modal = $('#auditModalBackdrop');
 
-		$('#userName, #typeOfAction').select2({ width: '180px' });
+		$('#userName, #typeOfAction').mentat({ width: '180px' });
 
 		$('#dateRange').daterangepicker({
 			locale: { cancelLabel: "<?= _translate('Clear', true); ?>", format: 'DD-MMM-YYYY', separator: ' to ' },

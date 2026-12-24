@@ -298,20 +298,20 @@ $state = $geolocationService->getProvinces("yes");
 	var oTable = null;
 	$(document).ready(function() {
 		Suggestions.batchCodes('#batchCode', 'cd4');
-		$("#state").select2({
+		$("#state").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
-		$("#district").select2({
+		$("#district").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
-		$("#status").select2({
+		$("#status").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$("#testingLab").select2({
+		$("#testingLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 

@@ -726,19 +726,19 @@ $state = $geolocationService->getProvinces("yes");
 
         $("#lis-body").addClass("sidebar-collapse");
         // Initialize Select2 for multi-select dropdowns
-        $('#labName').select2({
+        $('#labName').mentat({
             placeholder: "Select Testing Lab"
         });
 
-        $('#state').select2({
+        $('#state').mentat({
             placeholder: "Select Province/State"
         });
 
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "Select District/County"
         });
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Requesting Facility"
         });
 

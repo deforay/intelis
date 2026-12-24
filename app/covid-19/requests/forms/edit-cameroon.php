@@ -657,7 +657,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
@@ -871,42 +871,42 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         }).click(function() {
             $('.ui-datepicker-calendar').show();
         });
-        $(".select2").select2();
-        $(".select2").select2({
+        $(".select2").mentat();
+        $(".select2").mentat({
             tags: true
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate('Select Testing Lab'); ?>"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate('Select Reviewed By'); ?>"
         });
         if (testCounter == 0) {
             addTestRow();
         }
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "<?= _jsTranslate('Select Nationality'); ?>"
         });
 
-        $('#patientProvince').select2({
+        $('#patientProvince').mentat({
             placeholder: "<?= _jsTranslate('Select Case State'); ?>"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "<?= _jsTranslate('Select District'); ?>"
         });
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "<?= _jsTranslate('Select Clinic/Health Center'); ?>"
         });
 
-        $('#labTechnician').select2({
+        $('#labTechnician').mentat({
             placeholder: "<?= _jsTranslate('Select Lab Technician'); ?>"
         });
-        $('#authorizedBy').select2({
+        $('#authorizedBy').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate('Select Authorized By'); ?>"
         });

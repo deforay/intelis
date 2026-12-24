@@ -846,7 +846,7 @@ $sFormat = '';
 			facilityName = true;
 			$("#province").html("<?php echo _jsStringEscape($province); ?>");
 			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-			$("#facilityId").select2("val", "");
+			$("#facilityId").mentat("val", "");
 			$("#district").html("<option value=''> -- Sélectionner -- </option>");
 		}
 		$.unblockUI();
@@ -1205,8 +1205,8 @@ $sFormat = '';
 		checkRejectionReason();
 
 		$("#sampleCollectionDate").trigger('change');
-		$(".select2").select2();
-		$(".select2").select2({
+		$(".select2").mentat();
+		$(".select2").mentat({
 			tags: true
 		});
 		storageEditableSelect('freezer', 'storage_code', 'storage_id', 'lab_storage', 'Freezer Code');
@@ -1251,28 +1251,28 @@ $sFormat = '';
 
 		});
 
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			placeholder: "Select Clinic/Health Center"
 		});
-		$('#district').select2({
+		$('#district').mentat({
 			placeholder: "District"
 		});
-		$('#province').select2({
+		$('#province').mentat({
 			placeholder: "Province"
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Nom du laboratoire"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Revu par"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			placeholder: "Select Approuvé par"
 		});
-		$('#artRegimen').select2({
+		$('#artRegimen').mentat({
 			placeholder: "Select régime ARV en cours"
 		});
-		$('#reasonForVLTesting').select2({
+		$('#reasonForVLTesting').mentat({
 			placeholder: "Select motif de la demande"
 		});
 
@@ -1322,7 +1322,7 @@ $sFormat = '';
 	}
 
 	function storageEditableSelect(id, _fieldName, fieldId, table, _placeholder) {
-		$("#" + id).select2({
+		$("#" + id).mentat({
 			placeholder: _placeholder,
 			minimumInputLength: 0,
 			width: '100%',

@@ -238,7 +238,7 @@ $batResult = $db->rawQuery($batQuery);
 	}
 
 	$(document).ready(function() {
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "Select Facilities"
 		});
 		loadVlRequestData();

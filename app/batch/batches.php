@@ -141,7 +141,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 <script>
 	var oTable = null;
 	$(document).ready(function () {
-		$("#testType").select2({
+		$("#testType").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
 		});

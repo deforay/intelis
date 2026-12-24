@@ -653,8 +653,8 @@ $storageInfo = $storageService->getLabStorage();
 	$(document).ready(function() {
 		checkCollectionDate('<?php echo _jsStringEscape($vlQueryInfo['sample_collection_date']); ?>');
 
-		$(".select2").select2();
-		$(".select2").select2({
+		$(".select2").mentat();
+		$(".select2").mentat({
 			tags: true
 		});
 
@@ -671,28 +671,28 @@ $storageInfo = $storageService->getLabStorage();
 		checkTestStatus();
 		checkRejectionReason();
 
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			placeholder: "Select Clinic/Health Center"
 		});
-		$('#district').select2({
+		$('#district').mentat({
 			placeholder: "District"
 		});
-		$('#province').select2({
+		$('#province').mentat({
 			placeholder: "Province"
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Nom du laboratoire"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Revu par"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			placeholder: "Select Approuvé par"
 		});
-		$('#artRegimen').select2({
+		$('#artRegimen').mentat({
 			placeholder: "Select régime ARV en cours"
 		});
-		$('#reasonForVLTesting').select2({
+		$('#reasonForVLTesting').mentat({
 			placeholder: "Select motif de la demande"
 		});
 
@@ -1114,7 +1114,7 @@ $storageInfo = $storageService->getLabStorage();
 	}
 
 	function storageEditableSelect(id, _fieldName, fieldId, table, _placeholder) {
-		$("#" + id).select2({
+		$("#" + id).mentat({
 			placeholder: _placeholder,
 			minimumInputLength: 0,
 			width: '100%',

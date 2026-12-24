@@ -518,52 +518,52 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 
 
 		autoFillFocalDetails();
-		$("#specimenType").select2({
+		$("#specimenType").mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Specimen Type", true); ?>"
 		});
-		$("#testType").select2({
+		$("#testType").mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Test Type", true); ?>"
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Testing Lab", true); ?>"
 		});
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Clinic/Health Center", true); ?>"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Reviewed By", true); ?>"
 		});
-		$('#testedBy').select2({
+		$('#testedBy').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Tested By", true); ?>"
 		});
 
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Approved By", true); ?>"
 		});
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Select Clinic/Health Center", true); ?>"
 		});
-		$('#district').select2({
+		$('#district').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("District", true); ?>"
 		});
-		$('#province').select2({
+		$('#province').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Province", true); ?>"
 		});
-		$('#implementingPartner').select2({
+		$('#implementingPartner').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Implementing Partner", true); ?>"
 		});
-		$('#fundingSource').select2({
+		$('#fundingSource').mentat({
 			width: '100%',
 			placeholder: "<?php echo _translate("Funding Source", true); ?>"
 		});
@@ -599,7 +599,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 
 		checkPatientReceivesms('<?php echo _jsStringEscape($genericResultInfo['consent_to_receive_sms']); ?>');
 
-		$("#reqClinician").select2({
+		$("#reqClinician").mentat({
 			placeholder: "<?= _translate('Enter Requesting Clinician Name', true); ?>",
 			minimumInputLength: 0,
 			width: '100%',
@@ -656,7 +656,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 			$.unblockUI();
 		});
 
-		$("#vlFocalPerson").select2({
+		$("#vlFocalPerson").mentat({
 			placeholder: "<?= _jsTranslate('Enter Request Focal name'); ?>",
 			minimumInputLength: 0,
 			width: '100%',
@@ -1119,12 +1119,12 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 						$("#otherSection").html(data.otherSection);
 					}
 
-					$(".dynamicFacilitySelect2").select2({
+					$(".dynamicFacilitySelect2").mentat({
 						width: '100%',
 						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
 
-					$(".dynamicSelect2").select2({
+					$(".dynamicSelect2").mentat({
 						width: '100%',
 						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
@@ -1218,11 +1218,11 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 						$('#resultSection').show();
 					} 
 
-					$(".dynamicFacilitySelect2").select2({
+					$(".dynamicFacilitySelect2").mentat({
 						width: '100%',
 						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
-					$(".dynamicSelect2").select2({
+					$(".dynamicSelect2").mentat({
 						width: '100%',
 						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});

@@ -753,19 +753,19 @@ $disable = "disabled = 'disabled'";
 		}).click(function() {
 			$('.ui-datepicker-calendar').hide();
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Laboratory Name"
 		});
-		$('#sampleType').select2({
+		$('#sampleType').mentat({
 			placeholder: "Select Sample Type"
 		});
-		$('.testingPlatformSelect').select2({
+		$('.testingPlatformSelect').mentat({
 			placeholder: "Select Testing Platform"
 		});
-		$('.batchSelect2').select2({
+		$('.batchSelect2').mentat({
 			placeholder: "Select Batch"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Reviewed By"
 		});
 	});

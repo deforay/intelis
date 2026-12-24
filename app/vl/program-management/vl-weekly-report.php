@@ -315,10 +315,10 @@ $facilityResult = $db->rawQuery($facilityQuery);
   var oTable = null;
   var oTableFemale = null;
   $(document).ready(function() {
-    $('#lab').select2({
+    $('#lab').mentat({
       placeholder: "<?php echo _jsTranslate("All Labs"); ?>"
     });
-    $('#femaleLab').select2({
+    $('#femaleLab').mentat({
       width: '250px',
       placeholder: "<?php echo _jsTranslate("All Labs"); ?>"
     });
@@ -559,7 +559,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
 
   function exportFemaleVLWeeklyReport() {
     var labTexts = [];
-    var texts = $("#femaleLab").select2('data');
+    var texts = $("#femaleLab").mentat('data');
     for (i = 0; i < texts.length; i++) {
       labTexts.push(texts[i].text);
     }

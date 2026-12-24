@@ -335,7 +335,7 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 			?>
 		});
 
-		$("#vlFocalPerson").select2({
+		$("#vlFocalPerson").mentat({
 			placeholder: "Enter Request Focal name",
 			minimumInputLength: 0,
 			width: '100%',

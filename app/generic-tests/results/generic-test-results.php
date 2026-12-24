@@ -352,7 +352,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 		$("#facilityName").selectize({
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
-		$("#vlLab").select2({
+		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 		$('#sampleCollectionDate').daterangepicker({

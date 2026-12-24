@@ -20,7 +20,7 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
         info: "<?= _jsTranslate('Info'); ?>"
     };
 </script>
-<script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/mentat.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <script type="text/javascript">
     showModal.closeLabel = "<?= _jsTranslate('Close'); ?>";
@@ -1314,7 +1314,7 @@ $remoteURL = $general->getRemoteURL();
     }
 
     function editableSelect(id, _fieldName, table, _placeholder) {
-        $("#" + id).select2({
+        $("#" + id).mentat({
             placeholder: _placeholder,
             minimumInputLength: 0,
             width: '100%',
@@ -1820,7 +1820,7 @@ $remoteURL = $general->getRemoteURL();
             setTimeout(function() {
                 control[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
                 if (control.hasClass('select2-hidden-accessible')) {
-                    control.select2('open');
+                    control.mentat('open');
                 } else {
                     control.trigger('focus');
                 }

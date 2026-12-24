@@ -895,24 +895,24 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 		hivDetectionChange();
 
 		autoFillFocalDetails();
-		$('#labId').select2({
+		$('#labId').mentat({
 			width: '100%',
 			placeholder: "Select Testing Lab"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			width: '100%',
 			placeholder: "Select Reviewed By"
 		});
-		$('#testedBy').select2({
+		$('#testedBy').mentat({
 			width: '100%',
 			placeholder: "Select Tested By"
 		});
 
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			width: '100%',
 			placeholder: "Select Approved By"
 		});
-		$('#testingPlatform').select2({
+		$('#testingPlatform').mentat({
 			placeholder: "Select Testing Platform"
 		});
 		$('#sampleReceivedDate,#sampleTestingDateAtLab,#resultDispatchedOn').datetimepicker({
@@ -959,7 +959,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 
 		}, 500);
 
-		$("#vlFocalPerson").select2({
+		$("#vlFocalPerson").mentat({
 			placeholder: "Enter Request Focal name",
 			minimumInputLength: 0,
 			width: '100%',

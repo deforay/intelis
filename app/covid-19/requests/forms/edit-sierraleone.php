@@ -889,7 +889,7 @@ $patientProvince = $patientProvinceInfo[0];
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -1115,37 +1115,37 @@ $patientProvince = $patientProvinceInfo[0];
         }).click(function () {
             $('.ui-datepicker-calendar').show();
         });
-        $(".select2").select2();
-        $(".select2").select2({
+        $(".select2").mentat();
+        $(".select2").mentat({
             tags: true
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             width: '100%',
             placeholder: "Select Testing Lab"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "Select Reviewed By"
         });
         if (testCounter == 0) {
             addTestRow();
         }
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "Select Nationality"
         });
 
-        $('#patientProvince').select2({
+        $('#patientProvince').mentat({
             placeholder: "Select Case Region"
         });
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
 
-        $('#labTechnician').select2({
+        $('#labTechnician').mentat({
             placeholder: "Select Lab Technician"
         });
-        $('#authorizedBy').select2({
+        $('#authorizedBy').mentat({
             width: '100%',
             placeholder: "Select Authorized By"
         });

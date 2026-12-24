@@ -1139,7 +1139,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
         $.unblockUI();
@@ -1294,31 +1294,31 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 });
         <?php } ?>
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "POINT DE COLLECT"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "Nationalité du patient"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Nom du laboratoire"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             placeholder: "Select Revu par"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             placeholder: "Select Approuvé par"
         });
-        // $('#district').select2({
+        // $('#district').mentat({
         //     placeholder: "District"
         // });
-        // $('#province').select2({
+        // $('#province').mentat({
         //     placeholder: "Province"
         // });
         $('.diarrhée').change(function(e) {
@@ -1391,7 +1391,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
             $.unblockUI();
         });
 
-        $("#patientProvince").select2({
+        $("#patientProvince").mentat({
             placeholder: "Entrez le province du patient",
             minimumInputLength: 0,
             width: '100%',
@@ -1440,7 +1440,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
             $.unblockUI();
         });
 
-        $("#patientDistrict").select2({
+        $("#patientDistrict").mentat({
             placeholder: "Entrez le Zone de Santé du patient",
             minimumInputLength: 0,
             width: '100%',
@@ -1474,7 +1474,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
             }
         });
 
-        $("#patientZone").select2({
+        $("#patientZone").mentat({
             placeholder: "Entrez le commune du patient",
             minimumInputLength: 0,
             width: '100%',

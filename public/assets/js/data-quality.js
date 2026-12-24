@@ -120,10 +120,10 @@
             date.val(defaultRange());
         }
 
-        if ($.fn.select2) {
-            $('#dqState').select2({ placeholder: L.selectProvince, width: '100%' });
-            $('#dqDistrict').select2({ placeholder: L.selectDistrict, width: '100%' });
-            $('#dqFacilityName').select2({ placeholder: L.selectFacilities, width: '100%' });
+        if ($.fn.mentat) {
+            $('#dqState').mentat({ placeholder: L.selectProvince, width: '100%' });
+            $('#dqDistrict').mentat({ placeholder: L.selectDistrict, width: '100%' });
+            $('#dqFacilityName').mentat({ placeholder: L.selectFacilities, width: '100%' });
         }
 
         var panel = root.prevAll('.filter-panel').first();

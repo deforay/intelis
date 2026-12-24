@@ -306,17 +306,17 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
 <script type="text/javascript">
     var oTable = null;
     $(document).ready(function () {
-        $('#facilityName').select2({
+        $('#facilityName').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate('Select Facility Name'); ?>"
         });
 
-        $('#province').select2({
+        $('#province').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
 
-        $('#district').select2({
+        $('#district').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate('Select District'); ?>"
         });

@@ -281,10 +281,10 @@ $state = $geolocationService->getProvinces("yes");
 
 
 
-    $("#state").select2({
+    $("#state").mentat({
       placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
     });
-    $("#district").select2({
+    $("#district").mentat({
       placeholder: "<?php echo _jsTranslate("Select District"); ?>"
     });
     oTable = $('#facilityDataTable').dataTable({

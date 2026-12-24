@@ -213,17 +213,17 @@ if ($general->treatAsLIS()) {
 <script type="text/javascript">
     $(document).ready(function() {
         loadSamples();
-        $("#testType").select2({
+        $("#testType").mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
         });
         <?php if (empty($fromLabId)) { ?>
-            $("#referralLabId").select2({
+            $("#referralLabId").mentat({
                 width: '100%',
                 placeholder: "<?php echo _jsTranslate("Select Referral Lab"); ?>"
             });
         <?php } ?>
-        $("#referralToLabId").select2({
+        $("#referralToLabId").mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate("Select Receiving Lab"); ?>"
         });

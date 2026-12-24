@@ -919,38 +919,38 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 			}
 		});
 
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			width: '100%',
 			placeholder: "<?= _jsTranslate("Select Clinic/Health Center"); ?>"
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			width: '100%',
 			placeholder: "<?= _jsTranslate("Select Testing Lab"); ?>"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			width: '100%',
 			placeholder: "<?= _jsTranslate("Select Reviewed By"); ?>"
 		});
-		$('#testedBy').select2({
+		$('#testedBy').mentat({
 			width: '100%',
 			placeholder: "<?= _jsTranslate("Select Tested By"); ?>"
 		});
 
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			width: '100%',
 			placeholder: "<?= _jsTranslate("Select Approved By"); ?>"
 		});
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			placeholder: "<?= _jsTranslate("Select Clinic/Health Center"); ?>"
 		});
-		$('#district').select2({
+		$('#district').mentat({
 			placeholder: "<?= _jsTranslate("District"); ?>"
 		});
-		$('#province').select2({
+		$('#province').mentat({
 			placeholder: "<?= _jsTranslate("Province"); ?>"
 		});
 
-		$('#artRegimen').select2({
+		$('#artRegimen').mentat({
 			placeholder: "<?= _jsTranslate("Select ART Regimen"); ?>"
 		});
 
@@ -983,7 +983,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 
 		checkPatientReceivesms('<?php echo _jsStringEscape($vlQueryInfo['consent_to_receive_sms']); ?>');
 
-		$("#reqClinician").select2({
+		$("#reqClinician").mentat({
 			placeholder: "<?= _jsTranslate("Enter Requesting Clinician Name"); ?>",
 			minimumInputLength: 0,
 			width: '100%',
@@ -1040,7 +1040,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 			$.unblockUI();
 		});
 
-		$("#vlFocalPerson").select2({
+		$("#vlFocalPerson").mentat({
 			placeholder: "<?= _jsTranslate("Enter Request Focal name"); ?>",
 			minimumInputLength: 0,
 			width: '100%',

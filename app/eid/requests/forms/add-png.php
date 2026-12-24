@@ -762,7 +762,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -912,22 +912,22 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
     $(document).ready(function() {
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Select Lab Name"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             placeholder: "Select Reviewed By"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             placeholder: "Select Approved By"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
         $("#motherViralLoadCopiesPerMl").on("change keyup paste", function() {

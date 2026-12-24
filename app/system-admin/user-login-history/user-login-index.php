@@ -200,7 +200,7 @@ $sResult = $db->rawQuery($sQuery);
     });
 
     $('#userDate').val("");
-    $(".select2").select2();
+    $(".select2").mentat();
     loadUserLoginRequestData();
 
   });

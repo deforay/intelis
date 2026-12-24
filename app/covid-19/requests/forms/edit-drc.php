@@ -1637,7 +1637,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
         $.unblockUI();
@@ -1764,25 +1764,25 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             }
         });
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "Nationalité du patient"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Select Nom du laboratoire"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             placeholder: "Select Revu par"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             placeholder: "Select Approuvé par"
         });
         getfacilityProvinceDetails($("#facilityId").val());
@@ -1852,7 +1852,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             $.unblockUI();
         });
 
-        $("#patientProvince").select2({
+        $("#patientProvince").mentat({
             placeholder: "Entrez le province du patient",
             minimumInputLength: 0,
             width: '100%',
@@ -1901,7 +1901,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             $.unblockUI();
         });
 
-        $("#patientDistrict").select2({
+        $("#patientDistrict").mentat({
             placeholder: "Entrez le Zone de Santé du patient",
             minimumInputLength: 0,
             width: '100%',
@@ -1935,7 +1935,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             }
         });
 
-        $("#patientZone").select2({
+        $("#patientZone").mentat({
             placeholder: "Entrez le commune du patient",
             minimumInputLength: 0,
             width: '100%',

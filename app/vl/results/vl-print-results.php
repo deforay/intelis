@@ -933,15 +933,15 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 		Suggestions.batchCodes('#batchCode, #printBatchCode', 'vl');
 
-		$("#state, #printState").select2({
+		$("#state, #printState").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>",
 			width: '100%',
 		});
-		$("#district, #printDistrict").select2({
+		$("#district, #printDistrict").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>",
 			width: '100%',
 		});
-		$("#facility,#printFacility, #labId, #printLabId").select2({
+		$("#facility,#printFacility, #labId, #printLabId").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>",
 			width: '100%',
 		});

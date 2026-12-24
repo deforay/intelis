@@ -986,41 +986,41 @@ $sFormat = '';
                }
           });
 
-          $('#labId').select2({
+          $('#labId').mentat({
                width: '100%',
                placeholder: "Select Testing Lab"
           });
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                width: '100%',
                placeholder: "Select Clinic/Health Center"
           });
-          $('#reviewedBy').select2({
+          $('#reviewedBy').mentat({
                width: '100%',
                placeholder: "Select Reviewed By"
           });
-          $('#testedBy').select2({
+          $('#testedBy').mentat({
                width: '100%',
                placeholder: "Select Tested By"
           });
 
-          $('#approvedBy').select2({
+          $('#approvedBy').mentat({
                width: '100%',
                placeholder: "Select Approved By"
           });
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                placeholder: "Select Clinic/Health Center"
           });
-          $('#district').select2({
+          $('#district').mentat({
                placeholder: "District"
           });
-          $('#province').select2({
+          $('#province').mentat({
                placeholder: "Province"
           });
-          $('#artRegimen').select2({
+          $('#artRegimen').mentat({
                placeholder: "Select ART Regimen"
           });
 
-          $("#reqClinician").select2({
+          $("#reqClinician").mentat({
                placeholder: "Enter Requesting Clinician Name",
                minimumInputLength: 0,
                width: '100%',
@@ -1077,7 +1077,7 @@ $sFormat = '';
                $.unblockUI();
           });
 
-          $("#vlFocalPerson").select2({
+          $("#vlFocalPerson").mentat({
                placeholder: "Enter Request Focal name",
                minimumInputLength: 0,
                width: '100%',

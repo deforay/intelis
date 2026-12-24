@@ -252,7 +252,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 	var selectedTestsId = [];
 	var oTable = null;
 	$(document).ready(function () {
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "Select Facilities"
 		});
 		$('#sampleCollectionDate').daterangepicker({

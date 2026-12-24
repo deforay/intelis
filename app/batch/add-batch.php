@@ -413,7 +413,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
             $("#machine").trigger("change");
         }
 
-        $("#testType").select2({
+        $("#testType").mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
         });
@@ -423,7 +423,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
         });
 
 
-        $("#userId").select2({
+        $("#userId").mentat({
             placeholder: "<?= _translate('Select User', true); ?>"
         });
 

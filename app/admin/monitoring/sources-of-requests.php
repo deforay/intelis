@@ -320,19 +320,19 @@ $stages = [
     }
 
     $(document).ready(function () {
-        $('#state').select2({
+        $('#state').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate("Select Province"); ?>"
         });
-        $('#district').select2({
+        $('#district').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate("Select District"); ?>"
         });
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate("Select Name of the Clinic"); ?>"
         });
-        $('#labName').select2({
+        $('#labName').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate("Select Testing Lab"); ?>"
         });

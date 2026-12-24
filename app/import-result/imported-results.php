@@ -1068,15 +1068,15 @@ foreach ($rejectionTypeResult as $type) {
 	var selectedTestsIdValue = [];
 	$(document).ready(function () {
 		initializeDateTimePickers();
-		$('#testedBy').select2({
+		$('#testedBy').mentat({
 			width: '100%',
 			placeholder: "Select Tested By"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			width: '100%',
 			placeholder: "Select Reviewed By"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			width: '100%',
 			placeholder: "Select Approved By"
 		});

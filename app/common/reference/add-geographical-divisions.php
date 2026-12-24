@@ -131,7 +131,7 @@ foreach ($geoParentInfo as $type) {
 
 <script type="text/javascript">
     $(document).ready(function () {
-        $('#geoParent').select2({
+        $('#geoParent').mentat({
             width: '100%',
             allowClear: true,
             placeholder: "<?php echo _jsTranslate('-- Select --'); ?>"

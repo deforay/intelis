@@ -842,21 +842,21 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
 
-		$(".testSignType").select2({
+		$(".testSignType").mentat({
 			placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 			width: '100%'
 		});
-		$("#contactPerson").select2({
+		$("#contactPerson").mentat({
 			placeholder: '<?php echo _translate("Select Lab Manager", true); ?>',
 			width: '100%'
 		});
 
-		$("#stateId").select2({
+		$("#stateId").mentat({
 			placeholder: '<?php echo _translate("Select Province", true); ?>',
 			width: '100%'
 		});
 
-		$("#districtId").select2({
+		$("#districtId").mentat({
 			placeholder: '<?php echo _translate("Select District", true); ?>',
 			width: '100%'
 		});
@@ -934,7 +934,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	/* function showSignature(facilityType) {
 		if (facilityType == 2) {
 			$(".labDiv").show();
-			$("#testSignType1").select2({
+			$("#testSignType1").mentat({
 				placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 				width: '100%'
 			});
@@ -1098,7 +1098,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		</tr>`;
 		$("#signDetails").append(rowString);
 
-		$("#testSignType" + testCounter).select2({
+		$("#testSignType" + testCounter).mentat({
 			placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 			width: '150px'
 		});
@@ -1190,7 +1190,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			$(".testTypeFileSection").show();
 			// A lab's logo prints on its reports
 			$(".logoImage").show();
-			$("#testSignType1").select2({
+			$("#testSignType1").mentat({
 				placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 				width: '100%'
 			});

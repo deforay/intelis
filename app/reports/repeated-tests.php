@@ -191,7 +191,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
             }
         });
         if ($('#rtLabId').length) {
-            $('#rtLabId').select2({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
+            $('#rtLabId').mentat({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
         }
         $('#rtTestType').on('change', rtLoad);
         $('#rtSampleCode').on('keydown', function (e) {

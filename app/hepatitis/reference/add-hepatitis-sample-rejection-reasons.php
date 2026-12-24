@@ -87,8 +87,8 @@ require_once APPLICATION_PATH . '/header.php';
 
 <script type="text/javascript">
   $(document).ready(function() {
-    $(".select2").select2();
-    $(".select2").select2({
+    $(".select2").mentat();
+    $(".select2").mentat({
       tags: true
     });
     editableSelect('rejectionType', 'rejection_type', 'r_hepatitis_sample_rejection_reasons', 'Rejection type');

@@ -351,6 +351,9 @@ return [
         '/setup/index.php',
         '/system-admin/admin-footer.php',
     ],
+    '/assets/js/mentat.min.js' => [
+        '/assets/js/main.js.php',
+    ],
     '/assets/js/moment.min.js' => [
         '/assets/js/main.js.php',
     ],
@@ -368,10 +371,6 @@ return [
         '/hepatitis/management/hepatitis-clinic-report.php',
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
-    ],
-    '/assets/js/select2.min.js' => [
-        '/assets/js/main.js.php',
-        '/setup/index.php',
     ],
     '/assets/js/selectize.js' => [
         '/assets/js/main.js.php',

@@ -357,7 +357,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
 			?>
 		});
 
-		$("#vlFocalPerson").select2({
+		$("#vlFocalPerson").mentat({
 			placeholder: "Enter Request Focal name",
 			minimumInputLength: 0,
 			width: '100%',

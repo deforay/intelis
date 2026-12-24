@@ -420,7 +420,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
         $.unblockUI();
@@ -508,22 +508,22 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
         });
 
         $('.disabledForm input, .disabledForm select , .disabledForm textarea ').attr('disabled', true);
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Lab Name"
         });
-        $("#vlTestingSite").select2({
+        $("#vlTestingSite").mentat({
             placeholder: "Select Vl Testing Site"
         });
-        $('#authorizedBy').select2({
+        $('#authorizedBy').mentat({
             placeholder: "Select Authorized By"
         });
         getfacilityProvinceDetails($("#facilityId"));

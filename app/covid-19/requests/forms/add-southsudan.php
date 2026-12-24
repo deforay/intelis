@@ -995,33 +995,33 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             $('.ui-datepicker-calendar').show();
         });
 
-        $(".select2").select2();
-        $(".select2").select2({
+        $(".select2").mentat();
+        $(".select2").mentat({
             tags: true
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             width: '100%',
             placeholder: "Select Testing Lab"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "Select Reviewed By"
         });
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#labTechnician').select2({
+        $('#labTechnician').mentat({
             placeholder: "Select Lab Technician"
         });
 
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "Select Nationality"
         });
 
-        $('#patientProvince').select2({
+        $('#patientProvince').mentat({
             placeholder: "Select Case State"
         });
-        $('#authorizedBy').select2({
+        $('#authorizedBy').mentat({
             width: '100%',
             placeholder: "Select Authorized By"
         });

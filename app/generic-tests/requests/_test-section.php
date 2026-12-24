@@ -621,7 +621,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 	function gtInitTestSectionPlugins($scope) {
 		try {
 			$scope.find('.select2').each(function () {
-				$(this).removeClass('select2-hidden-accessible').select2({ width: '100%' });
+				$(this).removeClass('select2-hidden-accessible').mentat({ width: '100%' });
 			});
 		} catch (e) { }
 		try {
@@ -656,7 +656,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 			// Server-rendered cards aren't covered by the page's select2 init; do it here.
 			$('#testSections').find('select.select2').each(function () {
 				if (!$(this).hasClass('select2-hidden-accessible')) {
-					$(this).select2({ width: '100%' });
+					$(this).mentat({ width: '100%' });
 				}
 			});
 			gtToggleFinal();

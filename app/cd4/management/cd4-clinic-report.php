@@ -513,15 +513,15 @@ $state = $geolocationService->getProvinces("yes");
 	var oTableRjtReport = null;
 	var oTablenotAvailReport = null;
 	$(document).ready(function() {
-		$("#state,#rjtState,#noResultState,#stState").select2({
+		$("#state,#rjtState,#noResultState,#stState").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>",
 			width: '100%'
 		});
-		$("#district,#rjtDistrict,#noResultDistrict,#stDistrict").select2({
+		$("#district,#rjtDistrict,#noResultDistrict,#stDistrict").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>",
 			width: '100%'
 		});
-		$("#hvlFacilityName,#rjtFacilityName,#noResultFacilityName,#stfacilityName").select2({
+		$("#hvlFacilityName,#rjtFacilityName,#noResultFacilityName,#stfacilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#stSampleCollectionDate').daterangepicker({

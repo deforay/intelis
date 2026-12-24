@@ -1342,12 +1342,12 @@ $exitLabels = [
             $(this).val('');
         });
 
-        $('#testType').select2();
+        $('#testType').mentat();
         if ($('#labId').length) {
-            $('#labId').select2({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
+            $('#labId').mentat({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
         }
         if ($('#partnerId').length) {
-            $('#partnerId').select2({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Implementing Partners --'); ?>" });
+            $('#partnerId').mentat({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Implementing Partners --'); ?>" });
         }
         $('#testType').on('change', function () {
             sfApplyFilters();

@@ -768,16 +768,16 @@ $disable = "disabled = 'disabled'";
 				}
 			}
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Lab Name"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Reviewed By"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			placeholder: "Select Approved By"
 		});
-		$('#testingPlatform').select2({
+		$('#testingPlatform').mentat({
 			placeholder: "Select Testing Platform"
 		});
 

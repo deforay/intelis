@@ -90,8 +90,8 @@ $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
 
 <script type="text/javascript">
     $(document).ready(function () {
-        $(".select2").select2();
-        $(".select2").select2({
+        $(".select2").mentat();
+        $(".select2").mentat({
             tags: true
         });
     });

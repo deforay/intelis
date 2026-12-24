@@ -1331,19 +1331,19 @@ $implementingPartnerList = $general->getImplementationPartners();
 	}
 
 	$(document).ready(function () {
-		$("#state,#vfVlnsState,#rjtState,#noResultState,#stState").select2({
+		$("#state,#vfVlnsState,#rjtState,#noResultState,#stState").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
-		$("#district,#vfVlnsDistrict,#rjtDistrict,#noResultDistrict,#stDistrict").select2({
+		$("#district,#vfVlnsDistrict,#rjtDistrict,#noResultDistrict,#stDistrict").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
-		$("#hvlFacilityName,#vfVlnsfacilityName,#rjtFacilityName,#noResultFacilityName,#stfacilityName").select2({
+		$("#hvlFacilityName,#vfVlnsfacilityName,#rjtFacilityName,#noResultFacilityName,#stfacilityName").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$(".select2Class").select2({
+		$(".select2Class").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Option"); ?>"
 		});

@@ -1345,7 +1345,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
         $.unblockUI();
@@ -1471,19 +1471,19 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             });
         <?php } ?>
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Select Nom du laboratoire"
         });
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "Nationalité du patient"
         });
         getfacilityProvinceDetails($("#facilityId").val());
@@ -1544,7 +1544,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             }
         } ?>
 
-        $("#patientProvince").select2({
+        $("#patientProvince").mentat({
             placeholder: "Entrez le province du patient",
             minimumInputLength: 0,
             width: '100%',
@@ -1593,7 +1593,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             $.unblockUI();
         });
 
-        $("#patientDistrict").select2({
+        $("#patientDistrict").mentat({
             placeholder: "Entrez le Zone de Santé du patient",
             minimumInputLength: 0,
             width: '100%',
@@ -1627,7 +1627,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             }
         });
 
-        $("#patientZone").select2({
+        $("#patientZone").mentat({
             placeholder: "Entrez le commune du patient",
             minimumInputLength: 0,
             width: '100%',

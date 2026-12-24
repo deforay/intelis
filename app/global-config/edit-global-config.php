@@ -2737,7 +2737,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 
 		showBarcodeFormatMessage($("#bar_code_printing").val());
 
-		$(".select2").select2();
+		$(".select2").mentat();
 
 		var editSet = '<?php if (isset($_GET['e'])) {
 			echo htmlspecialchars((string) $_GET['e']);

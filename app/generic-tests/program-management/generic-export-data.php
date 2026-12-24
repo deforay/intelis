@@ -373,23 +373,23 @@ $state = $geolocationService->getProvinces("yes");
 	var selectedTestsId = [];
 	var oTable = null;
 	$(document).ready(function() {
-		$("#state").select2({
+		$("#state").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
-		$("#district").select2({
+		$("#district").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
-		$("#status").select2({
+		$("#status").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
 		$("#facilityName").selectize({
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
-		$("#vlLab").select2({
+		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
-		$("#batchCode").select2({
+		$("#batchCode").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 		$('.daterangefield').daterangepicker({

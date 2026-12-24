@@ -738,25 +738,25 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                }
           });
 
-          $("#stateId").select2({
+          $("#stateId").mentat({
                placeholder: '<?php echo _translate("Select Province", true); ?>',
                allowClear: true,
                width: '100%'
           });
 
-          $("#districtId").select2({
+          $("#districtId").mentat({
                placeholder: '<?php echo _translate("Select District", true); ?>',
                allowClear: true,
                width: '100%'
           });
 
-          $("#role").select2({
+          $("#role").mentat({
                placeholder: '<?php echo _translate("Select Role", true); ?>',
                allowClear: true,
                width: '100%'
           });
 
-          $("#testingLabId").select2({
+          $("#testingLabId").mentat({
                placeholder: '<?php echo _translate("Select Testing Lab", true); ?>',
                allowClear: true,
                width: '100%'

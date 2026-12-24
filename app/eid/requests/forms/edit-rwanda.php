@@ -666,7 +666,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -776,22 +776,22 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         checkCollectionDate('<?php echo _jsStringEscape($eidInfo['sample_collection_date']); ?>');
         setrapidTestRelatedField($('#rapidTestPerformed').val());
         setRelatedField($('#pcrTestPerformedBefore').val());
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Select Lab Name"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             placeholder: "Select Reviewed By"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             placeholder: "Select Approved By"
         });
         getfacilityProvinceDetails($("#facilityId").val());

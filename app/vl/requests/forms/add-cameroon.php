@@ -768,29 +768,29 @@ foreach ($testReasonsResultDetails as $row) {
                     }
                }
           });
-          $('#province').select2({
+          $('#province').mentat({
                placeholder: "<?= _jsTranslate('Select Province'); ?>"
           });
-          $('#district').select2({
+          $('#district').mentat({
                placeholder: "<?= _jsTranslate('Select District'); ?>"
           });
 
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                placeholder: "<?= _jsTranslate('Select Clinic/Health Center'); ?>"
           });
-          $('#labId').select2({
+          $('#labId').mentat({
                placeholder: "<?= _jsTranslate('Select Lab Name'); ?>"
           });
-          $('#reviewedBy').select2({
+          $('#reviewedBy').mentat({
                placeholder: "<?= _jsTranslate('Select Reviewed By'); ?>"
           });
-          $('#approvedBy').select2({
+          $('#approvedBy').mentat({
                placeholder: "<?= _jsTranslate('Select Approved By'); ?>"
           });
-          $('#testedBy').select2({
+          $('#testedBy').mentat({
                placeholder: "<?= _jsTranslate('Select Tested By'); ?>"
           });
-          $('#artRegimen').select2({
+          $('#artRegimen').mentat({
                placeholder: "<?= _jsTranslate('Select Current ARV Protocol'); ?>"
           });
           <?php if (isset($cpyReq) && !empty($cpyReq) && $cpyReq == 'yes') {
@@ -800,7 +800,7 @@ foreach ($testReasonsResultDetails as $row) {
      });
 
      function editableSelectClinician(id, _fieldName, table, _placeholder) {
-          $("#" + id).select2({
+          $("#" + id).mentat({
                placeholder: _placeholder,
                minimumInputLength: 0,
                width: '100%',
@@ -922,7 +922,7 @@ foreach ($testReasonsResultDetails as $row) {
                facilityName = true;
                $("#province").html("<?= _jsStringEscape($province); ?>");
                $("#facilityId").html("<?= _jsStringEscape($facility); ?>");
-               $("#facilityId").select2("val", "");
+               $("#facilityId").mentat("val", "");
                $("#district").html("<option value=''> -- Select -- </option>");
           }
           $.unblockUI();

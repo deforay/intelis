@@ -210,11 +210,11 @@ $batResult = $db->rawQuery($batQuery);
 	let currentTableRequest = null; // Track the DataTable AJAX request
 
 	$(function() {
-		$("#labName").select2({
+		$("#labName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 
-		$("#batchCode").select2({
+		$("#batchCode").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 

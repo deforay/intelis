@@ -231,7 +231,7 @@ $globalConfig = $general->getGlobalConfig();
 <script>
   $(document).ready(function() {
     enableLab();
-    $(".select2").select2();
+    $(".select2").mentat();
 
     $("#enabledModules").selectize({
       plugins: ["restore_on_backspace", "remove_button", "clear_button"],

@@ -1289,7 +1289,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     }
 
     $(function () {
-        $("#labName, #provinceId, #matchStatus").select2({
+        $("#labName, #provinceId, #matchStatus").mentat({
             placeholder: "<?= _jsTranslate('Select'); ?>"
         });
         initDateRangeFilter('#sampleCollectionDate', {

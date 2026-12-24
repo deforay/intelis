@@ -358,10 +358,10 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 	var selectedTestsId = [];
 	var oTable = null;
 	$(document).ready(function () {
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$("#vlLab").select2({
+		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 		$('#sampleCollectionDate').daterangepicker({

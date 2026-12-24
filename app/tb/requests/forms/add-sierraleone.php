@@ -919,7 +919,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 			facilityName = true;
 			$("#province").html("<?php echo _jsStringEscape($province); ?>");
 			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-			$("#facilityId").select2("val", "");
+			$("#facilityId").mentat("val", "");
 			$("#district").html("<option value=''> -- Select -- </option>");
 		}
 		$.unblockUI();
@@ -1088,32 +1088,32 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 			}
 		});
 
-		$(".select2").select2();
-		$(".select2").select2({
+		$(".select2").mentat();
+		$(".select2").mentat({
 			tags: true
 		});
-		$('#typeOfPatient').select2({
+		$('#typeOfPatient').mentat({
 			placeholder: "Select Type of Patient"
 		});
-		$('#reasonForTbTest').select2({
+		$('#reasonForTbTest').mentat({
 			placeholder: "Select Test Reqest Type"
 		});
-		$('#testTypeRequested').select2({
+		$('#testTypeRequested').mentat({
 			placeholder: "Select Type of Examination"
 		});
 
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			placeholder: "Select Clinic/Health Center"
 		});
-		$('#labTechnician').select2({
+		$('#labTechnician').mentat({
 			placeholder: "Select Lab Technician"
 		});
 
-		$('#patientNationality').select2({
+		$('#patientNationality').mentat({
 			placeholder: "Select Nationality"
 		});
 
-		$('#patientProvince').select2({
+		$('#patientProvince').mentat({
 			placeholder: "Select Patient Region"
 		});
 

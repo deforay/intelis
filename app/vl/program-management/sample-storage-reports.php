@@ -319,11 +319,11 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 
 	$(document).ready(function () {
 
-		$(".freezerSelect").select2({
+		$(".freezerSelect").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Freezer"); ?>"
 		});
 
-		$("#vlLab, #testingLab").select2({
+		$("#vlLab, #testingLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 

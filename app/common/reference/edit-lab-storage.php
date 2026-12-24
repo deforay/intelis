@@ -110,7 +110,7 @@ $labNameList = $facilitiesService->getTestingLabs(alwaysIncludeLabId: $sInfo['la
 <script type="text/javascript">
     $(document).ready(function() {
 
-        $(".select2").select2({
+        $(".select2").mentat({
             width: '100%',
             placeholder: '<?php echo _jsTranslate("Select the options"); ?>'
         });

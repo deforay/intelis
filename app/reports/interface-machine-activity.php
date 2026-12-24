@@ -543,7 +543,7 @@ $summary = $db->rawQueryOne(
                 }
             });
             if ($('#testsLabId').length) {
-                $('#testsLabId').select2({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
+                $('#testsLabId').mentat({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
             }
             $('#testsTestType').on('change', iaLoadTests);
             iaLoadTests();

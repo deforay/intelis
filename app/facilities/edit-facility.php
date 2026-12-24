@@ -1175,7 +1175,7 @@ if ($showInterfaceConnections) {
 
 		$('#facilityType').trigger('change');
 
-		$(".testSignType").select2({
+		$(".testSignType").mentat({
 			placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 			width: '150px'
 		});
@@ -1184,17 +1184,17 @@ if ($showInterfaceConnections) {
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
 
-		$("#contactPerson").select2({
+		$("#contactPerson").mentat({
 			placeholder: '<?php echo _translate("Select Lab Manager", true); ?>',
 			width: '100%'
 		});
 
-		$("#stateId").select2({
+		$("#stateId").mentat({
 			placeholder: '<?php echo _translate("Select Province", true); ?>',
 			width: '100%'
 		});
 
-		$("#districtId").select2({
+		$("#districtId").mentat({
 			placeholder: '<?php echo _translate("Select District", true); ?>',
 			width: '100%'
 		});
@@ -1480,7 +1480,7 @@ if ($showInterfaceConnections) {
 		</tr>`;
 		$("#signDetails").append(rowString);
 
-		$("#testSignType" + testCounter).select2({
+		$("#testSignType" + testCounter).mentat({
 			placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 			width: '150px'
 		});
@@ -1588,7 +1588,7 @@ if ($showInterfaceConnections) {
 		if (facilityType == 2) {
 			$(".labDiv").show();
 			$(".testTypeFileSection").show(); // Add this line
-			$("#testSignType1").select2({
+			$("#testSignType1").mentat({
 				placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 				width: '100%'
 			});

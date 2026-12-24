@@ -792,29 +792,29 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                $(".specialResults").attr('disabled', true);
                $('#vlResult').addClass('isRequired');
           }
-          $('#province').select2({
+          $('#province').mentat({
                placeholder: "<?= _jsTranslate('Select Province'); ?>"
           });
-          $('#district').select2({
+          $('#district').mentat({
                placeholder: "<?= _jsTranslate('Select District'); ?>"
           });
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                placeholder: "Select Clinic/Health Center"
           });
-          $('#labId').select2({
+          $('#labId').mentat({
                placeholder: "Select Lab Name"
           });
-          $('#reviewedBy').select2({
+          $('#reviewedBy').mentat({
                placeholder: "Select Reviewed By"
           });
-          $('#approvedBy').select2({
+          $('#approvedBy').mentat({
                placeholder: "Select Approved By"
           });
 
-          $('#testedBy').select2({
+          $('#testedBy').mentat({
                placeholder: "<?= _jsTranslate('Select Tested By'); ?>"
           });
-          $('#artRegimen').select2({
+          $('#artRegimen').mentat({
                placeholder: "<?= _jsTranslate('Select Current ARV Protocol'); ?>"
           });
 
@@ -845,7 +845,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
      });
 
      function editableSelectClinician(id, _fieldName, table, _placeholder) {
-          $("#" + id).select2({
+          $("#" + id).mentat({
                placeholder: _placeholder,
                minimumInputLength: 0,
                width: '100%',
@@ -978,7 +978,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                $("#province").html("<?= _jsStringEscape($province); ?>");
                $("#district").html("<option value=''> <?= _jsTranslate('-- Select --'); ?> </option>");
                $("#facilityId").html("<?= _jsStringEscape($facility); ?>");
-               $("#facilityId").select2("val", "");
+               $("#facilityId").mentat("val", "");
           }
           $.unblockUI();
      }

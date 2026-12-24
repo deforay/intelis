@@ -473,13 +473,13 @@ $state = $geolocationService->getProvinces("yes");
                 }
             }
         });
-        $("#state, #printState").select2({
+        $("#state, #printState").mentat({
             placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
         });
-        $("#district, #printDistrict").select2({
+        $("#district, #printDistrict").mentat({
             placeholder: "<?php echo _jsTranslate("Select District"); ?>"
         });
-        $("#facility,#printFacility, #labId, #printLabId").select2({
+        $("#facility,#printFacility, #labId, #printLabId").mentat({
             placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
         });
         $('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate').daterangepicker({
