@@ -979,21 +979,25 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: id,
-                newData: newData
+                newData: newData,
+                answer: 'json'
             },
             function(data) {
-                if (data == "" || data == null || data == undefined) {
+                if (!data || (!data.file && !data.changed.length)) {
                     $.unblockUI();
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
-                    window.open('/download.php?f=' + data, '_blank');
+                    if (data.file) {
+                        window.open('/download.php?f=' + data.file, '_blank');
+                    }
                     // The Print button is the same on both tabs. Only a first print changes a list.
                     if ($('#notPrintedData').hasClass('active')) {
-                        removePrintedRows(oTable, opTable, [String(id)]);
+                        removePrintedRows(oTable, opTable, [String(id)], data.printed);
                     }
+                    warnChangedResults(data);
                 }
-            }).fail(function(xhr) {
+            }, 'json').fail(function(xhr) {
             $.unblockUI();
             alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
         });
@@ -1033,15 +1037,18 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: id,
-                newData: newData
+                newData: newData,
+                answer: 'json'
             },
             function(data) {
-                if (data == "" || data == null || data == undefined) {
+                if (!data || (!data.file && !data.changed.length)) {
                     $.unblockUI();
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
-                    window.open('/download.php?f=' + data, '_blank');
+                    if (data.file) {
+                        window.open('/download.php?f=' + data.file, '_blank');
+                    }
                     if (newData == null) {
                         selectedRows = [];
                         $(".checkRows").prop('checked', false);
@@ -1062,10 +1069,11 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                         $("#printedResult").css('display', 'none');
                     }
                     if (newData == null) {
-                        removePrintedRows(oTable, opTable, printedIds);
+                        removePrintedRows(oTable, opTable, printedIds, data.printed);
                     }
+                    warnChangedResults(data);
                 }
-            }).fail(function(xhr) {
+            }, 'json').fail(function(xhr) {
             $.unblockUI();
             alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
         });

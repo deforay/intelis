@@ -253,7 +253,7 @@ if (!empty($requestResult)) {
         MiscUtility::removeDirectory($pathFront);
     }
     if ($pages !== []) {
-        // The print page expects this endpoint to return the generated PDF path for download.php.
-        echo _downloadToken($resultFile);
+        // A download token for download.php, or the details the print page asks for.
+        echo $printRecorder->answer($resultFile, ($_POST['answer'] ?? '') === 'json');
     }
 }

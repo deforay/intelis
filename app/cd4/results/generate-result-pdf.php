@@ -178,4 +178,4 @@ try {
 } finally {
 	MiscUtility::removeDirectory($pathFront);
 }
-echo _downloadToken($resultFile);
+echo $printRecorder->answer($resultFile, ($_POST['answer'] ?? '') === 'json');

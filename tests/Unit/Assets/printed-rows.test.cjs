@@ -19,7 +19,8 @@ const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/
 const start = page.indexOf('// Until the first page loads again');
 const end = page.indexOf('// The readable message of a failed AJAX call');
 assert.ok(start > 0 && end > start, 'the block is found');
-const source = page.slice(start, end);
+// The texts are PHP. Their English takes its place.
+const source = page.slice(start, end).replace(/<\?= _jsTranslate\("([^"]*)"\); \?>/g, '$1');
 
 /** A list of ten results a page: 11 to 20 are on the page shown. */
 function list() {
@@ -30,7 +31,7 @@ function list() {
     for (let id = 11; id <= 20; id++) {
         rows.add(String(id));
     }
-    const state = { rows, reloads: 0, printedReloads: 0, unticked: [], ticked: new Set() };
+    const state = { rows, reloads: 0, printedReloads: 0, unticked: [], ticked: new Set(), alerts: [] };
     const settings = { nTable: {}, _iDisplayStart: 10 };
     const boxes = (ids) => ({
         length: ids.length,
@@ -53,6 +54,7 @@ function list() {
     $.each = each;
     const context = vm.createContext({
         $,
+        alert: (message) => state.alerts.push(message),
         document,
         dtCountAgain: (settings, count) => { state.recounted = count; },
         dtForgetTotal: (table) => { state[table === settings ? 'forgot' : 'printedForgot'] = true; },
@@ -63,7 +65,10 @@ function list() {
     const printed = { fnSettings: () => ({}), fnDraw: () => { state.printedReloads++; } };
     return Object.assign(state, {
         settings,
-        print: (...ids) => context.removePrintedRows(unprinted, printed, ids),
+        print: (...ids) => context.removePrintedRows(unprinted, printed, ids, ids),
+        /** The server marked only some of the samples asked for. */
+        printMarking: (ids, marked) => context.removePrintedRows(unprinted, printed, ids, marked),
+        warn: (answer) => context.warnChangedResults(answer),
         fire: (name) => events[name]({}, settings),
         openPrintedTab: () => Object.values(tab).forEach((fn) => fn()),
         /** The first row asked of the server, and the total the pager then shows. */
@@ -144,6 +149,24 @@ test('the list reloads when the page cannot tell what is left', () => {
     loading.fire('draw.dt');
     loading.print('12');
     assert.equal(loading.reloads, 1);
+});
+
+test('the list reloads when the server did not mark a sample as printed', () => {
+    const results = list();
+    results.printMarking(['12', '13'], ['12']);
+    assert.equal(results.reloads, 1);
+    assert.ok(results.forgot, 'the total from before the print is not used');
+    assert.ok(results.rows.has('13'), 'the sample is not taken off the list');
+});
+
+test('a print names the results that changed, and says nothing when none did', () => {
+    const results = list();
+    results.warn({ file: 'token', printed: ['12'], changed: [] });
+    assert.deepEqual(results.alerts, []);
+    results.warn({ file: 'token', printed: ['12'], changed: ['VL001', 'VL007'] });
+    assert.match(results.alerts[0], /Do not use their pages[^]*VL001\nVL007/);
+    results.warn({ file: null, printed: [], changed: ['VL001'] });
+    assert.match(results.alerts[1], /was not opened[^]*VL001/);
 });
 
 test('a ticked row that is printed alone leaves the selection', () => {

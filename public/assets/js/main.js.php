@@ -1244,14 +1244,15 @@ $remoteURL = $general->getRemoteURL();
 
     /**
      * After a print: takes the printed rows off the "not yet printed" list. It reloads the list
-     * only when the page cannot tell what is left: a printed row is on another page, the list is
-     * still loading, or no row is left here.
+     * only when the page cannot tell what is left: a printed row is on another page, the server did
+     * not mark a row as printed, the list is still loading, or no row is left here.
      * The "already printed" list reloads when its tab opens. A second print changes no list.
      *
      * unprinted, printed: the two tables, null when not loaded yet or when its tab always reloads it
-     * ids: the printed samples, or none when the whole list was printed
+     * ids: the samples asked for, or none when the whole list was printed
+     * marked: the samples the server has a print date for. See ResultPrintRecorder::answer().
      */
-    function removePrintedRows(unprinted, printed, ids) {
+    function removePrintedRows(unprinted, printed, ids, marked) {
         if (printed) {
             $('a[href="#printedData"]').off('shown.bs.tab.printed').one('shown.bs.tab.printed', function () {
                 dtForgetTotal(printed.fnSettings());
@@ -1266,7 +1267,10 @@ $remoteURL = $general->getRemoteURL();
         var done = boxes.filter(function () {
             return ids.indexOf(this.value) !== -1;
         });
-        if (ids.length === 0 || done.length < ids.length || done.length === boxes.length || settings.rowsLoading) {
+        var notMarked = ids.some(function (id) {
+            return marked.indexOf(id) === -1;
+        });
+        if (ids.length === 0 || notMarked || done.length < ids.length || done.length === boxes.length || settings.rowsLoading) {
             dtForgetTotal(settings);
             unprinted.fnDraw();
             return;
@@ -1279,6 +1283,23 @@ $remoteURL = $general->getRemoteURL();
         settings.printedRows = settings.printedRows || {};
         settings.printedRows[start] = (settings.printedRows[start] || 0) + done.length;
         dtCountAgain(settings, done.length);
+    }
+
+    /**
+     * After a print: names the samples whose results changed while the PDF was being made. Their
+     * pages show the old results. With no file, every page did, and no PDF opened.
+     *
+     * answer: what ResultPrintRecorder::answer() sent
+     */
+    function warnChangedResults(answer) {
+        if (!answer.changed.length) {
+            return;
+        }
+        var message = answer.file
+            ? "<?= _jsTranslate("These results changed while the PDF was being made. Do not use their pages in the PDF, because they show the old results."); ?>"
+            : "<?= _jsTranslate("The PDF was not opened, because these results changed while it was being made."); ?>";
+        alert(message + "\n\n" + answer.changed.join("\n") + "\n\n"
+            + "<?= _jsTranslate("Please print them again. A result that is not on the list may be waiting for approval."); ?>");
     }
 
     // The readable message of a failed AJAX call. The server answers an error as
