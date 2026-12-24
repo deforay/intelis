@@ -4,6 +4,7 @@
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DataTableUtility;
 use App\Registries\AppRegistry;
+use App\Services\STS\MetadataTokenGate;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -54,13 +55,15 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
+// The secrets every lab shares are for no one to read, also not through the search box.
+$secrets = "'" . implode("', '", MetadataTokenGate::SECRET_CONFIG) . "'";
 $sQuery = "SELECT * FROM global_config";
 
 if ($sWhere !== '' && $sWhere !== '0') {
-    $sWhere = "WHERE status = 'active' AND $sWhere";
+    $sWhere = "WHERE status = 'active' AND name NOT IN ($secrets) AND $sWhere";
     $sQuery = "$sQuery $sWhere";
 } else {
-    $sQuery = "$sQuery WHERE status = 'active' ";
+    $sQuery = "$sQuery WHERE status = 'active' AND name NOT IN ($secrets) ";
 }
 
 if (isset($_POST['category']) && $_POST['category']) {

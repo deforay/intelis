@@ -106,7 +106,7 @@ final readonly class ResultQrCodeService
         if (!self::isView()) {
             return $samples;
         }
-        $key = (string) $this->general->getGlobalConfig('key');
+        $key = PatientKeyService::bytes($this->general->getGlobalConfig('key')) ?? '';
 
         $released = array_filter($samples, static fn(array $sample): bool => self::isReleased($sample));
 

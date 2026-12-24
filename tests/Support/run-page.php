@@ -37,6 +37,10 @@ register_shutdown_function(static function (): void {
 if (!defined('SYSTEM_CONFIG')) {
     define('SYSTEM_CONFIG', (array) $input['config'] + ['database' => ['db' => (string) $input['database']]]);
 }
+// bootstrap.php sets it for a served request. Here it is a folder of the test run.
+if (!defined('UPLOAD_PATH')) {
+    define('UPLOAD_PATH', VAR_PATH . DIRECTORY_SEPARATOR . 'uploads-' . getmypid());
+}
 $db = LegacyAppHarness::attach((string) $input['database'], (array) $input['config']);
 $_SESSION = (array) $input['session'];
 $_GET = (array) $input['query'];

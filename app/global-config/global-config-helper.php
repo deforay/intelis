@@ -9,6 +9,8 @@ use App\Services\CommonService;
 use App\Services\ActivityLogService;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
+use App\Services\PatientKeyService;
+use App\Services\STS\MetadataTokenGate;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ImageResizeUtility;
@@ -58,6 +60,8 @@ $saveSetting = static function (string $name, mixed $value, bool $stamp = true) 
     }
     $db->reset();
     $db->whereEq('name', $name);
+    // Not a setting of this page. MySQL compares the names, so "KEY" is "key" here too.
+    $db->whereNotIn('name', MetadataTokenGate::SECRET_CONFIG);
     $db->update('global_config', $data);
 };
 
@@ -183,6 +187,11 @@ foreach ($_POST as $fieldName => $fieldValue) {
     if (isset($fileName) && !empty($fileName)) {
         file_put_contents($path . DIRECTORY_SEPARATOR . $fileName, $content);
     }
+}
+
+// Encrypt PII needs a key. A lab gets its key from the STS.
+if (($_POST['display_encrypt_pii_option'] ?? '') === 'yes' && !$general->isCloudLisNonAdmin()) {
+    ContainerRegistry::get(PatientKeyService::class)->createIfMissing();
 }
 
 $dateFormat = $_POST['gui_date_format'] ?? 'd-M-Y';

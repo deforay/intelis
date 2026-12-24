@@ -211,7 +211,11 @@ $condition = "COALESCE(remote_sync_needed, 'no') = 'yes' AND $condition";
 
 $condition = MetadataTokenGate::globalConfigCondition($answer, $condition);
 $response['globalConfig'] = $general->fetchDataFromTable('global_config', $condition);
-$response['globalConfig'] = MetadataTokenGate::globalConfigFor($answer, $response['globalConfig'] ?: []);
+$response['globalConfig'] = MetadataTokenGate::globalConfigFor(
+    $answer,
+    $response['globalConfig'] ?: [],
+    !empty($data[MetadataTokenGate::CAN_CHANGE_KEY])
+);
 
 $condition = [];
 $signatureCondition = [];

@@ -59,6 +59,33 @@ final class GlobalConfigListingSortTest extends TestCase
         self::assertNotEmpty($json['aaData'], $body);
     }
 
+    /** The list is open to every user with the settings page. */
+    #[RunInSeparateProcess]
+    public function testTheListHoldsNoSecretTheLabsShare(): void
+    {
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+        ]);
+        LegacyAppHarness::withSession(['roleId' => 1]);
+        LegacyAppHarness::seedDefaults('global_config');
+        $db->rawQuery("UPDATE global_config SET value = 'secret-value' WHERE name = 'key'");
+        $db->insert('global_config', [
+            'display_name' => 'Replaced keys', 'name' => 'key_replaced', 'value' => 'secret-value',
+            'status' => 'active',
+        ]);
+        $settings = (int) $db->rawQueryOne("SELECT COUNT(*) AS n FROM global_config WHERE status = 'active'")['n'];
+        $secrets = (int) $db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM global_config
+                WHERE status = 'active' AND name IN ('key', 'key_replaced', 'smart_connect_enrollment_key')"
+        )['n'];
+
+        [$json, $body] = ListingSortProbe::post(self::PAGE);
+
+        self::assertGreaterThan(0, $secrets);
+        self::assertSame($settings - $secrets, (int) $json['iTotalRecords']);
+        self::assertStringNotContainsString('secret-value', $body);
+    }
+
     /** @return iterable<string, array{0: string, 1: array<string, mixed>}> */
     public static function listPages(): iterable
     {

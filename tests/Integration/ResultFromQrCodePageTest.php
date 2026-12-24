@@ -10,6 +10,7 @@ use App\Middlewares\App\AppAuthMiddleware;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Utilities\FileCacheUtility;
 use App\Services\ResultQrCodeService;
 use App\Services\UsersService;
 use App\Utilities\DownloadTokenUtility;
@@ -86,7 +87,7 @@ final class ResultFromQrCodePageTest extends PdfOutputTestCase
     ): void {
         $id = ['vl' => 'patient_art_no', 'cd4' => 'patient_art_no', 'eid' => 'child_id'][$module] ?? 'patient_id';
         $this->boot();
-        $key = (string) ContainerRegistry::get(CommonService::class)->getGlobalConfig('key');
+        $key = str_repeat('q', 32);
         $crypt = static fn(string $value): string => $encrypted === 'yes'
             ? CommonService::encrypt($value, $key)
             : $value;
@@ -94,6 +95,12 @@ final class ResultFromQrCodePageTest extends PdfOutputTestCase
             'unique_id' => self::RANDOM_ID, 'is_encrypted' => $encrypted, $id => $crypt('PAT-77'),
             $firstName => $crypt('Wilma'), $lastName => $crypt('Stone'), $phone => '0788123482',
         ]);
+        // Saved as the install makes it.
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE global_config SET value = ? WHERE name = 'key'",
+            [base64_encode($key)]
+        );
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
         $files = glob(TEMP_PATH . '/*.pdf') ?: [];
 
         $pdf = $this->body(self::request($module, self::RANDOM_ID));

@@ -7,6 +7,8 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\PatientKeyService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -74,6 +76,38 @@ final class GlobalConfigSaveTest extends TestCase
         self::assertSame('nobody', $this->setting('eid_sample_code')[1]);
     }
 
+    /** The page has no field for them, so only a forged request sends one. */
+    #[RunInSeparateProcess]
+    public function testASaveCannotChangeTheSecretsTheLabsShare(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = 'the key' WHERE name = 'key'");
+
+        $this->save(['key' => 'forged', 'KEY' => 'forged', 'Key' => 'forged', 'vl_monthly_target' => '250']);
+
+        self::assertSame(['the key', 'nobody'], $this->setting('key'));
+        self::assertSame('250', $this->setting('vl_monthly_target')[0]);
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function stsUsers(): iterable
+    {
+        yield 'a user of the STS' => ['collection-site', true];
+        yield 'a user of one lab' => ['testing-lab', false];
+    }
+
+    #[DataProvider('stsUsers')]
+    #[RunInSeparateProcess]
+    public function testTurningOnEncryptPiiMakesAMissingKey(string $accessType, bool $makes): void
+    {
+        LegacyAppHarness::db()->insert('system_config', [
+            'display_name' => 'User Type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+
+        $this->save(['display_encrypt_pii_option' => 'yes'], $accessType);
+
+        self::assertSame($makes, PatientKeyService::bytes($this->setting('key')[0]) !== null);
+    }
+
     #[RunInSeparateProcess]
     public function testTheCovidConfirmatorySettingStampsItselfAndNotTheLogo(): void
     {
@@ -117,11 +151,12 @@ final class GlobalConfigSaveTest extends TestCase
     /**
      * @param array<string, mixed> $post
      */
-    private function save(array $post): void
+    private function save(array $post, string $accessType = 'testing-lab'): void
     {
         // The page privilege the helper checks (_requirePrivilege)
         LegacyAppHarness::withSession([
             'userId' => 'saver',
+            'accessType' => $accessType,
             'privileges' => ['/global-config/edit-global-config.php' => '/global-config/edit-global-config.php'],
         ]);
         $request = LegacyAppHarness::withPost($post, '/global-config/global-config-helper.php');

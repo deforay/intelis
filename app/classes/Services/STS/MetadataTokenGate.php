@@ -31,7 +31,10 @@ use App\Utilities\DateUtility;
 final class MetadataTokenGate
 {
     /** global_config rows that are one secret for every lab. */
-    public const array SECRET_CONFIG = ['key', 'smart_connect_enrollment_key'];
+    public const array SECRET_CONFIG = ['key', 'key_replaced', 'smart_connect_enrollment_key'];
+
+    /** A lab sends this field with its request when it can take another patient key. */
+    public const string CAN_CHANGE_KEY = 'canChangePatientKey';
 
     /** A lab that synced within this many days still needs its secrets. */
     public const int ACTIVE_DAYS = 30;
@@ -128,12 +131,19 @@ final class MetadataTokenGate
      * answer of answer() sends them: without the shared secrets when it
      * carries none.
      *
+     * A lab on an older version does not encrypt its patients again when its key
+     * changes, and could no longer read them. It gets the key after its update.
+     *
      * @param list<array<string, mixed>> $rows
+     * @param bool $canChangeKey whether the lab said that it can: see CAN_CHANGE_KEY
      * @return list<array<string, mixed>>
      */
-    public static function globalConfigFor(string $answer, array $rows): array
+    public static function globalConfigFor(string $answer, array $rows, bool $canChangeKey = true): array
     {
-        return self::sendsSecrets($answer) ? $rows : self::withoutSecrets($rows);
+        $rows = self::sendsSecrets($answer) ? $rows : self::withoutSecrets($rows);
+        return $canChangeKey
+            ? $rows
+            : array_values(array_filter($rows, static fn(array $row): bool => ($row['name'] ?? null) !== 'key'));
     }
 
     /**
