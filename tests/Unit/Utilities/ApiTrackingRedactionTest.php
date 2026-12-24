@@ -86,6 +86,36 @@ final class ApiTrackingRedactionTest extends TestCase
         ], json_decode($kept, true));
     }
 
+    /** Each body holds one kind of secret only, so none is cleaned because of another. */
+    #[DataProvider('accountKeys')]
+    public function testAnAccountLosesItsLoginIdAndOldToken(string $key): void
+    {
+        $rest = ['user_name' => 'Lab Tech', 'token_updated' => true, 'api_token_previous_until' => '2026-01-01'];
+
+        self::assertSame(
+            ['data' => [[$key => self::R] + $rest]],
+            json_decode(ApiTrackingStorageUtility::redactSecrets(
+                (string) json_encode(['data' => [[$key => 'abc'] + $rest]])
+            ), true)
+        );
+        self::assertSame(
+            "a=1&$key=%5Bredacted%5D",
+            ApiTrackingStorageUtility::redactSecrets("a=1&$key=abc")
+        );
+        self::assertSame(
+            '{"' . $key . '":"[redacted]","ext',
+            ApiTrackingStorageUtility::redactSecrets('{"' . $key . '":"abc","ext')
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function accountKeys(): iterable
+    {
+        foreach (['login_id', 'loginId', 'api_token_previous', 'previousStsTokenHash', 'release_token_hash'] as $key) {
+            yield $key => [$key];
+        }
+    }
+
     /** @return iterable<string, array{string, string}> */
     public static function formBodies(): iterable
     {
