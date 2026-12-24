@@ -860,6 +860,27 @@ const checks = {
         // The box around both limits how wide the tooltip gets
         assert.equal(tip.after, 'narrow');
     },
+    'a list searches, sorts and changes pages, and leaves no measuring boxes': async page => {
+        await page.addScriptTag({ content: read('plugins/datatables/jquery.dataTables.min.js') });
+        const seen = await page.evaluate(() => {
+            const boxes = () => $('div:empty').length;
+            const before = boxes();
+            const $table = $('<table id="list"><thead><tr><th>Code</th><th>Lab</th></tr></thead></table>').insertAfter('#field2');
+            const rows = Array.from({ length: 25 }, (_, i) => [`S${String(i + 1).padStart(2, '0')}`, i % 2 ? 'North' : 'South']);
+            // One column with a width and one without
+            const list = $table.DataTable({ data: rows, columns: [{ width: '30%' }, { width: null }] });
+            const first = () => $('#list tbody td').first().text();
+            const steps = [first()];
+            list.page('next').draw('page');
+            steps.push(first());
+            $('#list th').first().trigger('click');
+            steps.push(first());
+            $('.dataTables_filter input').val('S07').trigger('input');
+            steps.push(first(), $('#list tbody tr').length);
+            return { steps, left: boxes() - before };
+        });
+        assert.deepEqual(seen, { steps: ['S01', 'S11', 'S25', 'S07', 1], left: 0 });
+    },
 };
 
 (async () => {
