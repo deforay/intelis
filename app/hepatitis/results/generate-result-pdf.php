@@ -5,6 +5,7 @@ use const COUNTRY\PNG;
 use const COUNTRY\RWANDA;
 use const COUNTRY\CAMEROON;
 use App\Exceptions\SystemException;
+use App\Services\ResultQrCodeService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -99,7 +100,7 @@ if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
 	$searchQuery = $allQuery;
 }
 // echo($searchQuery);die;
-$requestResult = $db->query($searchQuery);
+$requestResult = ContainerRegistry::get(ResultQrCodeService::class)->forReader($db->query($searchQuery));
 if (trim((string) ($_POST['id'] ?? '')) === '' && count($requestResult) > 100) {
     throw new SystemException(_translate('Maximum of 100 results allowed to print at a time'), 400);
 }

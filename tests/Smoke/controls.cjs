@@ -881,6 +881,50 @@ const checks = {
         });
         assert.deepEqual(seen, { steps: ['S01', 'S11', 'S25', 'S07', 1], left: 0 });
     },
+    'the page a QR code opens draws every page of the report': async page => {
+        const source = fs.readFileSync(path.resolve(__dirname, '../../app/includes/_view-result-by-qr.php'), 'utf8');
+        const html = source.slice(source.indexOf('<style>'))
+            .replace(/<\?= _jsEscape\(_asset\('([^']+)'\)\);? \?>/g, '"$1"')
+            .replace("<?= _jsEscape($_SESSION['csrf_token'] ?? ''); ?>", '"token"')
+            .replace(/<\?= _jsTranslate\('([^']+)'\);? \?>/g, '$1');
+        assert.ok(!html.includes('<?'), 'every PHP value has a stand-in');
+        const square = 'q 0 0 0 rg 20 20 60 60 re f Q';
+        const pdf = `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 100 100]/Contents 5 0 R>>endobj
+4 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 100 200]/Contents 5 0 R>>endobj
+5 0 obj<</Length ${square.length}>>stream
+${square}
+endstream endobj
+trailer<</Root 1 0 R>>
+%%EOF`;
+        const posted = [];
+        await page.setRequestInterception(true);
+        page.on('request', request => {
+            const file = new URL(request.url()).pathname;
+            if (file.startsWith('/assets/')) {
+                request.respond({ contentType: 'text/javascript', body: read(file.slice('/assets/'.length)) });
+            } else if (request.method() === 'POST') {
+                // Firefox does not give the text of a request here
+                posted.push(request.url(), FIREFOX ? 'csrf_token=token' : request.postData());
+                request.respond({ contentType: 'application/pdf', body: pdf });
+            } else {
+                request.respond({ contentType: 'text/html', body: `<!DOCTYPE html>${html}` });
+            }
+        });
+        await page.goto('http://viewer.test/?q=code');
+        await page.waitForFunction(() => document.querySelectorAll('#pages canvas').length === 2);
+        await wait(300);
+        const drawn = await page.evaluate(() => {
+            return [...document.querySelectorAll('#pages canvas')].map(canvas => {
+                const middle = canvas.getContext('2d').getImageData(75, canvas.height - 75, 1, 1).data;
+                return [canvas.width, canvas.height, ...middle];
+            });
+        });
+        assert.deepEqual(posted, ['http://viewer.test/?q=code', 'csrf_token=token']);
+        assert.deepEqual(drawn, [[150, 150, 0, 0, 0, 255], [150, 300, 0, 0, 0, 255]]);
+    },
 };
 
 (async () => {

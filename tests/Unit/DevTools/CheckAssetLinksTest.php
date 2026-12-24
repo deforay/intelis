@@ -76,6 +76,39 @@ final class CheckAssetLinksTest extends TestCase
     }
 
     /** @return array<string, array{string}> */
+    public static function outsideLinks(): array
+    {
+        return [
+            'a script' => ['<script src="https://cdn.example.org/x.min.js"></script>'],
+            'a stylesheet with a query string' => ["<link rel=\"stylesheet\" href='http://example.org/x.css?v=1'>"],
+            'no scheme, in JavaScript' => ["worker.src = '//cdn.example.org/lib/x.worker.js';"],
+            'no quotes' => ['<script src=https://cdn.example.org/x.js></script>'],
+            'no quotes, a query string' => ['<link href=//example.org/x.css?v=1 rel=stylesheet>'],
+            'a script without a file name' => ['<script async src="https://cdn.example.org/latest"></script>'],
+            'a font service' => ['<link rel="stylesheet" href="https://fonts.example.org/css2?family=Roboto">'],
+            'a module' => ['await import("https://cdn.example.org/x.mjs")'],
+        ];
+    }
+
+    #[DataProvider('outsideLinks')]
+    public function testAScriptOrStylesheetFromAnotherWebsiteFails(string $link): void
+    {
+        [$code, $out] = $this->check("<?php ?>\n\n" . $link . "\n");
+
+        self::assertSame(1, $code, $out);
+        self::assertStringContainsString('page.php:3: a script or stylesheet comes from another website', $out);
+    }
+
+    public function testAnOrdinaryLinkToAnotherWebsitePasses(): void
+    {
+        [$code, $out] = $this->check(
+            '<a href="https://www.example.org/copyright">x</a> <a href="https://nodejs.org/">y</a> // a.js'
+        );
+
+        self::assertSame(0, $code, $out);
+    }
+
+    /** @return array<string, array{string}> */
     public static function defaultFolders(): array
     {
         return ['app' => ['app'], 'public' => ['public']];

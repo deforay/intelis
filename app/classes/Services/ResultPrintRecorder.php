@@ -28,6 +28,8 @@ use Throwable;
  *   and the date columns the module names in $firstPrintColumns, when empty.
  * - From the print page only: one print event per sample in a PDF the user gets.
  *
+ * A report opened from its QR code is viewed, not printed. It records nothing.
+ *
  * Every save is worked out from the row as it is when saved, not as it was
  * read. A print saved by someone else meanwhile still counts, and a newer
  * date stays. A save writes only to the operator's lab's samples, and only
@@ -46,6 +48,9 @@ final class ResultPrintRecorder
     private array $changed = [];
 
     private readonly string $now;
+
+    /** Whether _view-result-by-qr.php asked for the PDF. */
+    private readonly bool $onlyViewed;
 
     /**
      * @param string $table the module's form table, such as form_cd4
@@ -73,6 +78,7 @@ final class ResultPrintRecorder
             }
         }
         $this->now = DateUtility::getCurrentDateTime();
+        $this->onlyViewed = ResultQrCodeService::isView();
     }
 
     /**
@@ -83,6 +89,9 @@ final class ResultPrintRecorder
      */
     public function printed(array $sample, ?string $event = null): void
     {
+        if ($this->onlyViewed) {
+            return;
+        }
         $this->printed[] = ['sample' => $sample, 'event' => $event];
     }
 
@@ -273,7 +282,9 @@ final class ResultPrintRecorder
             return 1;
         }
         $attributes = json_decode((string) ($sample['form_attributes'] ?? ''), true) ?: [];
-        return (int) ($attributes["result_printed_{$place}_count"] ?? 0) + 1;
+        $printed = (int) ($attributes["result_printed_{$place}_count"] ?? 0);
+        // A report opened from its QR code shows the number of the last print.
+        return $this->onlyViewed ? max(1, $printed) : $printed + 1;
     }
 
     /** @param array<string, mixed> $sample */

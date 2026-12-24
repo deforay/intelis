@@ -74,6 +74,8 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
             }
         },
         exporting: {
+            // Draw every download in the browser. Never send a chart to highcharts.com.
+            fallbackToExportServer: false,
             buttons: {
                 contextButton: {
                     menuItems: [

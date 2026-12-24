@@ -8,6 +8,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\EidService;
 use App\Services\ResultPrintRecorder;
+use App\Services\ResultQrCodeService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -119,7 +120,7 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $searchQuery .= " AND $labScope";
 }
 $searchQuery .= " GROUP BY vl.eid_id";
-$requestResult = $db->query($searchQuery);
+$requestResult = ContainerRegistry::get(ResultQrCodeService::class)->forReader($db->query($searchQuery));
 $place = array_flip(array_map(intval(...), $ids));
 usort($requestResult, static fn(array $a, array $b): int => $place[$a['eid_id']] <=> $place[$b['eid_id']]);
 
