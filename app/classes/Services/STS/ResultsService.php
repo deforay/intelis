@@ -21,9 +21,11 @@ use App\Utilities\SampleCodeVariantUtility;
 use App\Utilities\QueryLoggerUtility;
 use App\Abstracts\AbstractTestService;
 use App\Exceptions\SystemException;
+use App\Utilities\HeldBackPatient;
 use App\Utilities\ResultSyncPayload;
 use App\Utilities\TestedSampleRule;
 
+use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
 
 final class ResultsService
@@ -363,6 +365,14 @@ final class ResultsService
                     // run-once/recalculate-infant-ages-at-collection.php.
                     if ($testType === 'eid' && (int) $this->commonService->getGlobalConfig('vl_form') === DRC) {
                         $resultFromLab = [...$resultFromLab, ...EidService::recordedAgeAtCollection($resultFromLab)];
+                    }
+
+                    if ($testType === 'vl' && (int) $this->commonService->getGlobalConfig('vl_form') === CAMEROON) {
+                        [$resultFromLab, $localRecord] = $this->eraseWithheldPatient(
+                            $resultFromLab,
+                            $localRecord ?: [],
+                            (int) $labId
+                        );
                     }
 
                     // Recorded only when the lab held the STS's latest version: a row
@@ -726,6 +736,49 @@ final class ResultsService
             unset($incoming['child_weight']);
         }
         return $incoming;
+    }
+
+    /**
+     * Erases the name and ID of a patient the lab now withholds. See HeldBackPatient::eraseStsCopy().
+     *
+     * Only for the sample's own lab and the same unique ID. A row matched by its sample code
+     * can be another lab's patient.
+     *
+     * @param array<string, mixed> $resultFromLab
+     * @param array<string, mixed> $localRecord empty for a sample new to the STS
+     * @return array{array<string, mixed>, array<string, mixed>} both, without what is erased
+     */
+    private function eraseWithheldPatient(array $resultFromLab, array $localRecord, int $senderLabId): array
+    {
+        if ($localRecord === []) {
+            return [HeldBackPatient::eraseStsCopy($resultFromLab, [], 'vl', CAMEROON), []];
+        }
+        // Read from the table: the matched row holds only the columns the lab sent.
+        $saved = $this->db->rawQueryOne(
+            "SELECT * FROM `{$this->tableName}` WHERE `{$this->primaryKeyName}` = ?",
+            [$localRecord[$this->primaryKeyName]]
+        ) ?: [];
+        // Where a sample was registered does not change, and later uploads are judged by it.
+        if (($saved['remote_sample'] ?? '') !== '') {
+            unset($resultFromLab['remote_sample']);
+        }
+        $savedId = (string) ($saved['unique_id'] ?? '');
+        if ($savedId === '' || $savedId !== (string) ($resultFromLab['unique_id'] ?? '')) {
+            // Nor does its identity: with the ID of this upload, the next one would erase.
+            if ($savedId !== '' && ($resultFromLab['is_encrypted'] ?? null) === 'yes') {
+                unset($resultFromLab['unique_id']);
+            }
+            return [$resultFromLab, $localRecord];
+        }
+        $owners = [(int) ($saved['lab_id'] ?? 0), (int) ($saved['referring_lab_id'] ?? 0)];
+        if ($senderLabId <= 0 || !in_array($senderLabId, $owners, true)) {
+            return [$resultFromLab, $localRecord];
+        }
+        $erased = HeldBackPatient::eraseStsCopy($resultFromLab, $saved, 'vl', CAMEROON);
+        if (HeldBackPatient::isWithheldFromSts($erased + $saved, 'vl', CAMEROON) && isset($localRecord['form_attributes'])) {
+            $localRecord['form_attributes'] = HeldBackPatient::withoutDuplicateCheck($localRecord['form_attributes']);
+        }
+        return [$erased, $localRecord];
     }
 
     /**

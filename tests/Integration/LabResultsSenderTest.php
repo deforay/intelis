@@ -540,7 +540,10 @@ final class LabResultsSenderTest extends TestCase
             'patient_art_no' => 'ART-SECRET', 'patient_first_name' => 'First-SECRET',
             'patient_middle_name' => 'Middle-SECRET', 'patient_last_name' => 'Last-SECRET',
         ];
-        self::vl('u-1', $patient + ['is_encrypted' => $answer, 'patient_gender' => 'male']);
+        self::vl('u-1', $patient + [
+            'is_encrypted' => $answer, 'patient_gender' => 'male',
+            'form_attributes' => '{"duplicateDetection":{"searchCriteria":{"patientId":"ART-SECRET"}},"kept":1}',
+        ]);
         // Another patient in the same post keeps its own details.
         self::vl('u-2', ['is_encrypted' => null, 'patient_first_name' => 'Public']);
 
@@ -549,6 +552,7 @@ final class LabResultsSenderTest extends TestCase
         $sent = array_column($this->posts[0]['results'], null, 'unique_id');
         self::assertEquals($heldBack ? [] : $patient, array_intersect_key($sent['u-1'], $patient));
         self::assertSame(!$heldBack, str_contains(json_encode($this->posts), 'SECRET'));
+        self::assertStringContainsString('kept', (string) $sent['u-1']['form_attributes']);
         self::assertSame(['40', 'male', $answer], [
             $sent['u-1']['result'], $sent['u-1']['patient_gender'], $sent['u-1']['is_encrypted'],
         ]);
