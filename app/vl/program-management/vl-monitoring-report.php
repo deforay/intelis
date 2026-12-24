@@ -188,20 +188,6 @@ $state = $geolocationService->getProvinces("yes");
 			startDate = start.format('YYYY-MM-DD');
 			endDate = end.format('YYYY-MM-DD');
 		});
-		$("#state").change(function() {
-			provinceId = $(this).val();
-			$.blockUI();
-			$("#district").html('');
-			$.post("/common/get-by-province-id.php", {
-					provinceId: provinceId,
-					districts: true,
-				},
-				function(data) {
-					var Obj = $.parseJSON(data);
-					$("#district").html(Obj['districts']);
-				});
-			$.unblockUI();
-		});
 		loadVlRequestData();
 		$('#sampleTestDate').val("");
 		$('#sampleCollectionDate').val("");
