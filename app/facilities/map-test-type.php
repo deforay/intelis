@@ -196,8 +196,7 @@ require_once APPLICATION_PATH . '/header.php';
 		$('#search_to option').each(function (i, selected) {
 			selVal[i] = $(selected).val();
 		});
-		const sqids = new Sqids()
-		$("#selectedFacilities").val(sqids.encode(selVal));
+		$("#selectedFacilities").val(JSON.stringify(selVal));
 		flag = deforayValidator.init({
 			formId: 'facilityTestMapForm'
 		});
@@ -235,5 +234,4 @@ require_once APPLICATION_PATH . '/header.php';
 	}
 </script>
 <?php
-$pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

@@ -38,16 +38,14 @@ $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
 $instrumentId = $_POST['platform'] ?? ($_POST['machine'] ?? null);
 
-if (!empty($_POST['batchedSamples'])) {
-    $_POST['batchedSamples'] = MiscUtility::desqid($_POST['batchedSamples'], returnArray: true);
-}
+$selectedSamples = MiscUtility::postedIds($_POST['batchedSamples'] ?? null);
 
 $tableName1 = "batch_details";
 try {
     // The sample ids are posted. Every one must be a sample the user may
     // change: their facilities and, in cloud-LIS, their lab. Checked before
     // anything is written.
-    $sampleAccess->assertCanChangeAll($testType, (array) ($_POST['batchedSamples'] ?? []));
+    $sampleAccess->assertCanChangeAll($testType, $selectedSamples);
 
     if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== "") {
         if (!empty($_POST['batchId'])) {
@@ -55,6 +53,10 @@ try {
             // The batch id is posted too. The save empties the batch and fills it
             // again, so every sample now in it must be the user's to change.
             $ownSampleIds = $sampleAccess->batchSamplesTheUserMayChange($testType, $id);
+            // The page never sends an empty list. Without this, a missing one empties the batch.
+            if ($selectedSamples === []) {
+                throw new SystemException(_translate('Please select at least one sample'), 400);
+            }
             $previousBatch = $db->rawQueryOne("SELECT * FROM batch_details WHERE batch_id = ?", [$id]) ?: [];
             $previousBatchCode = trim((string) ($previousBatch['batch_code'] ?? ''));
 
@@ -97,10 +99,8 @@ try {
 
                 // Only the samples of the right list. A page opened before the update also
                 // posts the highlighted sample of the left list, as unbatchedSamples.
-                $selectedSamples = $_POST['batchedSamples'] ?? [];
-                $uniqueSampleIds = array_values(array_unique(array_map('intval', $selectedSamples)));
-                if ($uniqueSampleIds !== []) {
-                    $db->whereIn($testTablePrimaryKey, $uniqueSampleIds);
+                if ($selectedSamples !== []) {
+                    $db->whereIn($testTablePrimaryKey, $selectedSamples);
                     $db->update($testTable, ['sample_batch_id' => $id]);
                 }
 
@@ -141,10 +141,8 @@ try {
 
             $lastId = $maxBatchId < $maxSampleBatchId ? $maxSampleBatchId + 1 : $db->getInsertId();
 
-            $selectedSamples = $_POST['batchedSamples'] ?? [];
-            if ($lastId > 0 && !empty($selectedSamples)) {
-                $uniqueSampleIds = array_values(array_unique(array_map('intval', $selectedSamples)));
-                $db->whereIn($testTablePrimaryKey, $uniqueSampleIds);
+            if ($lastId > 0 && $selectedSamples !== []) {
+                $db->whereIn($testTablePrimaryKey, $selectedSamples);
                 $db->update($testTable, ['sample_batch_id' => $lastId]);
                 MiscUtility::redirect("add-batch-position.php?type=" . $_POST['type'] . "&id=" . base64_encode($lastId) . "&position=" . $_POST['positions']);
             } else {

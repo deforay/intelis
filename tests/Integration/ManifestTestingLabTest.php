@@ -398,11 +398,14 @@ final class ManifestTestingLabTest extends TestCase
         return (string) $handler->handle($request)->getBody();
     }
 
+    /** The samples already on the manifest: the selected options of the list. */
     private function rightBox(string $html): string
     {
-        $start = strpos($html, 'id="search_to"');
+        $start = strpos($html, 'id="manifestSamples"');
         self::assertNotFalse($start);
-        return substr($html, $start, (int) strpos($html, '</select>', $start) - $start);
+        $list = substr($html, $start, (int) strpos($html, '</select>', $start) - $start);
+        preg_match_all('/<option value="\d+" selected>[^<]*/', $list, $options);
+        return implode("\n", $options[0]);
     }
 
     /** @param array<string, mixed> $post */

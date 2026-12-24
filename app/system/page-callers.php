@@ -202,15 +202,15 @@ return [
     '/assets/js/dayjs.utc.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/deforay-dualbox.min.js' => [
-        '/assets/js/main.js.php',
-    ],
     '/assets/js/dom-to-image-more.min.js' => [
         '/reports/sample-referral-network.php',
     ],
     '/assets/js/drag-order.js' => [
         '/batch/add-batch-position.php',
         '/batch/edit-batch-position.php',
+    ],
+    '/assets/js/dualbox.min.js' => [
+        '/assets/js/main.js.php',
     ],
     '/assets/js/error-logger.js' => [
         '/header.php',
@@ -283,8 +283,6 @@ return [
         '/generic-tests/results/email-results.php',
         '/global-config/edit-global-config.php',
         '/hepatitis/results/email-results.php',
-        '/manifests/add.php',
-        '/manifests/edit.php',
         '/tb/results/email-results.php',
         '/vl/result-mail/edit-test-result-email-config.php',
         '/vl/results/email-results.php',
@@ -308,8 +306,6 @@ return [
         '/generic-tests/results/email-results.php',
         '/global-config/edit-global-config.php',
         '/hepatitis/results/email-results.php',
-        '/manifests/add.php',
-        '/manifests/edit.php',
         '/tb/results/email-results.php',
         '/vl/result-mail/edit-test-result-email-config.php',
         '/vl/results/email-results.php',
@@ -370,9 +366,6 @@ return [
     ],
     '/assets/js/spotlight-search.js' => [
         '/_spotlight.php',
-    ],
-    '/assets/js/sqids.min.js' => [
-        '/assets/js/main.js.php',
     ],
     '/assets/js/storage.js' => [
         '/assets/js/main.js.php',
@@ -469,6 +462,9 @@ return [
         '/batch/batches.php',
     ],
     '/batch/get-samples-batch.php' => [
+        '/batch/partials/sample-picker.php',
+    ],
+    '/batch/partials/sample-picker.php' => [
         '/batch/add-batch.php',
         '/batch/edit-batch.php',
     ],

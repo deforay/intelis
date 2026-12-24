@@ -78,14 +78,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
     .select2-selection__choice {
         color: #000000 !important;
-    }
-
-    #ms-unbatchedSamples {
-        width: 100%;
     }
 
     .showFemaleSection {
@@ -265,7 +260,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                             <?php
                             foreach ($sResult as $type) {
                                 ?>
-                                <option value="<?php echo _sanitizeOutput($type['sample_id']); ?>"><?php echo ($type['sample_name']); ?>
+                                <option value="<?php echo _sanitizeOutput($type['sample_type_id'] ?? $type['sample_id']); ?>"><?php echo _escapeRequestValue($type['sample_type_name'] ?? $type['sample_name']); ?>
                                 </option>
                                 <?php
                             }
@@ -367,19 +362,19 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                                     </div>
                                 <?php } ?>
                                 <p><button type='button' class='btn btn-default selectSamples'
-                                        onclick='autoselectBatchSamples()'><?php echo _translate('Automatically select samples for Batch'); ?></button>
+                                        onclick='samplePicker.fill()'><?php echo _translate('Automatically select samples for Batch'); ?></button>
                                 </p>
 
                             </div>
                         </div>
 
-                        <div class="row" id="sampleDetails">
+                        <div class="row">
+                            <?php require APPLICATION_PATH . '/batch/partials/sample-picker.php'; ?>
                         </div>
                         <div class="row col-md-12" id="alertText"></div>
                     </div>
                     <!-- /.box-body -->
                     <div class="box-footer">
-                        <input type="hidden" name="batchedSamples" id="batchedSamples" />
                         <input type="hidden" name="sortBy" class="sortBy" />
                         <input type="hidden" name="sortType" class="sortType" />
                         <input type="hidden" name="type" id="type" value="<?php echo _sanitizeOutput($_GET['type']); ?>" />
@@ -404,9 +399,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 <script type="text/javascript">
     var startDate = "";
     var endDate = "";
-    noOfSamples = 0;
     sortedTitle = [];
-    let batchXhr = null;
     $(document).ready(function () {
 
         if ($("#machine").val() !== "") {
@@ -464,19 +457,12 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
     function validateNow() {
 
-        var selVal = [];
-        $('#search_to option').each(function (i, selected) {
-            selVal[i] = $(selected).val();
-        });
-        const sqids = new Sqids()
-        $("#batchedSamples").val(sqids.encode(selVal));
-        var selected = $("#machine").find('option:selected');
-        noOfSamples = selected.data('no-of-samples');
-        if (noOfSamples < selVal.length) {
+        const selVal = samplePicker.chosen();
+        if (samplePicker.limit() < selVal.length) {
             alert("<?= _translate("You have selected more than the allowed number of samples for this platform", true); ?>");
             return false;
         }
-        if (selVal == "") {
+        if (selVal.length === 0) {
             alert("<?= _translate("Please select at least one sample", true); ?>");
             return false;
         }
@@ -496,21 +482,14 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
     function getSampleCodeDetails() {
 
-        if (batchXhr) {
-            batchXhr.abort();
-        }
-
-        $.blockUI();
-
         var machine = $("#machine").val();
         if (machine == null || machine == '') {
-            $.unblockUI();
             alert("<?= _translate("You have to choose a testing platform to proceed", true); ?>");
             return false;
         }
         var facilityId = $("#facilityName").val();
 
-        batchXhr = $.post("/batch/get-samples-batch.php", {
+        samplePicker.load({
             sampleCollectionDate: $("#sampleCollectionDate").val(),
             sampleReceivedAtLab: $("#sampleReceivedAtLab").val(),
             lastModifiedDateTime: $("#lastModifiedDateTime").val(),
@@ -522,28 +501,14 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
             userId: $("#userId").val(),
             sortBy: $("#sortBy").val(),
             sortType: $("#sortType").val(),
-        },
-            function (data) {
-                if (data != "") {
-                    $("#sampleDetails").html(data);
-                    $("#addBatchForm").show();
-                }
-            });
-        $.unblockUI();
+        }).done(() => $("#addBatchForm").show());
     }
 
     $("#machine").change(function () {
-        var selected = $(this).find('option:selected');
-        noOfSamples = selected.data('no-of-samples');
-
         var self = this.value;
         if (self != '') {
             getSampleCodeDetails();
             $("#platform").val($("#machine").val());
-
-            $('#alertText').html("<?= _translate("Maximum number of samples allowed for the selected platform", true); ?> : " + noOfSamples);
-        } else {
-            $('#alertText').html('');
         }
     });
 
@@ -564,14 +529,6 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
         $("#" + hideId).hide();
         $("#" + showId).show();
     }
-
-    function autoselectBatchSamples() {
-        let samplesCount = $("#machine").find(':selected').data('no-of-samples');
-        $("#search option:lt(" + samplesCount + ")").prop('selected', true);
-        $("#search_rightSelected").trigger("click");
-        $(".selectSamples").hide();
-
-    }
 </script>
-<?php $pageLibraries = ['sqids'];
+<?php
 require_once APPLICATION_PATH . '/footer.php';

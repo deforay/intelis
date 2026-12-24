@@ -85,14 +85,9 @@ if ($module == 'generic-tests') {
 	$testTypeResult = $db->rawQuery($testTypeQuery);
 }
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
-	}
-
-	#ms-sampleCode {
-		width: 110%;
 	}
 
 	.showFemaleSection {
@@ -330,7 +325,6 @@ if ($module == 'generic-tests') {
 		</div>
 		<!-- /.box-body -->
 		<div class="box-footer">
-			<input type="hidden" name="selectedSample" id="selectedSample" />
 			<input type="hidden" name="samplesListedForLab" id="samplesListedForLab" />
 			<input type="hidden" name="packageId" id="packageId" value="<?php echo _sanitizeOutput($pResult['manifest_id']); ?>" />
 			<input type="hidden" class="form-control isRequired" id="module" name="module" placeholder="" title=""
@@ -349,19 +343,11 @@ if ($module == 'generic-tests') {
 <!-- /.content -->
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
-	noOfSamples = 100;
 
 	function validateNow() {
-		var selVal = [];
-		$('#search_to option').each(function (i, selected) {
-			selVal[i] = $(selected).val();
-		});
-		const sqids = new Sqids()
-		$("#selectedSample").val(sqids.encode(selVal));
-		if (selVal == "") {
+		const selVal = $('#manifestSamples').val() ?? [];
+		if (selVal.length === 0) {
 			alert("<?= _translate("Please select one or more samples", true); ?>");
 			return false;
 		}
@@ -423,81 +409,6 @@ if ($module == 'generic-tests') {
 		$(".select2").mentat();
 		$(".select2").mentat({
 			tags: true
-		});
-
-
-		$('.search').multiSelect({
-			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='Enter Sample ID'>",
-			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='Enter Sample ID'>",
-			afterInit: function (ms) {
-				var that = this,
-					$selectableSearch = that.$selectableUl.prev(),
-					$selectionSearch = that.$selectionUl.prev(),
-					selectableSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selectable:not(.ms-selected)',
-					selectionSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selection.ms-selected';
-
-				that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
-					.on('keydown', function (e) {
-						if (e.which === 40) {
-							that.$selectableUl.focus();
-							return false;
-						}
-					});
-
-				that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
-					.on('keydown', function (e) {
-						if (e.which == 40) {
-							that.$selectionUl.focus();
-							return false;
-						}
-					});
-			},
-			afterSelect: function () {
-				//button disabled/enabled
-				if (this.qs2.cache().matchedResultsCount == noOfSamples) {
-					alert("You have selected maximum number of samples - " + this.qs2.cache().matchedResultsCount);
-					$("#packageSubmit").attr("disabled", false);
-					$("#packageSubmit").css("pointer-events", "auto");
-				} else if (this.qs2.cache().matchedResultsCount <= noOfSamples) {
-					$("#packageSubmit").attr("disabled", false);
-					$("#packageSubmit").css("pointer-events", "auto");
-				} else if (this.qs2.cache().matchedResultsCount > noOfSamples) {
-					alert("You have already selected Maximum no. of sample " + noOfSamples);
-					$("#packageSubmit").attr("disabled", true);
-					$("#packageSubmit").css("pointer-events", "none");
-				}
-				this.qs1.cache();
-				this.qs2.cache();
-			},
-			afterDeselect: function () {
-				//button disabled/enabled
-				if (this.qs2.cache().matchedResultsCount == 0) {
-					//$("#packageSubmit").attr("disabled", true);
-					//$("#packageSubmit").css("pointer-events", "none");
-				} else if (this.qs2.cache().matchedResultsCount == noOfSamples) {
-					alert("You have selected maximum number of samples - " + this.qs2.cache().matchedResultsCount);
-					$("#packageSubmit").attr("disabled", false);
-					$("#packageSubmit").css("pointer-events", "auto");
-				} else if (this.qs2.cache().matchedResultsCount <= noOfSamples) {
-					$("#packageSubmit").attr("disabled", false);
-					$("#packageSubmit").css("pointer-events", "auto");
-				} else if (this.qs2.cache().matchedResultsCount > noOfSamples) {
-					$("#packageSubmit").attr("disabled", true);
-					$("#packageSubmit").css("pointer-events", "none");
-				}
-				this.qs1.cache();
-				this.qs2.cache();
-			}
-		});
-		$('#select-all-samplecode').click(function () {
-			$('#sampleCode').multiSelect('select_all');
-			return false;
-		});
-		$('#deselect-all-samplecode').click(function () {
-			$('#sampleCode').multiSelect('deselect_all');
-			$("#packageSubmit").attr("disabled", true);
-			$("#packageSubmit").css("pointer-events", "none");
-			return false;
 		});
 	});
 
@@ -565,5 +476,4 @@ if ($module == 'generic-tests') {
 	}
 </script>
 <?php
-$pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

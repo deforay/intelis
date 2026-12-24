@@ -42,6 +42,9 @@ $sanitizedUserSignature = ($uploadedSignature instanceof UploadedFile && $upload
     ? _sanitizeFiles($uploadedSignature, ['png', 'jpg', 'jpeg', 'gif'])
     : null;
 
+// Read before anything is saved, so a damaged list changes nothing.
+$uniqueFacilityId = MiscUtility::postedIds($_POST['selectedFacility'] ?? null);
+
 $userId = base64_decode((string) $_POST['userId']);
 
 // Read for this save, not through getUserByID(): it keeps a copy for 20
@@ -333,11 +336,7 @@ try {
         // scopes the mobile app's API, so a lab user with app access keeps one, as
         // do admins (it can limit an STS admin to a region) and API users.
         $keepsMap = !$usersService->isLabUserRole($_POST['role'] ?? null) || ($_POST['appAccessable'] ?? '') === 'yes';
-        if ($userId != '' && $keepsMap && trim((string) ($_POST['selectedFacility'] ?? '')) !== '') {
-            $selectedFacility = MiscUtility::desqid($_POST['selectedFacility'], returnArray: true);
-
-            $uniqueFacilityId = array_unique($selectedFacility);
-
+        if ($userId != '' && $keepsMap) {
             if ($uniqueFacilityId !== []) {
                 $data = [];
                 foreach ($uniqueFacilityId as $facilityId) {

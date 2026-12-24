@@ -63,6 +63,41 @@ final class MiscUtility
         return $returnArray === false && count($ids) == 1 ? $ids[0] : $ids;
     }
 
+    /**
+     * The IDs of a list of choices, each one once. Dualbox posts them as one JSON field.
+     * A page that was open before an update still posts them as Sqids or as an array.
+     *
+     * A save replaces the old choices with these. So a damaged list is refused, and never
+     * read as an empty one.
+     *
+     * @return list<int>
+     * @throws SystemException when the value is not a list of IDs
+     */
+    public static function postedIds(mixed $value): array
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+        $ids = $value;
+        if (is_string($value)) {
+            $isJson = str_starts_with(trim($value), '[');
+            $ids = $isJson ? json_decode($value, true) : self::desqid($value, returnArray: true);
+            // A Sqids text that lost its end can still read as other IDs.
+            if (!$isJson && !in_array($value, [(new Sqids())->encode($ids), self::sqid($ids)], true)) {
+                $ids = null;
+            }
+        }
+        $read = [];
+        foreach (is_array($ids) ? $ids : [null] as $id) {
+            $id = is_int($id) || is_string($id) ? filter_var($id, FILTER_VALIDATE_INT) : false;
+            if ($id === false || $id < 1) {
+                throw new SystemException(_translate('The list of choices is damaged. Open the page again and save.'), 400);
+            }
+            $read[$id] = $id;
+        }
+        return array_values($read);
+    }
+
     public static function generateRandomString(int $length = 32): string
     {
         try {
