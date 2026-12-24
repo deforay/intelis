@@ -45,6 +45,12 @@ $genericService = ContainerRegistry::get(GenericTestsService::class);
 /** @var TestRequestsService $testRequestsService */
 $testRequestsService = ContainerRegistry::get(TestRequestsService::class);
 
+// Read after the try block, also when a refused request stops it early.
+$transactionId = null;
+$user = null;
+$authToken = null;
+$dataCounter = 0;
+
 try {
 
     $db->beginTransaction();
@@ -85,7 +91,6 @@ try {
         throw new SystemException("Invalid request", 400, $e);
     }
 
-    $user = null;
     $tableName = "form_generic";
     $tableName1 = "activity_log";
     $testTableName = 'generic_test_results';
@@ -150,7 +155,6 @@ try {
     );
 
     if ($dataItems !== []) {
-        $dataCounter = 0;
         foreach ($dataItems as $rootKey => $data) {
             $dataCounter++;
             $mandatoryFields = [
@@ -662,7 +666,7 @@ try {
     ]);
 }
 $payload = JsonUtility::encodeUtf8Json($payload);
-$general->addApiTracking($transactionId, $user['user_id'], $dataCounter, 'save-request', 'generic-tests', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+$general->addApiTracking($transactionId, $user['user_id'] ?? null, $dataCounter, 'save-request', 'generic-tests', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
 
 //echo $payload
 echo ApiService::generateJsonResponse($payload, $request);
