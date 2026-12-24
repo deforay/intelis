@@ -30,12 +30,6 @@ if (isset($_GET['total'])) {
 $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR . 'controls' . DIRECTORY_SEPARATOR . 'VL_Controls_Bulk_Upload_Excel_Format.xlsx';
 
 ?>
-<style>
-	.ms-choice {
-		border: 0px solid #aaa;
-	}
-</style>
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->

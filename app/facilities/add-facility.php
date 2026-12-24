@@ -56,13 +56,7 @@ if (isset(SYSTEM_CONFIG['modules']['generic-tests']) && SYSTEM_CONFIG['modules']
 $geoLocationParentArray = $geolocationService->fetchActiveGeolocations(applyUserMapping: false);
 $formId = (int) $general->getGlobalConfig('vl_form');
 ?>
-<style>
-	.ms-choice {
-		border: 0px solid #aaa;
-	}
-</style>
 <link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -816,7 +810,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 
@@ -864,9 +857,11 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		});
 
 
-		$("#availablePlatforms").multipleSelect({
+		$("#availablePlatforms").mentat({
 			placeholder: '<?php echo _translate("Select Available Platforms", true); ?>',
-			width: '100%'
+			width: '100%',
+			checkboxes: true,
+			selectAll: true
 		});
 
 		$("#stateId").change(function() {

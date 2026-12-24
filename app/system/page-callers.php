@@ -273,14 +273,6 @@ return [
         '/tb/requests/patient-modal.php',
         '/vl/requests/patient-modal.php',
     ],
-    '/assets/js/jquery.multiselect.js' => [
-        '/facilities/add-facility.php',
-        '/facilities/edit-facility.php',
-        '/generic-tests/requests/add-request.php',
-        '/generic-tests/requests/edit-request.php',
-        '/generic-tests/results/update-generic-test-result.php',
-        '/reports/_testing-target-report.php',
-    ],
     '/assets/js/jszip.min.js' => [
         '/assets/js/main.js.php',
     ],

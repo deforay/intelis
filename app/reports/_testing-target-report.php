@@ -37,7 +37,6 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTestingLabs($testType), null, false);
 
 ?>
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <div class="content-wrapper">
   <section class="content-header">
     <h1><em class="fa-solid fa-book"></em> <?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
@@ -113,7 +112,6 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
     </div>
   </section>
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
   let targetTable = null;
@@ -127,9 +125,11 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
   }
 
   $(document).ready(function() {
-    $("#labIds").multipleSelect({
+    $("#labIds").mentat({
       placeholder: "<?= _jsTranslate("Select lab name"); ?>",
-      width: '100%'
+      width: '100%',
+      checkboxes: true,
+      selectAll: true
     });
     // The last 12 months, this one included, unless the reader picks others.
     $('#dateRange').daterangepicker({

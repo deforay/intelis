@@ -1,5 +1,5 @@
 /*!
- * Mentat 1.5.0 | MIT License | https://github.com/deforay/mentatjs
+ * Mentat 1.6.0 | MIT License | https://github.com/deforay/mentatjs
  * Includes Select2 4.2.0 | MIT License | https://github.com/select2/select2
  * Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors
  */
@@ -968,14 +968,20 @@
   background-color: color-mix(in srgb, var(--mentat-accent) 10%, var(--mentat-surface));
 }
 
+/* The row that chooses every option stands apart from the options. */
+.select2-results__option.mentat-select-all {
+  font-weight: 600;
+  border-bottom: 1px solid var(--mentat-border);
+}
+
 /* With checkboxes each row starts with a box, and the box holds the tick. */
 .mentat-checkboxes .select2-results__option--selectable::before {
-  display: inline-block;
+  float: left; /* So a space before the name does not move it */
   box-sizing: border-box;
   width: 16px;
   height: 16px;
-  margin-right: 8px;
-  vertical-align: -3px;
+  margin: 2px 8px 0 0;
+  margin: calc((1lh - 16px) / 2) 8px 0 0;
   content: "";
   background: var(--mentat-surface) center / 12px no-repeat;
   border: 1px solid #94a3b8;

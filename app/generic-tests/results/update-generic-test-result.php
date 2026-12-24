@@ -332,12 +332,7 @@ $resultChangeHistory = MiscUtility::parseResultChangeHistory($genericResultInfo[
 $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChangeHistory)['msg'] ?? '') : '';
 
 ?><!-- Content Wrapper. Contains page content -->
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <style>
-	.ms-choice {
-		border: 0px solid #aaa;
-	}
-
 	.table>tbody>tr>td {
 		border-top: none;
 	}
@@ -433,7 +428,6 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	</section>
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script>
 	let provinceName = true;
@@ -447,10 +441,6 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	// must stay hidden -- do not inject the old result table or sub-test picker into them.
 	var gtMultiTest = <?php echo !empty($multiTestResults) ? 'true' : 'false'; ?>;
 	$(document).ready(function() {
-		$("#subTestResult").multipleSelect({
-			placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
-			width: '100%'
-		});
 		var testType = $("#testType").val();
 		//getTestTypeConfigList(testType);
 
@@ -1163,10 +1153,6 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			function(data) {
 				if (data != "") {
 					$("#subTestResult").append(data);
-					$("#subTestResult").multipleSelect({
-						placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
-						width: '100%'
-					});
 					var length = $('#mySelectList > option').length;
 					if (length > 1) {
 						$('.subTestFields').show();

@@ -183,6 +183,30 @@ const checks = {
         await page.keyboard.type('tar');
         assert.ok(await isOnTop(page, '.mentat-row:last-child'), 'editable box');
     },
+    'select all ticks every row of a list with checkboxes, by mouse and by keyboard': async page => {
+        await page.addStyleTag({ content: read('css/theme.css') + read('css/mentat.css') });
+        await page.addScriptTag({ content: read('js/mentat.min.js') });
+        await page.evaluate(() => {
+            document.body.innerHTML = '<select id="labs" multiple><option value="1">One</option> <option value="2">Two</option></select>';
+            window.changes = 0;
+            $('#labs').mentat({ width: '300px', checkboxes: true, selectAll: true }).on('change', () => { window.changes++; });
+        });
+        const state = () => page.evaluate(() => [$('#labs').val().join(), window.changes].join(' / '));
+        const isAllTicked = () => page.$eval('.mentat-select-all', row => row.classList.contains('select2-results__option--selected'));
+        await page.click('.select2-selection');
+        await wait(150);
+        await page.click('.mentat-select-all');
+        assert.equal(await state(), '1,2 / 1');
+        assert.equal(await isAllTicked(), true);
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        assert.equal(await state(), '2 / 2', 'one row off');
+        assert.equal(await isAllTicked(), false);
+        await page.click('.mentat-select-all');
+        await page.click('.mentat-select-all');
+        assert.equal(await state(), ' / 4', 'the second click clears every row');
+        assert.equal(await isAllTicked(), false);
+    },
     async 'a form stops at a blank required field with its own message'(page) {
         assert.deepEqual(await send(page, { sample: '' }), [false, 'Enter the sample']);
         assert.deepEqual(await send(page, { sample: '   ' }), [false, 'Enter the sample']);

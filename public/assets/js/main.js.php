@@ -146,7 +146,8 @@ $remoteURL = $general->getRemoteURL();
         removeAllItems: "<?= _jsTranslate('Clear'); ?>",
         useTyped: "<?= _jsTranslate('Use %s'); ?>",
         orSelect: "<?= _jsTranslate('Or select'); ?>",
-        selected: "<?= _jsTranslate('%s selected'); ?>"
+        selected: "<?= _jsTranslate('%s selected'); ?>",
+        selectAll: "<?= _jsTranslate('Select all'); ?>"
     });
 
     // A field with data-editable takes a typed value or a preset, such as a result.
