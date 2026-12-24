@@ -475,7 +475,6 @@ $sResult = $db->rawQuery($sQuery);
             $(this).prop('checked', false);
             selectedTests.splice($.inArray(this.value, selectedTests), 1);
             selectedTestsId.splice($.inArray(this.id, selectedTestsId), 1);
-            $("#status").prop('disabled', true);
         });
         if ($("#checkTestsData").is(':checked')) {
             $(".checkTests").each(function() {
@@ -483,13 +482,11 @@ $sResult = $db->rawQuery($sQuery);
                 selectedTests.push(this.value);
                 selectedTestsId.push(this.id);
             });
-            $("#status").prop('disabled', false);
         } else {
             $(".checkTests").each(function() {
                 $(this).prop('checked', false);
                 selectedTests.splice($.inArray(this.value, selectedTests), 1);
                 selectedTestsId.splice($.inArray(this.id, selectedTestsId), 1);
-                $("#status").prop('disabled', true);
             });
         }
         $("#checkedTests").val(selectedTests.join());
@@ -514,11 +511,6 @@ $sResult = $db->rawQuery($sQuery);
             $("#checkTestsData").attr("checked", false);
         }
         $("#checkedTests").val(selectedTests.join());
-        if (selectedTests.length != 0) {
-            $("#status").prop('disabled', false);
-        } else {
-            $("#status").prop('disabled', true);
-        }
     }
 
     function retestSample(id, bulk = false) {
