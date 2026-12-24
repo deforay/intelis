@@ -1,5 +1,5 @@
 /*!
- * Mentat 0.3.2 | MIT License | https://github.com/deforay/mentatjs
+ * Mentat 0.4.0 | MIT License | https://github.com/deforay/mentatjs
  * Includes Select2 4.2.0 | MIT License | https://github.com/select2/select2
  * Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors
  */
@@ -745,7 +745,7 @@ dialog .select2-container--open,
 .select2-container--default.select2-container--open .select2-selection--multiple {
   border: 1px solid var(--mentat-accent);
   border-radius: var(--mentat-radius);
-  box-shadow: inset 0 0 0 1px var(--mentat-accent);
+  box-shadow: 0 0 0 1px var(--mentat-accent);
 }
 
 .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -904,24 +904,6 @@ dialog .select2-container--open,
   margin-top: -2px;
 }
 
-.select2-container--default .select2-search--dropdown {
-  padding: 6px;
-}
-
-.select2-container--default .select2-search--dropdown .select2-search__field {
-  height: 32px;
-  padding: 0 10px;
-  color: inherit;
-  background-color: var(--mentat-surface);
-  border: 1px solid var(--mentat-border);
-  border-radius: var(--mentat-radius);
-  outline: 0;
-}
-
-.select2-container--default .select2-search--dropdown .select2-search__field:focus {
-  border-color: var(--mentat-accent);
-}
-
 .select2-container--default .select2-results > .select2-results__options {
   max-height: 264px;
   padding: 0;
@@ -972,30 +954,38 @@ dialog .select2-container--open,
   }
 }
 
-/* typeFirst: the search box lies on the drawn box, and the list waits for a letter. */
-.select2-dropdown.mentat-type-first.mentat-waiting {
+/* The search field lies on the text of the box. The arrow and the cross stay visible. */
+.select2-container--default .select2-dropdown .select2-search--dropdown {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  width: var(--mentat-text-width, 100%);
+  height: var(--mentat-box-height, 32px);
+  padding: 0;
+}
+
+.select2-container--default .select2-dropdown--above .select2-search--dropdown {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
+.select2-container--default .select2-dropdown .select2-search--dropdown .select2-search__field {
+  height: 100%;
+  padding: 0 4px 0 10px;
+  color: inherit;
+  font: inherit;
+  background-color: var(--mentat-surface);
+  border: 0;
+  border-radius: var(--mentat-radius);
+  outline: 0;
+}
+
+/* With typeFirst the list waits for a letter. */
+.select2-dropdown.mentat-waiting {
   border-color: transparent;
   box-shadow: none;
 }
 
-.mentat-type-first.mentat-waiting .select2-results {
+.mentat-waiting .select2-results {
   display: none;
-}
-
-.mentat-type-first .select2-search--dropdown {
-  position: absolute;
-  right: -1px;
-  bottom: calc(100% + 2px);
-  left: -1px;
-  height: var(--mentat-box-height, 28px);
-  padding: 0;
-}
-
-.mentat-type-first.select2-dropdown--above .select2-search--dropdown {
-  top: calc(100% + 2px);
-  bottom: auto;
-}
-
-.select2-container--default .mentat-type-first .select2-search--dropdown .select2-search__field {
-  height: 100%;
 }
