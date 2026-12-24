@@ -40,10 +40,6 @@ $state = $geolocationService->getProvinces("yes");
     .select2-selection__choice {
         color: black !important;
     }
-
-    .selectize-dropdown {
-        width: 100% !important;
-    }
 </style>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -349,8 +345,10 @@ $state = $geolocationService->getProvinces("yes");
     var oTable = null;
     $(document).ready(function () {
 
-        $("#status").selectize({
-            plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+        $("#status").mentat({
+            placeholder: "<?= _jsTranslate('Select Sample Status'); ?>",
+            allowClear: true,
+            width: '100%'
         });
         $("#state").mentat({
             placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
@@ -702,5 +700,4 @@ $state = $geolocationService->getProvinces("yes");
     }
 </script>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

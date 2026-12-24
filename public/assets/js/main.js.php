@@ -3,7 +3,7 @@
 // The scripts that nearly every page uses. A page that needs one of the larger
 // libraries names it before it includes the footer:
 //
-//   $pageLibraries = ['charts', 'selectize', 'sqids', 'table-buttons', 'excel-button'];
+//   $pageLibraries = ['charts', 'sqids', 'table-buttons', 'excel-button'];
 $pageLibraries ??= [];
 
 require_once WEB_ROOT . '/assets/js/settings.js.php';
@@ -88,10 +88,6 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
         }
     });
 </script>
-<?php } ?>
-<?php if (in_array('selectize', $pageLibraries, true)) { ?>
-<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>">
-<script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 <?php } ?>
 <?php if (in_array('sqids', $pageLibraries, true)) { ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/sqids.min.js') ?>"></script>

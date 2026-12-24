@@ -89,7 +89,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/theme.css') ?>">
   <link rel="stylesheet" media="all" type="text/css"
     href="<?= _asset('/assets/css/style.css') ?>" />
-  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
   <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
   <script type="text/javascript"
@@ -519,7 +518,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
 
 
     <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
-    <script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 
     <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
 
@@ -867,8 +865,10 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
           placeholder: "<?= _translate("-- Select Timezone --", true); ?>",
           width: '100%',
         });
-        $("#enabledModules").selectize({
-          plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+        $("#enabledModules").mentat({
+            placeholder: "<?= _jsTranslate('Select the tests'); ?>",
+            allowClear: true,
+            width: '100%'
         });
       });
     </script>

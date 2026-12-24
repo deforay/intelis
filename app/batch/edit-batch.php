@@ -461,8 +461,10 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		}
 	}
 	$(document).ready(function () {
-		$("#facilityName").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#facilityName").mentat({
+			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 		setTimeout(function () {
 			$("#search_rightSelected").trigger('click');
@@ -585,5 +587,5 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 </script>
 
 <?php
-$pageLibraries = ['selectize', 'sqids'];
+$pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

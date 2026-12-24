@@ -13,7 +13,6 @@ final class PageLibrariesTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function libraries(): iterable
     {
-        yield 'selectize' => ['selectize', '/\.selectize\(/'];
         yield 'sqids' => ['sqids', '/new Sqids\(/'];
         yield 'table buttons' => ['table-buttons', '/\bextend["\']?\s*:/'];
         yield 'Excel button' => ['excel-button', '/\bextend["\']?\s*:\s*["\']excel/'];
@@ -27,8 +26,7 @@ final class PageLibrariesTest extends TestCase
         $parts = [];
         $users = [];
         foreach ($sources as $path => $source) {
-            // The setup and system configuration pages load selectize themselves.
-            if (!preg_match($use, $source) || str_contains($source, '/assets/js/selectize')) {
+            if (!preg_match($use, $source)) {
                 continue;
             }
             if (self::hasFooter($source)) {

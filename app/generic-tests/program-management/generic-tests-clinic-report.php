@@ -129,8 +129,10 @@ $state = $geolocationService->getProvinces("yes");
 		$("#stDistrict").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
-		$("#stfacilityName").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#stfacilityName").mentat({
+			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 		$('#stSampleCollectionDate').daterangepicker({
 				locale: {
@@ -263,5 +265,5 @@ $state = $geolocationService->getProvinces("yes");
 
 </script>
 <?php
-$pageLibraries = ['charts', 'selectize'];
+$pageLibraries = ['charts'];
 require_once APPLICATION_PATH . '/footer.php';

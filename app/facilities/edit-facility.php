@@ -1180,8 +1180,10 @@ if ($showInterfaceConnections) {
 			width: '150px'
 		});
 
-		$("#testType").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#testType").mentat({
+			placeholder: "<?= _jsTranslate('Choose at least one test type'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 
 		$("#contactPerson").mentat({
@@ -1251,7 +1253,6 @@ if ($showInterfaceConnections) {
 	<?php } ?>
 
 	function validateNow() {
-		$('.selectize-control, .selectize-dropdown').removeClass('isRequired');
 		$('#state').val($("#stateId option:selected").text());
 		$('#district').val($("#districtId option:selected").text());
 
@@ -1611,5 +1612,4 @@ if ($showInterfaceConnections) {
 </script>
 
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

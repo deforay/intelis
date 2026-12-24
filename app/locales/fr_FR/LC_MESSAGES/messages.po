@@ -48690,6 +48690,9 @@ msgstr "Chargement des résultats suivants..."
 msgid "The results could not be loaded"
 msgstr "Impossible de charger les résultats"
 
+msgid "Select Test Result Unit"
+msgstr "Sélectionnez l'unité du résultat"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

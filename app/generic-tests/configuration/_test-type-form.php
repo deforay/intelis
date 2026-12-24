@@ -1059,11 +1059,15 @@ $i = 1;
 		$("#rejectionReason").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Rejection Reason"); ?>"
 		});
-		$("#symptoms").selectize({
-			placeholder: "<?php echo _jsTranslate("Select Symptoms"); ?>"
+		$("#symptoms").mentat({
+			placeholder: "<?= _jsTranslate('Select Symptoms'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
-		$("#testResultUnit").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#testResultUnit").mentat({
+			placeholder: "<?= _jsTranslate('Select Test Result Unit'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 
 		$(document).on('click', '.remove-tag', function () {
@@ -1630,5 +1634,4 @@ $i = 1;
 </script>
 
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

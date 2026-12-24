@@ -372,11 +372,6 @@ return [
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/assets/js/selectize.js' => [
-        '/assets/js/main.js.php',
-        '/setup/index.php',
-        '/system-admin/edit-config/index.php',
-    ],
     '/assets/js/settings.js.php' => [
         '/assets/js/main.js.php',
     ],

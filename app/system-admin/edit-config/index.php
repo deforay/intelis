@@ -27,7 +27,6 @@ $testName = TestsService::getTestTypes();
 $globalConfig = $general->getGlobalConfig();
 
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
 <style>
   /* The stars stand for a saved password: as dark as a filled-in field. */
@@ -226,15 +225,16 @@ $globalConfig = $general->getGlobalConfig();
     </div>
   </section>
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 
 <script>
   $(document).ready(function() {
     enableLab();
     $(".select2").mentat();
 
-    $("#enabledModules").selectize({
-      plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+    $("#enabledModules").mentat({
+        placeholder: "<?= _jsTranslate('Select the tests'); ?>",
+        allowClear: true,
+        width: '100%'
     });
 
     $('#dbPassword').on('input', function() {

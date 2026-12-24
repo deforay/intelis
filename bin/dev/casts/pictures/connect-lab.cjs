@@ -67,7 +67,7 @@ async function shot(page, name, selector, { frames = [], padding = 12, maxWidth 
 const setValue = (page, selector, value) => page.evaluate((s, v) => {
   const el = document.querySelector(s);
   if (!el) throw new Error('no field ' + s);
-  if (el.selectize) el.selectize.setValue(v); else { el.value = v; window.jQuery(el).trigger('change'); }
+  el.value = v; window.jQuery(el).trigger('change');
 }, selector, value);
 
 const visible = (page, selector) => page.waitForFunction(s => {
