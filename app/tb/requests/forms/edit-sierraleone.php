@@ -13,13 +13,13 @@
 <?php
 // imported in tb-add-request.php based on country in global config
 
+use App\Services\TbTestsService;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\TbService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
-use App\Utilities\JsonUtility;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -77,7 +77,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 
 $typeOfPatient = $tbInfo['patient_type'] ?? '';
 $reasonForTbTest = json_decode((string) $tbInfo['reason_for_tb_test']);
-$testTypeRequested = JsonUtility::isJSON($tbInfo['tests_requested']) ? json_decode($tbInfo['tests_requested']) : [];
+$testTypeRequested = TbTestsService::requestedTests($tbInfo['tests_requested'] ?? null);
 $diagnosis = (array) $reasonForTbTest->elaboration->diagnosis;
 $followup = (array) $reasonForTbTest->elaboration->followup;
 

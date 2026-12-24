@@ -1,6 +1,7 @@
 <?php
 
 // This file is included in /tb/results/generate-result-pdf.php, once per sample.
+use App\Services\TbTestsService;
 use App\Services\ResultPrintRecorder;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
@@ -183,7 +184,7 @@ $html .= $fields([
     _translate('COLLECTED') => $dateAndTime($result['sample_collection_date']),
 ]);
 $html .= $fields([
-    _translate('TESTS REQUESTED') => implode(', ', (array) json_decode((string) $result['tests_requested'], true)),
+    _translate('TESTS REQUESTED') => implode(', ', TbTestsService::requestedTests($result['tests_requested'])),
     _translate('REASON FOR TEST') => $reason,
 ]);
 // InteLIS does not store the appearance or the volume: the lab writes them in.
