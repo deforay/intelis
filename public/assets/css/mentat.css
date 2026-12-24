@@ -1,5 +1,5 @@
 /*!
- * Mentat 0.3.1 | MIT License | https://github.com/deforay/mentatjs
+ * Mentat 0.3.2 | MIT License | https://github.com/deforay/mentatjs
  * Includes Select2 4.2.0 | MIT License | https://github.com/select2/select2
  * Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors
  */
@@ -692,13 +692,12 @@
   --mentat-muted: #6b7280;
   --mentat-surface: #fff;
   --mentat-border: #cbd5e1;
-  --mentat-radius: 6px;
+  --mentat-radius: 3px;
   --mentat-accent: #2563eb;
-  --mentat-ring: rgba(37, 99, 235, .18);
   --mentat-hover: #eff4ff;
   --mentat-chip: #eef2f7;
   --mentat-disabled: #f3f4f6;
-  --mentat-shadow: 0 10px 24px -6px rgba(15, 23, 42, .18), 0 2px 6px rgba(15, 23, 42, .08);
+  --mentat-shadow: 0 4px 12px rgba(15, 23, 42, .12);
 }
 
 .select2-container {
@@ -746,7 +745,7 @@ dialog .select2-container--open,
 .select2-container--default.select2-container--open .select2-selection--multiple {
   border: 1px solid var(--mentat-accent);
   border-radius: var(--mentat-radius);
-  box-shadow: 0 0 0 3px var(--mentat-ring);
+  box-shadow: inset 0 0 0 1px var(--mentat-accent);
 }
 
 .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -800,7 +799,7 @@ dialog .select2-container--open,
   font-size: 16px;
   font-weight: normal;
   line-height: 18px;
-  border-radius: 50%;
+  border-radius: var(--mentat-radius);
 }
 
 .select2-container--default .select2-selection__clear:hover {
@@ -842,7 +841,7 @@ dialog .select2-container--open,
   line-height: 22px;
   background-color: var(--mentat-chip);
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--mentat-radius);
 }
 
 .select2-container--default .select2-selection--multiple .select2-selection__choice__display {
@@ -862,7 +861,7 @@ dialog .select2-container--open,
   font-weight: normal;
   line-height: 16px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--mentat-radius);
 }
 
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover,
@@ -893,20 +892,20 @@ dialog .select2-container--open,
 
 /* The list */
 .select2-dropdown.select2-dropdown {
-  margin: 4px 0;
+  margin: 2px 0;
   color: var(--mentat-text);
   background-color: var(--mentat-surface);
   border: 1px solid var(--mentat-border);
-  border-radius: 8px;
+  border-radius: var(--mentat-radius);
   box-shadow: var(--mentat-shadow);
 }
 
 .select2-dropdown.select2-dropdown--above {
-  margin-top: -4px;
+  margin-top: -2px;
 }
 
 .select2-container--default .select2-search--dropdown {
-  padding: 8px 8px 4px;
+  padding: 6px;
 }
 
 .select2-container--default .select2-search--dropdown .select2-search__field {
@@ -925,14 +924,14 @@ dialog .select2-container--open,
 
 .select2-container--default .select2-results > .select2-results__options {
   max-height: 264px;
-  padding: 4px;
+  padding: 0;
   scrollbar-width: thin;
 }
 
 .select2-container--default .select2-results__option {
-  padding: 6px 8px;
+  padding: 6px 10px;
   color: inherit;
-  border-radius: 5px;
+  border-radius: 0;
 }
 
 .select2-container--default .select2-results__option--group,
@@ -986,14 +985,14 @@ dialog .select2-container--open,
 .mentat-type-first .select2-search--dropdown {
   position: absolute;
   right: -1px;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 2px);
   left: -1px;
   height: var(--mentat-box-height, 28px);
   padding: 0;
 }
 
 .mentat-type-first.select2-dropdown--above .select2-search--dropdown {
-  top: calc(100% + 4px);
+  top: calc(100% + 2px);
   bottom: auto;
 }
 

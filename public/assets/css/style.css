@@ -1959,12 +1959,11 @@ body:has(> .page-pop-up[style*="display: block"]) {
 /* The dropdowns (mentat.css) in the colors of InteLIS. Every field has the same corners. */
 :root {
     --mentat-accent: #3c8dbc;
-    --mentat-ring: rgba(60, 141, 188, .2);
     --mentat-hover: #eaf3f8;
     --mentat-border: #d2d6de;
-    --mentat-radius: 4px;
+    --mentat-radius: 2px;
 }
 
 .form-control {
-    border-radius: 4px;
+    border-radius: 2px;
 }
