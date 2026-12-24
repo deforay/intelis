@@ -154,12 +154,6 @@ return [
     '/api/version.php' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/bootstrap.min.js' => [
-        '/assets/js/main.js.php',
-        '/support/index.php',
-        '/system-admin/admin-footer.php',
-        '/vl/program-management/add-contact-notes.php',
-    ],
     '/assets/js/buttons.html5.min.js' => [
         '/assets/js/main.js.php',
     ],
@@ -593,6 +587,11 @@ return [
         '/tb/requests/tb-requests.php',
         '/vl/requests/vl-requests.php',
         '/vl/results/vl-print-results.php',
+    ],
+    '/assets/js/ui-controls.js' => [
+        '/assets/js/main.js.php',
+        '/support/index.php',
+        '/vl/program-management/add-contact-notes.php',
     ],
     '/assets/js/utils.js' => [
         '/header.php',
