@@ -243,29 +243,31 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
 </div>
 
 <script type="text/javascript">
-    $('#labName').mentat({
-        width: '100%',
-        placeholder: "Select testing lab name"
-    });
+    $(document).ready(function() {
+        $('#labName').mentat({
+            width: '100%',
+            placeholder: "Select testing lab name"
+        });
 
-    $('#testerName').mentat({
-        width: '100%',
-        placeholder: "Select Tester name"
-    });
+        $('#testerName').mentat({
+            width: '100%',
+            placeholder: "Select Tester name"
+        });
 
-    $('#testKit').mentat({
-        width: '100%',
-        placeholder: "Select Test Kit name"
-    });
+        $('#testKit').mentat({
+            width: '100%',
+            placeholder: "Select Test Kit name"
+        });
 
-    $('#province').mentat({
-        width: '100%',
-        placeholder: "Select province name"
-    });
+        $('#province').mentat({
+            width: '100%',
+            placeholder: "Select province name"
+        });
 
-    $('#district').mentat({
-        width: '100%',
-        placeholder: "Select district name"
+        $('#district').mentat({
+            width: '100%',
+            placeholder: "Select district name"
+        });
     });
 
     function validateNow() {
