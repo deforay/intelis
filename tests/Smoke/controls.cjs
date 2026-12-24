@@ -163,6 +163,7 @@ const checks = {
             await page.$eval('#result', e => { e.value = ''; e.focus(); });
             await page.keyboard.type(typed);
             await page.keyboard.press('Enter');
+            await page.focus('#field');  // the browser has its own change event for a field that is left
             assert.equal(await fieldValue(page, 'result'), expected, `typed ${typed}`);
             assert.deepEqual(await page.evaluate(() => window.sent.splice(0)), [expected], `sent for ${typed}`);
         }
