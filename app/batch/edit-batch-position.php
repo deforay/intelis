@@ -102,7 +102,9 @@ $content = $batchService->generateContent($samplesResult, $batchInfo, $batchCont
 	}
 
 	#sortableRow li {
-		color: #333 !important;
+		border: 1px solid #c5c5c5;
+		background: #f6f6f6;
+		color: #333;
 		font-weight: bold;
 		padding: 0.2em;
 		font-size: 16px;
@@ -114,6 +116,10 @@ $content = $batchService->generateContent($samplesResult, $batchInfo, $batchCont
 	#sortableRow li:hover,
 	#sortableRow li:active {
 		background-color: skyblue;
+	}
+
+	#sortableRow li.is-dragged {
+		opacity: 0.6;
 	}
 </style>
 <div class="content-wrapper">
@@ -207,30 +213,16 @@ $content = $batchService->generateContent($samplesResult, $batchInfo, $batchCont
 		</div>
 	</section>
 </div>
+<script type="text/javascript" src="<?= _asset('/assets/js/drag-order.js') ?>"></script>
 <script>
 	sortedTitle = [];
 	$(document).ready(function () {
-		function cleanArray(actual) {
-			var newArray = [];
-			for (var i = 0; i < actual.length; i++) {
-				if (actual[i]) {
-					newArray.push(actual[i]);
-				}
-			}
-			return newArray;
-		}
-
 		updateSerialNumbers();
-		$("#sortableRow").sortable({
-			opacity: 0.6,
-			cursor: 'move',
-			update: function () {
-				sortedTitle = cleanArray($(this).sortable("toArray"));
-				$("#sortOrders").val("");
-				$("#sortOrders").val(sortedTitle);
-				$("#updateSerialNumbersButton").show();
-			}
-		}).disableSelection();
+		dragOrder(document.getElementById("sortableRow"), function (ids) {
+			sortedTitle = ids;
+			$("#sortOrders").val(ids.join(","));
+			$("#updateSerialNumbersButton").show();
+		});
 	});
 
 	function validateNow() {

@@ -461,24 +461,7 @@ $state = $geolocationService->getProvinces("yes");
     var opTable = null;
     $(document).ready(function() {
 
-        $("#batchCode, #printBatchCode").autocomplete({
-            source: function(request, response) {
-                // Fetch data
-                $.ajax({
-                    url: "/batch/get-batch-code-helper.php",
-                    type: 'post',
-                    dataType: "json",
-                    data: {
-                        search: request.term,
-                        type: 'covid19'
-                    },
-                    success: function(data) {
-                        response(data);
-                    }
-
-                });
-            }
-        });
+        Suggestions.batchCodes('#batchCode, #printBatchCode', 'covid19');
 
         var i = '<?php echo _jsStringEscape($i); ?>';
         $(".printedData").click(function() {

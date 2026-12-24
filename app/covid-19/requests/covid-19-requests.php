@@ -549,24 +549,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	var oTable = null;
 	$(document).ready(function () {
 
-		$("#batchCode").autocomplete({
-			source: function (request, response) {
-				// Fetch data
-				$.ajax({
-					url: "/batch/get-batch-code-helper.php",
-					type: 'post',
-					dataType: "json",
-					data: {
-						search: request.term,
-						type: 'covid19'
-					},
-					success: function (data) {
-						response(data);
-					}
-
-				});
-			}
-		});
+		Suggestions.batchCodes('#batchCode', 'covid19');
 
 		$("#facilityName").select2({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"

@@ -523,24 +523,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     var oTable = null;
     var opTable = null;
     $(document).ready(function() {
-        $("#batchCode, #printBatchCode").autocomplete({
-            source: function(request, response) {
-                // Fetch data
-                $.ajax({
-                    url: "/batch/get-batch-code-helper.php",
-                    type: 'post',
-                    dataType: "json",
-                    data: {
-                        search: request.term,
-                        type: 'eid'
-                    },
-                    success: function(data) {
-                        response(data);
-                    }
-
-                });
-            }
-        });
+        Suggestions.batchCodes('#batchCode, #printBatchCode', 'eid');
 
         var i = '<?php echo _jsStringEscape($i); ?>';
         $(".printedData").click(function() {

@@ -907,24 +907,7 @@ if ($formId == COUNTRY\CAMEROON) {
 
 	$(document).ready(function () {
 
-		$("#batchCode").autocomplete({
-			source: function (request, response) {
-				// Fetch data
-				$.ajax({
-					url: "/batch/get-batch-code-helper.php",
-					type: 'post',
-					dataType: "json",
-					data: {
-						search: request.term,
-						type: 'vl'
-					},
-					success: function (data) {
-						response(data);
-					}
-
-				});
-			}
-		});
+		Suggestions.batchCodes('#batchCode', 'vl');
 
 		$("#facilityName").select2({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"

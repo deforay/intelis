@@ -48,28 +48,60 @@
 
 /* Drag for a range, type for an exact one; the two stay in step. */
 .filter-panel .range-slider {
+    position: relative;
     margin: 14px 6px 4px;
     height: 6px;
     background: #e4e7ea;
-    border: 0;
     border-radius: 3px;
 }
 
-.filter-panel .range-slider .ui-slider-range {
+.filter-panel .range-slider-chosen {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     background: #3c8dbc;
     border-radius: 3px;
 }
 
-.filter-panel .range-slider .ui-slider-handle {
+/* Two inputs on one track: only their handles take the pointer. */
+.filter-panel .range-slider input {
+    position: absolute;
+    top: -5px;
+    left: -8px;
+    width: calc(100% + 16px);
+    height: 16px;
+    margin: 0;
+    background: none;
+    appearance: none;
+    pointer-events: none;
+}
+
+.filter-panel .range-slider input::-webkit-slider-thumb {
+    box-sizing: border-box;
     width: 16px;
     height: 16px;
-    top: -5px;
-    margin-left: -8px;
+    background: #fff;
+    border: 2px solid #3c8dbc;
+    border-radius: 50%;
+    appearance: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.filter-panel .range-slider input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
     background: #fff;
     border: 2px solid #3c8dbc;
     border-radius: 50%;
     cursor: pointer;
-    outline: none;
+    pointer-events: auto;
+}
+
+.filter-panel .range-slider input:focus-visible {
+    outline: 2px solid #3c8dbc;
+    outline-offset: 2px;
 }
 
 /* Folder tabs. Each report is its own tab shape, and the open one joins the

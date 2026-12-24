@@ -992,14 +992,20 @@ $i = 1;
 			otherSectionNames.push(section);
 	}
 
+	function suggestSections() {
+		Suggestions.attach('.auto-complete-tbx', function (text) {
+			return otherSectionNames.filter(function (name) {
+				return name.toLowerCase().includes(text.toLowerCase());
+			});
+		});
+	}
+
 	$(document).ready(function () {
 		addOtherSection();
 		<?php if ($eCount > 0) { ?>
 			generateRandomFieldId('1');
 		<?php } ?>
-		$(".auto-complete-tbx").autocomplete({
-			source: otherSectionNames
-		});
+		suggestSections();
 		$(".fieldCode").each(function () {
 			if ($(this).val() == "") {
 				let attributenumber = $(this).data('attributenumber');
@@ -1185,9 +1191,7 @@ $i = 1;
 		h.innerHTML = '<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
 		$(a).fadeIn(800);
 
-		$(".auto-complete-tbx").autocomplete({
-			source: otherSectionNames
-		});
+		suggestSections();
 
 		generateRandomFieldId(tableRowId);
 		tableRowId++;

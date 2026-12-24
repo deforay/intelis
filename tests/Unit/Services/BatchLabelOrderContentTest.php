@@ -400,7 +400,7 @@ final class BatchLabelOrderContentTest extends TestCase
     /** @return list<string> the ids of the page's list items, top to bottom */
     private static function shownOrder(string $content): array
     {
-        preg_match_all('~<li class="ui-state-default" id="([^"]+)">~', $content, $m);
+        preg_match_all('~<li id="([^"]+)">~', $content, $m);
         return $m[1];
     }
 

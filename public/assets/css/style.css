@@ -1271,6 +1271,37 @@ input.date-entry-invalid:focus {
     box-shadow: 0 0 0 2px rgba(217, 83, 79, 0.25);
 }
 
+/* The suggestions under a text field (suggestions.js) */
+.suggestions {
+    position: fixed;
+    z-index: 10060;
+    max-width: 100vw;
+    max-height: 300px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid #c5c5c5;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+    color: #333;
+    list-style: none;
+}
+
+.suggestions[hidden] {
+    display: none;
+}
+
+.suggestions li {
+    padding: 4px 12px;
+    cursor: pointer;
+}
+
+.suggestions li:hover,
+.suggestions li[aria-selected] {
+    background: #3c8dbc;
+    color: #fff;
+}
+
 /* The calendar of date and date-time fields (date-picker.js) */
 .date-picker {
     position: fixed;

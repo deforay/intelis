@@ -40,6 +40,7 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-picker.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/suggestions.js') ?>"></script>
 <script type="text/javascript">
     // Date fields take numbers only (06112026 1430); see date-entry.js.
     IntelisDateEntry.configure({

@@ -180,7 +180,7 @@ final class BatchService
         if (isset($configControl[$testType]['noHouseCtrl']) && $configControl[$testType]['noHouseCtrl'] > 0) {
             foreach (range(1, $configControl[$testType]['noHouseCtrl']) as $h) {
                 $displayOrder[] = "in_house_controls_" . $h;
-                $content .= '<li class="ui-state-default" id="in_house_controls_' . $h . '">'
+                $content .= '<li id="in_house_controls_' . $h . '">'
                     . _htmlTranslate('In-House Control') . ' ' . $h . '</li>';
                 $labelNewContent .= ' <tr><th>' . _htmlTranslate('In-House Control') . ' ' . $h . ':</th><td>'
                     . ' <input class="form-control" type="text"'
@@ -191,7 +191,7 @@ final class BatchService
         if (isset($configControl[$testType]['noManufacturerCtrl']) && $configControl[$testType]['noManufacturerCtrl'] > 0) {
             foreach (range(1, $configControl[$testType]['noManufacturerCtrl']) as $m) {
                 $displayOrder[] = "manufacturer_controls_" . $m;
-                $content .= '<li class="ui-state-default" id="manufacturer_controls_' . $m . '">'
+                $content .= '<li id="manufacturer_controls_' . $m . '">'
                     . _htmlTranslate('Manufacturer Control') . ' ' . $m . '</li>';
                 $labelNewContent .= ' <tr><th>' . _htmlTranslate('Manufacturer Control') . ' ' . $m . ' :</th><td>'
                     . ' <input class="form-control" type="text"'
@@ -202,7 +202,7 @@ final class BatchService
         if (isset($configControl[$testType]['noCalibrators']) && $configControl[$testType]['noCalibrators'] > 0) {
             foreach (range(1, $configControl[$testType]['noCalibrators']) as $c) {
                 $displayOrder[] = "calibrators_" . $c;
-                $content .= '<li class="ui-state-default" id="calibrators_' . $c . '">'
+                $content .= '<li id="calibrators_' . $c . '">'
                     . _htmlTranslate('Calibrator') . ' ' . $c . '</li>';
                 $labelNewContent .= ' <tr><th>' . _htmlTranslate('Calibrator') . ' ' . $c . ' :</th><td>'
                     . ' <input class="form-control" type="text"'
@@ -215,7 +215,7 @@ final class BatchService
         $samplesInfo = $this->db->rawQuery($samplesQuery, [$id]);
         foreach ($samplesInfo as $sample) {
             $displayOrder[] = "s_" . $sample[$primaryKeyColumn];
-            $content .= '<li class="ui-state-default" id="s_' . $sample[$primaryKeyColumn] . '">'
+            $content .= '<li id="s_' . $sample[$primaryKeyColumn] . '">'
                 . self::sampleLabel($sample, $patientIdColumn) . '</li>';
         }
         return ['content' => $content, 'labelNewContent' => $labelNewContent, 'displayOrder' => $displayOrder];
@@ -293,7 +293,7 @@ final class BatchService
 
         $content = '';
         foreach ($items as $entry => $label) {
-            $content .= '<li class="ui-state-default" id="' . OutputEscapeUtility::html($entry) . '">'
+            $content .= '<li id="' . OutputEscapeUtility::html($entry) . '">'
                 . $label . '</li>';
         }
         return [

@@ -720,24 +720,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 
 	$(document).ready(function () {
 
-		$("#batchCode").autocomplete({
-			source: function (request, response) {
-				// Fetch data
-				$.ajax({
-					url: "/batch/get-batch-code-helper.php",
-					type: 'post',
-					dataType: "json",
-					data: {
-						search: request.term,
-						type: 'cd4'
-					},
-					success: function (data) {
-						response(data);
-					}
-
-				});
-			}
-		});
+		Suggestions.batchCodes('#batchCode', 'cd4');
 
 		$("#facilityName").select2({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
