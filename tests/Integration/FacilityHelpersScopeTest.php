@@ -142,6 +142,22 @@ final class FacilityHelpersScopeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testADamagedListKeepsTheOldMapping(): void
+    {
+        self::mapLab('vl', 1);
+        try {
+            self::drive('/facilities/map-test-type-helper.php', [
+                'mappingType' => 'testing-labs', 'testType' => 'vl', 'selectedFacilities' => '["2"',
+            ]);
+            self::fail('The save took a damaged list.');
+        } catch (SystemException $e) {
+            self::assertSame(400, $e->getCode());
+        }
+
+        self::assertSame([1], self::labsFor('vl'));
+    }
+
+    #[RunInSeparateProcess]
     public function testTheMappingListSelectsOnlyThatTestTypesLabsAndEscapesNames(): void
     {
         LegacyAppHarness::db()->rawQuery(

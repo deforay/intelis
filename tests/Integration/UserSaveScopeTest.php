@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Exceptions\RedirectException;
+use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
@@ -194,6 +195,31 @@ final class UserSaveScopeTest extends TestCase
         self::assertSame('Other User', $other['user_name']);
         self::assertSame('other', $other['login_id']);
         self::assertSame([21], self::mappedFacilities('u-other'));
+    }
+
+    /** The old map goes before the new one is saved, so the list is read before both. */
+    #[RunInSeparateProcess]
+    public function testADamagedFacilityListSavesNothing(): void
+    {
+        $post = ['userName' => 'Changed', 'role' => '3', 'appAccessable' => 'yes', 'selectedFacility' => '["21"'];
+        foreach (
+            [
+            '/users/edit-user-helper.php' => ['userId' => base64_encode('u-other'), 'loginId' => 'other'],
+            '/users/add-user-helper.php' => ['loginId' => 'new', 'password' => 'Password1!'],
+            ] as $page => $fields
+        ) {
+            try {
+                self::drive($page, $fields + $post);
+                self::fail("$page took a damaged list.");
+            } catch (SystemException $e) {
+                self::assertSame(400, $e->getCode());
+            }
+        }
+
+        self::assertSame([21], self::mappedFacilities('u-other'));
+        self::assertSame('Other User', self::user('user_id = ?', ['u-other'])['user_name']);
+        $added = LegacyAppHarness::db()->rawQueryOne("SELECT user_id FROM user_details WHERE login_id = 'new'");
+        self::assertNull($added);
     }
 
     #[RunInSeparateProcess]

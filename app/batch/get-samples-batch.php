@@ -166,116 +166,18 @@ if (isset($_POST['batchId'])) {
     $query .= "$squery ORDER BY vl.$orderBy)";
 }
 
-$result = $db->rawQuery($query);
-if (isset($_POST['batchId'])) {
-
-    foreach ($result as $sample) {
-        $labCode = "";
-        if ($sample['lab_assigned_code'] != "") {
-            $labCode = ' - ' . _sanitizeOutput($sample['lab_assigned_code']);
-        }
-        if (($sample['pool_result'] ?? '') === 'retest') {
-            $labCode .= $retestLabel;
-        }
-        if (!isset($_POST['batchId']) || $_POST['batchId'] != $sample['sample_batch_id']) { ?>
-            <option value="<?php echo _sanitizeOutput($sample[$primaryKeyColumn]); ?>">
-                <?= $sample['sample_code'] . " - " . $sample[$patientIdColumn] . " - " . $sample['facility_name'] . $labCode; ?>
-            </option>
-        <?php }
+$batchId = (int) ($_POST['batchId'] ?? 0);
+foreach ($db->rawQuery($query) as $sample) {
+    // The page already has the samples of its own batch.
+    if ($batchId > 0 && $batchId === (int) $sample['sample_batch_id']) {
+        continue;
     }
-} else { ?>
-    <div class="col-md-5" id="sampleDetails">
-        <select id="search" class="form-control" size="8" multiple="multiple">
-            <?php foreach ($result as $sample) {
-                $labCode = "";
-                if ($sample['lab_assigned_code'] != "") {
-                    $labCode = ' - ' . _sanitizeOutput($sample['lab_assigned_code']);
-                }
-                if (($sample['pool_result'] ?? '') === 'retest') {
-                    $labCode .= $retestLabel;
-                }
-                if (!isset($_POST['batchId']) || $_POST['batchId'] != $sample['sample_batch_id']) { ?>
-                    <option value="<?php echo _sanitizeOutput($sample[$primaryKeyColumn]); ?>" <?php echo (isset($_POST['batchId']) && $_POST['batchId'] == $sample['sample_batch_id']) ? "selected='selected'" : ""; ?>>
-                        <?php echo $sample['sample_code'] . " - " . $sample[$patientIdColumn] . " - " . ($sample['facility_name']) . $labCode; ?>
-                    </option>
-                <?php }
-            } ?>
-        </select>
-        <div class="sampleCounterDiv"><?= _translate("Number of unselected samples"); ?> : <span
-                id="unselectedCount"></span></div>
-    </div>
-
-    <div class="col-md-2">
-        <button type="button" id="search_undo" class="btn btn-block"><em class="fa-solid fa-rotate-left"></em>
-            <?= _translate("Undo"); ?></button>
-        <button type="button" id="search_rightAll" class="btn btn-block"><em class="fa-solid fa-forward"></em></button>
-        <button type="button" id="search_rightSelected" class="btn btn-block"><em
-                class="fa-sharp fa-solid fa-chevron-right"></em></button>
-        <button type="button" id="search_leftSelected" class="btn btn-block"><em
-                class="fa-sharp fa-solid fa-chevron-left"></em></button>
-        <button type="button" id="search_leftAll" class="btn btn-block"><em class="fa-solid fa-backward"></em></button>
-        <button type="button" id="search_redo" class="btn btn-block"><em class="fa-solid fa-rotate-right"></em>
-            <?= _translate("Redo"); ?></button>
-    </div>
-
-    <div class="col-md-5">
-        <select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple">
-            <?php foreach ($result as $sample) {
-                $labCode = "";
-                if ($sample['lab_assigned_code'] != "") {
-                    $labCode = ' - ' . _sanitizeOutput($sample['lab_assigned_code']);
-                }
-                if (($sample['pool_result'] ?? '') === 'retest') {
-                    $labCode .= $retestLabel;
-                }
-                if (isset($_POST['batchId']) && $_POST['batchId'] == $sample['sample_batch_id']) { ?>
-                    <option value="<?php echo _sanitizeOutput($sample[$primaryKeyColumn]); ?>">
-                        <?= $sample['sample_code'] . " - " . $sample[$patientIdColumn] . " - " . $sample['facility_name'] . '-----' . $labCode; ?>
-                    </option>
-                <?php }
-            } ?>
-        </select>
-        <div class="sampleCounterDiv"><?= _translate("Number of selected samples"); ?> : <span id="selectedCount"></span>
-        </div>
-    </div>
-<?php } ?>
-
-<script>
-    $(document).ready(function () {
-
-        $('#search').deforayDualBox({
-            search: {
-                left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-                right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />'
-            },
-            fireSearch: function (value) {
-                return value.length > 2;
-            },
-            autoSelectNext: true,
-            keepRenderingSort: true
-        });
-
-        $('#search').on('dualbox:updateCounts', function (e, $left, $right) {
-            updateCounts($left, $right);
-        });
-    });
-
-    function updateCounts($left, $right) {
-        let selectedCount = $right.find('option').length;
-        $("#unselectedCount").html($left.find('option').length);
-        $("#selectedCount").html(selectedCount);
-
-        if (selectedCount > 0) {
-            $('.selectSamples').hide();
-        } else {
-            $('.selectSamples').show();
-        }
-
-        let alertText = selectedCount > 0 ?
-            "<?php echo _jsTranslate('Number of samples selected out of maximum number of samples allowed for the selected platform'); ?> : " +
-            selectedCount + '/' + noOfSamples :
-            "<?php echo _jsTranslate('Maximum number of samples allowed for the selected platform'); ?> : " + noOfSamples;
-
-        $('#alertText').html(alertText);
+    $label = $sample['sample_code'] . ' - ' . $sample[$patientIdColumn] . ' - ' . $sample['facility_name'];
+    if (($sample['lab_assigned_code'] ?? '') !== '') {
+        $label .= ' - ' . $sample['lab_assigned_code'];
     }
-</script>
+    if (($sample['pool_result'] ?? '') === 'retest') {
+        $label .= $retestLabel;
+    }
+    echo '<option value="' . _sanitizeOutput($sample[$primaryKeyColumn]) . '">' . _escapeRequestValue($label) . '</option>';
+}

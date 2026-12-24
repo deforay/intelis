@@ -58,10 +58,7 @@ try {
     // Locked, so the lab receiving the package cannot slip in between the check
     // and the save.
     $manifest = $db->rawQueryOne("SELECT * FROM $packageTable WHERE manifest_id = ? FOR UPDATE", [$manifestId]);
-    $selectedSamples = array_values(array_unique(array_map(
-        'intval',
-        MiscUtility::desqid((string) ($_POST['selectedSample'] ?? ''), returnArray: true)
-    )));
+    $selectedSamples = MiscUtility::postedIds($_POST['selectedSample'] ?? null);
     $previousLab = (int) ($manifest['lab_id'] ?? 0);
 
     $labs = $facilitiesService->getTestingLabs($module, alwaysIncludeLabId: $previousLab) ?: [];

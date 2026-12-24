@@ -180,7 +180,6 @@ $key = (string) $general->getGlobalConfig('key');
 		</div>
 	</div>
 <?php } ?>
-<div class="col-md-5">
 <?php
 // Patient IDs and names arrive from API clients and synced labs, so they are escaped here.
 $optionLabel = static function (array $sample) use ($general, $key, $sampleCode, $patientId, $patientFirstName, $patientLastName): string {
@@ -198,83 +197,32 @@ $optionLabel = static function (array $sample) use ($general, $key, $sampleCode,
 	return htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
 };
 ?>
-	<select name="sampleCode[]" id="search" class="form-control" size="8" multiple="multiple">
+<div class="col-md-12">
+	<?php // The form sends the chosen samples as one JSON field, selectedSample. ?>
+	<select id="manifestSamples" name="selectedSample" data-submit-as="json" size="12" multiple="multiple"
+		aria-label="<?= _htmlTranslate("Selected samples"); ?>">
 		<?php foreach ($result as $sample) {
-			if (!empty($sample[$sampleCode]) && ((!isset($sample['sample_package_id']) || !isset($sample['manifest_id'])) || ($sample['sample_package_id'] != $sample['manifest_id']))) {
-				?>
-				<option value="<?= htmlspecialchars((string) $sample[$testPrimaryKey], ENT_QUOTES, 'UTF-8'); ?>"><?= $optionLabel($sample); ?></option>
-				<?php
+			if (empty($sample[$sampleCode])) {
+				continue;
 			}
-		} ?>
+			// Without a manifest row behind it, the sample is on no manifest.
+			$isOnManifest = isset($sample['sample_package_id'], $sample['manifest_id'])
+				&& $sample['sample_package_id'] == $sample['manifest_id'];
+			?>
+			<option value="<?= htmlspecialchars((string) $sample[$testPrimaryKey], ENT_QUOTES, 'UTF-8'); ?>" <?= $isOnManifest ? 'selected' : ''; ?>><?= $optionLabel($sample); ?></option>
+		<?php } ?>
 	</select>
-	<div class="sampleCounterDiv"><?= _translate("Number of unselected samples"); ?> : <span
-			id="unselectedCount"></span></div>
-</div>
-
-<div class="col-md-2">
-	<button type="button" id="search_rightAll" class="btn btn-block"><em class="fa-solid fa-forward"></em></button>
-	<button type="button" id="search_rightSelected" class="btn btn-block"><em
-			class="fa-sharp fa-solid fa-chevron-right"></em></button>
-	<button type="button" id="search_leftSelected" class="btn btn-block"><em
-			class="fa-sharp fa-solid fa-chevron-left"></em></button>
-	<button type="button" id="search_leftAll" class="btn btn-block"><em class="fa-solid fa-backward"></em></button>
-</div>
-
-<div class="col-md-5">
-	<select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple">
-		<?php foreach ($result as $sample) {
-			if (!empty($sample[$sampleCode]) && (isset($sample['manifest_id']) && isset($sample['sample_package_id']) && $sample['sample_package_id'] == $sample['manifest_id'])) {
-				?>
-				<option value="<?= htmlspecialchars((string) $sample[$testPrimaryKey], ENT_QUOTES, 'UTF-8'); ?>"><?= $optionLabel($sample); ?></option>
-				<?php
-			}
-		} ?>
-	</select>
-	<div class="sampleCounterDiv"><?= _translate("Number of selected samples"); ?> : <span id="selectedCount"></span>
-	</div>
 </div>
 <script>
-	$(document).ready(function () {
-
-		$('#search').deforayDualBox({
-			search: {
-				left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-				right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
+	$(function () {
+		$('#manifestSamples').on('dualbox:updateCounts', function () {
+			const isEmpty = $(this).val().length === 0;
+			$("#packageSubmit").attr("disabled", isEmpty).css("pointer-events", isEmpty ? "none" : "auto");
+		}).dualbox({
+			texts: {
+				available: "<?= _jsTranslate("Available samples"); ?>",
+				selected: "<?= _jsTranslate("Selected samples"); ?>",
 			},
-			fireSearch: function (value) {
-				return value.length > 2;
-			},
-			autoSelectNext: true,
-			keepRenderingSort: true
-		});
-
-		// Automatically called after init and each move
-		$('#search').on('dualbox:updateCounts', function (e, $left, $right) {
-			updateCounts($left, $right);
-		});
-
-		$('#select-all-samplecode').click(function () {
-			$('#sampleCode').multiSelect('select_all');
-			return false;
-		});
-		$('#deselect-all-samplecode').click(function () {
-			$('#sampleCode').multiSelect('deselect_all');
-			$("#packageSubmit").attr("disabled", true);
-			$("#packageSubmit").css("pointer-events", "none");
-			return false;
 		});
 	});
-
-	function updateCounts($left, $right) {
-		let selectedCount = $right.find('option').length;
-		if (selectedCount > 0) {
-			$("#packageSubmit").attr("disabled", false);
-			$("#packageSubmit").css("pointer-events", "auto");
-		} else {
-			$("#packageSubmit").attr("disabled", true);
-			$("#packageSubmit").css("pointer-events", "none");
-		}
-		$("#unselectedCount").html($left.find('option').length);
-		$("#selectedCount").html(selectedCount);
-	}
 </script>

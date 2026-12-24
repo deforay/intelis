@@ -10,6 +10,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\SampleLabScopeTestCase;
@@ -48,7 +49,7 @@ final class BatchLabScopeTest extends SampleLabScopeTestCase
         return [
             'type' => 'vl', 'batchCode' => $code, 'batchCodeKey' => '1', 'positions' => 'numeric',
             'platform' => '1', 'machine' => '1', 'labAssignedBatchCode' => '',
-            'batchedSamples' => (new \Sqids\Sqids())->encode($sampleIds),
+            'batchedSamples' => json_encode(array_map(strval(...), $sampleIds)),
         ];
     }
 
@@ -211,6 +212,55 @@ final class BatchLabScopeTest extends SampleLabScopeTestCase
         self::assertSame($batchId, (int) self::row('vl', $added)['sample_batch_id']);
         self::assertNull(self::row('vl', $highlighted)['sample_batch_id']);
         self::assertNull(self::row('vl', $theirs)['sample_batch_id']);
+    }
+
+    /** The page never sends an empty list, so an edit without a whole list changes nothing. */
+    #[RunInSeparateProcess]
+    #[TestWith([null])]
+    #[TestWith(['[]'])]
+    #[TestWith(['["1"'])]
+    public function testAnEditWithoutAWholeListKeepsTheBatch(?string $posted): void
+    {
+        $kept = self::seed('vl', self::LAB);
+        $batchId = self::batch('vl', $kept);
+        self::signIn();
+
+        $post = array_filter(['batchId' => (string) $batchId, 'batchedSamples' => $posted] + self::batchPost('B-9'));
+        self::assertSame(400, self::drive('/batch/save-batch-helper.php', $post)?->getCode());
+
+        self::assertSame($batchId, (int) self::row('vl', $kept)['sample_batch_id']);
+    }
+
+    /** The list page puts these options in the select: the text of a sample is never HTML. */
+    #[RunInSeparateProcess]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testTheSampleListHasTheFreeSamplesOfTheLab(bool $isEdit): void
+    {
+        $free = self::seed('vl', self::LAB, ['patient_art_no' => '"><img src=x onerror=alert(1)>']);
+        $theirs = self::seed('vl', self::OTHER_LAB);
+        $inBatch = self::seed('vl', self::LAB);
+        $inOtherBatch = self::seed('vl', self::LAB);
+        $batchId = self::batch('vl', $inBatch);
+        self::batch('vl', $inOtherBatch);
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE form_vl SET result = NULL, result_status = ?, is_sample_rejected = NULL',
+            [\SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB]
+        );
+        self::signIn();
+
+        $request = LegacyAppHarness::withPost(
+            ['type' => 'vl', 'sortBy' => 'sampleCode', 'sortType' => 'asc']
+                + ($isEdit ? ['batchId' => (string) $batchId] : []),
+            '/batch/get-samples-batch.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $html = (string) $handler->handle($request)->getBody();
+
+        self::assertSame(1, substr_count($html, '<option '), $html);
+        self::assertStringContainsString("<option value=\"$free\">", $html);
+        self::assertStringNotContainsString("value=\"$theirs\"", $html);
+        self::assertStringNotContainsString('<img', $html);
     }
 
     /** Deleting takes every sample out of the batch: a batch with another lab's sample is refused. */

@@ -48710,6 +48710,21 @@ msgstr "Utiliser %s"
 msgid "Or select"
 msgstr "Ou choisir"
 
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Add all"
+msgstr "Tout ajouter"
+
+msgid "Remove all"
+msgstr "Tout retirer"
+
+msgid "%s available"
+msgstr "%s disponible(s)"
+
+msgid "The list of choices is damaged. Open the page again and save."
+msgstr "La liste des choix est endommagée. Ouvrez de nouveau la page et enregistrez."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

@@ -30,12 +30,6 @@ if (empty($_GET['type'])) {
 
 
 $testType = $_GET['type'];
-$genericTestType = null;
-
-if ($testType == 'generic-tests') {
-	$genericTestType = empty($_GET['testType']) ? null : base64_decode((string) $_GET['testType']);
-}
-
 $testShortCode = TestsService::getTestShortCode($testType);
 $refTable = TestsService::getTestTableName($testType);
 $refPrimaryColumn = TestsService::getPrimaryColumn($testType);
@@ -66,62 +60,31 @@ $batchQuery = "SELECT * FROM batch_details as b_d
                     LEFT JOIN instruments as i_c ON i_c.instrument_id=b_d.machine
                     WHERE batch_id=?";
 $batchInfo = $db->rawQuery($batchQuery, [$id]);
-if (!empty($batchInfo[0]['batch_attributes'])) {
-	$batchAttribute = json_decode((string) $batchInfo[0]['batch_attributes']);
-	$sortBy = $batchAttribute->sort_by;
-	$sortType = $batchAttribute->sort_type;
-}
-// The samples that can be added: the user's facilities and lab, as in the
-// sample picker (get-samples-batch.php).
-$candidateScope = '';
-if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
-    $mappedFacilities = array_map('intval', explode(',', (string) $_SESSION['facilityMap']));
-    $candidateScope .= " AND vl.facility_id IN (" . implode(',', $mappedFacilities) . ")";
-}
-if ($labScope = $general->labScopeWhere('vl')) {
-    $candidateScope .= " AND $labScope";
-}
-$bQuery = "(SELECT vl.sample_code,vl.sample_batch_id,
-                    vl.$refPrimaryColumn,vl.$patientIdColumn,vl.facility_id,
-                    vl.$resultColumn,vl.result_status,vl.lab_assigned_code,
-                    f.facility_name,f.facility_code
-                    FROM $refTable as vl
-                    INNER JOIN facility_details as f ON vl.facility_id=f.facility_id
-                    WHERE (vl.is_sample_rejected IS NULL
-                                OR vl.is_sample_rejected = ''
-                                OR vl.is_sample_rejected = 'no')
-                    AND (vl.reason_for_sample_rejection IS NULL
-                                OR vl.reason_for_sample_rejection =''
-                                OR vl.reason_for_sample_rejection = 0)
-                    AND vl.sample_code NOT LIKE ''
-                    AND vl.sample_batch_id = ?"
+$batchAttribute = json_decode((string) ($batchInfo[0]['batch_attributes'] ?? ''));
+$sortBy = $batchAttribute->sort_by ?? null;
+$sortType = $batchAttribute->sort_type ?? null;
+// Every sample of the batch is listed, also one rejected or tested since. The save keeps only
+// the samples of the right list, so one that is missing here would leave the batch unseen.
+$customTestColumn = $testType === 'generic-tests' ? ', vl.test_type' : '';
+$bQuery = "SELECT vl.sample_code, vl.$refPrimaryColumn, vl.$patientIdColumn, vl.lab_assigned_code, f.facility_name
+            $customTestColumn
+            FROM $refTable as vl
+            LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
+            WHERE vl.sample_batch_id = ?"
     // Only the batch samples the user may change: another lab's stay unseen.
     . " AND vl.$refPrimaryColumn IN (" . implode(',', array_merge([0], $ownBatchSampleIds)) . ")";
-
-/* if ($testType == 'generic-tests') {
-	$bQuery .= " AND vl.test_type = ?";
-} */
-
-$bQuery .= ") UNION
-
-                    (SELECT vl.sample_code,vl.sample_batch_id,
-                        vl.$refPrimaryColumn,vl.$patientIdColumn ,vl.facility_id,
-                        vl.$resultColumn,vl.result_status,vl.lab_assigned_code,
-                        f.facility_name,f.facility_code
-                        FROM $refTable as vl
-                        INNER JOIN facility_details as f ON vl.facility_id=f.facility_id
-                        WHERE (vl.sample_batch_id IS NULL OR vl.sample_batch_id = 0)
-                        AND (vl.is_sample_rejected IS NULL
-                                    OR vl.is_sample_rejected like ''
-                                    OR vl.is_sample_rejected like 'no')
-                        AND (vl.reason_for_sample_rejection IS NULL
-                                OR vl.reason_for_sample_rejection like ''
-                                OR vl.reason_for_sample_rejection = 0)
-                        AND (vl.$resultColumn is NULL or vl.$resultColumn = '')
-                        AND vl.sample_code!=''
-                        $candidateScope
-                        ORDER BY vl.last_modified_datetime ASC)";
-$result = $db->rawQuery($bQuery, [$id]);
+$batchSampleOptions = '';
+// A batch of Custom Tests has one test. Only samples of that test can be added.
+$customTestId = null;
+foreach ($db->rawQuery($bQuery, [$id]) as $sample) {
+    $customTestId ??= $sample['test_type'] ?? null;
+    $label = $sample['sample_code'] . ' - ' . $sample[$patientIdColumn] . ' - ' . $sample['facility_name'];
+    if (($sample['lab_assigned_code'] ?? '') !== '') {
+        $label .= ' - ' . $sample['lab_assigned_code'];
+    }
+    $batchSampleOptions .= '<option value="' . _sanitizeOutput($sample[$refPrimaryColumn]) . '" data-in-batch="1" selected>'
+        . _escapeRequestValue($label) . '</option>';
+}
 $testPlatformResult = $general->getTestingPlatforms($testType, scopeToLab: true);
 // Keep the batch's own instrument, even if it is now inactive or bound to another lab.
 // Without it the required Machine field renders blank and saving changes the machine.
@@ -136,20 +99,16 @@ if ($batchMachine !== '' && !in_array($batchMachine, array_column($testPlatformR
     }
 }
 
-$sQuery = "SELECT * FROM $sampleTypeTable where status='active'";
+$sampleTypeStatus = $testType === 'generic-tests' ? 'sample_type_status' : 'status';
+$sQuery = "SELECT * FROM $sampleTypeTable WHERE $sampleTypeStatus = 'active'";
 $sResult = $db->rawQuery($sQuery);
 $fundingSourceList = $general->getFundingSources();
 $formId = (int) $general->getGlobalConfig('vl_form');
 
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
-	}
-
-	#ms-unbatchedSamples {
-		width: 100%;
 	}
 
 	.showFemaleSection {
@@ -234,7 +193,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 							<?php
 							foreach ($sResult as $type) {
 								?>
-								<option value="<?php echo _sanitizeOutput($type['sample_id']); ?>"><?php echo ($type['sample_name']); ?>
+								<option value="<?php echo _sanitizeOutput($type['sample_type_id'] ?? $type['sample_id']); ?>"><?php echo _escapeRequestValue($type['sample_type_name'] ?? $type['sample_name']); ?>
 								</option>
 								<?php
 							}
@@ -361,43 +320,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 								</div>
 							</div>
 						<?php } ?>
-						<div class="row" id="sampleDetails">
-							<div class="col-md-5">
-								<select id="search" class="form-control" size="8"
-									multiple="multiple">
-
-								</select>
-								<div class="sampleCounterDiv"><?= _translate("Number of unselected samples"); ?> : <span
-										id="unselectedCount"></span></div>
-							</div>
-							<div class="col-md-2">
-								<button type="button" id="search_rightAll" class="btn btn-block"><em
-										class="fa-solid fa-forward"></em></button>
-								<button type="button" id="search_rightSelected" class="btn btn-block"><em
-										class="fa-sharp fa-solid fa-chevron-right"></em></button>
-								<button type="button" id="search_leftSelected" class="btn btn-block"><em
-										class="fa-sharp fa-solid fa-chevron-left"></em></button>
-								<button type="button" id="search_leftAll" class="btn btn-block"><em
-										class="fa-solid fa-backward"></em></button>
-							</div>
-
-							<div class="col-md-5">
-								<select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple">
-									<?php foreach ($result as $key => $sample) {
-										$labCode = "";
-										if ($sample['lab_assigned_code'] != "") {
-											$labCode = ' - ' . $sample['lab_assigned_code'];
-										}
-										if (trim((string) $sample['sample_batch_id']) == $id) { ?>
-											<option value="<?php echo _sanitizeOutput($sample[$refPrimaryColumn]); ?>">
-												<?php echo $sample['sample_code'] . " - " . $sample[$patientIdColumn] . " - " . ($sample['facility_name']) . $labCode; ?>
-											</option>
-										<?php }
-									} ?>
-								</select>
-								<div class="sampleCounterDiv"><?= _translate("Number of selected samples"); ?> : <span
-										id="selectedCount"></span></div>
-							</div>
+						<div class="row">
+							<?php require APPLICATION_PATH . '/batch/partials/sample-picker.php'; ?>
 						</div>
 						<div class="row" id="alertText"></div>
 					</div>
@@ -406,7 +330,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						<input type="hidden" name="type" id="type" value="<?php echo _sanitizeOutput($testType); ?>" />
 						<input type="hidden" name="batchId" id="batchId"
 							value="<?php echo _sanitizeOutput($batchInfo[0]['batch_id']); ?>" />
-						<input type="hidden" name="batchedSamples" id="batchedSamples" />
 						<input type="hidden" name="positions" id="positions"
 							value="<?php echo _sanitizeOutput($batchInfo[0]['position_type']); ?>" />
 						<a id="batchSubmit" class="btn btn-primary" href="javascript:void(0);"
@@ -429,24 +352,15 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 <script type="text/javascript">
 	var startDate = "";
 	var endDate = "";
-	var resultSampleArray = [];
-	var noOfSamples = $("#machine").find('option:selected').data('no-of-samples');
 
 	function validateNow() {
-		var selVal = [];
-		$('#search_to option').each(function (i, selected) {
-			selVal[i] = $(selected).val();
-		});
-		const sqids = new Sqids()
-		$("#batchedSamples").val(sqids.encode(selVal));
-		var selected = $("#machine").find('option:selected');
-		noOfSamples = selected.data('no-of-samples');
-		if (noOfSamples < selVal.length) {
+		const selVal = samplePicker.chosen();
+		if (samplePicker.limit() < selVal.length) {
 			alert("<?= _translate("You have selected more than allowed number of samples", true); ?>");
 			return false;
 		}
 
-		if (selVal == "") {
+		if (selVal.length === 0) {
 			alert("<?= _translate("Please select one or more samples", true); ?>");
 			return false;
 		}
@@ -466,10 +380,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			allowClear: true,
 			width: '100%'
 		});
-		setTimeout(function () {
-			$("#search_rightSelected").trigger('click');
-		}, 10);
-
 		$("#userId").mentat({
 			placeholder: "<?= _translate('Select User', true); ?>"
 		});
@@ -499,61 +409,27 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 				endDate = end.format('YYYY-MM-DD');
 			});
 		$('#sampleCollectionDate').val("");
-		//var unSelectedLength = $('.search > option').length - $(".search :selected").length;
 
-		<?php
-		$r = 1;
-		foreach ($result as $sample) {
-			if (isset($sample['batch_id']) && trim((string) $sample['batch_id']) == $id && (isset($sample['result']) && trim((string) $sample['result']) !== '')) {
-				if ($r == 1) {
-					?>
-					$("#deselect-all-samplecode").remove();
-				<?php }
-				?>
-				resultSampleArray.push('<?php
-				echo _jsStringEscape($sample['eid_id']);
-				?>');
-				<?php
-				$r++;
-			}
-		}
-		?>
 		getSampleCodeDetails();
 	});
 
 	function getSampleCodeDetails() {
 
-
-		$.blockUI();
-
-
 		var facilityId = $("#facilityName").val();
 
-		$.post("/batch/get-samples-batch.php", {
+		samplePicker.load({
 			sampleCollectionDate: $("#sampleCollectionDate").val(),
 			sampleReceivedAtLab: $("#sampleReceivedAtLab").val(),
 			type: '<?php echo _jsStringEscape($testType); ?>',
 			batchId: $("#batchId").val(),
-			genericTestType: <?= _jsEscape((string) $genericTestType); ?>,
+			testType: <?= _jsEscape((string) $customTestId); ?>,
 			facilityId: facilityId,
 			sName: $("#sampleType").val(),
 			fundingSource: $("#fundingSource").val(),
 			userId: $("#userId").val(),
 			sortBy: $("#sortBy").val(),
 			sortType: $("#sortType").val(),
-		},
-			function (data) {
-				if (data != "") {
-					if ($("#batchId").val() > 0) {
-						$("#search").html(data);
-						var count = $('#search option').length;
-						$("#unselectedCount").html(count);
-					} else {
-						//$("#sampleDetails").html(data);
-					}
-				}
-			});
-		$.unblockUI();
+		}, true);
 	}
 
 
@@ -577,15 +453,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		var self = this.value;
 		if (self != '') {
 			getSampleCodeDetails();
-			var selected = $(this).find('option:selected');
-			noOfSamples = selected.data('no-of-samples');
-			$('#alertText').html("<?= _translate("Maximum number of samples allowed for the selected platform", true); ?> : " + noOfSamples);
-		} else {
-			//$('#alertText').html('');
 		}
 	});
 </script>
 
 <?php
-$pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

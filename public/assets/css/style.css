@@ -1915,6 +1915,10 @@ body:has(> .page-pop-up[style*="display: block"]) {
     --mentat-hover: #eaf3f8;
     --mentat-border: #d2d6de;
     --mentat-radius: 2px;
+    --dualbox-accent: #3c8dbc;
+    --dualbox-hover: #eaf3f8;
+    --dualbox-border: #d2d6de;
+    --dualbox-radius: 2px;
 }
 
 .form-control {

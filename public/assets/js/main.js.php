@@ -3,7 +3,7 @@
 // The scripts that nearly every page uses. A page that needs one of the larger
 // libraries names it before it includes the footer:
 //
-//   $pageLibraries = ['charts', 'sqids', 'table-buttons', 'excel-button'];
+//   $pageLibraries = ['charts', 'table-buttons', 'excel-button'];
 $pageLibraries ??= [];
 
 require_once WEB_ROOT . '/assets/js/settings.js.php';
@@ -89,9 +89,6 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
     });
 </script>
 <?php } ?>
-<?php if (in_array('sqids', $pageLibraries, true)) { ?>
-<script type="text/javascript" src="<?= _asset('/assets/js/sqids.min.js') ?>"></script>
-<?php } ?>
 <?php if (in_array('excel-button', $pageLibraries, true)) { ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js'); ?>"></script>
 <?php } ?>
@@ -104,7 +101,22 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 ) ?>
 <?php } ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/deforay-dualbox.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dualbox.min.js') ?>"></script>
+<script type="text/javascript">
+    $.extend($.fn.dualbox.texts, {
+        available: "<?= _jsTranslate('Available'); ?>",
+        selected: "<?= _jsTranslate('Selected'); ?>",
+        search: "<?= _jsTranslate('Search'); ?>",
+        rightSelected: "<?= _jsTranslate('Add'); ?>",
+        rightAll: "<?= _jsTranslate('Add all'); ?>",
+        leftSelected: "<?= _jsTranslate('Remove'); ?>",
+        leftAll: "<?= _jsTranslate('Remove all'); ?>",
+        undo: "<?= _jsTranslate('Undo'); ?>",
+        redo: "<?= _jsTranslate('Redo'); ?>",
+        availableCount: "<?= _jsTranslate('%s available'); ?>",
+        selectedCount: "<?= _jsTranslate('%s selected'); ?>",
+    });
+</script>
 
 <?php
 

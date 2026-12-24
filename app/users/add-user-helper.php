@@ -33,6 +33,9 @@ $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
 // Trim only strings: a blank field is already null and stays null.
 $_POST = array_map(static fn($value) => is_string($value) ? trim($value) : $value, $_POST);
 
+// Read before anything is saved, so a damaged list adds no user.
+$uniqueFacilityId = MiscUtility::postedIds($_POST['selectedFacility'] ?? null);
+
 $uploadedFiles = $request->getUploadedFiles();
 
 // Only sanitize/validate the signature when a file was actually uploaded — an
@@ -208,9 +211,7 @@ try {
         // scopes the mobile app's API, so a lab user with app access keeps one, as
         // do admins (it can limit an STS admin to a region) and API users.
         $keepsMap = !$usersService->isLabUserRole($_POST['role'] ?? null) || ($_POST['appAccessable'] ?? '') === 'yes';
-        if ($id === true && $keepsMap && trim((string) ($_POST['selectedFacility'] ?? '')) !== '') {
-            $selectedFacility = MiscUtility::desqid($_POST['selectedFacility'], returnArray: true);
-            $uniqueFacilityId = array_unique($selectedFacility);
+        if ($id === true && $keepsMap) {
             if ($uniqueFacilityId !== []) {
                 $facilityUser = [];
                 foreach ($uniqueFacilityId as $facilityId) {

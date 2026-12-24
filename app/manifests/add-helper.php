@@ -53,10 +53,7 @@ $labScope = $general->labScopeWhere('');
 $refusal = null;
 try {
     $db->beginTransaction();
-    $selectedSamples = array_values(array_unique(array_map(
-        'intval',
-        MiscUtility::desqid((string) ($_POST['selectedSample'] ?? ''), returnArray: true)
-    )));
+    $selectedSamples = MiscUtility::postedIds($_POST['selectedSample'] ?? null);
 
     if ($manifestCode === '') {
         $refusal = _translate("Enter manifest code");

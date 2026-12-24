@@ -26,13 +26,14 @@ $testType = (string) ($_POST['testType'] ?? '');
 
 $tableName = $mappingType == "testing-labs" ? "testing_labs" : "health_facilities";
 
+// Read before the old mapping goes, so a damaged list changes nothing.
+$mappedFacilities = MiscUtility::postedIds($_POST['selectedFacilities'] ?? null);
+
 try {
     if ($testType !== '') {
         $db->whereEq('test_type', $testType);
         $db->delete($tableName);
-        // A list even for one facility: desqid() returns a single id as a scalar.
-        $mappedFacilities = MiscUtility::desqid((string) ($_POST['selectedFacilities'] ?? ''), returnArray: true);
-        if (!empty($mappedFacilities)) {
+        if ($mappedFacilities !== []) {
 
             foreach ($mappedFacilities as $facility) {
                 $data = [

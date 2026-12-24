@@ -825,8 +825,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $('#search_to option').each(function (i, selected) {
                selVal[i] = $(selected).val();
           });
-          const sqids = new Sqids()
-          $("#selectedFacility").val(sqids.encode(selVal));
+          $("#selectedFacility").val(JSON.stringify(selVal));
 
           flag = deforayValidator.init({
                formId: 'userEditForm'
@@ -945,5 +944,4 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
      }
 </script>
 <?php
-$pageLibraries = ['sqids'];
 include APPLICATION_PATH . '/footer.php';
