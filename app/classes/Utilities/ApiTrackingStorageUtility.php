@@ -39,8 +39,11 @@ final class ApiTrackingStorageUtility
     /** What a secret's value becomes in a kept body. */
     public const REDACTED = '[redacted]';
 
-    /** A key whose value is a secret: a password, a secret, an API key, a passphrase or a login header. */
-    private const string SECRET_KEY = '/password|passwd|secret|passphrase|api[-_]?key|authorization/i';
+    /** A key whose value is a secret: a password, a secret, an API key, a passphrase, a login header or a login ID. */
+    private const string SECRET_KEY = '/password|passwd|secret|passphrase|api[-_]?key|authorization|login[-_]?id/i';
+
+    /** How a key that holds a token ends: api_token, api_token_previous, previousStsTokenHash. Not token_updated. */
+    private const string TOKEN_KEY_END = 'token(?:[-_]?(?:previous|hash))?';
 
     /**
      * A body with every secret's value replaced, to be kept on disk.
@@ -48,9 +51,10 @@ final class ApiTrackingStorageUtility
      * A mobile login sends the password in plain text and gets the user's API
      * token back, and the profile save sends a new password; the bodies of both
      * were kept for 30 days as they came. Any key naming a password, a secret,
-     * an API key (x-api-key, apiKey), a passphrase or an authorization header,
-     * or ending in "token" (token, api_token, new_token, authToken), is replaced
-     * at any depth. A JSON string is decoded, cleaned and encoded again. JSON
+     * an API key (x-api-key, apiKey), a passphrase, an authorization header or a
+     * login ID (login_id, loginId), or ending in "token" (token, api_token,
+     * new_token, authToken), with "previous" or "hash" after it or not
+     * (api_token_previous), is replaced at any depth. A JSON string is decoded, cleaned and encoded again. JSON
      * that does not parse has the value of each secret key replaced where it
      * stands. In other text, the value of each key=value pair whose key names a
      * secret is replaced (userName=x&password=y). Text with no such pair is kept
@@ -97,12 +101,13 @@ final class ApiTrackingStorageUtility
 
     private static function mayHoldASecret(string $text): bool
     {
-        return preg_match(self::SECRET_KEY, $text) === 1 || preg_match('/token["=]/i', $text) === 1;
+        return preg_match(self::SECRET_KEY, $text) === 1
+            || preg_match('/' . self::TOKEN_KEY_END . '["=]/i', $text) === 1;
     }
 
     private static function isSecretKey(string $key): bool
     {
-        return preg_match(self::SECRET_KEY, $key) === 1 || str_ends_with(strtolower($key), 'token');
+        return preg_match(self::SECRET_KEY, $key) === 1 || preg_match('/' . self::TOKEN_KEY_END . '$/i', $key) === 1;
     }
 
     /**
