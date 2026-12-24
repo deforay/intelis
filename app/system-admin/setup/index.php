@@ -46,7 +46,6 @@ fclose($myfile);
   <!-- Tell the browser to be responsive to screen width -->
   <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
   <!-- Bootstrap 3.3.6 -->
-  <link rel="stylesheet" href="<?= _asset('/assets/css/fonts.css') ?>">
   <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 
   <!-- Theme style -->
