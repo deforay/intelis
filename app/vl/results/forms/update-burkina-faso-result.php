@@ -850,7 +850,7 @@ $disable = "disabled = 'disabled'";
                     return bond._id;
                },
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/includes/get-data-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -873,9 +873,7 @@ $disable = "disabled = 'disabled'";
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
 
           $("#vlFocalPerson").change(function() {
@@ -904,7 +902,7 @@ $disable = "disabled = 'disabled'";
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -926,9 +924,7 @@ $disable = "disabled = 'disabled'";
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           $("#patientDistrict").mentat({
                placeholder: "Select patient district",
@@ -936,7 +932,7 @@ $disable = "disabled = 'disabled'";
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -959,9 +955,7 @@ $disable = "disabled = 'disabled'";
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           $("#patientZone").mentat({
                placeholder: "Select the patient region",
@@ -969,7 +963,7 @@ $disable = "disabled = 'disabled'";
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -992,9 +986,7 @@ $disable = "disabled = 'disabled'";
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           loadPossibleVlResults();
      });

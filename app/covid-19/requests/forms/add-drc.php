@@ -1419,9 +1419,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 },
                 //cache: true
             },
-            escapeMarkup: function(markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
 
         $("#patientProvince").change(function() {
@@ -1469,9 +1467,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 },
                 //cache: true
             },
-            escapeMarkup: function(markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
 
         $("#patientZone").mentat({
@@ -1503,9 +1499,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 },
                 //cache: true
             },
-            escapeMarkup: function(markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
 
         $("#patientZone").change(function() {

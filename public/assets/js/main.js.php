@@ -126,26 +126,16 @@ $remoteURL = $general->getRemoteURL();
     let stsURL = intelisSettings.stsURL;
     window.csrf_token = intelisSettings.csrfToken;
 
-    // A select2 escapeMarkup that shows an option's text as text.
-    // select2 writes option text into the page as HTML through escapeMarkup.
-    // Stored text keeps < > and & as entities ("&lt; 40", "Tom &amp; Jerry"),
-    // so the entities are read once and the result is escaped. The option shows
-    // the text as it was typed, and no tag in it is ever built.
-    // A textarea's content is never parsed as markup, so reading the entities
-    // through one creates no element.
-    window.select2Text = function(markup) {
-        if (typeof markup !== 'string') {
-            return markup;
-        }
-        const reader = document.createElement('textarea');
-        reader.innerHTML = markup;
-        return reader.value
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    };
+    $.fn.mentat.texts({
+        noResults: "<?= _jsTranslate('No results found'); ?>",
+        searching: "<?= _jsTranslate('Searching...'); ?>",
+        loadingMore: "<?= _jsTranslate('Loading more results...'); ?>",
+        errorLoading: "<?= _jsTranslate('The results could not be loaded'); ?>",
+        inputTooShort: "<?= _jsTranslate('Type one or more characters to search'); ?>",
+        search: "<?= _jsTranslate('Search'); ?>",
+        removeItem: "<?= _jsTranslate('Remove'); ?>",
+        removeAllItems: "<?= _jsTranslate('Clear'); ?>"
+    });
 
     // Global DataTables defaults
     $.extend(true, $.fn.dataTable.defaults, {
@@ -993,16 +983,6 @@ $remoteURL = $general->getRemoteURL();
     }
 
 
-    $(document).on('select2:open', (e) => {
-        const selectId = e.target.id
-        $(".select2-search__field[aria-controls='select2-" + selectId + "-results']").each(function(
-            key,
-            value,
-        ) {
-            value.focus();
-        })
-    });
-
 
     jQuery('.daterange,#daterange,#sampleCollectionDate,#sampleTestDate,#printSampleCollectionDate,#printSampleTestDate,#vlSampleCollectionDate,#eidSampleCollectionDate,#covid19SampleCollectionDate,#recencySampleCollectionDate,#hepatitisSampleCollectionDate,#hvlSampleTestDate,#printDate,#hvlSampleTestDate')
         .on('cancel.daterangepicker', function(ev, picker) {
@@ -1323,7 +1303,7 @@ $remoteURL = $general->getRemoteURL();
                 return bond._id;
             },
             ajax: {
-                placeholder: "<?= _jsTranslate("Type one or more character to search"); ?>",
+                placeholder: "<?= _jsTranslate("Type one or more characters to search"); ?>",
                 url: "/includes/get-data-list-for-generic.php",
                 dataType: 'json',
                 delay: 250,
@@ -1346,9 +1326,7 @@ $remoteURL = $general->getRemoteURL();
                 },
                 //cache: true
             },
-            escapeMarkup: function(markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
     }
 

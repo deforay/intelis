@@ -1150,7 +1150,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "Type one or more character to search",
+				placeholder: "Type one or more characters to search",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -1173,9 +1173,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				},
 				//cache: true
 			},
-			escapeMarkup: function(markup) {
-				return select2Text(markup);
-			}
+			decodeText: true
 		});
 
 		$("#reqClinician").change(function() {
@@ -1207,7 +1205,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "Type one or more character to search",
+				placeholder: "Type one or more characters to search",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -1230,9 +1228,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				},
 				//cache: true
 			},
-			escapeMarkup: function(markup) {
-				return select2Text(markup);
-			}
+			decodeText: true
 		});
 
 		$("#vlFocalPerson").change(function() {

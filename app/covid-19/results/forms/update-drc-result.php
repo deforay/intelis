@@ -1572,9 +1572,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 },
                 //cache: true
             },
-            escapeMarkup: function (markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
 
         $("#patientProvince").change(function () {
@@ -1622,9 +1620,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 },
                 //cache: true
             },
-            escapeMarkup: function (markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
 
         $("#patientZone").mentat({
@@ -1656,9 +1652,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 },
                 //cache: true
             },
-            escapeMarkup: function (markup) {
-                return select2Text(markup);
-            }
+            decodeText: true
         });
 
         $("#patientZone").change(function () {

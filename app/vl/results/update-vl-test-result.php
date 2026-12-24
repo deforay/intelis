@@ -366,7 +366,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "Type one or more character to search",
+				placeholder: "Type one or more characters to search",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -389,9 +389,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
 				},
 				//cache: true
 			},
-			escapeMarkup: function (markup) {
-				return select2Text(markup);
-			}
+			decodeText: true
 		});
 
 		$("#vlFocalPerson").change(function () {

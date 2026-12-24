@@ -20,9 +20,9 @@
  *   `value="<?= $row['name'] ?>"`. Stored text keeps its quotes, so a name
  *   holding `"` ends the attribute and adds its own. Print it with
  *   _escapeRequestValue(), which escapes the quote and leaves &lt; as it is.
- * - a select2 escapeMarkup that returns the markup unchanged. select2 then
+ * - a dropdown escapeMarkup that returns the markup unchanged. Mentat then
  *   writes the option text into the page as HTML, and the browser has already
- *   read the stored &lt; back into <. Use select2Text from main.js.php.
+ *   read the stored &lt; back into <. Use decodeText: true.
  *   This one is also checked in public/assets/js.
  *
  * A value copied into a variable first is not traced: this is a guardrail
@@ -59,7 +59,7 @@ const PRINTED = READ . '(?:\s*\.\s*(?:' . READ . '|\'[^\'\\\\]*\'|"[^"\\\\$]*"))
 const RAW_VALUE_PATTERN = '/\bvalue\s*=\s*(["\'])\s*<\?(?:=|php\s+echo)\s*(?:\(\s*(?:\(string\)\s*)?)?'
     . PRINTED . '\s*\)?\s*;?\s*\?>\1/';
 
-/** A select2 escapeMarkup that hands the markup back unchanged. */
+/** A dropdown escapeMarkup that hands the markup back unchanged. */
 const PASS_THROUGH_PATTERN = '/[\'"]?escapeMarkup[\'"]?\s*:\s*(?:function\s*\(\s*(\w+)\s*\)\s*\{\s*return\s+\1\s*;?\s*\}'
     . '|\(?\s*(\w+)\s*\)?\s*=>\s*(?:\{\s*return\s+\2\s*;?\s*\}|\2\s*(?=[,}\s])))/';
 
@@ -105,7 +105,7 @@ foreach ([...iterator_to_array($pages, false), ...$scripts] as $file) {
     $source = (string) file_get_contents($path);
     $rules = [
         RAW_VALUE_PATTERN => 'stored value printed into value="..." without escaping: use _escapeRequestValue()',
-        PASS_THROUGH_PATTERN => 'select2 escapeMarkup returns the markup unchanged: use select2Text(markup)',
+        PASS_THROUGH_PATTERN => 'dropdown escapeMarkup returns the markup unchanged: use decodeText: true',
     ];
     foreach ($rules as $pattern => $hint) {
         preg_match_all($pattern, $source, $found, PREG_OFFSET_CAPTURE);
@@ -134,6 +134,6 @@ echo PHP_EOL;
 echo 'Escape for where the value lands: _escapeRequestValue() in HTML text or a' . PHP_EOL;
 echo 'quoted attribute, _jsEscape() in <script> (it adds the quotes), and' . PHP_EOL;
 echo '_jsAttributeEscape() inside onclick="..." and other handlers.' . PHP_EOL;
-echo 'A select2 escapeMarkup returns select2Text(markup).' . PHP_EOL;
+echo 'A dropdown that shows stored names sets decodeText: true.' . PHP_EOL;
 
 exit(1);

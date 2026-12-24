@@ -28693,7 +28693,7 @@ msgstr "Sélectionner Approuvé par"
 #: app/vl/requests/forms/edit-southsudan.php:1052
 #: app/vl/results/forms/update-drc-result.php:820
 #: public/assets/js/main.js.php:735
-msgid "Type one or more character to search"
+msgid "Type one or more characters to search"
 msgstr "Tapez un ou plusieurs caractères à rechercher"
 
 #: app/eid/requests/forms/add-drc.php:76
@@ -48683,6 +48683,12 @@ msgstr "Mois précédent"
 
 msgid "Next month"
 msgstr "Mois suivant"
+
+msgid "Loading more results..."
+msgstr "Chargement des résultats suivants..."
+
+msgid "The results could not be loaded"
+msgstr "Impossible de charger les résultats"
 
 #, fuzzy
 #~| msgid "Manifest"

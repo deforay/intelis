@@ -992,7 +992,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _jsTranslate("Type one or more character to search"); ?>",
+				placeholder: "<?= _jsTranslate("Type one or more characters to search"); ?>",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -1015,9 +1015,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				},
 				//cache: true
 			},
-			escapeMarkup: function(markup) {
-				return select2Text(markup);
-			}
+			decodeText: true
 		});
 
 		$("#reqClinician").change(function() {
@@ -1049,7 +1047,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _jsTranslate("Type one or more character to search"); ?>",
+				placeholder: "<?= _jsTranslate("Type one or more characters to search"); ?>",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -1072,9 +1070,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				},
 				//cache: true
 			},
-			escapeMarkup: function(markup) {
-				return select2Text(markup);
-			}
+			decodeText: true
 		});
 
 		$("#vlFocalPerson").change(function() {
