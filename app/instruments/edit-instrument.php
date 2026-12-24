@@ -360,21 +360,10 @@ $activeTests = TestsService::getActiveTests();
 								</div>
 							</div>
 						<?php } ?>
-						<div class="row additionalText">
-							<div class="col-md-12">
-								<div class="form-group">
-									<label for="additionalText" class="col-lg-2 control-label">
-										<?php echo _translate("Description/Comment to add in Test Result"); ?>
-									</label>
-									<div class="col-lg-7">
-										<textarea class="form-control richtextarea" id="additionalText"
-											name="additionalText"
-											placeholder='<?php echo _htmlTranslate("Enter Description or Comment to be added in Test Result"); ?>'
-											title='<?php echo _htmlTranslate("Enter Description or Comment to be added in Test Result"); ?>'><?php echo htmlspecialchars((string) ($sInfo['additional_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
-									</div>
-								</div>
-							</div>
-						</div>
+						<?php
+						$resultNote = $sInfo['additional_text'] ?? null;
+						require __DIR__ . '/_result-note.php';
+						?>
 						<div class="row">
 							<div class="col-md-6" style="padding-top:20px;">
 								<div class="form-group">

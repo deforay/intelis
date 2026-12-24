@@ -538,9 +538,6 @@ return [
     '/assets/js/storage.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/summernote.min.js' => [
-        '/assets/js/main.js.php',
-    ],
     '/assets/js/test-specific/cd4.js.php' => [
         '/cd4/requests/cd4-add-request.php',
         '/cd4/requests/cd4-edit-request.php',
@@ -562,6 +559,9 @@ return [
     ],
     '/assets/js/test-type-url.js' => [
         '/generic-tests/requests/add-request.php',
+    ],
+    '/assets/js/text-box.js' => [
+        '/instruments/_result-note.php',
     ],
     '/assets/js/toastify.js' => [
         '/assets/js/main.js.php',

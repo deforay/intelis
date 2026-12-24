@@ -50,7 +50,6 @@
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-exporting.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-offline-exporting.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-accessibility.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/summernote.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/sqids.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/dataTables.buttons.min.js') ?>"></script>
@@ -1910,21 +1909,6 @@ $remoteURL = $general->getRemoteURL();
         $(document).on('submit', 'form', function() {
             window.injectCsrfIntoForm(this);
         });
-
-
-        $('.richtextarea').summernote({
-            toolbar: [
-                // [groupName, [list of button]]
-                ['style', ['bold', 'italic', 'underline', 'clear']],
-                ['font', ['strikethrough', 'superscript', 'subscript']],
-                ['fontsize', ['fontsize']],
-                ['color', ['color']],
-                ['para', ['ul', 'ol', 'paragraph']],
-                ['height', ['height']]
-            ],
-            height: 200
-        });
-
 
         $(".allMenu").removeClass('active');
 

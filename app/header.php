@@ -123,7 +123,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 		href="<?= _asset('/assets/css/style.css') ?>" />
 	<link rel="stylesheet" type="text/css"
 		href="<?= _asset('/assets/css/toastify.min.css') ?>">
-	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/summernote.min.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>

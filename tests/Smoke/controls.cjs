@@ -2,7 +2,8 @@
 
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
- * public/assets/js/ui-controls.js, on a page of its own. It needs no server and no database.
+ * public/assets/js/ui-controls.js, and in the text box of text-box.js, on a page of
+ * its own. It needs no server and no database.
  *
  *   node controls.cjs                    check ui-controls.js
  *   node controls.cjs path/to/other.js   check another script with the same markup and calls
@@ -44,7 +45,10 @@ const PAGE = `
 <div class="alert alert-info" id="alert">Text <button id="dismiss" data-dismiss="alert">x</button></div>
 <div style="padding:60px 300px"><span id="tip" title="A <b>note</b>" data-placement="bottom">Hover</span>
   <input id="tipField" title="A field"></div>
-<div><span id="narrow" title="A note">Narrow</span></div>`;
+<div><span id="narrow" title="A note">Narrow</span></div>
+<div class="text-box" hidden><button data-command="bold">B</button><button data-command="subscript">S</button>
+  <div class="text-box-text" id="noteBox" contenteditable="true"></div></div>
+<textarea id="note"><p>Old <i>text</i></p><ul><li>One</li></ul></textarea>`;
 
 const checks = {
     async 'a button opens a pop-up, and Close shuts it'(page, state) {
@@ -215,6 +219,41 @@ const checks = {
         await page.click('#dismiss');
         assert.equal((await state()).alert, false);
     },
+    async 'a text box keeps saved text, and saves what is typed'(page) {
+        const saved = () => page.$eval('#note', note => note.value.replace(/\u00a0|&nbsp;/g, ' '));
+        const old = '<p>Old <i>text</i></p><ul><li>One</li></ul>';
+        assert.deepEqual([await saved(), await page.$eval('#noteBox', box => box.innerHTML)], [old, old]);
+        await page.evaluate(() => {
+            document.getElementById('noteBox').innerHTML = '<p><br></p>';
+            document.getElementById('noteBox').focus();
+        });
+        await page.click('[data-command="bold"]');
+        await page.keyboard.type('Log');
+        await page.click('[data-command="bold"]');
+        await page.keyboard.type(' of ');
+        await page.click('[data-command="subscript"]');
+        await page.keyboard.type('10');
+        await page.click('[data-command="subscript"]');
+        await page.keyboard.type(' is');
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('a < b');
+        assert.equal(await saved(), '<p><b>Log</b> of <sub>10</sub> is</p><p>a &lt; b</p>');
+        const stopped = await page.evaluate(() => {
+            const event = new Event('paste', { bubbles: true, cancelable: true });
+            const content = { 'text/plain': ' pasted', 'text/html': '<h1>pasted</h1>' };
+            event.clipboardData = { getData: type => content[type] };
+            document.getElementById('noteBox').dispatchEvent(event);
+            return event.defaultPrevented;
+        });
+        assert.equal(stopped, true, 'the browser must not paste it a second time');
+        assert.match(await saved(), /<p>a &lt; b pasted<\/p>$/);
+        await page.evaluate(() => {
+            const box = document.getElementById('noteBox');
+            box.innerHTML = '<p><br></p>';
+            box.dispatchEvent(new Event('input'));
+        });
+        assert.equal(await saved(), '');
+    },
     async 'tooltips'(page, state) {
         await page.evaluate(() => $('#tip, #tipField').tooltip());
         await page.hover('#tip');
@@ -252,9 +291,11 @@ const checks = {
             await page.setViewport({ width: 1100, height: 800 });
             await page.setContent(`<!DOCTYPE html><html><body>${PAGE}</body></html>`);
             await page.addStyleTag({ content: read('css/bootstrap.min.css') });
+            await page.addStyleTag({ content: read('css/text-box.css') });
             for (const content of [read('js/jquery.min.js'), read('js/jquery-ui.min.js'), fs.readFileSync(SCRIPT, 'utf8')]) {
                 await page.addScriptTag({ content });
             }
+            await page.addScriptTag({ content: read('js/text-box.js') });
             await page.evaluate(() => {
                 window.log = [];
                 window.changes = 0;

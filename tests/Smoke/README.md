@@ -81,8 +81,8 @@ fixed time: a grid request on a large database can take 50 seconds.
 ## Check the pop-ups, tabs and menus
 
 `controls.cjs` clicks and types in the pop-ups, tabs, dropdowns, filter panels, button groups, alerts
-and tooltips of `public/assets/js/ui-controls.js`. It uses a page of its own, so it needs no server,
-no login and no database.
+and tooltips of `public/assets/js/ui-controls.js`, and in the text box of `text-box.js`. It uses a page
+of its own, so it needs no server, no login and no database.
 
 ```sh
 node controls.cjs
