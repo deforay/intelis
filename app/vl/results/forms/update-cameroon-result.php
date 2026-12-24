@@ -737,7 +737,6 @@ foreach ($testReasonsResultDetails as $row) {
 </div>
 </section>
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script type="text/javascript">
 	let __clone = null;
 	let reason = null;

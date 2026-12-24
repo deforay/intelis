@@ -224,8 +224,6 @@ $multiTestResults = $general->treatAsLIS();
 <?= CommonService::barcodeScripts(); ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
-<script type="text/javascript"
-     src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/test-type-url.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>

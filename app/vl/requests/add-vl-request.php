@@ -135,8 +135,6 @@ require_once($fileArray[$formId]);
 
 ?>
 
-<script type="text/javascript"
-    src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 
 <?php
 // Common JS functions in a PHP file

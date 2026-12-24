@@ -455,8 +455,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
-<script type="text/javascript"
-	src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script>
 	let provinceName = true;
 	let facilityName = true;

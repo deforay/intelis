@@ -154,11 +154,10 @@ $advNote = (string) ($advCfg['resultPdfNote'] ?? '');
                 </label>
                 <div class="adv-field">
                     <label for="advPatientIdLabel"><?= _translate("Patient ID field label"); ?></label>
-                    <?php // .resultInputContainer gives the datalist-css dropdown its positioning + styling. ?>
                     <div class="resultInputContainer">
                         <input type="text" class="form-control input-sm" id="advPatientIdLabel"
                             name="resultConfig[advancedFormConfig][patientIdLabel]"
-                            list="advPatientIdLabelPresets" value="<?= htmlspecialchars($advLabel, ENT_QUOTES, 'UTF-8') ?>"
+                            list="advPatientIdLabelPresets" data-keep-placeholder value="<?= htmlspecialchars($advLabel, ENT_QUOTES, 'UTF-8') ?>"
                             placeholder="<?= _htmlTranslate('Default (EPID)'); ?>" autocomplete="off"
                             title="<?= _htmlTranslate('Label for the Patient ID field on the request form. Leave blank for the default. Pick a preset or type your own.'); ?>">
                         <datalist id="advPatientIdLabelPresets">
@@ -184,6 +183,3 @@ $advNote = (string) ($advCfg['resultPdfNote'] ?? '');
         </div>
     </div>
 </div>
-<?php // Styles the Patient ID label datalist consistently (the config pages don't load it otherwise). ?>
-<script type="text/javascript"
-    src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
