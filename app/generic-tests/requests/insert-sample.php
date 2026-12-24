@@ -25,9 +25,12 @@ try {
     $_POST['labId'] = ContainerRegistry::get(CommonService::class)->resolveRequestLabId($_POST['labId'] ?? null);
     $_POST = ContainerRegistry::get(OutreachService::class)->applyToPost('generic-tests', $_POST);
     ContainerRegistry::get(CommonService::class)->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
-    $inserted = $genericTestsService->insertSample($_POST, true);
-    // The add save fills in this row and no other one.
-    ContainerRegistry::get(SampleAccessService::class)->recordReservation('generic-tests', (int) ($inserted['id'] ?? 0));
+    // The add save fills in this row and no other one. A save tried again gets the same row.
+    $inserted = ContainerRegistry::get(SampleAccessService::class)->reserveOnce(
+        'generic-tests',
+        $_POST,
+        fn(): mixed => $genericTestsService->insertSample($_POST, true)
+    );
     // Commit transaction
     $db->commitTransaction();
     // Assign the code now, not at the next cron run (see assignCodeNow)

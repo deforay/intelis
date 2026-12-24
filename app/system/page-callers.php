@@ -372,6 +372,16 @@ return [
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
     ],
+    '/assets/js/reserve-sample.js' => [
+        '/cd4/requests/cd4-add-request.php',
+        '/covid-19/requests/covid-19-add-request.php',
+        '/covid-19/requests/covid-19-quick-add.php',
+        '/eid/requests/eid-add-request.php',
+        '/generic-tests/requests/add-request.php',
+        '/hepatitis/requests/hepatitis-add-request.php',
+        '/tb/requests/tb-add-request.php',
+        '/vl/requests/add-vl-request.php',
+    ],
     '/assets/js/settings.js.php' => [
         '/assets/js/main.js.php',
     ],

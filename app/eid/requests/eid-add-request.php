@@ -106,6 +106,7 @@ require_once($fileArray[$arr['vl_form']]);
 // Why PHP? Because we can use PHP variables in the JS code
 require_once WEB_ROOT . "/assets/js/test-specific/eid.js.php";
 ?>
+<script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>
     function updateSampleResult() {
         if ($('#isSampleRejected').val() == "yes") {
@@ -158,19 +159,13 @@ require_once WEB_ROOT . "/assets/js/test-specific/eid.js.php";
         formData += "&provinceCode=" + encodeURIComponent(provinceCode);
         formData += "&provinceId=" + encodeURIComponent(provinceId);
         formData += "&countryId=" + encodeURIComponent(countryId);
-        $.post("/eid/requests/insert-sample.php", formData,
-            function(data) {
-                if (data > 0) {
-                    $.unblockUI();
-                    document.getElementById("eidSampleId").value = data;
-                    document.getElementById(formId).submit();
-                } else {
-                    $.unblockUI();
-                    //$("#sampleCollectionDate").val('');
-                    generateSampleCode();
-                    alert("<?= _translate("We could not save this form. Please try saving again.", true); ?>");
-                }
-            });
+        SampleReservation.save({
+            url: '/eid/requests/insert-sample.php',
+            data: formData,
+            formId: formId,
+            idField: 'eidSampleId',
+            message: "<?= _translate("We could not save this form. Please try saving again.", true); ?>"
+        });
     }
 </script>
 

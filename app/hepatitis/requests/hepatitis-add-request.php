@@ -111,6 +111,7 @@ require_once $fileArray[$arr['vl_form']];
 require_once WEB_ROOT . "/assets/js/test-specific/hepatitis.js.php";
 
 ?>
+<script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>
     $(document).ready(function() {
 
@@ -163,19 +164,13 @@ require_once WEB_ROOT . "/assets/js/test-specific/hepatitis.js.php";
         formData += "&provinceId=" + encodeURIComponent(provinceId);
         formData += "&countryId=" + encodeURIComponent(countryId);
         formData += "&prefix=" + encodeURIComponent($("#" + hepatitisTestType).val());
-        $.post("/hepatitis/requests/insert-sample.php", formData,
-            function(data) {
-                if (data > 0) {
-                    $.unblockUI();
-                    document.getElementById("hepatitisSampleId").value = data;
-                    document.getElementById(formId).submit();
-                } else {
-                    $.unblockUI();
-                    //$("#sampleCollectionDate").val('');
-                    generateSampleCode();
-                    alert("<?= _translate("We could not save this form. Please try saving again.", true); ?>");
-                }
-            });
+        SampleReservation.save({
+            url: '/hepatitis/requests/insert-sample.php',
+            data: formData,
+            formId: formId,
+            idField: 'hepatitisSampleId',
+            message: "<?= _translate("We could not save this form. Please try saving again.", true); ?>"
+        });
 
         $("#hepatitisPlatform").on("change", function() {
             if (this.value != "") {

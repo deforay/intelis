@@ -143,6 +143,7 @@ require_once($fileArray[$formId]);
 // Why PHP? Because we can use PHP variables in the JS code
 require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
 ?>
+<script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>
     function insertSampleCode(formId, vlSampleId = null, sampleCode = null, sampleCodeKey = null, sampleCodeFormat = null, countryId = null, sampleCollectionDate = null, provinceCode = null, provinceId = null) {
         $.blockUI();
@@ -153,18 +154,13 @@ require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
         formData += "&provinceId=" + encodeURIComponent(provinceId);
         formData += "&countryId=" + encodeURIComponent(countryId);
 
-        $.post("/vl/requests/insert-sample.php", formData,
-            function (data) {
-                if (data > 0) {
-                    $.unblockUI();
-                    document.getElementById("vlSampleId").value = data;
-                    document.getElementById(formId).submit();
-                } else {
-                    $.unblockUI();
-                    generateSampleCode();
-                    alert("<?= _jsTranslate("Could not save this form. Please try again."); ?>");
-                }
-            });
+        SampleReservation.save({
+            url: '/vl/requests/insert-sample.php',
+            data: formData,
+            formId: formId,
+            idField: 'vlSampleId',
+            message: "<?= _jsTranslate("Could not save this form. Please try again."); ?>"
+        });
     }
 
     function updateLocationOfSample()
