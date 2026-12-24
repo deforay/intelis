@@ -98,7 +98,8 @@ final class VlReportExportLimitsTest extends TestCase
     {
         LegacyAppHarness::withSession(['roleId' => 1]);
         LegacyAppHarness::db()->rawQuery(
-            "UPDATE form_vl SET patient_first_name = 'Ama', patient_middle_name = 'K', patient_last_name = 'Doe'"
+            "UPDATE form_vl SET patient_first_name = '<b>Ama</b>', patient_middle_name = 'K',
+                patient_last_name = 'Doe &amp; Son', patient_art_no = '<i>P1</i>'"
         );
 
         [$json, $body] = ListingSortProbe::post(
@@ -108,7 +109,11 @@ final class VlReportExportLimitsTest extends TestCase
 
         self::assertIsArray($json, $body);
         self::assertNotEmpty($json['aaData']);
-        self::assertSame(['Ama K Doe'], array_values(array_unique(array_column($json['aaData'], 3))));
+        self::assertSame(['&lt;i&gt;P1&lt;/i&gt;'], array_values(array_unique(array_column($json['aaData'], 2))));
+        self::assertSame(
+            ['&lt;b&gt;Ama&lt;/b&gt; K Doe &amp; Son'],
+            array_values(array_unique(array_column($json['aaData'], 3)))
+        );
     }
 
     /** @return iterable<string, array{array<string, mixed>, array<string, mixed>, int, int}> */

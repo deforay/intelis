@@ -117,11 +117,14 @@ if ($statusCode !== null) {
 // A string holding "</script>" ended the block and ran the rest as the admin's
 // own script, so <, >, & and quotes go out as \u escapes. encodeUtf8Json is not
 // used here: it hands back a string that is already JSON as it came.
-$scriptJson = static fn(mixed $data): string => json_encode(
-    $data,
-    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-        | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR
-) ?: 'null';
+$scriptJson = static function (mixed $data): string {
+    $json = json_encode(
+        $data,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR
+    );
+    return $json === false ? 'null' : $json;
+};
 $jsRequest = $scriptJson($req['decoded']);
 $jsResponse = $scriptJson($res['decoded']);
 
