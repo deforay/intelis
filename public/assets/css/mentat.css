@@ -1,5 +1,5 @@
 /*!
- * Mentat 1.3.0 | MIT License | https://github.com/deforay/mentatjs
+ * Mentat 1.3.1 | MIT License | https://github.com/deforay/mentatjs
  * Includes Select2 4.2.0 | MIT License | https://github.com/select2/select2
  * Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors
  */
@@ -948,13 +948,30 @@
 }
 
 .select2-container--default .select2-results__option--selected.select2-results__option--selectable {
+  position: relative;
+  padding-right: 34px;
   color: var(--mentat-accent);
   font-weight: 600;
-  background-color: transparent;
+  background-color: var(--mentat-chip);
+  background-color: color-mix(in srgb, var(--mentat-accent) 10%, var(--mentat-surface));
+}
+
+/* A tick, so a chosen option does not depend on color. */
+.select2-container--default .select2-results__option--selected.select2-results__option--selectable::after {
+  position: absolute;
+  top: calc(50% - 7px);
+  right: 14px;
+  width: 6px;
+  height: 11px;
+  content: "";
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .select2-container--default .select2-results__option--selected.select2-results__option--highlighted {
   background-color: var(--mentat-hover);
+  background-color: color-mix(in srgb, var(--mentat-accent) 20%, var(--mentat-surface));
 }
 
 .select2-container--default .select2-results__option--disabled,
