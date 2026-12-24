@@ -162,7 +162,7 @@ $aResult = $db->query($aQuery);
                                 </div>
                                 <div class="box-header with-border">
                                     <h3 class="box-title">Patient Information</h3>&nbsp;&nbsp;&nbsp;
-                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Infant ID or infant name"); ?>" title="Enter art number or patient name" />&nbsp;&nbsp;
+                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Infant ID or infant name"); ?>" title="Enter ART number or patient name" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList($('#artPatientNo').val(),0);"><em class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
                                             Found</strong></span>
                                 </div>
@@ -218,7 +218,7 @@ $aResult = $db->query($aQuery);
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
                                         placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Child Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
@@ -259,7 +259,7 @@ $aResult = $db->query($aQuery);
                                                     <option value="other">Other</option>
                                                 <?php } ?>
                                             </select>
-                                            <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
+                                            <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter ART regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
                                         </td>
                                     </tr>
                                     <tr>

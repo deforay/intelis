@@ -220,7 +220,7 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 									<input type="checkbox" onclick="fnShowHide(this.value);"
 										value="<?php echo $i += 1; ?>" id="iCol<?php echo $i; ?>"
 										data-showhide="patient_art_no" class="showhideCheckBox" /> <label
-										for="iCol<?php echo $i; ?>"><?php echo _translate("Art No"); ?></label>
+										for="iCol<?php echo $i; ?>"><?php echo _translate("ART No"); ?></label>
 								</div>
 								<div class="col-md-3">
 									<input type="checkbox" onclick="fnShowHide(this.value);"

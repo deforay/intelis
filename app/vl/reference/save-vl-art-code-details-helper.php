@@ -34,7 +34,7 @@ if ($artCode !== "") {
 		$artCodeId
 	);
 	if ($lastId > 0) {
-		$_SESSION['alertMsg'] = _translate("Art Code details saved successfully");
+		$_SESSION['alertMsg'] = _translate("ART Code details saved successfully");
 	}
 }
 MiscUtility::redirect("/vl/reference/vl-art-code-details.php");

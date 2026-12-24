@@ -40,7 +40,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="status" class="col-lg-4 control-label"><?php echo _translate("Status"); ?></label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="status" name="status" placeholder="<?php echo _htmlTranslate('Select status'); ?>" title="<?php echo _htmlTranslate('Select art status'); ?>">
+										<select class="form-control isRequired" id="status" name="status" placeholder="<?php echo _htmlTranslate('Select status'); ?>" title="<?php echo _htmlTranslate('Select ART status'); ?>">
 											<option value=""><?php echo _translate("--Select--"); ?></option>
 											<option value="active"><?php echo _translate("Active"); ?></option>
 											<option value="inactive"><?php echo _translate("Inactive"); ?></option>

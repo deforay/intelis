@@ -120,7 +120,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 										<?php if (file_exists($formatFilePath)) { ?>
 											<a class="text-primary" style="text-decoration:underline;"
 												href="/files/controls/VL_Controls_Bulk_Upload_Excel_Format.xlsx"
-												download><?= _translate("Click here to download the Excel format for uploading vl controls in bulk"); ?></a>
+												download><?= _translate("Click here to download the Excel format for uploading VL controls in bulk"); ?></a>
 										<?php } ?>
 									</div>
 								</div>

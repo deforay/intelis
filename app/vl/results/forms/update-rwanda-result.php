@@ -303,7 +303,7 @@ $disable = "disabled = 'disabled'";
 													<option value="not_reported" <?php echo ($vlQueryInfo['current_regimen'] == 'not_reported') ? "selected='selected'" : "" ?>>Not Reported</option>
 
 												</select>
-												<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter art regimen"); ?>" <?php echo $disable; ?> style="width:100%;display:none;margin-top:2px;">
+												<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter ART regimen"); ?>" <?php echo $disable; ?> style="width:100%;display:none;margin-top:2px;">
 											</div>
 										</div>
 										<div class="col-xs-3 col-md-3">

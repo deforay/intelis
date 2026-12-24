@@ -283,7 +283,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 							<span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
 							<input id="username" type="text" class="form-control isRequired" name="username" value=""
 								placeholder="<?= _htmlTranslate('Login ID'); ?>"
-								title="<?= _htmlTranslate('Enter the login id'); ?>">
+								title="<?= _htmlTranslate('Enter the login ID'); ?>">
 						</div>
 
 						<div style="margin-bottom: 5px" class="input-group">

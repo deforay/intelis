@@ -145,7 +145,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                 <div class="box-header with-border">
                                     <h3 class="box-title"><?= _translate("CHILD and MOTHER INFORMATION"); ?></h3>
                                     <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>&nbsp;&nbsp;&nbsp;
-                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Infant ID or infant name"); ?>" title="Enter art number or patient name" />&nbsp;&nbsp;
+                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Infant ID or infant name"); ?>" title="Enter ART number or patient name" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList($('#artPatientNo').val(),0);"><em class="fa-solid fa-magnifying-glass"></em><?= _translate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?= _translate("No Patient Found"); ?></strong></span>
                                 </div>
                                 <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
@@ -203,7 +203,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
                                         placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
@@ -275,7 +275,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     <tr>
                                         <th scope="row" class="labels" style="width:15%;"><?= _translate("Date of HIV diagnosis"); ?></th>
                                         <td style="width:35%">
-                                            <input type="text" class="form-control date" value="<?= _escapeRequestValue($eidInfo['mother_hiv_test_date'] ?? null); ?>" name="motherHivTestDate" id="motherHivTestDate" placeholder="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>" title="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>" style="width:100%;" />
+                                            <input type="text" class="form-control date" value="<?= _escapeRequestValue($eidInfo['mother_hiv_test_date'] ?? null); ?>" name="motherHivTestDate" id="motherHivTestDate" placeholder="<?= _htmlTranslate("Enter date of Mother's HIV Test"); ?>" title="<?= _htmlTranslate("Enter date of Mother's HIV Test"); ?>" style="width:100%;" />
                                         </td>
                                         <th scope="row" class="labels" style="width:15%;"><?= _translate('Prophylactic ARV given to child'); ?><span class="mandatory">*</span></th>
                                         <td style="width:35%">

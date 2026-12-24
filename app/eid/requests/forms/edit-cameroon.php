@@ -222,7 +222,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="childIdNo" id="childIdNo" class=""
                                         placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Child Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientList($('#childIdNo').val(), 0);"><em
@@ -390,7 +390,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
                                         placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
@@ -496,8 +496,8 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input type="text" class="form-control date" name="motherHivTestDate"
                                                 id="motherHivTestDate"
-                                                placeholder="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>"
-                                                title="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>"
+                                                placeholder="<?= _htmlTranslate("Enter date of Mother's HIV Test"); ?>"
+                                                title="<?= _htmlTranslate("Enter date of Mother's HIV Test"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['mother_hiv_test_date']); ?>" />
                                         </td>
                                     </tr>

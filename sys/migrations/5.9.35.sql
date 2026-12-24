@@ -9,3 +9,15 @@ ALTER TABLE `form_hepatitis` ADD INDEX `external_sample_code` (`external_sample_
 
 UPDATE `system_config` SET `value` = '5.9.35' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

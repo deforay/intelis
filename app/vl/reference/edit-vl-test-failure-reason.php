@@ -60,7 +60,7 @@ $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="status" name="status"
                                             placeholder="<?php echo _htmlTranslate('Select status'); ?>"
-                                            title="<?php echo _htmlTranslate('Select art status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select ART status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo (isset($failureReasonInfo['status']) && $failureReasonInfo['status'] == 'active') ? "selected='selected'" : ""; ?>><?php echo _translate("Active"); ?></option>
                                             <option value="inactive" <?php echo (isset($failureReasonInfo['status']) && $failureReasonInfo['status'] == 'inactive') ? "selected='selected'" : ""; ?>><?php echo _translate("Inactive"); ?></option>

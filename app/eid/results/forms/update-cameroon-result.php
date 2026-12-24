@@ -97,7 +97,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                     <?php } else { ?>
                                         <td class="labels"><label for="sampleCode"><?= _translate('Sample ID'); ?> </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <input type="text" readonly value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _htmlTranslate('Sample ID'); ?> title=" <?= _htmlTranslate('Enter sample id'); ?>" style="width:100%;" onchange="" />
+                                            <input type="text" readonly value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _htmlTranslate('Sample ID'); ?> title=" <?= _htmlTranslate('Enter sample ID'); ?>" style="width:100%;" onchange="" />
                                         </td>
                                     <?php } ?>
                                     <td></td>
@@ -299,7 +299,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                 <tr>
                                     <th scope="row"><?= _translate("Date of HIV diagnosis"); ?></th>
                                     <td>
-                                        <input type="text" class="form-control date" name="motherHivTestDate" id="motherHivTestDate" placeholder="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>" title="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['mother_hiv_test_date']); ?>" />
+                                        <input type="text" class="form-control date" name="motherHivTestDate" id="motherHivTestDate" placeholder="<?= _htmlTranslate("Enter date of Mother's HIV Test"); ?>" title="<?= _htmlTranslate("Enter date of Mother's HIV Test"); ?>" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['mother_hiv_test_date']); ?>" />
                                     </td>
                                 </tr>
                             </table>

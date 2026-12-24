@@ -487,7 +487,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 														<?php } ?>
 														<option value="Not Reported">Not Reported</option>
 													</select>
-													<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
+													<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter ART regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
 												</div>
 											</div>
 										</div>

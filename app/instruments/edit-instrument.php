@@ -613,22 +613,22 @@ $activeTests = TestsService::getActiveTests();
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['vl']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
-														placeholder="<?php echo _htmlTranslate('No of In-House Controls in vl'); ?>"
-														title="<?php echo _htmlTranslate('Enter No of In-House Controls in vl'); ?>" />
+														placeholder="<?php echo _htmlTranslate('No of In-House Controls in VL'); ?>"
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in VL'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['vl']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
-														placeholder="<?php echo _htmlTranslate('No of Manufacturer Controls in vl'); ?>"
-														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in vl'); ?>" />
+														placeholder="<?php echo _htmlTranslate('No of Manufacturer Controls in VL'); ?>"
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in VL'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['vl']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
-														placeholder="<?php echo _htmlTranslate('No of Calibrators in vl'); ?>"
-														title="<?php echo _htmlTranslate('Enter No of Calibrators in vl'); ?>" />
+														placeholder="<?php echo _htmlTranslate('No of Calibrators in VL'); ?>"
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in VL'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -641,22 +641,22 @@ $activeTests = TestsService::getActiveTests();
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['eid']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
-														placeholder="<?php echo _htmlTranslate('No of In-House Controls in eid'); ?>"
-														title="<?php echo _htmlTranslate('Enter No of In-House Controls in eid'); ?>" />
+														placeholder="<?php echo _htmlTranslate('No of In-House Controls in EID'); ?>"
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in EID'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['eid']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
-														placeholder="<?php echo _htmlTranslate('No of Manufacturer Controls in eid'); ?>"
-														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in eid'); ?>" />
+														placeholder="<?php echo _htmlTranslate('No of Manufacturer Controls in EID'); ?>"
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in EID'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['eid']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
-														placeholder="<?php echo _htmlTranslate('No of Calibrators in eid'); ?>"
-														title="<?php echo _htmlTranslate('Enter No of Calibrators in eid'); ?>" />
+														placeholder="<?php echo _htmlTranslate('No of Calibrators in EID'); ?>"
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in EID'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -719,7 +719,7 @@ $activeTests = TestsService::getActiveTests();
 										if ((SYSTEM_CONFIG['modules']['tb'])) { ?>
 											<tr id="tbTable" class="ctlCalibrator" <?php echo $tb; ?>>
 												<td align="left">
-													<?php echo _translate("tb"); ?><input type="hidden" name="testType[]"
+													<?php echo _translate("TB"); ?><input type="hidden" name="testType[]"
 														id="testType1" value="tb" />
 												</td>
 												<td><input type="text"

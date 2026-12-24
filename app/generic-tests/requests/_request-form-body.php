@@ -429,7 +429,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" name="dob" id="dob" value="<?= $pf('patient_dob') ?>" class="form-control date"
                                                             placeholder="<?php echo _htmlTranslate('Enter DOB'); ?>"
-                                                            title="<?php echo _htmlTranslate('Enter dob'); ?>"
+                                                            title="<?php echo _htmlTranslate('Enter DOB'); ?>"
                                                             onchange="getAge();" />
                                                   </div>
                                              </div>
