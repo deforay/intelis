@@ -189,17 +189,27 @@ final class BatchLabScopeTest extends SampleLabScopeTestCase
         self::assertSame(["s_$own"], $content['displayOrder']);
     }
 
+    /**
+     * The edit page highlights the next sample after each move, and posted it as
+     * unbatchedSamples. The save put it in the batch, though nobody chose it.
+     */
     #[RunInSeparateProcess]
-    public function testABatchSaveRefusesAnotherLabsSampleInTheUnbatchedList(): void
+    public function testAnEditTakesOnlyTheChosenSamples(): void
     {
         $theirs = self::seed('vl', self::OTHER_LAB);
-        $own = self::seed('vl', self::LAB);
+        $kept = self::seed('vl', self::LAB);
+        $added = self::seed('vl', self::LAB);
+        $highlighted = self::seed('vl', self::LAB);
+        $batchId = self::batch('vl', $kept);
         self::signIn();
 
-        $post = self::batchPost('B-NEW', $own) + ['unbatchedSamples' => [(string) $theirs]];
-        $refusal = self::drive('/batch/save-batch-helper.php', $post);
+        $post = ['batchId' => (string) $batchId, 'unbatchedSamples' => [(string) $highlighted, (string) $theirs]]
+            + self::batchPost('B-1', $kept, $added);
+        self::assertNull(self::drive('/batch/save-batch-helper.php', $post));
 
-        self::assertSame(403, $refusal?->getCode());
+        self::assertSame($batchId, (int) self::row('vl', $kept)['sample_batch_id']);
+        self::assertSame($batchId, (int) self::row('vl', $added)['sample_batch_id']);
+        self::assertNull(self::row('vl', $highlighted)['sample_batch_id']);
         self::assertNull(self::row('vl', $theirs)['sample_batch_id']);
     }
 

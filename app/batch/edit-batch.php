@@ -363,7 +363,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						<?php } ?>
 						<div class="row" id="sampleDetails">
 							<div class="col-md-5">
-								<select name="unbatchedSamples[]" id="search" class="form-control" size="8"
+								<select id="search" class="form-control" size="8"
 									multiple="multiple">
 
 								</select>
