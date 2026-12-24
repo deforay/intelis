@@ -2,8 +2,8 @@
 
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
- * public/assets/js/ui-controls.js, in the text box of text-box.js, and in a form with
- * the checks of _form-checks.php, on a page of its own. It needs no server and no
+ * public/assets/js/ui-controls.js, in the text box of text-box.js, in the messages of
+ * toasts.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
  * database.
  *
  *   node controls.cjs                    check ui-controls.js
@@ -37,7 +37,7 @@ const PAGE = `
 <div class="tab-content"><div class="tab-pane active" id="a">Pane A</div><div class="tab-pane" id="b">Pane B</div></div>
 <div class="dropdown" id="menu"><a id="toggle" href="#" data-toggle="dropdown">Menu</a>
   <ul class="dropdown-menu"><li><a id="item1" href="#">1</a></li><li><a id="item2" href="#">2</a></li></ul></div>
-<div style="height:120px"></div>
+<div style="height:120px"><input id="field2"></div>
 <button id="filter" data-toggle="collapse" data-target="#panel">Filter</button>
 <div id="panel" class="collapse"><p style="height:80px;margin:0">Panel</p></div>
 <div class="btn-group" data-toggle="buttons" id="group">
@@ -104,6 +104,59 @@ const checks = {
             document.getElementById('closedPart').insertAdjacentHTML('beforeend', radio);
         });
         assert.deepEqual(await send(page, {}), [false, 'alert: Make a choice']);
+    },
+    async 'another page opens in a pop-up, and closes itself at once'(page) {
+        await page.focus('#field2');
+        await page.evaluate(() => showModal('data:text/html,<p>Patients</p>', 900, 520));
+        await wait(450);
+        const box = await page.$eval('#dFrame', e => {
+            const { width, height, left, right } = e.getBoundingClientRect();
+            return [width, height, Math.round(left + right - document.documentElement.clientWidth)];
+        });
+        assert.deepEqual(box, [898, 518, 0]);
+        const scrolling = () => page.evaluate(() => getComputedStyle(document.body).overflowY);
+        assert.equal(await scrolling(), 'hidden');
+        assert.equal(await page.$eval('#dFrame', e => e.title), 'Details');
+        // Opened again while it fades out, it shows the new page.
+        await page.keyboard.press('Escape');
+        await page.evaluate(() => showModal('data:text/html,<p>Again</p>', 900, 520));
+        await wait(450);
+        assert.equal(await page.$eval('#dFrame', e => e.getAttribute('src')), 'data:text/html,<p>Again</p>');
+        await page.keyboard.press('Escape');
+        await wait(450);
+        assert.notEqual(await scrolling(), 'hidden');
+        assert.equal(await page.$eval('#dDiv', e => e.checkVisibility()), false);
+        assert.equal(await page.$eval('#dFrame', e => e.getAttribute('src')), '');
+        // The Support page takes a picture of the page right after closeModal().
+        const after = await page.evaluate(() => {
+            showModal('data:text/html,<p>Support</p>', 5000, 5000);
+            const { width, height } = document.getElementById('dFrame').getBoundingClientRect();
+            const fits = width < innerWidth && height < innerHeight;
+            closeModal();
+            closeModal();
+            return [fits, document.getElementById('dDiv').checkVisibility(),
+                document.querySelectorAll('.modal-backdrop').length,
+                document.querySelectorAll('#dDiv').length, document.activeElement.id];
+        });
+        assert.deepEqual(after, [true, false, 0, 1, 'field2']);
+    },
+    async 'a toast shows text, never markup, and goes away'(page) {
+        const shown = await page.evaluate(() => {
+            toast.error('<img src=x onerror=alert(1)>', '<b>Title</b>', 600);
+            toast.info($('<em>Note</em>'));
+            toast.success(null);
+            return [...document.querySelectorAll('.toast')].map(e => [
+                e.className, e.querySelector('.toast-title').textContent, e.querySelector('.toast-body').innerHTML
+            ]);
+        });
+        assert.deepEqual(shown, [
+            ['toast error in', '<b>Title</b>', '&lt;img src=x onerror=alert(1)&gt;'],
+            ['toast info in', 'Info', '<em>Note</em>'],
+            ['toast success in', 'Success', '']
+        ]);
+        await page.evaluate(() => document.querySelector('.toast.info .toast-close').click());
+        await wait(1100);
+        assert.deepEqual(await page.$$eval('.toast', all => all.map(e => e.className)), ['toast success in']);
     },
     async 'a form stops at a typed date that cannot be read'(page) {
         await page.evaluate(() => {
@@ -368,10 +421,13 @@ const checks = {
             await page.setContent(`<!DOCTYPE html><html><body>${PAGE}</body></html>`);
             await page.addStyleTag({ content: read('css/bootstrap.min.css') });
             await page.addStyleTag({ content: read('css/text-box.css') });
+            await page.addStyleTag({ content: read('css/theme.css') });
+            await page.addStyleTag({ content: read('css/style.css') });
             for (const content of [read('js/jquery.min.js'), read('js/jquery-ui.min.js'), fs.readFileSync(SCRIPT, 'utf8')]) {
                 await page.addScriptTag({ content });
             }
             await page.addScriptTag({ content: read('js/text-box.js') });
+            await page.addScriptTag({ content: read('js/toasts.js') });
             await page.addScriptTag({ content: read('js/litmus.legacy.min.js') });
             await page.addScriptTag({ content: FORM_CHECKS });
             await page.evaluate(() => {

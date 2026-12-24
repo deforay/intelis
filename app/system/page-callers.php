@@ -224,11 +224,6 @@ return [
     '/assets/js/deforay-dualbox.min.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/deforayModal.js' => [
-        '/header.php',
-        '/support/index.php',
-        '/system-admin/admin-header.php',
-    ],
     '/assets/js/dom-to-image-more.min.js' => [
         '/reports/sample-referral-network.php',
     ],
@@ -427,7 +422,7 @@ return [
     '/assets/js/text-box.js' => [
         '/instruments/_result-note.php',
     ],
-    '/assets/js/toastify.js' => [
+    '/assets/js/toasts.js' => [
         '/assets/js/main.js.php',
     ],
     '/assets/js/tom-select.complete.min.js' => [
@@ -3698,6 +3693,7 @@ return [
         '/support/index.php',
     ],
     '/support/index.php' => [
+        '/assets/js/ui-controls.js',
         '/footer.php',
     ],
     '/support/save-screenshot.php' => [

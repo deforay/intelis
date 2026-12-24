@@ -9,9 +9,10 @@ $pageLibraries ??= [];
 require_once WEB_ROOT . '/assets/js/settings.js.php';
 ?>
 <script type="text/javascript"
-    src="<?= _asset('/assets/js/toastify.js') ?>"></script>
+    src="<?= _asset('/assets/js/toasts.js') ?>"></script>
 <script type="text/javascript">
     // The toast's built-in titles are English. A caller that passes no title gets these.
+    toast.closeLabel = "<?= _jsTranslate('Close'); ?>";
     toast.defaultTitles = {
         success: "<?= _jsTranslate('Success'); ?>",
         error: "<?= _jsTranslate('Error'); ?>",
@@ -22,6 +23,10 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
+<script type="text/javascript">
+    showModal.closeLabel = "<?= _jsTranslate('Close'); ?>";
+    showModal.pageLabel = "<?= _jsTranslate('Details'); ?>";
+</script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
@@ -1040,18 +1045,6 @@ $remoteURL = $general->getRemoteURL();
                 $("#ageInMonths").val(age.months); // ✅ sets months for < 1 year
             }
         }
-    }
-
-    function showModal(url, w, h) {
-        displayDeforayModal('dDiv', w, h);
-        document.getElementById('dFrame').style.height = h + 'px';
-        document.getElementById('dFrame').style.width = w + 'px';
-        document.getElementById('dFrame').src = url;
-    }
-
-    function closeModal() {
-        document.getElementById('dFrame').src = "";
-        removeDeforayModal('dDiv');
     }
 
     // Covers the page while the server makes a PDF, and says so.

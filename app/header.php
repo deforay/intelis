@@ -115,13 +115,10 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/layout.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.min.css') ?>" />
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/deforayModal.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/theme.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.live.min.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css"
 		href="<?= _asset('/assets/css/style.css') ?>" />
-	<link rel="stylesheet" type="text/css"
-		href="<?= _asset('/assets/css/toastify.min.css') ?>">
 
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 	<script type="text/javascript">
@@ -136,8 +133,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 		});
 	</script>
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
-	<script type="text/javascript"
-		src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
 	<script type="text/javascript"
 		src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<script type="text/javascript">
@@ -434,13 +429,3 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 		</aside>
 
 		<!-- content-wrapper -->
-		<div id="dDiv" class="dialog" hidden>
-			<div class="dfy-modal" role="dialog" aria-modal="true">
-				<button type="button" class="dfy-modal__close" aria-label="Close" onclick="closeModal()">×</button>
-				<iframe id="dFrame" src="" title="LIS Content" class="dfy-modal__iframe" loading="lazy"
-					referrerpolicy="no-referrer"></iframe>
-				<div id="dfy-modal-fallback" class="dfy-modal__fallback" hidden>
-					<?= _translate("Unable to load this page or resource"); ?>
-				</div>
-			</div>
-		</div>

@@ -5,6 +5,7 @@
 //   $('a').tab('show')                show and shown .bs.tab
 //   $('#x').collapse('show' | 'hide' | 'toggle')    ... .bs.collapse
 //   $('[title]').tooltip()            data-placement="top | bottom", .tooltip('hide')
+//   showModal(url, width, height), closeModal()    another page in a pop-up
 //   data-toggle="modal | tab | dropdown | collapse | buttons", data-dismiss="modal | alert"
 (function ($) {
     'use strict';
@@ -119,6 +120,41 @@
                 showPopUp(this);
             }
         });
+    };
+
+    // ---- Another page in a pop-up ----
+
+    // showModal('/support/index.php', 900, 520) opens a page. That page closes it with
+    // window.parent.closeModal().
+    window.showModal = function (url, width, height) {
+        let popUp = document.getElementById('dDiv');
+        if (!popUp) {
+            popUp = $('<div class="modal fade page-pop-up" id="dDiv" tabindex="-1" role="dialog" aria-modal="true">'
+                + '<div class="modal-dialog"><div class="modal-content">'
+                + '<button type="button" class="page-pop-up-close" data-dismiss="modal">&times;</button>'
+                + '<iframe id="dFrame" referrerpolicy="no-referrer"></iframe></div></div></div>')
+                .on('hidden.bs.modal', () => { document.getElementById('dFrame').src = ''; })
+                .appendTo(document.body)[0];
+            $(popUp).find('button').attr('aria-label', showModal.closeLabel);
+            $(popUp).find('iframe').attr('title', showModal.pageLabel);
+        }
+        popUp.style.setProperty('--width', `${parseInt(width, 10)}px`);
+        popUp.style.setProperty('--height', `${parseInt(height, 10)}px`);
+        showPopUp(popUp);  // first: one that is still fading out empties the frame
+        document.getElementById('dFrame').src = url;
+    };
+    showModal.closeLabel = 'Close';
+    showModal.pageLabel = 'Details';
+
+    // At once, without the fade: the Support page takes a picture of the page right after.
+    window.closeModal = function () {
+        const popUp = document.getElementById('dDiv');
+        if (popUp) {
+            hidePopUp(popUp);
+            if (popUp.popUpEnd) {
+                popUp.popUpEnd();
+            }
+        }
     };
 
     // ---- Tabs ----

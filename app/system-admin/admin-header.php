@@ -35,7 +35,6 @@ $skin = "skin-blue";
 
 	<link href="<?= _asset('/assets/css/select2.min.css') ?>" rel="stylesheet" />
 	<link href="<?= _asset('/assets/css/style.css') ?>" rel="stylesheet" />
-	<link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
 
 
 
@@ -56,7 +55,6 @@ $skin = "skin-blue";
 
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
 	<script type="text/javascript" src="<?= _asset('/assets/js/utils.js') ?>"></script>
-	<script src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
 	<style>
 		.dataTables_wrapper {
 			position: relative;
@@ -176,12 +174,3 @@ $skin = "skin-blue";
 		</aside>
 		<!-- content-wrapper -->
 		<!-- content-wrapper -->
-		<div id="dDiv" class="dialog" hidden>
-			<div class="dfy-modal" role="dialog" aria-modal="true">
-				<button type="button" class="dfy-modal__close" aria-label="Close" onclick="closeModal()">×</button>
-				<iframe id="dFrame" src="" title="LIS Content" class="dfy-modal__iframe" loading="lazy" referrerpolicy="no-referrer"></iframe>
-				<div id="dfy-modal-fallback" class="dfy-modal__fallback" hidden>
-					<?= _translate("Unable to load this page or resource"); ?>
-				</div>
-			</div>
-		</div>

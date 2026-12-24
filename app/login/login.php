@@ -139,7 +139,6 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 
 	<!-- Theme style -->
 	<link rel="stylesheet" href="<?= _asset('/assets/css/layout.css') ?>">
-	<link rel="stylesheet" href="<?= _asset('/assets/css/deforayModal.css') ?>" />
 	<!-- iCheck -->
 	<style>
 		body {
