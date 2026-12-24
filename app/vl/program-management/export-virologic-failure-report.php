@@ -142,7 +142,7 @@ $grouped = [];
 foreach ($resultSet as $aRow) {
      ExportJobUtility::tick();
      if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] === 'yes') {
-          $aRow['patient_art_no'] = CommonService::decrypt($aRow['patient_art_no'], base64_decode((string) $keyFromGlobalConfig));
+          $aRow['patient_art_no'] = CommonService::crypto('decrypt', $aRow['patient_art_no'], (string) $keyFromGlobalConfig);
      }
      unset($aRow['is_encrypted']);
      $patientId = trim((string) $aRow['patient_art_no']);

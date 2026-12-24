@@ -517,14 +517,14 @@ CREATE TABLE `form_cd4` (
   `funding_source` int DEFAULT NULL,
   `implementing_partner` int DEFAULT NULL,
   `system_patient_code` varchar(64) DEFAULT NULL,
-  `patient_first_name` varchar(64) DEFAULT NULL,
-  `patient_middle_name` varchar(64) DEFAULT NULL,
-  `patient_last_name` varchar(64) DEFAULT NULL,
+  `patient_first_name` varchar(512) DEFAULT NULL,
+  `patient_middle_name` varchar(512) DEFAULT NULL,
+  `patient_last_name` varchar(512) DEFAULT NULL,
   `patient_responsible_person` varchar(64) DEFAULT NULL,
   `patient_nationality` int DEFAULT NULL,
   `patient_province` varchar(64) DEFAULT NULL,
   `patient_district` varchar(64) DEFAULT NULL,
-  `patient_art_no` varchar(64) DEFAULT NULL,
+  `patient_art_no` varchar(512) DEFAULT NULL,
   `is_encrypted` varchar(10) DEFAULT 'no',
   `patient_dob` date DEFAULT NULL,
   `patient_below_five_years` varchar(255) DEFAULT NULL,
@@ -1671,15 +1671,15 @@ CREATE TABLE `form_vl` (
   `community_sample` varchar(10) DEFAULT NULL,
   `implementing_partner` int DEFAULT NULL,
   `system_patient_code` varchar(43) DEFAULT NULL,
-  `patient_first_name` varchar(100) DEFAULT NULL,
-  `patient_middle_name` varchar(100) DEFAULT NULL,
-  `patient_last_name` varchar(100) DEFAULT NULL,
+  `patient_first_name` varchar(512) DEFAULT NULL,
+  `patient_middle_name` varchar(512) DEFAULT NULL,
+  `patient_last_name` varchar(512) DEFAULT NULL,
   `patient_responsible_person` text,
   `patient_nationality` int DEFAULT NULL,
   `patient_province` text,
   `patient_district` text,
   `patient_group` text,
-  `patient_art_no` varchar(100) DEFAULT NULL,
+  `patient_art_no` varchar(512) DEFAULT NULL,
   `is_encrypted` varchar(10) DEFAULT 'no',
   `patient_dob` date DEFAULT NULL,
   `patient_below_five_years` varchar(255) DEFAULT NULL,
@@ -5120,7 +5120,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.36');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.37');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -9,7 +9,9 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
 use App\Services\CommonService;
+use App\Utilities\FileCacheUtility;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -454,5 +456,41 @@ final class VlResultStatusOnClearTest extends TestCase
         self::assertNull($row['result']);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
         self::assertSame('ART-1', $row['patient_art_no'], 'nothing else in the form was saved either');
+    }
+
+    /** @return iterable<string, array{string, string, string}> key, form, mark */
+    public static function encryptionKeys(): iterable
+    {
+        yield 'no key' => ['', '1', 'no'];
+        yield 'no key, on form 4' => ['', '4', 'yes'];
+        yield 'a valid key' => [str_repeat('k', 32), '1', 'yes'];
+    }
+
+    /**
+     * With no valid key the text cannot be encrypted, so the sample must not say it is.
+     * Form 4 keeps the mark, which keeps the patient from view.
+     */
+    #[DataProvider('encryptionKeys')]
+    #[RunInSeparateProcess]
+    public function testEncryptPiiMarksTheSampleOnlyWithAValidKey(string $key, string $form, string $mark): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', ['display_name' => 'Key', 'name' => 'key', 'value' => $key]);
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => $form]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $id = $this->resultedSample();
+
+        $this->drive(self::EDIT, self::editPost($id, ['encryptPII' => 'yes', 'patientFirstName' => 'Example']));
+
+        $row = $db->rawQueryOne(
+            'SELECT is_encrypted, patient_art_no, patient_first_name FROM form_vl WHERE vl_sample_id = ?',
+            [$id]
+        );
+        self::assertSame($mark, $row['is_encrypted']);
+        self::assertSame($key === '', $row['patient_first_name'] === 'Example');
+        self::assertSame($key === '', $row['patient_art_no'] === 'ART-1');
+        if ($key !== '') {
+            self::assertSame('ART-1', CommonService::crypto('decrypt', $row['patient_art_no'], $key));
+        }
     }
 }

@@ -362,15 +362,11 @@ try {
 
 	$covid19Data['is_encrypted'] = 'no';
 	if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-		$key = (string) $general->getGlobalConfig('key');
-		$encryptedPatientId = $general->crypto('encrypt', $covid19Data['patient_id'], $key);
-		$encryptedPatientName = $general->crypto('encrypt', $covid19Data['patient_name'], $key);
-		$encryptedPatientSurName = $general->crypto('encrypt', $covid19Data['patient_surname'], $key);
-
-		$covid19Data['patient_id'] = $encryptedPatientId;
-		$covid19Data['patient_name'] = $encryptedPatientName;
-		$covid19Data['patient_surname'] = $encryptedPatientSurName;
-		$covid19Data['is_encrypted'] = 'yes';
+		$covid19Data = CommonService::encryptPatientDetails(
+			$covid19Data,
+			['patient_id', 'patient_name', 'patient_surname'],
+			(string) $general->getGlobalConfig('key')
+		);
 	}
 
 	$id = 0;
