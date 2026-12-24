@@ -52,7 +52,7 @@
             if (line.indexOf('Error') === 0 && line.indexOf('at ') === -1) continue;
             // Skip this file's own frames: reportError("...") makes its Error
             // here, and the place to report is the code that called it.
-            if (/\/error-logger\.js[?:]/.test(line)) continue;
+            if (/\/error-logger(\.min)?\.js[?:]/.test(line)) continue;
 
             var match = line.match(/(?:at\s+.*?\(|at\s+|@)?(https?:\/\/[^\s]+?|\/[^\s]+?):(\d+):(\d+)/);
             if (match) {

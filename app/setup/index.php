@@ -85,7 +85,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/layout.css') ?>">
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/mentat.css') ?>" />
-  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/theme.css') ?>">
   <link rel="stylesheet" media="all" type="text/css"
     href="<?= _asset('/assets/css/style.css') ?>" />
 

@@ -104,7 +104,7 @@ final class MissingStaticFileTest extends TestCase
     public static function existingStaticFiles(): array
     {
         return [
-            'a stylesheet' => ['/assets/css/bootstrap.css', 'text/css'],
+            'a stylesheet' => ['/assets/css/layout.css', 'text/css'],
             'an icon' => ['/favicon.ico', 'image/'],
         ];
     }

@@ -17,10 +17,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/error-logger.js'), 'utf8');
+const read = (name) => fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js', name), 'utf8');
 const PAGE = 'https://lab.example/vl/requests/add.php';
 
-function load({ withFetch = true, fetchFails = false, token = 'tok' } = {}) {
+function load({ withFetch = true, fetchFails = false, token = 'tok', file = 'error-logger.js' } = {}) {
     const sent = [];
     const listeners = {};
     let now = 1_000_000;
@@ -61,7 +61,7 @@ function load({ withFetch = true, fetchFails = false, token = 'tok' } = {}) {
         XMLHttpRequest,
         Date: { now: () => now },
     });
-    vm.runInContext(source, context, { filename: 'https://lab.example/assets/js/error-logger.js?v=5' });
+    vm.runInContext(read(file), context, { filename: `https://lab.example/assets/js/${file}?v=5` });
     context.reportError = window.reportError;
 
     return {
@@ -76,8 +76,9 @@ function load({ withFetch = true, fetchFails = false, token = 'tok' } = {}) {
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-test('a message reported from page code names the page line that reported it', () => {
-    const env = load();
+// A page loads the small copy, except on a developer's machine.
+for (const file of ['error-logger.js', 'error-logger.min.js']) test(`a message reported from page code names the page line that reported it (${file})`, () => {
+    const env = load({ file });
 
     env.page('\n\nfunction save() {\n    reportError("Sync failed");\n}\nsave();');
 

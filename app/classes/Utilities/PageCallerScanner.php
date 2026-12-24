@@ -129,7 +129,8 @@ final class PageCallerScanner
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
         foreach ($iterator as $file) {
             $name = str_replace('\\', '/', (string) $file->getPathname());
-            if (str_ends_with($name, $suffix)) {
+            // A small copy (x.min.js) names the same pages as its readable file.
+            if (str_ends_with($name, $suffix) && !str_ends_with($name, '.min.js')) {
                 $files[] = $name;
             }
         }

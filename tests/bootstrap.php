@@ -163,18 +163,11 @@ if (!function_exists('_plainText')) {
     }
 }
 
-// Pages load their /assets/ scripts and stylesheets through this. Copied as
-// it is, since it needs only WEB_ROOT.
+// Pages load their /assets/ scripts and stylesheets through this.
 if (!function_exists('_asset')) {
     function _asset(string $path): string
     {
-        static $versions = [];
-        $path = '/' . ltrim($path, '/');
-        if (!isset($versions[$path])) {
-            $file = WEB_ROOT . $path;
-            $versions[$path] = is_file($file) ? (string) filemtime($file) : '';
-        }
-        return $versions[$path] !== '' ? "{$path}?v={$versions[$path]}" : $path;
+        return \App\Utilities\AssetUtility::url($path, WEB_ROOT, true);
     }
 }
 

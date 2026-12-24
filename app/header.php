@@ -113,7 +113,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/mentat.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/dualbox.css') ?>" />
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/theme.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css"
 		href="<?= _asset('/assets/css/style.css') ?>" />
 

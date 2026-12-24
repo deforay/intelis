@@ -197,9 +197,6 @@ $flattenMenuForSpotlight = function (array $menuItems, array $parentPath = []) u
 $spotlightCacheKey = 'spotlight_menu_' . ($_SESSION['userId'] ?? 'default') . '_' . ($_SESSION['APP_LOCALE'] ?? 'en');
 $spotlightData = \App\Utilities\MemoUtility::memo($spotlightCacheKey, fn() => $flattenMenuForSpotlight($_SESSION['menuItems'] ?? []), 300);
 ?>
-<link rel="stylesheet" media="all" type="text/css"
-    href="<?= _asset('/assets/css/spotlight-search.css') ?>" />
-
 <script>
     window.spotlightData = <?= \App\Utilities\JsonUtility::encodeUtf8Json($spotlightData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
     window.spotlightUserId = '<?= _jsStringEscape($_SESSION['userId'] ?? 'default'); ?>';

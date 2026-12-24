@@ -129,7 +129,7 @@ const RESULTS = ['Target Not Detected', 'Not Detected', 'Detected below limit', 
 
 // Puts a result field and a list in the pop-up, and opens it.
 const openResultPopUp = async page => {
-    await page.addStyleTag({ content: read('css/theme.css') + read('css/mentat.css') });
+    await page.addStyleTag({ content: read('css/mentat.css') + read('css/style.css') });
     await page.addScriptTag({ content: read('js/mentat.min.js') });
     await page.evaluate(results => {
         const body = document.querySelector('#one .modal-body');
@@ -184,7 +184,7 @@ const checks = {
         assert.ok(await isOnTop(page, '.mentat-row:last-child'), 'editable box');
     },
     'select all ticks every row of a list with checkboxes, by mouse and by keyboard': async page => {
-        await page.addStyleTag({ content: read('css/theme.css') + read('css/mentat.css') });
+        await page.addStyleTag({ content: read('css/mentat.css') + read('css/style.css') });
         await page.addScriptTag({ content: read('js/mentat.min.js') });
         await page.evaluate(() => {
             document.body.innerHTML = '<select id="labs" multiple><option value="1">One</option> <option value="2">Two</option></select>';
@@ -962,7 +962,6 @@ trailer<</Root 1 0 R>>
             await page.setContent(`<!DOCTYPE html><html><body>${PAGE}</body></html>`);
             await page.addStyleTag({ content: read('css/bootstrap.min.css') });
             await page.addStyleTag({ content: read('css/text-box.css') });
-            await page.addStyleTag({ content: read('css/theme.css') });
             await page.addStyleTag({ content: read('css/style.css') });
             for (const content of [read('js/jquery.min.js'), fs.readFileSync(SCRIPT, 'utf8')]) {
                 await page.addScriptTag({ content });

@@ -130,6 +130,7 @@ final class CheckInvariantsTest extends TestCase
         self::assertSame([
             'check-counts', 'check-sync-ownership', 'check-sql-value-safety', 'check-repository-boundaries',
             'check-request-output-escaping', 'check-query-builder', 'check-sample-links', 'check-asset-links',
+            'check-minified-assets',
             'check-page-rethrows', 'check-spreadsheet-cells',
             'check-shell-loaders', 'check-versions', 'check-page-callers',
         ], $names[1]);
