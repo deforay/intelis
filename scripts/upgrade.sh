@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 86
+intelis_require_shared_fn_version 88
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1801,7 +1801,10 @@ configure_php_ini "${php_version}"
 # Compress the JSON answers labs pull from this server (uses shared function)
 configure_apache_compression
 
-# Validate Apache config and reload to apply the PHP INI and compression changes
+# Send page files faster (uses shared function)
+enable_brotli_and_http2
+
+# Validate Apache config and reload to apply the PHP INI, compression and module changes
 if apache2ctl -t; then
     grep -q '^ServerName localhost$' /etc/apache2/conf-available/servername.conf 2>/dev/null || \
         { echo 'ServerName localhost' >/etc/apache2/conf-available/servername.conf && a2enconf -q servername; }

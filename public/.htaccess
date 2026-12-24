@@ -7,17 +7,25 @@ Options -Indexes +FollowSymLinks
   Require all denied
 </FilesMatch>
 
-# ---- Dynamic compression (gzip only)
+# ---- Dynamic compression (gzip, and Brotli for scripts and stylesheets)
 <IfModule mod_headers.c>
   Header always append Vary Accept-Encoding
 </IfModule>
-<IfModule mod_deflate.c>
-  # Newer systems send scripts as text/javascript, older ones as application/javascript
-  AddOutputFilterByType DEFLATE application/json text/plain text/html text/css text/javascript application/javascript
-</IfModule>
+# AddOutputFilterByType comes from mod_filter.
+<IfModule mod_filter.c>
+  <IfModule mod_deflate.c>
+    # Newer systems send scripts as text/javascript, older ones as application/javascript
+    AddOutputFilterByType DEFLATE application/json text/plain text/html text/css text/javascript application/javascript
+  </IfModule>
 
-<IfModule mod_brotli.c>
-  AddOutputFilterByType BROTLI_COMPRESS text/css text/javascript application/javascript
+  <IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/css text/javascript application/javascript
+    # Apache runs gzip first, and Brotli leaves a compressed file alone. Skip gzip for a
+    # script or stylesheet when the browser reads Brotli. "br;q=0" says it does not.
+    <IfModule mod_setenvif.c>
+      SetEnvIfExpr "%{REQUEST_URI} =~ m#\.(css|js)$# && %{HTTP:Accept-Encoding} =~ m#(^|,)\s*br\s*(;\s*q=(1|0?\.[0-9]*[1-9])[0-9.]*\s*)?(,|$)#" no-gzip=1
+    </IfModule>
+  </IfModule>
 </IfModule>
 
 # ---- Keep versioned files
