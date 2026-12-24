@@ -337,7 +337,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
                                             <label class="label-control" for="tbTestsRequested"><?= _translate("Test(s) requested"); ?> </label>
                                         </th>
                                         <td class="td-input">
-                                            <select name="tbTestsRequested[]" id="tbTestsRequested" class="select2 form-control" title="<?= _htmlTranslate("Select type of test request"); ?>" style="width:100%" multiple>
+                                            <select data-count-after="0" name="tbTestsRequested[]" id="tbTestsRequested" class="select2 form-control" title="<?= _htmlTranslate("Select type of test request"); ?>" style="width:100%" multiple>
                                                  <optgroup label="Microscopy">
                                                     <option value="ZN" <?php echo (is_array($testTypeRequested) && in_array("ZN", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>ZN</option>
                                                     <option value="FM" <?php echo (is_array($testTypeRequested) && in_array("FM", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>FM</option>

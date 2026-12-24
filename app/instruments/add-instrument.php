@@ -150,7 +150,7 @@ sort($fileList);
 										<?php echo _translate("Supported Tests"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<select multiple class="" id="supportedTests" name="supportedTests[]">
+										<select data-count-after="0" multiple class="" id="supportedTests" name="supportedTests[]">
 											<option value=""><?php echo _translate("Select Test Types"); ?></option>
 											<?php foreach ($activeTests as $testType) { ?>
 												<option value="<?= _escapeRequestValue($testType); ?>"><?php echo TestsService::getTestName($testType); ?></option>

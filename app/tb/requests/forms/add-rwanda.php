@@ -325,7 +325,7 @@ if ($isLisInstance) {
                                     <td style="width: 33.33%;">
                                         <label class="label-control"
                                             for="riskFactors"><?php echo _translate("Risk Factors"); ?></label>
-                                        <select id="riskFactors" name="riskFactors[]" multiple
+                                        <select data-count-after="0" id="riskFactors" name="riskFactors[]" multiple
                                             class="form-control select2"
                                             title="<?= _htmlTranslate("Select a risk factor"); ?>">
                                             <option value="No information provided">No information provided</option>
@@ -419,7 +419,7 @@ if ($isLisInstance) {
                                     <td style="width: 50%;">
                                         <label class="label-control"
                                             for="tbTestsRequested"><?php echo _translate("TB test(s) requested"); ?></label>
-                                        <select id="tbTestsRequested" multiple name="tbTestsRequested[]"
+                                        <select data-count-after="0" id="tbTestsRequested" multiple name="tbTestsRequested[]"
                                             class="form-control" title="<?= _htmlTranslate("Select the TB tests requested"); ?>">
                                             <option value="">Select TB test(s) requested...</option>
                                             <option value="LED microscopy">LED microscopy</option>

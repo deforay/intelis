@@ -496,7 +496,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 													class="mandatory">*</span></label>
 										</th>
 										<td>
-											<select name="tbTestsRequested[]" id="tbTestsRequested"
+											<select data-count-after="0" name="tbTestsRequested[]" id="tbTestsRequested"
 												class="select2 form-control isRequired"
 												title="<?= _htmlTranslate("Select type of test request"); ?>" style="width:100%" multiple>
 												<optgroup label="Microscopy">

@@ -461,7 +461,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											</label>
 										</th>
 										<td>
-											<select name="tbTestsRequested[]" id="tbTestsRequested"
+											<select data-count-after="0" name="tbTestsRequested[]" id="tbTestsRequested"
 												class="select2 form-control" title="<?= _htmlTranslate("Select type of test request"); ?>"
 												style="width:100%" multiple>
 												<optgroup label="Microscopy">

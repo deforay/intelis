@@ -539,7 +539,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<label class="label-control" for="testTypeRequested">Test(s) requested<span class="mandatory">*</span> </label>
 										</th>
 										<td>
-											<select name="tbTestsRequested[]" id="tbTestsRequested"
+											<select data-count-after="0" name="tbTestsRequested[]" id="tbTestsRequested"
 												class="select2 form-control isRequired"
 												title="<?= _htmlTranslate("Select type of test request"); ?>" style="width:100%" multiple>
 												<optgroup label="Microscopy">
