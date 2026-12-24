@@ -115,7 +115,6 @@ $state = $geolocationService->getProvinces("yes");
 	</section>
 	<!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/clinic-reports.css') ?>">
 <script type="text/javascript" src="<?= _asset('/assets/js/clinic-reports.js') ?>"></script>
@@ -264,4 +263,5 @@ $state = $geolocationService->getProvinces("yes");
 
 </script>
 <?php
+$pageLibraries = ['charts', 'selectize'];
 require_once APPLICATION_PATH . '/footer.php';

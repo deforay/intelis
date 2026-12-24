@@ -1,4 +1,13 @@
-<?php require_once WEB_ROOT . '/assets/js/settings.js.php'; ?>
+<?php
+
+// The scripts that nearly every page uses. A page that needs one of the larger
+// libraries names it before it includes the footer:
+//
+//   $pageLibraries = ['charts', 'selectize', 'sqids', 'table-buttons', 'excel-button'];
+$pageLibraries ??= [];
+
+require_once WEB_ROOT . '/assets/js/settings.js.php';
+?>
 <script type="text/javascript"
     src="<?= _asset('/assets/js/toastify.js') ?>"></script>
 <script type="text/javascript">
@@ -11,7 +20,6 @@
     };
 </script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/js.cookie.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
@@ -46,19 +54,54 @@
     });
 </script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
+<?php if (in_array('charts', $pageLibraries, true)) { ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-exporting.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-offline-exporting.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-accessibility.js') ?>"></script>
+<script type="text/javascript">
+    Highcharts.setOptions({
+        chart: {
+            style: {
+                fontFamily: 'Arial', // Set global font family
+                fontSize: '16px' // Set global font size
+            }
+        },
+        exporting: {
+            buttons: {
+                contextButton: {
+                    menuItems: [
+                        "viewFullscreen",
+                        "printChart",
+                        "separator",
+                        "downloadPNG",
+                        "downloadJPEG",
+                        "downloadSVG"
+                    ]
+                }
+            }
+        }
+    });
+</script>
+<?php } ?>
+<?php if (in_array('selectize', $pageLibraries, true)) { ?>
+<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>">
 <script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
+<?php } ?>
+<?php if (in_array('sqids', $pageLibraries, true)) { ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/sqids.min.js') ?>"></script>
+<?php } ?>
+<?php if (in_array('excel-button', $pageLibraries, true)) { ?>
+<script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js'); ?>"></script>
+<?php } ?>
+<?php if (in_array('table-buttons', $pageLibraries, true)) { ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/dataTables.buttons.min.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js') ?>"></script>
 <?= \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(
     _asset('/assets/js/buttons.html5.min.js'),
     WEB_ROOT . '/assets/js/csv-cell.js',
     _translate('CSV export is not available on this page. Reload the page and try again.')
 ) ?>
+<?php } ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/deforay-dualbox.min.js') ?>"></script>
 
@@ -98,29 +141,6 @@ $remoteURL = $general->getRemoteURL();
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
     };
-
-    Highcharts.setOptions({
-        chart: {
-            style: {
-                fontFamily: 'Arial', // Set global font family
-                fontSize: '16px' // Set global font size
-            }
-        },
-        exporting: {
-            buttons: {
-                contextButton: {
-                    menuItems: [
-                        "viewFullscreen",
-                        "printChart",
-                        "separator",
-                        "downloadPNG",
-                        "downloadJPEG",
-                        "downloadSVG"
-                    ]
-                }
-            }
-        }
-    });
 
     // Global DataTables defaults
     $.extend(true, $.fn.dataTable.defaults, {

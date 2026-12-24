@@ -481,7 +481,6 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
     </section>
 </div>
 
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
     let perLabTable = null;

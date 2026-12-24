@@ -26,8 +26,6 @@ $skin = "skin-blue";
 	<!-- Font Awesome -->
 	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 
-	<!-- Ionicons -->
-	<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">-->
 	<!-- DataTables -->
 	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
 	<!-- Theme style -->
@@ -38,7 +36,6 @@ $skin = "skin-blue";
 	<link href="<?= _asset('/assets/css/select2.min.css') ?>" rel="stylesheet" />
 	<link href="<?= _asset('/assets/css/style.css') ?>" rel="stylesheet" />
 	<link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
-	<link href="<?= _asset('/assets/css/jquery.fastconfirm.css') ?>" rel="stylesheet" />
 
 
 
@@ -60,7 +57,6 @@ $skin = "skin-blue";
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
 	<script type="text/javascript" src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<script src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
-	<script src="<?= _asset('/assets/js/jquery.fastconfirm.js') ?>"></script>
 	<style>
 		.dataTables_wrapper {
 			position: relative;

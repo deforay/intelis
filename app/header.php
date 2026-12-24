@@ -116,14 +116,12 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.min.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/deforayModal.css') ?>" />
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery.fastconfirm.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/theme.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.live.min.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css"
 		href="<?= _asset('/assets/css/style.css') ?>" />
 	<link rel="stylesheet" type="text/css"
 		href="<?= _asset('/assets/css/toastify.min.css') ?>">
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 	<script type="text/javascript">
@@ -140,7 +138,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
 	<script type="text/javascript"
 		src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
-	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.fastconfirm.js') ?>"></script>
 	<script type="text/javascript"
 		src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<script type="text/javascript">

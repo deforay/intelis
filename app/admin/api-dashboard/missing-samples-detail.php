@@ -396,4 +396,5 @@ $dateRange = $_GET['dateRange'] ?? '';
 </div>
 
 <?php
+$pageLibraries = ['table-buttons', 'excel-button'];
 require_once APPLICATION_PATH . '/footer.php';

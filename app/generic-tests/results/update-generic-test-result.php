@@ -1299,4 +1299,5 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'generic-tests';
 require APPLICATION_PATH . '/includes/_run-history.php';
+$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

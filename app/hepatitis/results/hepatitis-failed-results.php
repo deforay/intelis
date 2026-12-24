@@ -269,7 +269,6 @@ $sResult = $db->rawQuery($sQuery);
     </section>
     <!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 
 <?= CommonService::barcodeScripts(); ?>
@@ -603,4 +602,5 @@ $sResult = $db->rawQuery($sQuery);
     }
 </script>
 <?php
+$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

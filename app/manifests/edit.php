@@ -348,7 +348,6 @@ if ($module == 'generic-tests') {
 </section>
 <!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
 <script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
@@ -566,4 +565,5 @@ if ($module == 'generic-tests') {
 	}
 </script>
 <?php
+$pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

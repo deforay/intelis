@@ -1500,4 +1500,5 @@ $userModules = $_SESSION['modules'] ?? [];
 	}
 </script>
 <?php
+$pageLibraries = ['charts'];
 require_once APPLICATION_PATH . '/footer.php';

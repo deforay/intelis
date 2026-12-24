@@ -945,4 +945,5 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
      }
 </script>
 <?php
+$pageLibraries = ['sqids'];
 include APPLICATION_PATH . '/footer.php';

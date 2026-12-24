@@ -664,7 +664,6 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     </div>
 </div>
 
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
     let pmtctTable = null;

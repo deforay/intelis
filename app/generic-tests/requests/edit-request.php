@@ -1378,4 +1378,5 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		}
 	}
 </script>
-<?php } require_once APPLICATION_PATH . '/footer.php';
+<?php } $pageLibraries = ['selectize'];
+require_once APPLICATION_PATH . '/footer.php';

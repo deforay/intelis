@@ -400,8 +400,6 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
     <!-- /.content -->
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
     var startDate = "";
@@ -573,4 +571,5 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
     }
 </script>
-<?php require_once APPLICATION_PATH . '/footer.php';
+<?php $pageLibraries = ['selectize', 'sqids'];
+require_once APPLICATION_PATH . '/footer.php';
