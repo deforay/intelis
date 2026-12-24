@@ -42,7 +42,6 @@ if (PHP_SAPI !== 'cli') {
 }
 
 // Same rule the UI enforces on the reset-password and add/edit user forms
-const PASSWORD_RULE = '/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+){8,}$/';
 const PASSWORD_RULE_TEXT = 'Password must be at least 8 characters long and must include AT LEAST one number, one alphabet and may have special characters.';
 
 $options = getopt("", ["login:", "password:", "generate", "activate", "force-reset"]);
@@ -190,7 +189,7 @@ $generated = false;
 $methodPrompted = false;
 if (!empty($options['password'])) {
     $password = (string) $options['password'];
-    if (!preg_match(PASSWORD_RULE, $password)) {
+    if (!preg_match(UsersService::passwordRule(), $password)) {
         echo "Error: " . PASSWORD_RULE_TEXT . PHP_EOL;
         exit(CLI\ERROR);
     }
@@ -229,7 +228,7 @@ if (!empty($options['password'])) {
                 echo "Aborting." . PHP_EOL;
                 exit(CLI\OK);
             }
-            if (!preg_match(PASSWORD_RULE, $password)) {
+            if (!preg_match(UsersService::passwordRule(), $password)) {
                 echo PASSWORD_RULE_TEXT . PHP_EOL;
                 continue;
             }

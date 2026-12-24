@@ -1635,8 +1635,15 @@ final class UsersService
         return InputSanitizer::purifiedAsBefore(is_string($value) ? $value : '');
     }
 
-    /** The rule the password forms show: 8+ characters, a letter and a number. */
-    public const string PASSWORD_RULE = '/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+){8,}$/';
+    /**
+     * The rule the password forms show: 8+ characters, a letter and a number.
+     * The pages print it into their scripts, so it must also work in JavaScript.
+     * No repeat inside a repeat: that froze the page on a long password.
+     */
+    public static function passwordRule(): string
+    {
+        return '/^(?=.*[0-9])(?=.*[a-zA-Z])[a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]{8,}$/';
+    }
 
     /**
      * Why a signed-in user's own password change must be refused, or null to allow it.
@@ -1663,7 +1670,7 @@ final class UsersService
         if ($newPassword !== $confirmPassword) {
             return _translate("New password and confirm password do not match.");
         }
-        if (!preg_match(self::PASSWORD_RULE, $newPassword)) {
+        if (!preg_match(self::passwordRule(), $newPassword)) {
             return _translate(
                 "Password must be at least 8 characters long and must include AT LEAST one number, " .
                     "one alphabet and may have special characters."
