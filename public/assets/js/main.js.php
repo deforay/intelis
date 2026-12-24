@@ -130,8 +130,22 @@ $remoteURL = $general->getRemoteURL();
         inputTooShort: "<?= _jsTranslate('Type one or more characters to search'); ?>",
         search: "<?= _jsTranslate('Search'); ?>",
         removeItem: "<?= _jsTranslate('Remove'); ?>",
-        removeAllItems: "<?= _jsTranslate('Clear'); ?>"
+        removeAllItems: "<?= _jsTranslate('Clear'); ?>",
+        useTyped: "<?= _jsTranslate('Use %s'); ?>",
+        orSelect: "<?= _jsTranslate('Or select'); ?>"
     });
+
+    // A text field with a datalist takes a typed value or a preset, such as a result.
+    // Some fields arrive later, with the answer of a request.
+    function drawEditableBoxes() {
+        $('input[list]').each(function() {
+            $(this).mentat(this.hasAttribute('data-keep-placeholder') ? {} : {
+                placeholder: "<?= _jsTranslate('Type or select'); ?>"
+            });
+        });
+    }
+    $(drawEditableBoxes);
+    $(document).on('ajaxComplete', drawEditableBoxes);
 
     // Global DataTables defaults
     $.extend(true, $.fn.dataTable.defaults, {

@@ -893,7 +893,6 @@ $sFormat = '';
 </div>
 <?= CommonService::barcodeScripts(); ?>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script>
      let provinceName = true;
      let facilityName = true;

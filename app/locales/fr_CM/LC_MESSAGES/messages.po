@@ -48689,6 +48689,15 @@ msgstr "Impossible de charger les résultats"
 msgid "Select Test Result Unit"
 msgstr "Sélectionnez l'unité du résultat"
 
+msgid "Type or select"
+msgstr "Saisir ou choisir"
+
+msgid "Use %s"
+msgstr "Utiliser %s"
+
+msgid "Or select"
+msgstr "Ou choisir"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

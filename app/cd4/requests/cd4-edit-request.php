@@ -226,8 +226,6 @@ if (!$canEdit) {
 require_once($cd4Form);
 ?>
 
-<script type="text/javascript"
-     src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 
 <?php
 // Common JS functions in a PHP file

@@ -629,7 +629,6 @@ $storageInfo = $storageService->getLabStorage();
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function() {
 		$(".select2").mentat();

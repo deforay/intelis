@@ -319,8 +319,6 @@ require_once($fileArray[$formId]);
 $runHistoryTestType = 'vl';
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
-<script type="text/javascript"
-	src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <?php
 // Common JS functions in a PHP file
 // Why PHP? Because we can use PHP variables in the JS code

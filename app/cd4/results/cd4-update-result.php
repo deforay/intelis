@@ -307,8 +307,6 @@ require_once($cd4Form);
 $runHistoryTestType = 'cd4';
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
-<script type="text/javascript"
-	src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 
 <script>
 	$(document).ready(function () {
