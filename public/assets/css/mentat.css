@@ -1,5 +1,5 @@
 /*!
- * Mentat 0.1.0 | MIT License | https://github.com/deforay/mentatjs
+ * Mentat 0.3.1 | MIT License | https://github.com/deforay/mentatjs
  * Includes Select2 4.2.0 | MIT License | https://github.com/select2/select2
  * Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors
  */
@@ -685,12 +685,318 @@
 .select2-container--classic.select2-container--open .select2-dropdown {
   border-color: #5897fb;
 }
-/* Mentat: the list opens above a pop-up, and the box never outgrows its column. */
-.select2-container {
-  max-width: 100%;
+/* Mentat. A project changes the look with these variables. */
+:root {
+  --mentat-height: 34px;
+  --mentat-text: #1f2937;
+  --mentat-muted: #6b7280;
+  --mentat-surface: #fff;
+  --mentat-border: #cbd5e1;
+  --mentat-radius: 6px;
+  --mentat-accent: #2563eb;
+  --mentat-ring: rgba(37, 99, 235, .18);
+  --mentat-hover: #eff4ff;
+  --mentat-chip: #eef2f7;
+  --mentat-disabled: #f3f4f6;
+  --mentat-shadow: 0 10px 24px -6px rgba(15, 23, 42, .18), 0 2px 6px rgba(15, 23, 42, .08);
 }
 
+.select2-container {
+  max-width: 100%;
+  color: var(--mentat-text);
+  text-align: left;
+}
+
+/* The box fills its container, so the list opens right below it. */
+.select2-container > .selection {
+  display: block;
+}
+
+/* The list opens above a pop-up. */
 dialog .select2-container--open,
 .modal .select2-container--open {
   z-index: 1060;
+}
+
+/* The box */
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+  box-sizing: border-box;
+  min-height: var(--mentat-height);
+  background-color: var(--mentat-surface);
+  border: 1px solid var(--mentat-border);
+  border-radius: var(--mentat-radius);
+  outline: 0;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.select2-container--default .select2-selection--single {
+  display: flex;
+  align-items: center;
+  height: var(--mentat-height);
+}
+
+.select2-container--default:not(.select2-container--disabled):hover .select2-selection {
+  border-color: #94a3b8;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--focus .select2-selection--multiple,
+.select2-container--default.select2-container--open .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--multiple {
+  border: 1px solid var(--mentat-accent);
+  border-radius: var(--mentat-radius);
+  box-shadow: 0 0 0 3px var(--mentat-ring);
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  flex: 1;
+  order: 1;
+  min-width: 0;
+  padding: 0 4px 0 10px;
+  color: inherit;
+  line-height: 1.5;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__placeholder,
+.select2-container--default .select2-search__field::placeholder {
+  color: var(--mentat-muted);
+  opacity: 1;
+}
+
+/* A thin arrow, drawn as two borders. */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  position: static;
+  order: 3;
+  width: 26px;
+  height: 100%;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow b,
+.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+  position: static;
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: calc(var(--mentat-height) / 2 - 7px) auto 0;
+  border: solid var(--mentat-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform .15s;
+}
+
+.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+  transform: translateY(4px) rotate(225deg);
+}
+
+.select2-container--default .select2-selection--single .select2-selection__clear {
+  order: 2;
+  float: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  color: var(--mentat-muted);
+  font-size: 16px;
+  font-weight: normal;
+  line-height: 18px;
+  border-radius: 50%;
+}
+
+.select2-container--default .select2-selection__clear:hover {
+  color: var(--mentat-text);
+  background-color: var(--mentat-chip);
+}
+
+.select2-container--default.select2-container--disabled .select2-selection--single,
+.select2-container--default.select2-container--disabled .select2-selection--multiple {
+  color: var(--mentat-muted);
+  background-color: var(--mentat-disabled);
+  cursor: not-allowed;
+}
+
+/* Several choices */
+.select2-container--default .select2-selection--multiple {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  max-height: 104px;
+  padding: 4px 6px;
+  overflow-y: auto;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__rendered {
+  display: contents;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 4px 0 9px;
+  color: var(--mentat-text);
+  font-size: .92em;
+  line-height: 22px;
+  background-color: var(--mentat-chip);
+  border: 0;
+  border-radius: 11px;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__display {
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+  position: static;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0;
+  color: var(--mentat-muted);
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 16px;
+  border: 0;
+  border-radius: 50%;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover,
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove:focus {
+  color: #fff;
+  background-color: #dc2626;
+}
+
+/* Each choice has its own button, so a box with choices needs no other. */
+.select2-container--default .select2-selection--multiple .select2-selection__clear {
+  display: none;
+}
+
+.select2-container--default .select2-search--inline {
+  flex: 1;
+  min-width: 2em;
+}
+
+.select2-container--default .select2-search--inline .select2-search__field {
+  width: 100% !important;
+  height: 22px;
+  margin: 0;
+  padding: 0 4px;
+  color: inherit;
+  font-family: inherit;
+  line-height: 22px;
+}
+
+/* The list */
+.select2-dropdown.select2-dropdown {
+  margin: 4px 0;
+  color: var(--mentat-text);
+  background-color: var(--mentat-surface);
+  border: 1px solid var(--mentat-border);
+  border-radius: 8px;
+  box-shadow: var(--mentat-shadow);
+}
+
+.select2-dropdown.select2-dropdown--above {
+  margin-top: -4px;
+}
+
+.select2-container--default .select2-search--dropdown {
+  padding: 8px 8px 4px;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  height: 32px;
+  padding: 0 10px;
+  color: inherit;
+  background-color: var(--mentat-surface);
+  border: 1px solid var(--mentat-border);
+  border-radius: var(--mentat-radius);
+  outline: 0;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+  border-color: var(--mentat-accent);
+}
+
+.select2-container--default .select2-results > .select2-results__options {
+  max-height: 264px;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+
+.select2-container--default .select2-results__option {
+  padding: 6px 8px;
+  color: inherit;
+  border-radius: 5px;
+}
+
+.select2-container--default .select2-results__option--group,
+.select2-container--default .select2-results__options--nested {
+  padding: 0;
+}
+
+.select2-container--default .select2-results__group {
+  padding: 8px 8px 4px;
+  color: var(--mentat-muted);
+  font-size: .85em;
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+  color: var(--mentat-text);
+  background-color: var(--mentat-hover);
+}
+
+.select2-container--default .select2-results__option--selected.select2-results__option--selectable {
+  color: var(--mentat-accent);
+  font-weight: 600;
+  background-color: transparent;
+}
+
+.select2-container--default .select2-results__option--selected.select2-results__option--highlighted {
+  background-color: var(--mentat-hover);
+}
+
+.select2-container--default .select2-results__option--disabled,
+.select2-container--default .select2-results__message {
+  color: var(--mentat-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select2-container--default .select2-selection,
+  .select2-container--default .select2-selection__arrow b {
+    transition: none;
+  }
+}
+
+/* typeFirst: the search box lies on the drawn box, and the list waits for a letter. */
+.select2-dropdown.mentat-type-first.mentat-waiting {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.mentat-type-first.mentat-waiting .select2-results {
+  display: none;
+}
+
+.mentat-type-first .select2-search--dropdown {
+  position: absolute;
+  right: -1px;
+  bottom: calc(100% + 4px);
+  left: -1px;
+  height: var(--mentat-box-height, 28px);
+  padding: 0;
+}
+
+.mentat-type-first.select2-dropdown--above .select2-search--dropdown {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
+.select2-container--default .mentat-type-first .select2-search--dropdown .select2-search__field {
+  height: 100%;
 }
