@@ -77,6 +77,9 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 $aWhere = '';
 $sQuery = "SELECT vl.sample_code,
                     vl.patient_art_no,
+                    vl.patient_first_name,
+                    vl.patient_middle_name,
+                    vl.patient_last_name,
                     vl.sample_collection_date,
                     vl.sample_tested_datetime,
                     vl.result,
