@@ -744,7 +744,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 
 		<?php if ((!empty($_GET['daterange']) && isset($_GET['type']) && $_GET['type'] == 'rejection')) { ?>
 				$('#sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime').val("");
-				$('#sampleCollectionDate').val(<?= _jsEscape($_GET['daterange'] ?? '') ?>);
+				showSavedRange('#sampleCollectionDate', <?= _jsEscape($_GET['daterange'] ?? '') ?>);
 		<?php } else { ?>
 				$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime').val("");
 		<?php } ?>
