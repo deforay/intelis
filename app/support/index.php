@@ -17,7 +17,6 @@ $_GET = _sanitizeInput($request->getQueryParams());
 <link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 <!-- DataTables -->
 <link rel="stylesheet" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
-<link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
 <style>
 	.content-wrapper {
 		padding: 2%;
@@ -43,7 +42,6 @@ $_GET = _sanitizeInput($request->getQueryParams());
 </style>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
-<script src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -106,16 +104,6 @@ $_GET = _sanitizeInput($request->getQueryParams());
 	<!-- /.content -->
 </div>
 <!-- content-wrapper -->
-<div id="dDiv" class="dialog" hidden>
-	<div class="dfy-modal" role="dialog" aria-modal="true">
-		<button type="button" class="dfy-modal__close" aria-label="Close" onclick="closeModal()">×</button>
-		<iframe id="dFrame" src="" title="LIS Content" class="dfy-modal__iframe" loading="lazy"
-			referrerpolicy="no-referrer"></iframe>
-		<div id="dfy-modal-fallback" class="dfy-modal__fallback" hidden>
-			<?= _translate("Unable to load this page or resource"); ?>
-		</div>
-	</div>
-</div>
 
 
 <script src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>

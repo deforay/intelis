@@ -1400,3 +1400,528 @@ input.date-entry-invalid:focus {
     content: "\00b7";
     margin: 0 6px;
 }
+
+/* Another page in a pop-up (showModal in ui-controls.js). The page behind it stays still. */
+body:has(> .page-pop-up[style*="display: block"]) {
+    overflow: hidden !important;
+}
+
+.page-pop-up .modal-dialog {
+    width: min(var(--width), 95vw);
+    height: min(var(--height), 90vh);
+    margin: calc((100vh - min(var(--height), 90vh)) / 2) auto 0;
+}
+
+.page-pop-up .modal-content {
+    height: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.page-pop-up iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.page-pop-up-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .8);
+    color: #111;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.page-pop-up-close:hover {
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+}
+
+/* Short messages in the corner (toasts.js) */
+.toasts {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    z-index: 99999;
+    max-width: calc(100vw - 40px);
+    pointer-events: none;
+}
+
+.toast {
+    --colour: #5bc0de;
+    width: 300px;
+    max-width: 100%;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-left: 5px solid var(--colour);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity .3s, transform .3s;
+}
+
+.toast.in {
+    opacity: 1;
+    transform: none;
+}
+
+.toast.success {
+    --colour: #5cb85c;
+}
+
+.toast.error {
+    --colour: #d9534f;
+}
+
+.toast.warning {
+    --colour: #f0ad4e;
+}
+
+.toast-header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+    background: #f5f5f5;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.toast-header .fa-solid {
+    color: var(--colour);
+}
+
+.toast-title {
+    flex: 1;
+}
+
+.toast-close {
+    border: 0;
+    background: none;
+    color: #888;
+    font-size: 16px;
+}
+
+.toast-close:hover {
+    color: #000;
+}
+
+.toast-body {
+    padding: 10px 15px;
+    color: #333;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Fills up while the message stays */
+.toast-time {
+    height: 3px;
+    background: var(--colour);
+    transform-origin: left;
+    animation: toast-time linear both;
+}
+
+@keyframes toast-time {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* What needs attention, above the page and under the bell (_page-notices.php) */
+.page-notices {
+    padding: 8px 12px;
+    border: 1px solid;
+    border-left-width: 3px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* The tray goes above .content-header, not inside it: the header's
+   breadcrumb is absolutely placed at its top right and would sit on top of
+   the tray. So the tray clears the fixed navbar, and the header that
+   follows it gives up the margin that used to. */
+/* The wrapper's 50px margin hides under the fixed navbar, as the page
+   header's did. The gap below the navbar is padding, not margin: a margin
+   there runs through .content-wrapper and shows the dark page background
+   as a bar under the navbar. */
+.page-notices-wrap {
+    margin-top: 50px;
+    padding: 12px 15px 0;
+}
+
+.page-notices-wrap+.content-header {
+    margin-top: 0;
+}
+
+.page-notices.level-blocker {
+    background: #fdecea;
+    border-color: #f3c1bd;
+    border-left-color: #d9534f;
+    color: #6e1c19;
+}
+
+.page-notices.level-warning {
+    background: #fffaf0;
+    border-color: #f3e0b5;
+    border-left-color: #f0a500;
+    color: #5c4400;
+}
+
+.page-notices.level-info {
+    background: #f3f8fc;
+    border-color: #cfe3f1;
+    border-left-color: #3c8dbc;
+    color: #1d4560;
+}
+
+/* The summary line: icon, count, the titles while folded, then the
+   Details toggle and dismiss-all. */
+.page-notices .notices-summary {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.page-notices .notices-summary-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.page-notices .notices-summary-text strong {
+    font-weight: 600;
+}
+
+.page-notices .notices-summary-titles {
+    opacity: 0.85;
+}
+
+.page-notices .notices-toggle {
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.page-notices .notices-toggle:hover,
+.page-notices .notices-toggle:focus {
+    text-decoration: underline;
+}
+
+.page-notices ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.page-notices .notices-summary+ul {
+    margin-top: 6px;
+    padding-left: 26px;
+}
+
+.page-notices li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.page-notices li+li {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* In a list under the summary, the summary's icon covers the rows. */
+.page-notices .notices-summary+ul .notice-icon {
+    display: none;
+}
+
+.page-notices .notice-icon {
+    margin-top: 2px;
+    font-size: 14px;
+}
+
+.page-notices .level-blocker>.notice-icon,
+.page-notices.level-blocker .notices-summary>.notice-icon {
+    color: #c9302c;
+}
+
+.page-notices .level-warning>.notice-icon,
+.page-notices.level-warning .notices-summary>.notice-icon {
+    color: #d68a00;
+}
+
+.page-notices .level-info>.notice-icon,
+.page-notices.level-info .notices-summary>.notice-icon {
+    color: #3c8dbc;
+}
+
+/* Title on the left, detail beside it; stacked on a narrow screen. */
+.page-notices .notice-body {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+}
+
+.page-notices .notice-body strong {
+    /* Shrinks below its width on a narrow screen, where the detail has
+       already wrapped under it. */
+    flex: 0 1 340px;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.page-notices .notice-detail {
+    flex: 1 1 260px;
+    opacity: 0.85;
+}
+
+.page-notices .notice-link {
+    align-self: center;
+    white-space: nowrap;
+    padding: 2px 8px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    background: #fff;
+    color: inherit;
+    font-weight: 600;
+}
+
+.page-notices .notice-dismiss {
+    align-self: center;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.5;
+}
+
+.page-notices .notice-dismiss:hover,
+.page-notices .notice-dismiss:focus {
+    opacity: 1;
+}
+
+/* Under a summary line, its ✕ dismisses everything; a row's own ✕ shows
+   only while the row is pointed at or tabbed to. Touch screens cannot
+   point, so they keep it. */
+@media (hover: hover) {
+    .page-notices .notices-summary+ul .notice-dismiss {
+        opacity: 0;
+    }
+
+    .page-notices .notices-summary+ul li:hover .notice-dismiss {
+        opacity: 0.5;
+    }
+
+    .page-notices .notices-summary+ul .notice-dismiss:hover,
+    .page-notices .notices-summary+ul .notice-dismiss:focus {
+        opacity: 1;
+    }
+}
+
+/* The fix: once at the bottom when shared, else under its row. */
+.page-notices .notices-fix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Lined up with the titles, past the icon. */
+.page-notices .notices-summary~.notices-fix,
+.page-notices ul+.notices-fix {
+    margin-left: 24px;
+}
+
+.page-notices .notices-summary~.notices-fix {
+    margin-left: 26px;
+}
+
+.page-notices li .notices-fix {
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: 0;
+    flex-basis: 100%;
+}
+
+.notice-fix-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px 2px 8px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+}
+
+/* The app's own code style draws a second box inside the chip. */
+.notice-fix-chip code {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    color: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.notice-fix-copy {
+    padding: 1px 6px;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: #666;
+    font-size: 12px;
+}
+
+.notice-fix-copy:hover,
+.notice-fix-copy:focus {
+    background: #eee;
+    color: #333;
+}
+
+/* The bell in the navbar (header.php). */
+#noticesMenu .notices-count {
+    display: none;
+}
+
+#noticesMenu.has-unread .notices-bell {
+    display: inline-block;
+    transform-origin: 50% 0;
+    animation: notices-ring 2.4s ease-in-out infinite;
+}
+
+@keyframes notices-ring {
+
+    0%,
+    60%,
+    100% {
+        transform: rotate(0);
+    }
+
+    10%,
+    30% {
+        transform: rotate(14deg);
+    }
+
+    20%,
+    40% {
+        transform: rotate(-14deg);
+    }
+
+    50% {
+        transform: rotate(6deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #noticesMenu.has-unread .notices-bell {
+        animation: none;
+    }
+}
+
+#noticesMenu .notices-dropdown {
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    padding: 0;
+}
+
+#noticesMenu .notices-dropdown-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+    color: #666;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+#noticesMenu .notices-dropdown-list {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+#noticesMenu .notices-dropdown-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#noticesMenu .notices-dropdown-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    color: #333;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+}
+
+#noticesMenu .notices-dropdown-list li+li {
+    border-top: 1px solid #f2f2f2;
+}
+
+#noticesMenu .notices-dropdown-list .notice-body {
+    flex: 1;
+}
+
+#noticesMenu .notices-dropdown-list .notice-body strong {
+    display: block;
+}
+
+#noticesMenu .notices-dropdown-list .level-blocker>.notice-icon {
+    color: #c9302c;
+}
+
+#noticesMenu .notices-dropdown-list .level-warning>.notice-icon {
+    color: #d68a00;
+}
+
+#noticesMenu .notices-dropdown-list .level-info>.notice-icon {
+    color: #3c8dbc;
+}
+
+#noticesMenu .notices-dropdown-list .notice-link {
+    align-self: center;
+    padding: 0;
+    background: none;
+    color: #3c8dbc;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#noticesMenu .notices-dropdown-list .notices-fix {
+    margin-top: 4px;
+}
+
+#noticesMenu .notices-empty {
+    margin: 0;
+    padding: 16px 14px;
+    color: #777;
+}
