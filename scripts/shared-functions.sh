@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=83
+SHARED_FN_VERSION=86
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -2371,7 +2371,7 @@ hand_over_config() { # hand_over_config <install>/configs/<file>
 # it reads the old password out of it.
 restore_from_config_backup() { # restore_from_config_backup <config-backup-folder> <lis_path>
     local config_dir="$1" lis_path="$2"
-    local archive tmp_dir db_password_line
+    local archive tmp_dir db_password_line copied=false
     local config_file="${lis_path}/configs/config.production.php"
 
     # For the caller: whether the lab's settings were taken over, and whether
@@ -2411,10 +2411,13 @@ restore_from_config_backup() { # restore_from_config_backup <config-backup-folde
             if as_web_user rm -f "${config_file}.pre-restore" &&
                 as_web_user cp -p "$config_file" "${config_file}.pre-restore" &&
                 as_web_user chmod 600 "${config_file}.pre-restore" &&
+                copied=true &&
                 as_web_user tee "$config_file" <"${tmp_dir}/merged.php" >/dev/null; then
                 CONFIG_SETTINGS_RESTORED=true
                 print success "Settings restored. The previous settings are in ${config_file}.pre-restore"
             else
+                # A full disk may have cut the settings short.
+                ! $copied || as_web_user cp "${config_file}.pre-restore" "$config_file"
                 CONFIG_RESTORE_INCOMPLETE=true
                 print warning "The settings could not be written to ${config_file}. This machine keeps its own settings."
             fi
@@ -2475,6 +2478,39 @@ audit_trail_short_of() {
     ((${have:-0} < $2 / 5 * 4))
 }
 
+# True when www-data can change <path> or put something else in its place.
+web_user_controls() { # web_user_controls <path>
+    # shellcheck disable=SC2016
+    as_web_user sh -c 'for p in "$1" "$(readlink -f "$1")"; do
+            # The owner of a file can always make it writable again.
+            [ ! -w "$p" ] && [ ! -O "$p" ] || exit 0
+            while [ "$p" != / ] && [ "$p" != . ]; do
+                p="$(dirname "$p")"
+                # In a folder like /tmp, only the owner can replace a file.
+                [ ! -O "$p" ] || exit 0
+                [ ! -w "$p" ] || [ -k "$p" ] || exit 0
+            done
+        done
+        exit 1' sh "$1" 2>/dev/null
+}
+
+# Copies files of <source> to <target>. Root may be the only one that can read
+# the backup, and www-data can put links in <target>. So www-data runs the
+# receiving side, which rsync starts as it would start one on another machine:
+# "env to=web rsync --server ...". -s sends the paths without a shell.
+audit_trail_send() { # audit_trail_send <root|web> <source> <target> [rsync options...]
+    local reader="$1" source="$2" target="$3"
+    shift 3
+    if [ "$reader" = web ] || [ "$(id -u)" -ne 0 ]; then
+        as_web_user rsync -rt --omit-dir-times "$@" "${source}/" "${target}/"
+    else
+        (cd / && rsync -s -rt --omit-dir-times -e 'runuser -u www-data -- env' "$@" "${source}/" "to=web:${target}/")
+    fi
+}
+
+# Root reads the backup, and www-data does all that is written in <lis_path>:
+# it can put a link in place of any file there. A backup that www-data could
+# have changed is read as www-data too, or a link in it would show it root's files.
 restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
     local dump_dir="$1" lis_path="$2"
     local target="${lis_path}/var/audit-trail" source="" candidate need_kb free_kb resume
@@ -2498,11 +2534,39 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
         print info "This installation holds less of the audit trail than the backup does, so part of it is missing. The missing files are copied back. Every file already here is kept."
     fi
     [[ -n "$source" ]] || return 1
-    mkdir -p "$target"
+    local reader=root
+    local -a read_as=()
+    if web_user_controls "$(cd "$(dirname "$candidate")" && pwd)/${candidate##*/}" ||
+        [[ -n "$(as_web_user find "$source" ! -type l \( -writable -o -user www-data \) -print -quit 2>/dev/null)" ]]; then
+        reader=web
+        read_as=(as_web_user)
+        # Some of it may still belong to root, as after a copy made with sudo.
+        [[ -z "$(as_web_user find "$source" ! -readable -print -quit 2>/dev/null || echo unreadable)" ]] ||
+            find "$source" \( -type d -o -type f \) -print0 | only_inside "$source" own www-data
+        if [[ -n "$(as_web_user find "$source" ! -readable -print -quit 2>/dev/null || echo unreadable)" ]]; then
+            print error "www-data cannot read all of ${source}. The audit trail was NOT restored."
+            print info "Copy the backup to a folder that only root can change, then restore from that folder."
+            return 2
+        fi
+    fi
+    # An earlier restore ran as root, and may have stopped before it gave the
+    # files to www-data.
+    own_inside "$lis_path" once var
+    as_web_user mkdir -p "$target" 2>/dev/null
+    own_inside "$lis_path" recursive var/audit-trail
+    if ! as_web_user test -w "$target"; then
+        print error "www-data cannot write to ${target}. The audit trail was NOT restored."
+        print info "Make that folder writable for www-data, then run the restore again."
+        return 2
+    fi
     local plan="${lis_path}/var/.audit-trail-restore-plan" php_ok=false
     # Plan files without the marker are left from a restore that finished or
     # was abandoned. Only an unfinished one may carry its record forward.
-    [[ -e "$marker" ]] || rm -f "$plan" "${plan}.merge" "${plan}.held" "${plan}.held.tmp"
+    if [[ -e "$marker" && ! -L "$marker" ]]; then
+        own_inside "$lis_path" once var/.audit-trail-restore-incomplete var/.audit-trail-restore-plan.held
+    else
+        as_web_user rm -f "$marker" "$plan" "${plan}.merge" "${plan}.held" "${plan}.held.tmp"
+    fi
     command -v php >/dev/null 2>&1 && php -r 'exit(class_exists("ZipArchive") ? 0 : 1);' 2>/dev/null && php_ok=true
     # Resuming runs this same function again, so a resumed copy is planned the
     # same way as the first one.
@@ -2527,7 +2591,10 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
     fi
 
     print info "Restoring the audit trail ($((need_kb / 1024)) MB). This can take a while."
-    touch "$marker"
+    if ! as_web_user touch "$marker"; then
+        print error "${marker} could not be written. The audit trail was NOT restored."
+        return 2
+    fi
     # The marker stops new archiving runs; the lock waits for one already
     # running (AuditBundleService::writeGuard holds it shared while it writes).
     # The lock goes when this shell exits or the descriptor is closed below.
@@ -2537,7 +2604,8 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
         as_web_user touch "$lock" 2>/dev/null || true
     fi
     if command -v flock >/dev/null 2>&1 && [ -f "$lock" ]; then
-        exec {lock_fd}>>"$lock"
+        # Opened for reading: root creates and changes nothing if it is a link.
+        exec {lock_fd}<"$lock"
         if ! flock -n -x "$lock_fd"; then
             print info "Waiting for the audit trail archiving that is running now to finish."
             flock -x "$lock_fd"
@@ -2547,7 +2615,7 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
         # No PHP to read the bundles with: copy it all.
         # --update: rsync renames each file into place only once it is whole, so
         # a file already here is complete, and it is replaced only by a newer copy.
-        if ! rsync -rt --update --info=progress2 "${source}/" "${target}/"; then
+        if ! audit_trail_send "$reader" "$source" "$target" --update --info=progress2; then
             print error "Copying the audit trail did not finish. To resume it, run: ${resume}"
             [[ -z "$lock_fd" ]] || exec {lock_fd}>&-
             return 2
@@ -2565,16 +2633,33 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
         # whole when none of its samples is here, and otherwise only its other
         # members are written out as loose files, with their own dates, for the
         # next bundling pass to file again.
-        if ! audit_trail_plan plan "$source" "$target" "$plan" ||
-            ! rsync -rt --update --from0 --files-from="$plan" --info=progress2 "${source}/" "${target}/" ||
-            ! audit_trail_plan merge "$source" "$target" "$plan"; then
+        # What must outlast an interruption is the record of the first attempt,
+        # in var/. The rest is made again each time, in the reader's own folder.
+        local planned=false
+        if (
+            set -o pipefail
+            work="$(${read_as[@]+"${read_as[@]}"} mktemp -d)" || exit 1
+            trap '${read_as[@]+"${read_as[@]}"} rm -rf "$work"' EXIT
+            if ! as_web_user test -f "${plan}.held"; then
+                as_web_user rm -f "${plan}.held.tmp" &&
+                    audit_trail_plan_as web held "$target" | as_web_user tee "${plan}.held.tmp" >/dev/null &&
+                    as_web_user mv "${plan}.held.tmp" "${plan}.held" || exit 1
+            fi
+            as_web_user cat "${plan}.held" | ${read_as[@]+"${read_as[@]}"} tee "${work}/plan.held" >/dev/null &&
+                audit_trail_plan_as web held "$target" | ${read_as[@]+"${read_as[@]}"} tee "${work}/plan.now" >/dev/null &&
+                audit_trail_plan_as "$reader" plan "$source" "${work}/plan" &&
+                audit_trail_send "$reader" "$source" "$target" --update --from0 --files-from="${work}/plan" --info=progress2 &&
+                audit_trail_plan_as "$reader" pick "$source" "${work}/plan" | audit_trail_plan_as web put "$target"
+        ); then
+            planned=true
+        fi
+        if ! $planned; then
             print error "Copying the audit trail did not finish. To resume it, run: ${resume}"
             [[ -z "$lock_fd" ]] || exec {lock_fd}>&-
             return 2
         fi
     fi
-    chown -R www-data:www-data "$target" 2>/dev/null || true
-    rm -f "$marker" "$plan" "${plan}.merge" "${plan}.held" "${plan}.held.tmp"
+    as_web_user rm -f "$marker" "$plan" "${plan}.merge" "${plan}.held" "${plan}.held.tmp"
     [[ -z "$lock_fd" ]] || exec {lock_fd}>&-
     print success "Audit trail restored"
     return 0
@@ -2592,25 +2677,50 @@ audit_trail_add() { # audit_trail_add <source> <target>
     free_kb="$(df -Pk "$target" 2>/dev/null | awk 'NR == 2 && $4 ~ /^[0-9]+$/ {print $4}')"
     [[ -n "$need_kb" && -n "$free_kb" ]] && ((need_kb + 1048576 <= free_kb)) || return 1
     ${as_web[@]+"${as_web[@]}"} bash -c "$(declare -f audit_trail_plan)"'
+        set -o pipefail
         cd / && work="$(mktemp -d)" || exit 1
-        audit_trail_plan plan "$1" "$2" "${work}/plan" &&
+        audit_trail_plan held "$2" >"${work}/plan.held" && cp "${work}/plan.held" "${work}/plan.now" &&
+            audit_trail_plan plan "$1" "${work}/plan" &&
             rsync -rt --ignore-existing --from0 --files-from="${work}/plan" "$1/" "$2/" &&
-            audit_trail_plan merge "$1" "$2" "${work}/plan"
+            audit_trail_plan pick "$1" "${work}/plan" | audit_trail_plan put "$2"
         rc=$?
         rm -rf "$work"
         exit "$rc"' _ "$source" "$target"
 }
 
-# audit_trail_plan plan|merge <source> <target> <plan-file>
-# plan:  writes to <plan-file> (NUL separated, for rsync --files-from) the files
-#        of <source> that hold samples <target> does not, and to <plan-file>.merge
-#        the bundles to merge instead of copying.
-# merge: writes each sample of those bundles that <target> does not hold as a
-#        loose file in <target>, dated as it was in the bundle.
+audit_trail_plan_as() { # audit_trail_plan_as <root|web> <mode> [arguments...]
+    local who="$1"
+    shift
+    if [ "$who" = web ]; then
+        as_web_user bash -c "$(declare -f audit_trail_plan)"'
+            audit_trail_plan "$@"' _ "$@"
+    else
+        audit_trail_plan "$@"
+    fi
+}
+
+# No step reads the backup and also writes the installation, so each can run as
+# the account that may do its part. Lists are NUL separated.
+# held <target>:        prints the samples <target> holds, as <type>/<sample>,
+#                       and its bundles, as <type>/@<name>.
+# plan <source> <plan>: reads two such lists, <plan>.held (before the first
+#                       attempt) and <plan>.now. Writes to <plan>, for rsync
+#                       --files-from, the files of <source> that hold samples
+#                       <target> did not, and to <plan>.merge the bundles to
+#                       merge instead of copying.
+# pick <source> <plan>: prints each sample of those bundles that <target> did
+#                       not hold: path, date, size, then its bytes.
+# put <target>:         writes what pick prints as loose files, with their dates.
 audit_trail_plan() {
-    php -- "$@" <<'PHP'
+    php -- "$@" 3<&0 <<'PHP'
 <?php
-[, $mode, $src, $dst, $planFile] = $argv;
+[, $mode, $src] = $argv;
+$dst = $src;
+$planFile = $argv[3] ?? '';
+$fail = static function (string $why): never {
+    file_put_contents('php://stderr', "$why\n");
+    exit(1);
+};
 $isBundle = static fn (string $n): bool => preg_match('/^\d{4}-\d{2}\.zip$/', $n) === 1;
 $sampleOf = static fn (string $n): ?string => preg_match('/^(.+)\.csv(\.zst|\.gz|\.zip)?$/', $n, $m) ? $m[1] : null;
 $entries = static fn (string $dir): array => is_dir($dir) ? array_values(array_diff(scandir($dir) ?: [], ['.', '..'])) : [];
@@ -2644,27 +2754,92 @@ $held = static function (string $dir) use ($entries, $isBundle, $sampleOf, $memb
     return $have;
 };
 
-if ($mode === 'plan') {
-    // What this machine held before the first attempt copied anything: the
-    // samples, under "<type>/<sample>", and its bundles, under "<type>/@<name>".
-    // Nothing the restore writes may replace these. A resumed restore keeps the
-    // first attempt's record, because by then the target also holds the older
-    // copies that attempt brought in, and counting those as this machine's own
-    // would skip the newer ones still to come.
-    $resuming = is_file("$planFile.held");
-    $orig = [];
-    if ($resuming) {
-        $heldList = @file_get_contents("$planFile.held");
-        if ($heldList === false) {
-            fwrite(STDERR, "Cannot read the restore plan beside $planFile\n");
-            exit(1);
-        }
-        $orig = array_flip(array_filter(explode("\0", $heldList)));
+$out = fopen('php://stdout', 'wb');
+$say = static function (string $bytes) use ($out, $fail): void {
+    if (fwrite($out, $bytes) !== strlen($bytes)) {
+        $fail('Cannot pass on the audit trail');
     }
+};
+$readList = static function (string $file) use ($fail): array {
+    $list = is_file($file) ? @file_get_contents($file) : false;
+    return $list === false ? $fail("Cannot read the restore plan $file") : array_filter(explode("\0", $list));
+};
+
+if ($mode === 'held') {
+    $have = [];
+    foreach ($entries($dst) as $d) {
+        foreach (is_dir("$dst/$d") ? $held("$dst/$d") : [] as $sample => $_) {
+            $have[] = "$d/$sample";
+        }
+        foreach ($entries("$dst/$d") as $n) {
+            if ($isBundle($n)) {
+                $have[] = "$d/@$n";
+            }
+        }
+    }
+    $say(implode("\0", $have));
+    exit(0);
+}
+
+if ($mode === 'put') {
+    $in = fopen('php://fd/3', 'rb');
+    $field = static function () use ($in, $fail): string {
+        $text = '';
+        while (($c = fgetc($in)) !== "\0") {
+            $c === false && $fail('The audit trail from the backup ended too early');
+            $text .= $c;
+        }
+        return $text;
+    };
+    while (($path = $field()) !== 'end') {
+        [$mtime, $left] = [(int) $field(), (int) $field()];
+        $sample = dirname($path) . '/' . $sampleOf(basename($path));
+        // Archiving pauses while the restore marker exists, but a run that
+        // started before it can still be writing. Whatever is here now wins.
+        $there = false;
+        foreach (['.csv.zst', '.csv.gz', '.csv.zip', '.csv'] as $ext) {
+            $there = $there || file_exists("$dst/$sample$ext");
+        }
+        $part = "$dst/" . dirname($path) . '/.' . basename($path) . '.part';
+        // Left by an attempt that was interrupted
+        !$there && (is_link($part) || is_file($part)) && unlink($part);
+        $file = $there ? null : @fopen($part, 'xb');
+        $file === false && $fail("Cannot write $dst/$path");
+        while ($left > 0) {
+            $bytes = fread($in, min($left, 65536));
+            if ($bytes === false || $bytes === '') {
+                $fail('The audit trail from the backup ended too early');
+            }
+            $left -= strlen($bytes);
+            if ($file !== null && fwrite($file, $bytes) !== strlen($bytes)) {
+                $fail("Cannot write $dst/$path");
+            }
+        }
+        if ($file === null) {
+            continue;
+        }
+        // link() fails when the name exists, so a file written here meanwhile
+        // is never replaced. rename() would replace it.
+        if (!fclose($file) || !touch($part, $mtime) || (!@link($part, "$dst/$path") && !file_exists("$dst/$path"))) {
+            $fail("Cannot write $dst/$path");
+        }
+        unlink($part);
+    }
+    exit(0);
+}
+
+// What the installation held before the first attempt copied anything. Nothing
+// the restore writes may replace these. A resumed restore keeps the first
+// attempt's record, because by then the target also holds the older copies that
+// attempt brought in, and counting those as this machine's own would skip the
+// newer ones still to come.
+$orig = array_flip($readList("$planFile.held"));
+
+if ($mode === 'plan') {
+    $now = array_flip($readList("$planFile.now"));
     $list = fopen($planFile, 'wb');
     if ($list === false) {
-        fwrite(STDERR, "Cannot write the restore plan $planFile\n");
-        exit(1);
+        $fail("Cannot write the restore plan $planFile");
     }
     // fclose() succeeds after a short write, so each write is checked itself.
     $listOk = true;
@@ -2677,16 +2852,6 @@ if ($mode === 'plan') {
             $put("$d\0");
             continue;
         }
-        if (!$resuming) {
-            foreach ($held("$dst/$d") as $sample => $_) {
-                $orig["$d/$sample"] = true;
-            }
-            foreach ($entries("$dst/$d") as $n) {
-                if ($isBundle($n)) {
-                    $orig["$d/@$n"] = true;
-                }
-            }
-        }
         foreach ($entries("$src/$d") as $n) {
             $path = "$d/$n";
             if (is_dir("$src/$path")) {
@@ -2694,13 +2859,12 @@ if ($mode === 'plan') {
             } elseif ($isBundle($n)) {
                 $inside = $members("$src/$path");
                 if ($inside === null) {
-                    fwrite(STDERR, "Cannot read $src/$path\n");
-                    exit(1);
+                    $fail("Cannot read $src/$path");
                 }
                 // A bundle already here that this machine did not have is one an
                 // earlier attempt copied, possibly from an older backup, so its
                 // members are reconciled rather than the copy being skipped.
-                $overlap = isset($orig["$d/@$n"]) || is_file("$dst/$path");
+                $overlap = isset($orig["$d/@$n"]) || isset($now["$d/@$n"]);
                 foreach ($inside as $sample) {
                     $overlap = $overlap || isset($orig["$d/$sample"]);
                 }
@@ -2715,32 +2879,16 @@ if ($mode === 'plan') {
         }
     }
     // An unwritten list would read back as "nothing to merge" and pass for
-    // success, so every write is checked. The record of what was here is
-    // written once, and whole, so an interruption cannot leave half of it.
-    $ok = $listOk && fflush($list) && fclose($list)
-        && file_put_contents("$planFile.merge", $mergeData = implode("\0", $merge)) === strlen($mergeData);
-    if ($ok && !$resuming) {
-        $heldData = implode("\0", array_keys($orig));
-        $ok = file_put_contents("$planFile.held.tmp", $heldData) === strlen($heldData)
-            && rename("$planFile.held.tmp", "$planFile.held");
-    }
-    if (!$ok) {
-        fwrite(STDERR, "Cannot write the restore plan beside $planFile\n");
-        exit(1);
+    // success, so every write is checked.
+    $mergeData = implode("\0", $merge);
+    if (!$listOk || !fflush($list) || !fclose($list)
+        || file_put_contents("$planFile.merge", $mergeData) !== strlen($mergeData)) {
+        $fail("Cannot write the restore plan beside $planFile");
     }
     exit(0);
 }
 
-// Both lists are written by the plan step, even when empty. A missing or
-// unreadable one means the plan did not finish, not that there is nothing to do.
-$mergeList = @file_get_contents("$planFile.merge");
-$heldList = @file_get_contents("$planFile.held");
-if (!is_file("$planFile.merge") || !is_file("$planFile.held") || $mergeList === false || $heldList === false) {
-    fwrite(STDERR, "Cannot read the restore plan beside $planFile\n");
-    exit(1);
-}
-$merge = array_filter(explode("\0", $mergeList));
-$before = array_flip(array_filter(explode("\0", $heldList)));
+$merge = $readList("$planFile.merge");
 // Which copy of each sample the backup itself would read, by the reader's own
 // order (AuditTrailService::findAuditFile, AuditBundleService::readSample): a
 // loose file first, then the newest bundle, .csv.zst before .csv.gz inside it.
@@ -2771,42 +2919,29 @@ foreach ($merge as $path) {
     $n = basename($path);
     $zip = new ZipArchive();
     if ($zip->open("$src/$path", ZipArchive::RDONLY) !== true) {
-        fwrite(STDERR, "Cannot read $src/$path\n");
-        exit(1);
+        $fail("Cannot read $src/$path");
     }
     for ($i = 0; $i < $zip->numFiles; $i++) {
         $stat = $zip->statIndex($i);
         $name = (string) ($stat['name'] ?? '');
         $sample = str_contains($name, '/') ? null : $sampleOf($name);
-        if ($sample === null || isset($before["$d/$sample"]) || ($winner[$d][$sample] ?? null) !== [$n, $name]) {
+        if ($sample === null || isset($orig["$d/$sample"]) || ($winner[$d][$sample] ?? null) !== [$n, $name]) {
             continue;
         }
-        // Archiving pauses while the restore marker exists, but a run that
-        // started before it can still be writing. Whatever is here now wins.
-        foreach (['.csv.zst', '.csv.gz', '.csv.zip', '.csv'] as $ext) {
-            if (file_exists("$dst/$d/$sample$ext")) {
-                continue 2;
-            }
-        }
-        $part = "$dst/$d/.$name.part";
         $in = $zip->getStream($name);
-        $out = $in === false ? false : fopen($part, 'wb');
-        if ($in === false || $out === false || stream_copy_to_stream($in, $out) === false
-            || !fclose($out) || !touch($part, (int) $stat['mtime'])) {
-            fwrite(STDERR, "Cannot write $dst/$d/$name\n");
-            exit(1);
+        $in === false && $fail("Cannot read $name in $src/$path");
+        $say("$d/$name\0" . (int) $stat['mtime'] . "\0" . (int) $stat['size'] . "\0");
+        for ($sent = 0; !feof($in); $sent += strlen($bytes)) {
+            $bytes = (string) fread($in, 65536);
+            $say($bytes);
         }
-        // link() fails when the name exists, so a file written here meanwhile
-        // is never replaced. rename() would replace it.
-        if (!@link($part, "$dst/$d/$name") && !file_exists("$dst/$d/$name")) {
-            fwrite(STDERR, "Cannot write $dst/$d/$name\n");
-            exit(1);
-        }
-        unlink($part);
         fclose($in);
+        $sent === (int) $stat['size'] || $fail("Cannot read $name in $src/$path");
     }
     $zip->close();
 }
+// Its absence tells put that something is missing.
+$say("end\0");
 exit(0);
 PHP
 }

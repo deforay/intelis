@@ -210,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 83
+intelis_require_shared_fn_version 86
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -2209,17 +2209,22 @@ if ! $resume_setup && [[ -n "$intelis_sql_file" && -f "$intelis_sql_file" ]] &&
         # The keys to what the database holds encrypted. In place before the
         # application first starts, or it makes new ones.
         if [[ -n "$intelis_move_dir" ]]; then
-            mkdir -p "${lis_path}/var"
+            as_web_user mkdir -p "${lis_path}/var" 2>/dev/null || true
+            own_inside "$lis_path" once var
             while read -r moved_key; do
                 [[ "$moved_key" =~ ^[A-Za-z0-9._-]+\.storage$ ]] || continue
-                if ! install -o www-data -g www-data -m 0600 "${intelis_move_dir}/var/${moved_key}" "${lis_path}/var/${moved_key}"; then
+                # shellcheck disable=SC2016
+                if ! as_web_user sh -c 'umask 077; rm -f "$1" && cat >"$1"' sh "${lis_path}/var/${moved_key}" <"${intelis_move_dir}/var/${moved_key}"; then
                     print error "The lab's encryption key ${moved_key} could not be restored, so setup stopped. The old machine still holds everything."
                     exit 1
                 fi
             done < <(sed -n 's/^key=//p' "${intelis_move_dir}/move.txt")
             # Another history here belongs to the empty install being replaced.
             if ! grep -qx audit "$MOVE_UNFINISHED" && [[ -n "$(find "${lis_path}/var/audit-trail" -type f ! -name .gitkeep -print -quit 2>/dev/null)" ]]; then
-                mv -T "${lis_path}/var/audit-trail" "${lis_path}/var/audit-trail-before-move-$(date +%Y%m%d-%H%M%S)"
+                if ! as_web_user mv -T "${lis_path}/var/audit-trail" "${lis_path}/var/audit-trail-before-move-$(date +%Y%m%d-%H%M%S)"; then
+                    print error "${lis_path}/var/audit-trail could not be moved aside, so setup stopped. The old machine still holds everything."
+                    exit 1
+                fi
             fi
             echo audit >>"$MOVE_UNFINISHED"
         fi
