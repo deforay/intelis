@@ -702,11 +702,12 @@ try {
             const picker = $('#auditColumn').mentat({
                 placeholder: <?= json_encode(_translate("Show only these columns: type a name, such as result"), $jsonFlags); ?>,
                 allowClear: true,
-                // Found by its words or by its name in the database.
+                // Found by its words or by its name in the database. A chosen column is not offered again.
                 matcher: function(params, option) {
                     typedName = (params.term || '').trim().toLowerCase();
                     const name = (option.text + ' ' + option.id).toLowerCase();
-                    return typedName.split(/\s+/).every(word => name.includes(word)) ? option : null;
+                    const fits = typedName.split(/\s+/).every(word => name.includes(word));
+                    return fits && !option.element.selected ? option : null;
                 },
                 // A quick Enter takes the first row: the exact name, then the names that start with the text.
                 sorter: function(options) {

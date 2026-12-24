@@ -166,7 +166,9 @@ const checks = {
             assert.equal(await fieldValue(page, 'result'), expected, `typed ${typed}`);
             assert.deepEqual(await page.evaluate(() => window.sent.splice(0)), [expected], `sent for ${typed}`);
         }
-        await page.$eval('#result', e => { e.value = ''; });
+        await page.$eval('#result', e => { e.value = '4'; e.focus(); });
+        await page.keyboard.press('Backspace');
+        assert.ok(await isOnTop(page, '.mentat-row'), 'the list is open');
         await page.keyboard.press('Enter');
         assert.equal(await fieldValue(page, 'result'), '');
     },
