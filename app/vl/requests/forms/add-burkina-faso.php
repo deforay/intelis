@@ -799,7 +799,7 @@ foreach ($testReasonsResultDetails as $row) {
                     return bond._id;
                },
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/includes/get-data-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -822,9 +822,7 @@ foreach ($testReasonsResultDetails as $row) {
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
 
           $("#vlFocalPerson").change(function() {
@@ -853,7 +851,7 @@ foreach ($testReasonsResultDetails as $row) {
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -875,9 +873,7 @@ foreach ($testReasonsResultDetails as $row) {
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           $("#patientDistrict").mentat({
                placeholder: "Select patient district",
@@ -885,7 +881,7 @@ foreach ($testReasonsResultDetails as $row) {
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -908,9 +904,7 @@ foreach ($testReasonsResultDetails as $row) {
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           $("#patientZone").mentat({
                placeholder: "Select the patient region",
@@ -918,7 +912,7 @@ foreach ($testReasonsResultDetails as $row) {
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -941,9 +935,7 @@ foreach ($testReasonsResultDetails as $row) {
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
      });
 

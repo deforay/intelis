@@ -1094,7 +1094,7 @@ $i = 1;
 					return bond._id;
 				},
 				ajax: {
-					placeholder: "Type one or more character to search",
+					placeholder: "Type one or more characters to search",
 					url: "/includes/get-data-list-for-generic.php",
 					dataType: 'json',
 					delay: 250,
@@ -1119,9 +1119,7 @@ $i = 1;
 					},
 					//cache: true
 				},
-				escapeMarkup: function (markup) {
-					return select2Text(markup);
-				}
+				decodeText: true
 			});
 		});
 	});

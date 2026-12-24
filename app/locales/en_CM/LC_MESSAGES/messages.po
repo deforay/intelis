@@ -15945,7 +15945,7 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:839 vl/requests/forms/add-drc.php:1080
 #: vl/requests/forms/edit-cameroon.php:892 vl/requests/forms/edit-drc.php:1105
 #: vl/results/forms/update-drc-result.php:810
-msgid "Type one or more character to search"
+msgid "Type one or more characters to search"
 msgstr ""
 
 #: eid/requests/forms/add-drc.php:75

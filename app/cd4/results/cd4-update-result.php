@@ -344,7 +344,7 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "Type one or more character to search",
+				placeholder: "Type one or more characters to search",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -367,9 +367,7 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 				},
 				//cache: true
 			},
-			escapeMarkup: function (markup) {
-				return select2Text(markup);
-			}
+			decodeText: true
 		});
 
 		$("#vlFocalPerson").change(function () {

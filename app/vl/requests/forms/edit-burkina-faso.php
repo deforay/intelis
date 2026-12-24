@@ -859,7 +859,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     return bond._id;
                },
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/includes/get-data-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -882,9 +882,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
 
           $("#vlFocalPerson").change(function() {
@@ -913,7 +911,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -935,9 +933,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           $("#patientDistrict").mentat({
                placeholder: "Select patient district",
@@ -945,7 +941,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -968,9 +964,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           $("#patientZone").mentat({
                placeholder: "Select the patient region",
@@ -978,7 +972,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                width: '100%',
                allowClear: true,
                ajax: {
-                    placeholder: "Type one or more character to search",
+                    placeholder: "Type one or more characters to search",
                     url: "/covid-19/requests/get-province-district-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -1001,9 +995,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     },
                     //cache: true
                },
-               escapeMarkup: function(markup) {
-                    return select2Text(markup);
-               }
+               decodeText: true
           });
           loadPossibleVlResults();
      });
