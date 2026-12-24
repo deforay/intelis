@@ -201,9 +201,15 @@ final class StoredTextSafetyTest extends TestCase
         $testers = $db->rawQuery('SELECT tested_by FROM form_vl ORDER BY vl_sample_id');
         self::assertSame(['UA<B', null], array_column($testers, 'tested_by'));
 
-        $saved = ContainerRegistry::get(UserProfileSyncService::class)
-            ->receive(['userId' => 'UA<B', 'userName' => 'New name'], 1);
-        self::assertSame(['userId' => 'UA<B', 'action' => 'updated'], $saved);
+        // No user can have this ID now. It is refused, not cut down to another user's.
+        $before = $db->rawQuery('SELECT * FROM user_details ORDER BY user_id');
+        try {
+            ContainerRegistry::get(UserProfileSyncService::class)
+                ->receive(['userId' => 'UA<B', 'userName' => 'New name'], 1);
+            self::fail('a malformed ID was taken');
+        } catch (\InvalidArgumentException) {
+            self::assertSame($before, $db->rawQuery('SELECT * FROM user_details ORDER BY user_id'));
+        }
     }
 
     private static function interfacing(): InterfacingService

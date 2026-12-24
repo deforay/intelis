@@ -221,6 +221,28 @@ final class ApiV2UserProfileTest extends TestCase
         self::assertSame('Eight Person', self::user('lab8-user')['user_name']);
     }
 
+    /** An ID made for another lab's user is that lab's, even before the user is here. */
+    #[RunInSeparateProcess]
+    public function testLabAddsAUserWithAMadeIdOnlyWhenItIsItsOwn(): void
+    {
+        $uuid = 'cd6cde2c-c2e9-51ef-a9dd-060a9ae6967a';
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'own', 'user_name' => 'Own', 'email' => 'own@example.org', 'testing_lab_id' => 7,
+        ]);
+        $send = fn(string $id, array $more = []): int => $this->post(self::LAB_TOKEN, [
+            'labId' => 7, 'profile' => ['userId' => $id, 'userName' => 'Ann Tester'] + $more,
+        ])['code'];
+
+        self::assertSame(403, $send("lab8-$uuid"));
+        foreach (["l\u{00E1}b8-$uuid", "lab8-$uuid.", "lab8-$uuid-", "lab8-.$uuid", 'a b', 'a@b.org'] as $malformed) {
+            self::assertSame(400, $send($malformed), $malformed);
+        }
+        self::assertSame(403, $send("lab8-$uuid", ['email' => 'own@example.org']), 'nor with an email it may use');
+        self::assertSame('Own', self::user('own')['user_name']);
+        self::assertSame([], self::user("lab8-$uuid"));
+        self::assertSame(200, $send("lab7-$uuid"));
+    }
+
     /**
      * A facility's contact is the STS's, which sends its name, email and phone to
      * every lab. No lab adds one the STS has no row for, or changes one it has,

@@ -1187,7 +1187,7 @@ final class InterfacingService
 
         $data = [
             'lab_id' => $labId,
-            'tested_by' => InputSanitizer::withoutTags($row['tested_by']),
+            'tested_by' => $this->eidTester($row, $labId),
             'instrument_id' => $instrument['instrument_id'] ?? null,
             'result_approved_datetime' => $row['authorised_date_time'],
             'sample_tested_datetime' => $row['result_accepted_date_time'],
@@ -2107,6 +2107,22 @@ final class InterfacingService
         }
 
         return $tester;
+    }
+
+    /**
+     * The user who tested an EID sample. On an STS, a person who signs in there is
+     * not taken for the lab's tester of the same name.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function eidTester(array $row, int $labId): ?string
+    {
+        $name = trim((string) $this->testerName($row));
+        return $name === '' ? null : $this->usersService->getOrCreateUser(
+            $name,
+            labId: $labId,
+            unclaimedOnly: $this->commonService->isSTSInstance()
+        );
     }
 
     /** @param array<string, mixed>|null $instrument */

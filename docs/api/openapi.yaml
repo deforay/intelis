@@ -1868,7 +1868,10 @@ paths:
         POST /api/v2/user/profile, which authenticates the lab; LIS builds from
         5.7.52 call v2 and fall back here only on a 404. Retired once no caller
         remains. The user is matched on userId, then on email; post carries the
-        profile and arrives as a JSON string.
+        profile and arrives as a JSON string. A userId holds up to 50
+        letters, digits, "-" and "_", and starts and ends with a letter or a digit. An ID InteLIS made for a lab's user, such as
+        lab7-cd6cde2c-c2e9-51ef-a9dd-060a9ae6967a, is refused unless the
+        Bearer token is that user's own. A refused userId answers status failed.
       requestBody:
         required: true
         content:
@@ -1908,7 +1911,10 @@ paths:
         API user (Bearer is the user's token). A lab may create users for its own
         lab and update users that belong to it or to no lab yet; the write stamps
         the lab. A lab may not add or change a user a facility names as its
-        contact person. A user token edits its own profile only, whatever userId or
+        contact person. A userId holds up to 50 letters, digits, "-" and "_", and starts and ends
+        with a letter or a digit. Any other userId gets a 400. An ID that starts with a lab, such as
+        lab7-cd6cde2c-c2e9-51ef-a9dd-060a9ae6967a, is accepted from that lab only.
+        Any other lab gets a 403. A user token edits its own profile only, whatever userId or
         email the body names. A pushed profile can never grant access. login id,
         role and password are ignored, an existing user keeps its status, a new
         user is created inactive. Only the fields present are written; an update
@@ -1931,6 +1937,7 @@ paths:
                   properties:
                     userId:
                       type: string
+                      maxLength: 50
                     userName:
                       type: string
                     email:

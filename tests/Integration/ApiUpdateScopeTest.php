@@ -551,6 +551,38 @@ final class ApiUpdateScopeTest extends TestCase
         self::assertSame('inactive', $this->users()['new-user']['status'] ?? null);
     }
 
+    /** @return array<string, array{string}> */
+    public static function madeUserIds(): array
+    {
+        $uuid = 'cd6cde2c-c2e9-51ef-a9dd-060a9ae6967a';
+        return [
+            'as stored' => ["lab7-$uuid"],
+            'in capitals' => [strtoupper("lab7-$uuid")],
+            'accented, the same ID to MySQL' => ["l\u{00E1}b7-$uuid"],
+            'with a dot, the same signature file' => ["lab7-$uuid."],
+            'of a user not here yet' => ["lab8-$uuid"],
+        ];
+    }
+
+    /** Anyone can work out the ID made from a lab and a name, so a post with no token may not use it. */
+    #[RunInSeparateProcess]
+    #[DataProvider('madeUserIds')]
+    public function testAProfilePostNeverChangesAUserWhoseIdCanBeWorkedOut(string $userId): void
+    {
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'lab7-cd6cde2c-c2e9-51ef-a9dd-060a9ae6967a', 'user_name' => 'Ann Tester',
+            'testing_lab_id' => 7, 'status' => 'active',
+        ]);
+        $before = $this->users();
+
+        $response = $this->call(self::PROFILE_PATH, [
+            'x-api-key' => 'key', 'post' => json_encode(['userId' => $userId, 'userName' => 'Someone Else']),
+        ], null);
+
+        self::assertSame('failed', $response['status'] ?? null, (string) json_encode($response));
+        self::assertSame($before, $this->users());
+    }
+
     #[RunInSeparateProcess]
     public function testAFacilitysContactPostsTheirOwnProfile(): void
     {

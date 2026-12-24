@@ -783,7 +783,7 @@ final class LabMetadataService
      */
     private static function labMayChangeUser(?array $stored, string $userId, ?int $labId): bool
     {
-        if ($userId === '') {
+        if ($userId === '' || !UsersService::labMaySendUserId($userId, $labId)) {
             return false;
         }
         if ($stored === null) {
