@@ -60,7 +60,7 @@ if ($_POST['testType'] != "") {
             $cd4Service = ContainerRegistry::get(CD4Service::class);
             $sampleType['cd4'] = $cd4Service->getCd4SampleTypes();
         }
-        $selectedType[$test] = explode(",", (string) $selectedSamplesTypes['sampleType'][$test]);
+        $selectedType[$test] = explode(",", (string) ($selectedSamplesTypes['sampleType'][$test] ?? ''));
     }
 }
 if (!empty($sampleType)) { ?>
@@ -79,8 +79,8 @@ if (!empty($sampleType)) { ?>
                     <td>
                         <select name="sampleType[<?= _escapeRequestValue($test); ?>][]" id="sampleType<?= _escapeRequestValue($test); ?>"
                             title="<?= _htmlTranslate("Select the sample type for"); ?> <?= htmlspecialchars((string) $test); ?>" multiple>
-                            <?php foreach ($sampleType[$test] as $id => $type) { ?>
-                                <option value="<?= _escapeRequestValue($id); ?>" <?php echo (in_array($id, $selectedType[$test])) ? "selected='selected'" : ""; ?>><?php echo $type; ?></option>
+                            <?php foreach ($sampleType[$test] ?? [] as $id => $type) { ?>
+                                <option value="<?= _escapeRequestValue($id); ?>" <?php echo (in_array($id, $selectedType[$test])) ? "selected='selected'" : ""; ?>><?= _escapeRequestValue($type); ?></option>
                             <?php } ?>
                         </select>
                     </td>
@@ -92,9 +92,11 @@ if (!empty($sampleType)) { ?>
 <script type="text/javascript">
     $(document).ready(function () {
         <?php foreach ($_POST['testType'] as $test) { ?>
-            $("#sampleType<?= _jsStringEscape(htmlspecialchars((string) $test)); ?>").multipleSelect({
-                placeholder: 'Select <?= _jsStringEscape(strtoupper(htmlspecialchars((string) $test))); ?> Sample Type',
-                width: '100%'
+            $("#sampleType<?= _jsStringEscape(htmlspecialchars((string) $test)); ?>").mentat({
+                placeholder: '<?= _jsTranslate("Select Sample Type"); ?>',
+                width: '100%',
+                checkboxes: true,
+                selectAll: true
             });
         <?php } ?>
     });

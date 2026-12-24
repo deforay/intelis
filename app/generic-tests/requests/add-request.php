@@ -139,13 +139,8 @@ if (isset($arr['generic_min_patient_id_length']) && $arr['generic_min_patient_id
 // "Enter test results now?" toggle. Collection sites / STS admins never see it.
 $multiTestResults = $general->treatAsLIS();
 ?>
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 
 <style>
-     .ms-choice {
-          border: 0px solid #aaa;
-     }
-
      .table>tbody>tr>td {
           border-top: none;
      }
@@ -222,7 +217,6 @@ $multiTestResults = $general->treatAsLIS();
      </section>
 </div>
 <?= CommonService::barcodeScripts(); ?>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/test-type-url.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
@@ -236,11 +230,6 @@ $multiTestResults = $general->treatAsLIS();
      var gtMultiTest = <?php echo !empty($multiTestResults) ? 'true' : 'false'; ?>;
 
      $(document).ready(function () {
-          $("#subTestResult").multipleSelect({
-               placeholder: '<?php echo _translate("Select Sub Tests", true); ?>',
-               width: '100%'
-          });
-
           $("#labId,#facilityId,#sampleCollectionDate").on('change', function () {
 
                if ($("#labId").val() != '' && $("#labId").val() == $("#facilityId").val() && $("#sampleDispatchedDate").val() == "") {
@@ -1028,7 +1017,7 @@ $multiTestResults = $general->treatAsLIS();
           if (gtMultiTest) {
                return;
           }
-          // While getSubTestList() populates the picker, multipleSelect fires a
+          // While getSubTestList() populates the picker, the list can send a
           // change on #subTestResult. Ignore it -- getTestTypeForm() (called right
           // after, with the selected sub-tests) already loads the result table, so
           // acting on this change would be a redundant second get-test-type-form.php hit.
@@ -1037,7 +1026,6 @@ $multiTestResults = $general->treatAsLIS();
           }
           var testType = $("#testType").val();
           var subTestResult = $("#subTestResult").val();
-          console.log(subTestResult);
           if (testType != "") {
                $(".requestForm").show();
                $.post("/generic-tests/requests/get-test-type-form.php", {
@@ -1090,15 +1078,11 @@ $multiTestResults = $general->treatAsLIS();
                testTypeId: testType
           },
                function (data) {
-                    // Suppress the change multipleSelect fires while we populate the
+                    // Ignore a change that the list sends while we populate the
                     // picker, so loadSubTests() doesn't fire a redundant fetch.
                     window.subTestPickerLoading = true;
                     if (data != "") {
                          $("#subTestResult").append(data);
-                         $("#subTestResult").multipleSelect({
-                              placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
-                              width: '100%'
-                         });
                          var length = $('#subTestResult > option').length;
                          if (length > 1) {
                               $('.subTestFields').show();
@@ -1109,7 +1093,7 @@ $multiTestResults = $general->treatAsLIS();
                     // Picker is populated (first sub-test auto-selected server-side),
                     // so now load sections + result table in one get-test-type-form.php call.
                     getTestTypeForm();
-                    // Release the guard on the next tick, after any change multipleSelect
+                    // Release the guard on the next tick, after any change the list
                     // may fire (sync or deferred) from the populate above has been swallowed.
                     setTimeout(function () {
                          window.subTestPickerLoading = false;

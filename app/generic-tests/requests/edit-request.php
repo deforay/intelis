@@ -347,12 +347,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 } else {
 ?><!-- Content Wrapper. Contains page content -->
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <style>
-	.ms-choice {
-		border: 0px solid #aaa;
-	}
-
 	.ui_tpicker_second_label {
 		display: none !important;
 	}
@@ -406,9 +401,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		background-color: #fff;
 	}
 
-	select#subTestResult {
-		display: none !important;
-	}
 </style>
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -453,7 +445,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 </div>
 </section>
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script>
 	let provinceName = true;
@@ -472,10 +463,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		checkCollectionDate('<?php echo _jsStringEscape($genericResultInfo['sample_collection_date']); ?>');
 
 
-		$("#subTestResult").multipleSelect({
-			placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
-			width: '100%'
-		});
 		var testType = $("#testType").val();
 		//getTestTypeConfigList(testType);
 
@@ -1251,10 +1238,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 			function (data) {
 				if (data != "") {
 					$("#subTestResult").html(data);
-					$("#subTestResult").multipleSelect({
-						placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
-						width: '100%'
-					});
 					var length = $('#subTestResult > option').length;
 					if (length > 1) {
 						$('.subTestFields').show();

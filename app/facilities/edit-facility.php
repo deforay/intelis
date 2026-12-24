@@ -168,14 +168,7 @@ if ($showInterfaceConnections) {
     $intelisUrl = $scheme . '://' . $authority;
 }
 ?>
-<style>
-	.ms-choice,
-	.ms-choice:focus {
-		border: 0px solid #aaa0 !important;
-	}
-</style>
 <link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -1151,7 +1144,6 @@ if ($showInterfaceConnections) {
 </section>
 <!-- /.content -->
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 
@@ -1202,9 +1194,11 @@ if ($showInterfaceConnections) {
 			width: '100%'
 		});
 
-		$("#availablePlatforms").multipleSelect({
+		$("#availablePlatforms").mentat({
 			placeholder: '<?php echo _translate("Select Available Platforms", true); ?>',
-			width: '100%'
+			width: '100%',
+			checkboxes: true,
+			selectAll: true
 		});
 
 		$("#stateId").change(function () {
