@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Utilities\ApiTrackingStorageUtility;
 use App\Utilities\MiscUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -472,6 +473,42 @@ final class LisCommandPagesTest extends TestCase
         self::assertSame(200, $answer['status'], $answer['body']);
         self::assertStringContainsString('second.example', $answer['body']);
         self::assertStringNotContainsString('first.example', $answer['body']);
+    }
+
+    /** The page prints the bodies inside a script block, and an API caller chose their text. */
+    public function testABodyCannotEndTheScriptItIsPrintedIn(): void
+    {
+        $note = ['note' => '</script><script>alert(1)</script>'];
+        // Text that is JSON itself was printed as it came.
+        $text = json_encode($note, JSON_UNESCAPED_SLASHES);
+        $on = date('Y-m-d H:i:s');
+        LegacyAppHarness::db()->insert('track_api_requests', [
+            'api_track_id' => 1, 'transaction_id' => 'tx-script', 'api_url' => '/api', 'requested_on' => $on,
+        ]);
+        $files = [];
+        try {
+            foreach (['requests' => $note, 'responses' => $text] as $kind => $body) {
+                $day = ApiTrackingStorageUtility::dayDirectory($kind, $on);
+                MiscUtility::makeDirectory($day);
+                $files[] = "$day/tx-script.json";
+                file_put_contents("$day/tx-script.json", json_encode($body, JSON_UNESCAPED_SLASHES));
+            }
+            $answer = LegacyAppHarness::runPageInProcess(
+                '/admin/monitoring/show-params.php',
+                [],
+                self::SESSION,
+                ['id' => MiscUtility::sqid(1)]
+            );
+        } finally {
+            array_map(unlink(...), array_filter($files, is_file(...)));
+        }
+
+        self::assertSame(200, $answer['status'], $answer['body']);
+        self::assertStringNotContainsString('<script>alert(', $answer['body']);
+        foreach (['requestData' => $note, 'responseData' => $text] as $name => $body) {
+            self::assertSame(1, preg_match("/const $name = (.+);\\R/", $answer['body'], $printed), $name);
+            self::assertSame($body, json_decode($printed[1], true), "$name keeps its text");
+        }
     }
 
     public function testAnIdThatDecodesToSeveralNumbersIsRefused(): void
