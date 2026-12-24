@@ -164,7 +164,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="dob" class="col-lg-4 control-label"><?php echo _translate("Patient DOB"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_dob']); ?>" name="dob" id="dob" class="form-control date isRequired" placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Enter Patient DOB" onchange="getAge();" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_dob']); ?>" name="dob" id="dob" class="form-control date isRequired" placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="<?= _htmlTranslate("Enter the Date of Birth"); ?>" onchange="getAge();" />
                                         </div>
                                     </div>
                                 </div>

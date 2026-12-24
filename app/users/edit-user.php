@@ -153,7 +153,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <input type="text" class="form-control isRequired" id="userName" data-clean="single-line"
                                                        name="userName"
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
-                                                       title="<?php echo _htmlTranslate('Your Full Name'); ?>"
+                                                       title="<?= _htmlTranslate("Enter the full name"); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['user_name']); ?>"
                                                        onblur="warnIfValueInUse('user-details.user-name', this, '<?= _jsStringEscape((string) $userInfo['user_id']); ?>','<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>',null)" />
                                                   <input type="hidden" name="userId" id="userId"

@@ -213,7 +213,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group" style=" width: 100%; ">
                                                        <label for="artNo"><?= _translate("Patient ID"); ?> <span class="mandatory">*</span></label>
-                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
+                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="<?= _htmlTranslate("Enter the ART number"); ?>" onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
                                                        <span class="artNoGroup" id="artNoGroup"></span>
                                                   </div>
                                              </div>
@@ -239,7 +239,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group" style=" width: 100%; ">
                                                        <label for="patientFirstName"><?= _translate("Patient Name (First Name, Last Name)"); ?><span class="mandatory">*</span></label>
-                                                       <input type="text" name="patientFirstName" id="patientFirstName" class="form-control isRequired" placeholder="<?= _htmlTranslate("Enter Patient Name"); ?>" title="Enter patient name" />
+                                                       <input type="text" name="patientFirstName" id="patientFirstName" class="form-control isRequired" placeholder="<?= _htmlTranslate("Enter Patient Name"); ?>" title="<?= _htmlTranslate("Enter patient name"); ?>" />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">

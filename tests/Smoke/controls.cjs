@@ -51,7 +51,7 @@ const PAGE = `
   <div class="text-box-text" id="noteBox" contenteditable="true"></div></div>
 <textarea id="note"><p>Old <i>text</i></p><ul><li>One</li></ul></textarea>
 <form id="request"><input id="sample" class="isRequired" title="Enter the sample"><input id="phone" class="isMobile">
-  <input id="collected"><input id="platform" title="Choose a platform">
+  <input id="collected"><div id="closedPart"><input id="platform" title="Choose a platform"></div>
   <input type="password" name="password" id="pass"><input type="password" name="password" class="confirmPassword"
   title="The passwords differ"></form>`;
 
@@ -60,14 +60,16 @@ const FORM_CHECKS = fs.readFileSync(path.resolve(__dirname, '../../app/includes/
     .match(/<script type="text\/javascript">([\s\S]*)<\/script>/)[1]
     .replace(/<\?= _jsTranslate\('(.*?)'\); \?>/g, '$1');
 
-// Fills the form, then sends it. Returns the answer and the message.
+// Fills the form, then sends it. Returns the answer and the message, on the page or in an alert.
 const send = (page, values) => page.evaluate(fields => {
     let message = '';
-    window.alert = text => { message = text; };
+    window.alert = text => { message += `alert: ${text}`; };
     for (const [id, value] of Object.entries({ sample: 'A1', ...fields })) {
         document.getElementById(id).value = value;
     }
-    return [deforayValidator.init({ formId: 'request' }), message];
+    const passes = deforayValidator.init({ formId: 'request' });
+    const shown = [...document.querySelectorAll('.lt-message')].filter(e => e.checkVisibility());
+    return [passes, message + shown.map(e => e.textContent).join(', ')];
 }, values);
 
 const checks = {
@@ -75,6 +77,33 @@ const checks = {
         assert.deepEqual(await send(page, { sample: '' }), [false, 'Enter the sample']);
         assert.deepEqual(await send(page, { sample: '   ' }), [false, 'Enter the sample']);
         assert.deepEqual(await send(page, {}), [true, '']);
+    },
+    async 'a form shows all its messages, and one alert when none can be seen'(page) {
+        await page.evaluate(() => {
+            const original = deforayValidator.validate;
+            deforayValidator.validate = function () { return original.apply(this, arguments); };
+            document.getElementById('platform').classList.add('isRequired');
+        });
+        assert.deepEqual(await send(page, { sample: '' }), [false, 'Enter the sample, Choose a platform']);
+        const under = await page.$$eval('.lt-message', all => all.map(e => e.previousElementSibling.id));
+        assert.deepEqual(under, ['sample', 'platform']);
+        await page.evaluate(() => { document.getElementById('closedPart').hidden = true; });
+        assert.deepEqual(await send(page, { sample: '' }), [false, 'Enter the sample']);
+        assert.deepEqual(await send(page, {}), [false, 'alert: Choose a platform']);
+        await page.evaluate(() => {
+            document.getElementById('closedPart').hidden = false;
+            document.getElementById('closedPart').style.visibility = 'hidden';
+        });
+        assert.match((await send(page, {}))[1], /^alert: Choose a platform/);
+        await page.evaluate(() => { document.getElementById('closedPart').hidden = true; });
+        // A choice that starts on the screen and ends in the closed part: its message is there too.
+        await page.evaluate(() => {
+            document.getElementById('platform').classList.remove('isRequired');
+            const radio = '<input type="radio" name="choice" class="isRequired" title="Make a choice">';
+            document.getElementById('sample').insertAdjacentHTML('beforebegin', radio);
+            document.getElementById('closedPart').insertAdjacentHTML('beforeend', radio);
+        });
+        assert.deepEqual(await send(page, {}), [false, 'alert: Make a choice']);
     },
     async 'a form stops at a typed date that cannot be read'(page) {
         await page.evaluate(() => {

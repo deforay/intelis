@@ -172,7 +172,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                             <td>
                                                 <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                    placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="Échantillon ID" style="width:100%;"
+                                                    placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _htmlTranslate("Enter the Sample ID"); ?>" style="width:100%;"
                                                     onchange="" />
                                             </td>
                                         <?php } ?>
@@ -194,7 +194,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <td><label for="province">Province </label><span class="mandatory">*</span></td>
                                         <td>
                                             <select class="form-control isRequired" name="province" id="province"
-                                                title="Province" onchange="getfacilityDetails(this);"
+                                                title="<?= _htmlTranslate("Select province"); ?>" onchange="getfacilityDetails(this);"
                                                 style="width:100%;">
                                                 <?php echo $province; ?>
                                             </select>
@@ -203,7 +203,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         </td>
                                         <td>
                                             <select class="form-control isRequired" name="district" id="district"
-                                                title="Zone de Santé " style="width:100%;"
+                                                title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;"
                                                 onchange="getfacilityDistrictwise(this);">
                                                 <option value=""><?= _translate("-- Select --"); ?> </option>
                                             </select>
@@ -212,7 +212,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 class="mandatory">*</span></td>
                                         <td>
                                             <select class="form-control isRequired " name="facilityId" id="facilityId"
-                                                title="POINT DE COLLECT" style="width:100%;"
+                                                title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;"
                                                 onchange="getfacilityProvinceDetails(this);">
                                                 <?php echo $facility; ?>
                                             </select>
@@ -251,7 +251,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 famille <span class="mandatory">*</span></label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired" id="lastName"
-                                                name="lastName" placeholder="<?= _htmlTranslate("Last name"); ?>" title="Nom de famille"
+                                                name="lastName" placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter the last name"); ?>"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                         </td>
@@ -672,7 +672,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <span class="mandatory">*</span></label></th>
                                         <td style="width: 35%;">
                                             <select class="form-control isRequired" id="specimenType"
-                                                name="specimenType" title="Type(s) d' échantillon(s) dans le tube">
+                                                name="specimenType" title="<?= _htmlTranslate("Select the sample type"); ?>">
                                                 <option value=''><?= _translate("-- Select --"); ?></option>
                                                 <?php echo $general->generateSelectOptions($specimenTypeResult, $covid19Info['specimen_type']); ?>
                                             </select>
@@ -715,7 +715,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['sample_collection_date'])); ?>"
                                                 type="text" name="sampleCollectionDate" id="sampleCollectionDate"
                                                 placeholder="<?= _htmlTranslate("Sample collection date"); ?>"
-                                                title="Date de prélèvement de l'échantillon"
+                                                title="<?= _htmlTranslate("Enter the sample collection date"); ?>"
                                                 onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                         </td>
@@ -738,7 +738,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         </th>
                                         <td style="width:35% !important;">
                                             <select name="asymptomatic" id="asymptomatic"
-                                                class="form-control isRequired" title="Asymptomatic"
+                                                class="form-control isRequired" title="<?= _htmlTranslate("Select whether the patient is asymptomatic"); ?>"
                                                 onchange="asymptomaticFn(this.value);">
                                                 <option value=''><?= _translate("-- Select --"); ?></option>
                                                 <option value="yes" <?php echo ($covid19Info['asymptomatic'] == 'yes') ? "selected='selected'" : ""; ?>>Oui</option>

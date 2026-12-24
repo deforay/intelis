@@ -258,7 +258,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
                                     <tr style=" border: 1px solid #8080804f; ">
                                         <td>
                                             <label class="radio-inline" style="margin-left:0;">
-                                                <input type="radio" class="isRequired diagnosis-check" id="reasonForTbTest1" name="reasonForTbTest[reason]" value="diagnosis" title="Select reason for examination" onchange="checkSubReason(this,'diagnosis','followup-uncheck');">
+                                                <input type="radio" class="isRequired diagnosis-check" id="reasonForTbTest1" name="reasonForTbTest[reason]" value="diagnosis" title="<?= _htmlTranslate("Select the reason for examination"); ?>" onchange="checkSubReason(this,'diagnosis','followup-uncheck');">
                                                 <strong><?= _translate("Diagnosis"); ?></strong>
                                             </label>
                                         </td>
@@ -288,7 +288,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
                                         </td>
                                         <td>
                                             <label class="radio-inline" style="margin-left:0;">
-                                                <input type="radio" class="isRequired followup-uncheck" id="reasonForTbTest2" name="reasonForTbTest[reason]" value="followup" title="Select reason for examination" onchange="checkSubReason(this,'follow-up','diagnosis-check');">
+                                                <input type="radio" class="isRequired followup-uncheck" id="reasonForTbTest2" name="reasonForTbTest[reason]" value="followup" title="<?= _htmlTranslate("Select the reason for examination"); ?>" onchange="checkSubReason(this,'follow-up','diagnosis-check');">
                                                 <strong><?= _translate("Follow Up"); ?></strong>
                                             </label>
                                         </td>

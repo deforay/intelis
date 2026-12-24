@@ -246,14 +246,14 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="artNo">Unique ART No. <span class="mandatory">*</span></label>
-                                                  <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="showPatientIfKnown('form-cd4.patient-art-no', this)" value="<?= _escapeRequestValue($cd4QueryInfo['patient_art_no']); ?>" />
+                                                  <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="<?= _htmlTranslate("Enter the ART number"); ?>" onchange="showPatientIfKnown('form-cd4.patient-art-no', this)" value="<?= _escapeRequestValue($cd4QueryInfo['patient_art_no']); ?>" />
                                                   <span class="artNoGroup" id="artNoGroup"></span>
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="dob">Date of Birth <?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
-                                                  <input type="text" name="dob" id="dob" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="Enter dob" onchange="getAge();checkARTInitiationDate();" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['patient_dob']); ?>" />
+                                                  <input type="text" name="dob" id="dob" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="<?= _htmlTranslate("Enter the Date of Birth"); ?>" onchange="getAge();checkARTInitiationDate();" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['patient_dob']); ?>" />
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">

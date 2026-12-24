@@ -479,7 +479,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                 class="mandatory">*</span> </th>
                                         <td style="width:35% !important;">
                                             <select name="isSampleCollected" id="isSampleCollected"
-                                                class="form-control isRequired" title="Is Lab Sample collected ?"
+                                                class="form-control isRequired" title="<?= _htmlTranslate("Select whether the sample is collected"); ?>"
                                                 style="width:100%">
                                                 <option value="">-- Select --</option>
                                                 <option value='yes' <?php echo ($covid19Info['is_sample_collected'] == 'yes') ? "selected='selected'" : ""; ?>> Yes </option>

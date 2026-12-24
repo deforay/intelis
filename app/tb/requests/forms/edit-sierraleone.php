@@ -327,7 +327,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<th scope="row">Complete Address<span class="mandatory">*</span></th>
 										<td><input type="text" class="form-control isRequired" id="patientAddress"
 												name="patientAddress" placeholder="<?= _htmlTranslate("Patient's full address"); ?>"
-												title="Patient Complete Address" style="width:100%;" onchange=""
+												title="<?= _htmlTranslate("Enter the complete address of the patient"); ?>" style="width:100%;" onchange=""
 												value="<?= _escapeRequestValue($tbInfo['patient_address']); ?>" /></td>
 										<th scope="row">Telephone</th>
 										<td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
@@ -370,7 +370,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<label class="radio-inline" style="margin-left:0;">
 												<input type="radio" class="isRequired diagnosis-check"
 													id="reasonForTbTest1" name="reasonForTbTest[reason]"
-													value="diagnosis" title="Select reason for examination"
+													value="diagnosis" title="<?= _htmlTranslate("Select the reason for examination"); ?>"
 													onchange="checkSubReason(this,'diagnosis', 'followup-uncheck');"
 													<?php echo (isset($reasonForTbTest->reason->diagnosis) && $reasonForTbTest->reason->diagnosis == "yes") ? "checked" : ""; ?>>
 												<strong>Diagnosis</strong>
@@ -380,7 +380,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<label class="radio-inline" style="margin-left:0;">
 												<input type="radio" class="isRequired followup-uncheck"
 													id="reasonForTbTest2" name="reasonForTbTest[reason]"
-													value="followup" title="Select reason for examination"
+													value="followup" title="<?= _htmlTranslate("Select the reason for examination"); ?>"
 													onchange="checkSubReason(this,'follow-up', 'diagnosis-check');"
 													<?php echo (isset($followup) && array_filter($followup) !== []) ? "checked" : ""; ?>>
 												<strong>Follow Up</strong>

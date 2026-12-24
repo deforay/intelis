@@ -496,7 +496,7 @@ $disable = "disabled = 'disabled'";
 									<tr>
 										<td class="labels"><label for="sampleTestingDateAtLab">Test date <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control isRequired" name="sampleTestingDateAtLab" id="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate("Test Date"); ?>" title="Enter Testing Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>">
+											<input type="text" class="form-control isRequired" name="sampleTestingDateAtLab" id="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate("Test Date"); ?>" title="<?= _htmlTranslate("Enter the sample test date"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>">
 										</td>
 										<td class="labels"><label for="testingPlatform">Testing Platform <span class="mandatory">*</span></label></td>
 										<td>

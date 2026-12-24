@@ -264,7 +264,7 @@ try {
                         <div class="row">
                             <div class="col-md-4 form-group">
                                 <label for="sampleCode"><?= _htmlTranslate("Sample ID or Remote Sample ID"); ?> <span class="mandatory">*</span></label>
-                                <input type="text" value="<?= _escapeRequestValue($sampleCode); ?>" name="sampleCode" id="sampleCode" class="form-control isRequired" title="<?= _htmlTranslate("Sample ID or Remote Sample ID"); ?>" placeholder="<?= _htmlTranslate("Sample ID or Remote Sample ID"); ?>" <?= $searched ? '' : 'autofocus'; ?>>
+                                <input type="text" value="<?= _escapeRequestValue($sampleCode); ?>" name="sampleCode" id="sampleCode" class="form-control isRequired" title="<?= _htmlTranslate("Enter the Sample ID or Remote Sample ID"); ?>" placeholder="<?= _htmlTranslate("Sample ID or Remote Sample ID"); ?>" <?= $searched ? '' : 'autofocus'; ?>>
                             </div>
                             <div class="col-md-4 form-group">
                                 <label for="testType"><?= _htmlTranslate("Test Type"); ?></label>

@@ -314,7 +314,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<label class="radio-inline" style="margin-left:0;">
 												<input type="radio" class="isRequired diagnosis-check"
 													id="reasonForTbTest1" name="reasonForTbTest[reason]"
-													value="diagnosis" title="Select reason for examination"
+													value="diagnosis" title="<?= _htmlTranslate("Select the reason for examination"); ?>"
 													onchange="checkSubReason(this,'diagnosis', 'followup-uncheck');"
 													<?php echo (isset($reasonForTbTest->reason->diagnosis) && $reasonForTbTest->reason->diagnosis == "yes") ? "checked" : ""; ?>>
 												<strong>Diagnosis</strong>
@@ -365,7 +365,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<label class="radio-inline" style="margin-left:0;">
 												<input type="radio" class="isRequired followup-uncheck"
 													id="reasonForTbTest2" name="reasonForTbTest[reason]"
-													value="followup" title="Select reason for examination"
+													value="followup" title="<?= _htmlTranslate("Select the reason for examination"); ?>"
 													onchange="checkSubReason(this,'follow-up', 'diagnosis-check');"
 													<?php echo (isset($reasonForTbTest->reason->followup) && $reasonForTbTest->reason->followup == "yes") ? "checked" : ""; ?>>
 												<strong>Follow Up</strong>

@@ -73,7 +73,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control isRequired" id="userName" data-clean="single-line"
                                                        name="userName"
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
-                                                       title="<?php echo _htmlTranslate('Your Full Name'); ?>"
+                                                       title="<?= _htmlTranslate("Enter the full name"); ?>"
                                                        onblur='warnIfValueInUse("user-details.user-name", this, null,"<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>",null)' />
                                              </div>
                                         </div>

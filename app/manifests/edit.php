@@ -316,7 +316,7 @@ if ($module == 'generic-tests') {
 									<textarea class="form-control isRequired" id="reasonForChange"
 										name="reasonForChange"
 										placeholder="<?php echo _htmlTranslate('Reason for changing this manifest'); ?>"
-										title="Enter the Reason for changing this manifest"></textarea>
+										title="<?= _htmlTranslate("Enter the reason for changing this manifest"); ?>"></textarea>
 								</div>
 							</div>
 						</div>

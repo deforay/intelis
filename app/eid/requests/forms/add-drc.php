@@ -177,14 +177,14 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 										<td>
 											<input type="text" class="form-control phone-number isRequired"
 												id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber"
-												placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Veuillez entrer le téléphone" value=""
+												placeholder="<?= _htmlTranslate("Phone number"); ?>" title="<?= _htmlTranslate("Enter phone number"); ?>" value=""
 												style="width:100%;" />
 										</td>
 										<td><label for="labId">Nom du Laboratoire <span
 													class="mandatory">*</span></label> </td>
 										<td>
 											<select name="labId" id="labId" class="form-control isRequired"
-												title="Nom du Laboratoire" style="width:100%;">
+												title="<?= _htmlTranslate("Select the laboratory"); ?>" style="width:100%;">
 												<?= $general->generateSelectOptions($testingLabs, null, _translate("-- Select --")); ?>
 											</select>
 										</td>
@@ -357,7 +357,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 												oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
 												class="form-control isRequired" id="childAge" name="childAge"
 												placeholder="<?php echo _htmlTranslate("Age in years"); ?>"
-												title="<?php echo _htmlTranslate("Age in years"); ?>" style="width:100%;"
+												title="<?= _htmlTranslate("Enter the age in years"); ?>" style="width:100%;"
 												onchange="$('#childDob').val('')" /></td>
 										<th scope="row">Age en semaines</th>
 										<td><input type="number" maxlength="5"
@@ -614,7 +614,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 										<td>
 											<select name="specimenType" id="specimenType"
 												class="form-control isRequired"
-												title="Veuillez choisir le type d'échantillon" style="width:100%">
+												title="<?= _htmlTranslate("Select the sample type"); ?>" style="width:100%">
 												<option value=""><?= _translate("-- Select --"); ?></option>
 												<?php foreach ($sampleResult as $name) { ?>
 													<option value="<?= _escapeRequestValue($name['sample_id']); ?>">

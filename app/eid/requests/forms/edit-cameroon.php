@@ -353,7 +353,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <select class="form-control isRequired" name="childProphylacticArv"
                                                 id="childProphylacticArv"
-                                                title="<?= _htmlTranslate('Prophylactic ARV given to child'); ?>"
+                                                title="<?= _htmlTranslate("Select the prophylactic ARV given to the child"); ?>"
                                                 onchange="showOtherARV();">
                                                 <option value=''> <?= _translate('-- Select --'); ?> </option>
                                                 <option value='nothing' <?php echo ($eidInfo['child_prophylactic_arv'] == 'nothing') ? "selected='selected'" : ""; ?>> <?= _translate('Nothing'); ?>

@@ -184,7 +184,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                 </tr>
                                 <tr>
                                     <th style="width:15%" scope="row" class="labels"><?= _translate("Infant Age (months)"); ?> <span class="mandatory">*</span></th>
-                                    <td style="width:35%"><input value="<?= _escapeRequestValue($eidInfo['child_age'] ?? null); ?>" type="number" step=".1" max="60" maxlength="4" class="form-control isRequired" id="childAge" name="childAge" placeholder="<?= _htmlTranslate("Age"); ?>" title="Age" style="width:100%;" /></td>
+                                    <td style="width:35%"><input value="<?= _escapeRequestValue($eidInfo['child_age'] ?? null); ?>" type="number" step=".1" max="60" maxlength="4" class="form-control isRequired" id="childAge" name="childAge" placeholder="<?= _htmlTranslate("Age"); ?>" title="<?= _htmlTranslate("Enter the age"); ?>" style="width:100%;" /></td>
                                     <th style="width:15%" scope="row" class="labels"><?= _translate("Mother ART Number"); ?></th>
                                     <td style="width:35%"><input value="<?= _escapeRequestValue($eidInfo['mother_id'] ?? null); ?>" type="text" class="form-control " id="mothersId" name="mothersId" placeholder="<?= _htmlTranslate("Mother ART Number"); ?>" title="Mother ART Number" style="width:100%;" /></td>
                                 </tr>
@@ -270,7 +270,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     </td>
                                     <th scope="row" class="labels" style="width:15%;"><?= _translate('Prophylactic ARV given to child'); ?><span class="mandatory">*</span></th>
                                     <td style="width:35%">
-                                        <select class="form-control isRequired" name="childProphylacticArv" id="childProphylacticArv" title="<?= _htmlTranslate('Prophylactic ARV given to child'); ?>" onchange="showOtherARV();" style="width:100%;">
+                                        <select class="form-control isRequired" name="childProphylacticArv" id="childProphylacticArv" title="<?= _htmlTranslate("Select the prophylactic ARV given to the child"); ?>" onchange="showOtherARV();" style="width:100%;">
                                             <option value=''> <?= _translate('-- Select --'); ?> </option>
                                             <option value='nothing' <?php echo ($eidInfo['child_prophylactic_arv'] == "nothing") ? 'selected="selected"' : ''; ?>> <?= _translate('Nothing'); ?> </option>
                                             <option value='nvp' <?php echo ($eidInfo['child_prophylactic_arv'] == "nvp") ? 'selected="selected"' : ''; ?>> <?= _translate('NVP'); ?> </option>

@@ -310,13 +310,13 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="artNo">ART (TRACNET) No. <span class="mandatory">*</span></label>
-											<input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
+											<input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="<?= _htmlTranslate("Enter the ART number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="dob">Date of Birth <span class="mandatory">*</span></label>
-											<input type="text" name="dob" id="dob" class="form-control date isRequired" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="Enter dob" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" onchange="getAge();checkARTInitiationDate();" />
+											<input type="text" name="dob" id="dob" class="form-control date isRequired" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="<?= _htmlTranslate("Enter the Date of Birth"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" onchange="getAge();checkARTInitiationDate();" />
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
@@ -357,17 +357,17 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 										<div class="form-group">
 											<label for="receiveSms">Patient consent to receive SMS?<span class="mandatory">*</span></label><br>
 											<label class="radio-inline" style="margin-left:0px;">
-												<input type="radio" class="isRequired" id="receivesmsYes" name="receiveSms" value="yes" title="Patient consent to receive SMS" onclick="checkPatientReceivesms(this.value);" <?php echo ($vlQueryInfo['consent_to_receive_sms'] == 'yes') ? "checked='checked'" : "" ?>> Yes
+												<input type="radio" class="isRequired" id="receivesmsYes" name="receiveSms" value="yes" title="<?= _htmlTranslate("Select whether the patient agrees to receive SMS"); ?>" onclick="checkPatientReceivesms(this.value);" <?php echo ($vlQueryInfo['consent_to_receive_sms'] == 'yes') ? "checked='checked'" : "" ?>> Yes
 											</label>
 											<label class="radio-inline" style="margin-left:0px;">
-												<input type="radio" class="isRequired" id="receivesmsNo" name="receiveSms" value="no" title="Patient consent to receive SMS" onclick="checkPatientReceivesms(this.value);" <?php echo ($vlQueryInfo['consent_to_receive_sms'] == 'no') ? "checked='checked'" : "" ?>> No
+												<input type="radio" class="isRequired" id="receivesmsNo" name="receiveSms" value="no" title="<?= _htmlTranslate("Select whether the patient agrees to receive SMS"); ?>" onclick="checkPatientReceivesms(this.value);" <?php echo ($vlQueryInfo['consent_to_receive_sms'] == 'no') ? "checked='checked'" : "" ?>> No
 											</label>
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="patientPhoneNumber">Phone Number<span class="mandatory">*</span></label>
-											<input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number isRequired" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _htmlTranslate("Enter Phone Number"); ?>" title="Enter phone number" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" />
+											<input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number isRequired" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _htmlTranslate("Enter Phone Number"); ?>" title="<?= _htmlTranslate("Enter phone number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" />
 										</div>
 									</div>
 								</div>
@@ -449,7 +449,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 											<div class="col-xs-3 col-md-3">
 												<div class="form-group">
 													<label for="">Date of Treatment Initiation<span class="mandatory">*</span></label>
-													<input type="text" class="form-control date isRequired" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _htmlTranslate("Date Of Treatment Initiated"); ?>" title="Date Of treatment initiated" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" style="width:100%;" onchange="checkARTInitiationDate();">
+													<input type="text" class="form-control date isRequired" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _htmlTranslate("Date Of Treatment Initiated"); ?>" title="<?= _htmlTranslate("Enter the date treatment was initiated"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" style="width:100%;" onchange="checkARTInitiationDate();">
 												</div>
 											</div>
 											<div class="col-xs-3 col-md-3">
