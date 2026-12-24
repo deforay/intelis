@@ -564,7 +564,7 @@ $userModules = $_SESSION['modules'] ?? [];
 		var skeleton = '<div class="dashboard-lazy-loading"><span class="dashboard-lazy-loading__spinner"></span><?= _jsTranslate("Loading charts…"); ?></div>';
 		$('.sampleCountsDatatableDiv, .samplePieChartDiv').each(function() {
 			var $el = $(this);
-			if ($.trim($el.html()) === '') {
+			if (String($el.html() ?? '').trim() === '') {
 				$el.html(skeleton);
 			}
 		});
@@ -1096,7 +1096,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#vlPieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}
@@ -1120,7 +1120,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#recencyPieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}
@@ -1144,7 +1144,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#eidPieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}
@@ -1168,7 +1168,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#covid19PieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}
@@ -1192,7 +1192,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#tbPieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}
@@ -1216,7 +1216,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#cd4PieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}
@@ -1240,7 +1240,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				},
 				async: true,
 				success: function(data) {
-					if ($.trim(data) != '') {
+					if (String(data ?? '').trim() != '') {
 						$("#genericTestsPieChartDiv").html(data);
 						$(".labAverageTatDiv").css("display", "none");
 					}

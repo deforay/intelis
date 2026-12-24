@@ -631,7 +631,7 @@ $stages = [
             labs: true,
         },
             function (data) {
-                var Obj = $.parseJSON(data);
+                var Obj = JSON.parse(data);
                 $("#district").append(Obj['districts']);
                 $("#facilityId").append(Obj['facilities']);
                 $("#labName").append(Obj['labs']);

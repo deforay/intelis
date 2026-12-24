@@ -371,7 +371,7 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 		$("#vlFocalPerson").change(function () {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 					fieldName: 'cd4_focal_person',
 					tableName: 'form_cd4',

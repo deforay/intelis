@@ -159,7 +159,7 @@
 
         search: function (submitted) {
             var self = this;
-            var term = $.trim(this.input.val());
+            var term = String(this.input.val() ?? '').trim();
             if (term.length < 2) {
                 this.results.empty();
                 this.lastTerm = null;
@@ -240,7 +240,7 @@
         },
 
         initials: function (name) {
-            var parts = $.trim(name || '').split(/\s+/);
+            var parts = String((name || '') ?? '').trim().split(/\s+/);
             var first = parts[0] ? parts[0].charAt(0) : '';
             var last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
             return (first + last).toUpperCase() || '?';

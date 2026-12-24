@@ -937,7 +937,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 			resultValue = $("#vlResult").val();
 
 			$(".labSection").on("change", function() {
-				if ($.trim(resultValue) != '') {
+				if (String(resultValue ?? '').trim() != '') {
 					if ($(".labSection").serialize() === $(__clone).serialize()) {
 						$(".reasonForResultChanges").css("display", "none");
 						$("#reasonForResultChanges").removeClass("isRequired");
@@ -1132,7 +1132,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 
 	function autoFillFocalDetails() {
 		var labId = $("#labId").val();
-		if ($.trim(labId) != '') {
+		if (String(labId ?? '').trim() != '') {
 			$("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson'));
 			$("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
 		}

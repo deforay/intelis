@@ -152,7 +152,7 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 			$('#rejectSampleError').hide();
 			var required = ['#rejectRejectionReason', '#rejectRejectionDate', '#rejectApprovedBy', '#rejectApprovedOn'];
 			for (var i = 0; i < required.length; i++) {
-				if ($.trim($(required[i]).val()) === '') {
+				if (String($(required[i]).val() ?? '').trim() === '') {
 					showError($(required[i]).attr('title'));
 					return;
 				}

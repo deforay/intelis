@@ -746,7 +746,7 @@ $disable = "disabled = 'disabled'";
 
           $("#artNo").on('input', function() {
 
-               let artNo = $.trim($(this).val());
+               let artNo = String($(this).val() ?? '').trim();
 
                if (artNo.length > 3) {
 
@@ -756,7 +756,7 @@ $disable = "disabled = 'disabled'";
                          },
                          function(data) {
                               if (data != "0") {
-                                   obj = $.parseJSON(data);
+                                   obj = JSON.parse(data);
                                    if (obj.no_of_req_time != null && obj.no_of_req_time > 0) {
                                         $("#artNoGroup").html("<small style='color: red'><?= _translate("No. of times Test Requested for this Patient", true); ?> : " + obj.no_of_req_time + "</small>");
                                    }
@@ -876,7 +876,7 @@ $disable = "disabled = 'disabled'";
           $("#vlFocalPerson").change(function() {
                $.blockUI();
                var search = $(this).val();
-               if ($.trim(search) != '') {
+               if (String(search ?? '').trim() != '') {
                     $.get("/includes/get-data-list.php", {
                               fieldName: 'vl_focal_person',
                               tableName: 'form_vl',
@@ -1010,16 +1010,16 @@ $disable = "disabled = 'disabled'";
           if ($("#selectedSample").val() != "") {
                patientInfo = JSON.parse($("#selectedSample").val());
 
-               if ($.trim(patientInfo['sample_tested_datetime']) != '') {
-                    $("#rmTestingLastVLDate").val($.trim(patientInfo['sample_tested_datetime']));
-                    $("#repeatTestingLastVLDate").val($.trim(patientInfo['sample_tested_datetime']));
-                    $("#suspendTreatmentLastVLDate").val($.trim(patientInfo['sample_tested_datetime']));
+               if (String(patientInfo['sample_tested_datetime'] ?? '').trim() != '') {
+                    $("#rmTestingLastVLDate").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
+                    $("#repeatTestingLastVLDate").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
+                    $("#suspendTreatmentLastVLDate").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
                }
 
-               if ($.trim(patientInfo['result']) != '') {
-                    $("#rmTestingVlValue").val($.trim(patientInfo['result']));
-                    $("#repeatTestingVlValue").val($.trim(patientInfo['result']));
-                    $("#suspendTreatmentVlValue").val($.trim(patientInfo['result']));
+               if (String(patientInfo['result'] ?? '').trim() != '') {
+                    $("#rmTestingVlValue").val(String(patientInfo['result'] ?? '').trim());
+                    $("#repeatTestingVlValue").val(String(patientInfo['result'] ?? '').trim());
+                    $("#suspendTreatmentVlValue").val(String(patientInfo['result'] ?? '').trim());
                }
           }
      }
@@ -1090,17 +1090,17 @@ $disable = "disabled = 'disabled'";
           var femails = $('#facilityId').find(':selected').data('emails');
           var fmobilenos = $('#facilityId').find(':selected').data('mobile-nos');
           var fContactPerson = $('#facilityId').find(':selected').data('contact-person');
-          if ($.trim(femails) != '' || $.trim(fmobilenos) != '' || fContactPerson != '') {
+          if (String(femails ?? '').trim() != '' || String(fmobilenos ?? '').trim() != '' || fContactPerson != '') {
                $(".facilityDetails").show();
           } else {
                $(".facilityDetails").hide();
           }
-          ($.trim(femails) != '') ? $(".femails").show(): $(".femails").hide();
-          ($.trim(femails) != '') ? $(".facilityEmails").html(femails): $(".facilityEmails").html('');
-          ($.trim(fmobilenos) != '') ? $(".fmobileNumbers").show(): $(".fmobileNumbers").hide();
-          ($.trim(fmobilenos) != '') ? $(".facilityMobileNumbers").html(fmobilenos): $(".facilityMobileNumbers").html('');
-          ($.trim(fContactPerson) != '') ? $(".fContactPerson").show(): $(".fContactPerson").hide();
-          ($.trim(fContactPerson) != '') ? $(".facilityContactPerson").html(fContactPerson): $(".facilityContactPerson").html('');
+          (String(femails ?? '').trim() != '') ? $(".femails").show(): $(".femails").hide();
+          (String(femails ?? '').trim() != '') ? $(".facilityEmails").html(femails): $(".facilityEmails").html('');
+          (String(fmobilenos ?? '').trim() != '') ? $(".fmobileNumbers").show(): $(".fmobileNumbers").hide();
+          (String(fmobilenos ?? '').trim() != '') ? $(".facilityMobileNumbers").html(fmobilenos): $(".facilityMobileNumbers").html('');
+          (String(fContactPerson ?? '').trim() != '') ? $(".fContactPerson").show(): $(".fContactPerson").hide();
+          (String(fContactPerson ?? '').trim() != '') ? $(".facilityContactPerson").html(fContactPerson): $(".facilityContactPerson").html('');
      }
 
      function getfacilityProvinceDetails(obj) {
@@ -1383,7 +1383,7 @@ $disable = "disabled = 'disabled'";
 
      function autoFillFocalDetails() {
           labId = $("#labId").val();
-          if ($.trim(labId) != '') {
+          if (String(labId ?? '').trim() != '') {
                $("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson'));
                $("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
           }
@@ -1395,16 +1395,16 @@ $disable = "disabled = 'disabled'";
           //  alert(pDetails);
           $("#patientFirstName").val(patientArray['name']);
           $("#patientPhoneNumber").val(patientArray['mobile']);
-          if ($.trim(patientArray['dob']) != '') {
+          if (String(patientArray['dob'] ?? '').trim() != '') {
                $("#dob").val(patientArray['dob']);
                getAge();
-          } else if ($.trim(patientArray['age_in_years']) != '' && $.trim(patientArray['age_in_years']) != 0) {
+          } else if (String(patientArray['age_in_years'] ?? '').trim() != '' && String(patientArray['age_in_years'] ?? '').trim() != 0) {
                $("#ageInYears").val(patientArray['age_in_years']);
-          } else if ($.trim(patientArray['age_in_months']) != '') {
+          } else if (String(patientArray['age_in_months'] ?? '').trim() != '') {
                $("#ageInMonths").val(patientArray['age_in_months']);
           }
 
-          if ($.trim(patientArray['gender']) != '') {
+          if (String(patientArray['gender'] ?? '').trim() != '') {
                $('#breastfeedingYes').removeClass('isRequired');
                $('#pregYes').removeClass('isRequired');
                if (patientArray['gender'] == 'male' || patientArray['gender'] == 'unreported') {
@@ -1421,52 +1421,52 @@ $disable = "disabled = 'disabled'";
                     $("#genderFemale").prop('checked', true);
                     $('#breastfeedingYes').addClass('isRequired');
                     $('#pregYes').addClass('isRequired');
-                    if ($.trim(patientArray['is_pregnant']) != '') {
-                         if ($.trim(patientArray['is_pregnant']) == 'yes') {
+                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
+                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
                               $("#pregYes").prop('checked', true);
-                         } else if ($.trim(patientArray['is_pregnant']) == 'no') {
+                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
                               $("#pregNo").prop('checked', true);
                          }
                     }
-                    if ($.trim(patientArray['is_pregnant']) != '') {
-                         if ($.trim(patientArray['is_pregnant']) == 'yes') {
+                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
+                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
                               $("#breastfeedingYes").prop('checked', true);
-                         } else if ($.trim(patientArray['is_pregnant']) == 'no') {
+                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
                               $("#breastfeedingNo").prop('checked', true);
                          }
                     }
                }
           }
-          if ($.trim(patientArray['consent_to_receive_sms']) != '') {
+          if (String(patientArray['consent_to_receive_sms'] ?? '').trim() != '') {
                if (patientArray['consent_to_receive_sms'] == 'yes') {
                     $("#receivesmsYes").prop('checked', true);
                } else if (patientArray['consent_to_receive_sms'] == 'no') {
                     $("#receivesmsNo").prop('checked', true);
                }
           }
-          if ($.trim(patientArray['patient_art_no']) != '') {
-               $("#artNo").val($.trim(patientArray['patient_art_no']));
+          if (String(patientArray['patient_art_no'] ?? '').trim() != '') {
+               $("#artNo").val(String(patientArray['patient_art_no'] ?? '').trim());
           }
 
-          if ($.trim(patientArray['treatment_initiated_date']) != '') {
-               $("#dateOfArtInitiation").val($.trim(patientArray['treatment_initiated_date']));
+          if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '') {
+               $("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
           }
 
-          if ($.trim(patientArray['current_regimen']) != '') {
-               $("#artRegimen").val($.trim(patientArray['current_regimen']));
+          if (String(patientArray['current_regimen'] ?? '').trim() != '') {
+               $("#artRegimen").val(String(patientArray['current_regimen'] ?? '').trim());
                $('#artRegimen').trigger('change');
           }
 
-          if ($.trim(patientArray['sample_tested_datetime']) != '') {
-               $("#rmTestingLastVLDate").val($.trim(patientArray['sample_tested_datetime']));
-               $("#repeatTestingLastVLDate").val($.trim(patientArray['sample_tested_datetime']));
-               $("#suspendTreatmentLastVLDate").val($.trim(patientArray['sample_tested_datetime']));
+          if (String(patientArray['sample_tested_datetime'] ?? '').trim() != '') {
+               $("#rmTestingLastVLDate").val(String(patientArray['sample_tested_datetime'] ?? '').trim());
+               $("#repeatTestingLastVLDate").val(String(patientArray['sample_tested_datetime'] ?? '').trim());
+               $("#suspendTreatmentLastVLDate").val(String(patientArray['sample_tested_datetime'] ?? '').trim());
 
           }
-          if ($.trim(patientArray['result']) != '') {
-               $("#rmTestingVlValue").val($.trim(patientArray['result']));
-               $("#repeatTestingVlValue").val($.trim(patientArray['result']));
-               $("#suspendTreatmentVlValue").val($.trim(patientArray['result']));
+          if (String(patientArray['result'] ?? '').trim() != '') {
+               $("#rmTestingVlValue").val(String(patientArray['result'] ?? '').trim());
+               $("#repeatTestingVlValue").val(String(patientArray['result'] ?? '').trim());
+               $("#suspendTreatmentVlValue").val(String(patientArray['result'] ?? '').trim());
           }
 
      }

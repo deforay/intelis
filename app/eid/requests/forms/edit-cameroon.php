@@ -1027,7 +1027,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                 pName: pName,
@@ -1217,7 +1217,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         $("#childGender").val(patientArray['gender']);
 
 
-        if ($.trim(patientArray['is_encrypted']) != '') {
+        if (String(patientArray['is_encrypted'] ?? '').trim() != '') {
             if (patientArray['is_encrypted'] == 'yes') {
                 $("#encryptPII").val('yes');
             } else {
@@ -1225,11 +1225,11 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
             }
         }
 
-        $("#caretakerAddress").val($.trim(patientArray['caretaker_address']));
+        $("#caretakerAddress").val(String(patientArray['caretaker_address'] ?? '').trim());
 
-        $("#caretakerPhoneNumber").val($.trim(patientArray['caretaker_no']));
+        $("#caretakerPhoneNumber").val(String(patientArray['caretaker_no'] ?? '').trim());
 
-        $("#mothersName").val($.trim(patientArray['mother_name']));
+        $("#mothersName").val(String(patientArray['mother_name'] ?? '').trim());
 
     }
 

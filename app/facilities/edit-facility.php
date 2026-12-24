@@ -1216,7 +1216,7 @@ if ($showInterfaceConnections) {
 			}
 			$.blockUI();
 			var pName = $(this).val();
-			if ($.trim(pName) != '') {
+			if (String(pName ?? '').trim() != '') {
 				$.post("/internal/site-options", {
 					pName: pName,
 					dName: '<?php echo _jsStringEscape((isset($facilityInfo['facility_district_id']) && $facilityInfo['facility_district_id'] != "") ? trim((string) $facilityInfo['facility_district_id']) : trim((string) $facilityInfo['facility_district'])); ?>'
@@ -1287,7 +1287,7 @@ if ($showInterfaceConnections) {
 	var lastFacilityNameWarning = '';
 	function checkFacilityNameInArea(onFree) {
 		var isSave = (typeof onFree === 'function');
-		var name = $.trim($('#facilityName').val()).replace(/\s+/g, ' ');
+		var name = String($('#facilityName').val() ?? '').trim().replace(/\s+/g, ' ');
 		var stateId = $('#stateId').val();
 		var districtId = $('#districtId').val();
 		if (name === '' || !stateId || !districtId) {

@@ -526,7 +526,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,

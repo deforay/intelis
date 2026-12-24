@@ -211,13 +211,13 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 
     function showPatientList() {
         $("#showEmptyResult").hide();
-        if ($.trim($("#artPatientNo").val()) != '') {
+        if (String($("#artPatientNo").val() ?? '').trim() != '') {
             $.post("/tb/requests/search-patients.php", {
                 artPatientNo: $("#artPatientNo").val()
             },
                 function (data) {
                     if (data >= '1') {
-                        showModal('patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
+                        showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }

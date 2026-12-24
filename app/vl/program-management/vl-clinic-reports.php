@@ -1856,7 +1856,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 			},
 				function (data) {
 					$.unblockUI();
-					Obj = $.parseJSON(data);
+					Obj = JSON.parse(data);
 					$("#" + districtId).html(Obj['districts']);
 					$("#" + facilityId).html(Obj['facilities']);
 				});
@@ -1872,7 +1872,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 				facilityCode: true
 			},
 				function (data) {
-					Obj = $.parseJSON(data);
+					Obj = JSON.parse(data);
 					$("#" + facilityId).html(Obj['facilities']);
 				});
 		}

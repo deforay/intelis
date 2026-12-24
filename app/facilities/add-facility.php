@@ -878,7 +878,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			}
 			$.blockUI();
 			var pName = $(this).val();
-			if ($.trim(pName) != '') {
+			if (String(pName ?? '').trim() != '') {
 				$.post("/internal/site-options", {
 						pName: pName,
 					},
@@ -953,7 +953,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	var lastFacilityNameWarning = '';
 	function checkFacilityNameInArea(onFree) {
 		var isSave = (typeof onFree === 'function');
-		var name = $.trim($('#facilityName').val()).replace(/\s+/g, ' ');
+		var name = String($('#facilityName').val() ?? '').trim().replace(/\s+/g, ' ');
 		var stateId = $('#stateId').val();
 		var districtId = $('#districtId').val();
 		if (name === '' || !stateId || !districtId) {

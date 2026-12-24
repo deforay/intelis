@@ -11,14 +11,14 @@
             patientSearchTimeout = null;
 
             $("#showEmptyResult").hide();
-            if ($.trim(patientCode) != '') {
+            if (String(patientCode ?? '').trim() != '') {
                 $.post("/eid/requests/search-patients.php", {
-                        childIdNo: $.trim(patientCode)
+                        childIdNo: String(patientCode ?? '').trim()
                     },
                     function(data) {
                         data = parseInt(data);
                         if (data >= 1) {
-                            showModal('/eid/requests/patient-modal.php?id=' + $.trim(patientCode), 900, 520);
+                            showModal('/eid/requests/patient-modal.php?id=' + String(patientCode ?? '').trim(), 900, 520);
                         } else {
                             $("#showEmptyResult").show();
                         }
@@ -42,14 +42,14 @@
             patientSearchTimeout = null;
 
             $("#showEmptyResult").hide();
-            if ($.trim(patientCode) != '') {
+            if (String(patientCode ?? '').trim() != '') {
                 $.post("/eid/requests/search-patients.php", {
-                        motherNo: $.trim(patientCode)
+                        motherNo: String(patientCode ?? '').trim()
                     },
                     function(data) {
                         data = parseInt(data);
                         if (data >= 1) {
-                            showModal('/eid/requests/patient-modal.php?motherId=' + $.trim(patientCode), 900, 520);
+                            showModal('/eid/requests/patient-modal.php?motherId=' + String(patientCode ?? '').trim(), 900, 520);
                         } else {
                             $("#showEmptyResultMother").show();
                         }
@@ -105,7 +105,7 @@
         function sendsAResult($form) {
             var entered = false;
             $form.find('[name="result"]').filter(':enabled').each(function() {
-                if ($.trim($(this).val() || '') !== '') {
+                if (String(($(this).val() || '') ?? '').trim() !== '') {
                     entered = true;
                 }
             });

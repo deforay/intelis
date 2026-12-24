@@ -495,7 +495,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			labs: true,
 		},
 			function (data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#district").html(Obj['districts']);
 				$("#facility").html(Obj['facilities']);
 				$("#labId").html(Obj['labs']);
@@ -514,7 +514,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			labs: true,
 		},
 			function (data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#printDistrict").html(Obj['districts']);
 				$("#printFacility").html(Obj['facilities']);
 				$("#printLabId").html(Obj['labs']);
@@ -531,7 +531,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			labs: true,
 		},
 			function (data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#facility").html(Obj['facilities']);
 				$("#labId").html(Obj['labs']);
 			});
@@ -547,7 +547,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			labs: true,
 		},
 			function (data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#printFacility").html(Obj['facilities']);
 				$("#printLabId").html(Obj['labs']);
 			});

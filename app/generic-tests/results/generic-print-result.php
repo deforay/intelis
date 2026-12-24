@@ -1217,7 +1217,7 @@ $state = $geolocationService->getProvinces("yes");
 				labs: true,
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#district").html(Obj['districts']);
 				$("#facility").html(Obj['facilities']);
 				$("#labId").html(Obj['labs']);
@@ -1237,7 +1237,7 @@ $state = $geolocationService->getProvinces("yes");
 				labs: true,
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#printDistrict").html(Obj['districts']);
 				$("#printFacility").html(Obj['facilities']);
 				$("#printLabId").html(Obj['labs']);
@@ -1255,7 +1255,7 @@ $state = $geolocationService->getProvinces("yes");
 				labs: true,
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#facility").html(Obj['facilities']);
 				$("#labId").html(Obj['labs']);
 			});
@@ -1272,7 +1272,7 @@ $state = $geolocationService->getProvinces("yes");
 				labs: true,
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#printFacility").html(Obj['facilities']);
 				$("#printLabId").html(Obj['labs']);
 			});

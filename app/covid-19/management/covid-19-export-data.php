@@ -587,7 +587,7 @@ $state = $geolocationService->getProvinces("yes");
 				labs: true
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#district").html(Obj['districts']);
 				$("#facilityName").html(Obj['facilities']);
 				$("#testingLab").html(Obj['labs']);
@@ -603,7 +603,7 @@ $state = $geolocationService->getProvinces("yes");
 				labs: true
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#facilityName").html(Obj['facilities']);
 				$("#testingLab").html(Obj['labs']);
 			});

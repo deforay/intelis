@@ -1040,7 +1040,7 @@ $remoteURL = $general->getRemoteURL();
     }
 
     function getAge() {
-        const dob = $.trim($("#dob").val());
+        const dob = String($("#dob").val() ?? '').trim();
 
         if (dob && dob != "") {
             $("#ageInYears, #ageInMonths").val(""); // ✅ clears both first
@@ -1526,7 +1526,7 @@ $remoteURL = $general->getRemoteURL();
         var dobInput = $("#dob").val();
         var artInitiationDateInput = $("#dateOfArtInitiation").val();
 
-        if ($.trim(dobInput) !== '' && $.trim(artInitiationDateInput) !== '') {
+        if (String(dobInput ?? '').trim() !== '' && String(artInitiationDateInput ?? '').trim() !== '') {
             var dob = dayjs(dobInput, globalDayjsDateFormat);
             var artInitiationDate = dayjs(artInitiationDateInput, globalDayjsDateFormat);
 
@@ -1597,7 +1597,7 @@ $remoteURL = $general->getRemoteURL();
      * failed check resolves to false, so the save's own check still decides.
      */
     function isValueInUse(check, value, excludeId, scope) {
-        value = $.trim(String(value == null ? '' : value));
+        value = String(String(value == null ? '' : value) ?? '').trim();
         if (value === '') {
             return $.Deferred().resolve(false).promise();
         }
@@ -1626,10 +1626,10 @@ $remoteURL = $general->getRemoteURL();
      * says so and clears the field. callback, if given, runs after that.
      */
     function warnIfValueInUse(check, input, excludeId, message, callback, scope) {
-        var asked = $.trim(input.value);
+        var asked = String(input.value ?? '').trim();
         isValueInUse(check, asked, excludeId, scope).then(function(inUse) {
             // The field changed while the check ran: this answer is not about it
-            if (!inUse || $.trim(input.value) !== asked) {
+            if (!inUse || String(input.value ?? '').trim() !== asked) {
                 return;
             }
             alert(message);
@@ -1646,9 +1646,9 @@ $remoteURL = $general->getRemoteURL();
      * address, such as {testType: ...} for Custom Tests.
      */
     function showPatientIfKnown(check, input, query) {
-        var value = $.trim(input.value);
+        var value = String(input.value ?? '').trim();
         isValueInUse(check, value).then(function(inUse) {
-            if (inUse && $.trim(input.value) === value) {
+            if (inUse && String(input.value ?? '').trim() === value) {
                 var params = $.extend({ artNo: value }, query || {});
                 showModal('patient-modal.php?' + $.param(params), 900, 520);
             }
@@ -1690,7 +1690,7 @@ $remoteURL = $general->getRemoteURL();
                 const cell = el.closest('td').prev('td, th');
                 label = cell.find('select, input, textarea').length ? $() : cell;
             }
-            return $.trim(label.text()).replace(/\s*:$/, '');
+            return String(label.text() ?? '').trim().replace(/\s*:$/, '');
         }
 
         // The placeholder option is empty, and a multi-select reports it as
@@ -1701,10 +1701,10 @@ $remoteURL = $general->getRemoteURL();
             }
             if (el.is('select')) {
                 return el.find('option:selected').map(function() {
-                    return $.trim($(this).val()) === '' ? null : $.trim($(this).text());
+                    return String($(this).val() ?? '').trim() === '' ? null : String($(this).text() ?? '').trim();
                 }).get().join(', ');
             }
-            return $.trim(el.val() || '');
+            return String((el.val() || '') ?? '').trim();
         }
 
         // A control can be cleared when "nothing" is a value it can hold: a text
@@ -1717,7 +1717,7 @@ $remoteURL = $general->getRemoteURL();
                     return true;
                 }
                 return el.find('option').filter(function() {
-                    return $.trim($(this).val()) === '';
+                    return String($(this).val() ?? '').trim() === '';
                 }).length > 0;
             });
         }
@@ -1755,7 +1755,7 @@ $remoteURL = $general->getRemoteURL();
                             if (!boxes.first().is(el)) {
                                 return;
                             }
-                            const sep = $.trim(pair.find('.input-pair-sep').first().text()) || '-';
+                            const sep = String(pair.find('.input-pair-sep').first().text() ?? '').trim() || '-';
                             value = boxes.map(function() {
                                 return valueText($(this)) || null;
                             }).get().join(' ' + sep + ' ');

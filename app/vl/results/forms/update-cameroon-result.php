@@ -793,7 +793,7 @@ foreach ($testReasonsResultDetails as $row) {
 			resultValue = $("#vlResult").val();
 
 			$(".labSection").on("change", function() {
-				if ($.trim(resultValue) != '') {
+				if (String(resultValue ?? '').trim() != '') {
 					if ($(".labSection").serialize() === $(__clone).serialize()) {
 						$(".reasonForResultChanges").css("display", "none");
 						$("#reasonForResultChanges").removeClass("isRequired");
@@ -1001,7 +1001,7 @@ foreach ($testReasonsResultDetails as $row) {
 
 	function autoFillFocalDetails() {
 		var labId = $("#labId").val();
-		if ($.trim(labId) != '') {
+		if (String(labId ?? '').trim() != '') {
 			$("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson'));
 			$("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
 		}

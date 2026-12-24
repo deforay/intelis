@@ -431,7 +431,7 @@ if (!$isProvince) {
     }
 
     $(document).ready(function () {
-        if ($('.select2-element').length > 0 && $.isFunction($.fn.mentat)) {
+        if ($('.select2-element').length > 0 && typeof $.fn.mentat === 'function') {
             $('.select2-element').mentat({
                 width: '100%',
                 placeholder: selectPlaceholderText,

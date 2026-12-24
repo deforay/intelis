@@ -636,7 +636,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 	$(document).ready(function() {
 		$("#artNo").on('input', function() {
 
-			let artNo = $.trim($(this).val());
+			let artNo = String($(this).val() ?? '').trim();
 
 			if (artNo.length > 3) {
 
@@ -646,7 +646,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 					},
 					function(data) {
 						if (data != "0") {
-							obj = $.parseJSON(data);
+							obj = JSON.parse(data);
 							if (obj.no_of_req_time != null && obj.no_of_req_time > 0) {
 								$("#artNoGroup").html("<small style='color: red'><?= _translate("No. of times Test Requested for this Patient", true); ?> : " + obj.no_of_req_time + "</small>");
 							}

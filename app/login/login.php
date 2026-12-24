@@ -399,7 +399,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 			// WAIT for the server to tell us whether a captcha is needed
 			// before deciding whether to submit the form.
 			checkLoginAttempts().always(function () {
-				const challengeField = $.trim($("#challengeResponse").val());
+				const challengeField = String($("#challengeResponse").val() ?? '').trim();
 
 				if (captchaflag === true) {
 					if (challengeField === "") {
@@ -474,7 +474,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 
 
 		function checkLoginAttempts() {
-			const loginId = $.trim($("#username").val());
+			const loginId = String($("#username").val() ?? '').trim();
 			if (loginId === '') {
 				return $.Deferred().resolve().promise();
 			}

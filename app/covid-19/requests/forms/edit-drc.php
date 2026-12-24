@@ -1617,7 +1617,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                 pName: pName,
@@ -1836,7 +1836,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         $("#state").change(function () {
             $.blockUI();
             var pName = $(this).val();
-            if ($.trim(pName) != '') {
+            if (String(pName ?? '').trim() != '') {
                 $.post("/internal/site-options", {
                     pName: pName,
                 },
@@ -1886,7 +1886,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         $("#patientProvince").change(function () {
             $.blockUI();
             var pName = $(this).val();
-            if ($.trim(pName) != '') {
+            if (String(pName ?? '').trim() != '') {
                 $.post("/covid-19/requests/get-province-district-list.php", {
                     pName: pName,
                 },
@@ -1966,7 +1966,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         $("#patientZone").change(function () {
             $.blockUI();
             var zName = $(this).val();
-            if ($.trim(zName) != '') {
+            if (String(zName ?? '').trim() != '') {
                 $.post("/covid-19/requests/get-province-district-list.php", {
                     zName: zName,
                 },

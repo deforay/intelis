@@ -905,7 +905,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     // Mother's pregnancy / breastfeeding status as recorded on a VL request.
     // Stored as 'yes' / 'no' / 'N/A' (N/A is written for male patients).
     function motherStatusBadge(value) {
-        var v = $.trim(String(value === null || value === undefined ? '' : value)).toLowerCase();
+        var v = String(String(value === null || value === undefined ? '' : value) ?? '').trim().toLowerCase();
         if (v === 'yes') {
             return '<span class="pmtct-badge b-info"><?= _jsTranslate('Yes'); ?></span>';
         }
