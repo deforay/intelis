@@ -17,8 +17,6 @@
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
-<!-- Bootstrap 3.3.6 -->
-<script type="text/javascript" src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
 <!-- DataTables -->
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>

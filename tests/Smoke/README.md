@@ -78,6 +78,20 @@ Add a page to the `GRIDS` list in `smoke.cjs` to check another request grid. For
 check, add a block in the main function. Use `settledGrid()` to wait for a grid, and never wait a
 fixed time: a grid request on a large database can take 50 seconds.
 
+## Check the pop-ups, tabs and menus
+
+`controls.cjs` clicks and types in the pop-ups, tabs, dropdowns, filter panels, button groups, alerts
+and tooltips of `public/assets/js/ui-controls.js`. It uses a page of its own, so it needs no server,
+no login and no database.
+
+```sh
+node controls.cjs
+```
+
+Run it after each change to `ui-controls.js`. To run it in Firefox, set `SMOKE_FIREFOX` to
+the path of Firefox. To compare with another script that has the same markup and calls, give its
+path: `node controls.cjs path/to/other.js`.
+
 ## Crawl every page
 
 `crawl.cjs` opens every page the side menu leads to, and the pages linked from the first row of

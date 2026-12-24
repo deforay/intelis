@@ -155,7 +155,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
     </div>
   </section>
 </div>
-<script src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
+<script src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <!-- DataTables -->
 <script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>

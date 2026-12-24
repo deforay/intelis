@@ -13,7 +13,7 @@
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/js.cookie.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>

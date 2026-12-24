@@ -118,8 +118,7 @@ $_GET = _sanitizeInput($request->getQueryParams());
 </div>
 
 
-<!-- Bootstrap 3.3.6 -->
-<script src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
+<script src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <!-- DataTables -->
 <script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>

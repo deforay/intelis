@@ -1,0 +1,316 @@
+'use strict';
+
+/**
+ * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
+ * public/assets/js/ui-controls.js, on a page of its own. It needs no server and no database.
+ *
+ *   node controls.cjs                    check ui-controls.js
+ *   node controls.cjs path/to/other.js   check another script with the same markup and calls
+ *
+ * SMOKE_FIREFOX=<path to Firefox> runs the checks in Firefox.
+ */
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const puppeteer = require('puppeteer-core');
+
+const ASSETS = path.resolve(__dirname, '../../public/assets');
+const SCRIPT = path.resolve(process.argv[2] || path.join(ASSETS, 'js/ui-controls.js'));
+const CHROME = process.env.SMOKE_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const FIREFOX = process.env.SMOKE_FIREFOX;
+const read = file => fs.readFileSync(path.join(ASSETS, file), 'utf8');
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const PAGE = `
+<button id="opener" data-toggle="modal" data-target="#one">Open</button> <a id="far" href="#" style="margin-left:400px">x</a>
+<div class="modal fade" id="one" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-body"><input id="field"><button id="second">Second</button>
+  <button id="close" data-dismiss="modal">Close</button></div></div></div></div>
+<div class="modal fade" id="two" tabindex="-1" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog"><div class="modal-content"><div class="modal-body"><button data-dismiss="modal">Close</button>
+  </div></div></div></div>
+<ul class="nav nav-tabs"><li class="active"><a id="tabA" href="#a" data-toggle="tab">A</a></li>
+  <li><a id="tabB" href="#b" data-toggle="tab">B</a></li></ul>
+<div class="tab-content"><div class="tab-pane active" id="a">Pane A</div><div class="tab-pane" id="b">Pane B</div></div>
+<div class="dropdown" id="menu"><a id="toggle" href="#" data-toggle="dropdown">Menu</a>
+  <ul class="dropdown-menu"><li><a id="item1" href="#">1</a></li><li><a id="item2" href="#">2</a></li></ul></div>
+<div style="height:120px"></div>
+<button id="filter" data-toggle="collapse" data-target="#panel">Filter</button>
+<div id="panel" class="collapse"><p style="height:80px;margin:0">Panel</p></div>
+<div class="btn-group" data-toggle="buttons" id="group">
+  <label class="btn btn-default active" id="left"><input type="radio" name="side" value="l" checked>L</label>
+  <label class="btn btn-default" id="right"><input type="radio" name="side" value="r">R</label></div>
+<div class="alert alert-info" id="alert">Text <button id="dismiss" data-dismiss="alert">x</button></div>
+<div style="padding:60px 300px"><span id="tip" title="A <b>note</b>" data-placement="bottom">Hover</span>
+  <input id="tipField" title="A field"></div>
+<div><span id="narrow" title="A note">Narrow</span></div>`;
+
+const checks = {
+    async 'a button opens a pop-up, and Close shuts it'(page, state) {
+        await page.click('#opener');
+        await wait(450);
+        let now = await state();
+        assert.deepEqual(now.open, ['one']);
+        assert.equal(now.backdrops, 1);
+        assert.equal(now.locked, true);
+        assert.equal(now.focus, 'one');
+        await page.click('#close');
+        await wait(600);
+        now = await state();
+        assert.deepEqual([now.open, now.backdrops, now.locked, now.focus], [[], 0, false, 'opener']);
+        assert.deepEqual(now.events, ['show one', 'shown one', 'hide one', 'hidden one']);
+    },
+    async 'Escape, and a click beside it, close a pop-up'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.keyboard.press('Escape');
+        await wait(600);
+        assert.deepEqual((await state()).open, []);
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.mouse.click(20, 500);
+        await wait(600);
+        assert.deepEqual((await state()).open, []);
+    },
+    async 'a fixed pop-up stays open'(page, state) {
+        await page.evaluate(() => $('#two').modal('show'));
+        await wait(450);
+        await page.keyboard.press('Escape');
+        await page.mouse.click(20, 500);
+        await wait(600);
+        assert.deepEqual((await state()).open, ['two']);
+    },
+    async 'selecting text out of a pop-up leaves it open'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        const box = await (await page.$('#field')).boundingBox();
+        await page.mouse.move(box.x + 5, box.y + 5);
+        await page.mouse.down();
+        await page.mouse.move(20, 500);
+        await page.mouse.up();
+        await wait(600);
+        assert.deepEqual((await state()).open, ['one']);
+    },
+    async 'the page can stop a pop-up from opening and closing'(page, state) {
+        await page.evaluate(() => $('#one').one('show.bs.modal', e => e.preventDefault()).modal('show'));
+        await wait(450);
+        assert.deepEqual((await state()).open, []);
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.evaluate(() => $('#one').one('hide.bs.modal', e => e.preventDefault()).modal('hide'));
+        await wait(600);
+        assert.deepEqual((await state()).open, ['one']);
+    },
+    async 'the keyboard stays in the pop-up'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.evaluate(() => document.getElementById('far').focus());
+        assert.equal((await state()).focus, 'one');
+    },
+    async 'a second pop-up opens on top, and closes first'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.evaluate(() => $('#two').modal('show'));
+        await wait(450);
+        assert.deepEqual((await state()).open, ['one', 'two']);
+        await page.evaluate(() => $('#two').modal('hide'));
+        await wait(600);
+        const now = await state();
+        assert.deepEqual([now.open, now.backdrops], [['one'], 1]);
+    },
+    async 'the pop-up opened last is on top, also when it comes first in the page'(page, state) {
+        await page.evaluate(() => $('#two').modal('show'));
+        await wait(450);
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.click('#close');  // a real click, so only when nothing covers it
+        await wait(600);
+        assert.deepEqual((await state()).open, ['two']);
+        await page.click('#two button');
+        await wait(600);
+        const now = await state();
+        assert.deepEqual([now.open, now.backdrops, now.locked], [[], 0, false]);
+    },
+    async 'a pop-up opened again while it closes leaves nothing behind'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.evaluate(() => $('#one').modal('hide'));
+        await wait(100);
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        let now = await state();
+        assert.deepEqual([now.open, now.backdrops, now.locked], [['one'], 1, true]);
+        await page.click('#close');
+        await wait(600);
+        now = await state();
+        assert.deepEqual([now.open, now.backdrops, now.locked], [[], 0, false]);
+    },
+    async 'one pop-up opens as another closes'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await page.evaluate(() => $('#one').one('hidden.bs.modal', () => $('#two').modal('show')).modal('hide'));
+        await wait(1000);
+        const now = await state();
+        assert.deepEqual([now.open, now.backdrops, now.locked], [['two'], 1, true]);
+    },
+    async 'tabs'(page, state) {
+        await page.click('#tabB');
+        await wait(250);
+        assert.deepEqual((await state()).panes, ['b']);
+        await page.click('#tabB');
+        await page.evaluate(() => $('#tabA').tab('show'));
+        await wait(250);
+        const now = await state();
+        assert.deepEqual(now.panes, ['a']);
+        assert.deepEqual(now.events, ['shown tabB', 'shown tabA']);
+    },
+    async 'a dropdown'(page, state) {
+        await page.click('#toggle');
+        assert.equal((await state()).menu, true);
+        await page.keyboard.press('ArrowDown');
+        assert.equal((await state()).focus, 'item1');
+        await page.keyboard.press('ArrowDown');
+        assert.equal((await state()).focus, 'item2');
+        await page.keyboard.press('Escape');
+        let now = await state();
+        assert.deepEqual([now.menu, now.focus], [false, 'toggle']);
+        assert.deepEqual(now.events, ['shown menu by toggle', 'hidden menu by toggle']);
+        await page.click('#toggle');
+        await page.click('#far');
+        now = await state();
+        assert.equal(now.menu, false);
+        await page.click('#toggle');
+        await page.click('#toggle');
+        assert.equal((await state()).menu, false);
+    },
+    async 'the keyboard opens a dropdown'(page, state) {
+        for (const key of ['ArrowDown', 'ArrowUp', 'Space']) {
+            await page.focus('#toggle');
+            await page.keyboard.press(key);
+            assert.equal((await state()).menu, true, key);
+            await page.keyboard.press('ArrowDown');
+            assert.equal((await state()).focus, 'item1');
+            await page.keyboard.press('Escape');
+            assert.equal((await state()).menu, false);
+        }
+    },
+    async 'a section opens and closes'(page, state) {
+        await page.evaluate(() => $('#filter').trigger('click').trigger('click'));  // the second, while it moves, is ignored
+        await wait(550);
+        let now = await state();
+        assert.deepEqual([now.panel, now.panelClass], [80, 'collapse in']);
+        await page.click('#filter');
+        await wait(550);
+        now = await state();
+        assert.deepEqual([now.panel, now.panelClass], [0, 'collapse']);
+        assert.deepEqual(now.events, ['shown panel', 'hidden panel']);
+    },
+    async 'buttons that are a choice'(page, state) {
+        await page.click('#right');
+        const now = await state();
+        assert.deepEqual([now.pressed, now.side, now.changes], [['right'], 'r', 1]);
+    },
+    async 'an alert closes'(page, state) {
+        await page.click('#dismiss');
+        assert.equal((await state()).alert, false);
+    },
+    async 'tooltips'(page, state) {
+        await page.evaluate(() => $('#tip, #tipField').tooltip());
+        await page.hover('#tip');
+        await wait(250);
+        let { tip } = await state();
+        assert.equal(tip.text, 'A <b>note</b>');
+        assert.equal(tip.shown, true);
+        assert.ok(Math.abs(tip.gap) <= 1 && Math.abs(tip.offCentre) <= 1, JSON.stringify(tip));
+        await page.focus('#tipField');
+        await page.mouse.move(5, 5);
+        await wait(400);
+        ({ tip } = await state());
+        assert.equal(tip.text, 'A field');
+        await page.focus('#far');
+        await wait(400);
+        assert.equal((await state()).tip, null);
+        await page.evaluate(() => $('#narrow').tooltip());
+        await page.hover('#narrow');
+        await wait(250);
+        ({ tip } = await state());
+        // The box around both limits how wide the tooltip gets
+        assert.equal(tip.after, 'narrow');
+    },
+};
+
+(async () => {
+    const browser = await puppeteer.launch({ browser: FIREFOX ? 'firefox' : 'chrome', executablePath: FIREFOX || CHROME, headless: true });
+    let failed = 0;
+    try {
+        const run = async ([name, check]) => {
+            const context = await browser.createBrowserContext();
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.setViewport({ width: 1100, height: 800 });
+            await page.setContent(`<!DOCTYPE html><html><body>${PAGE}</body></html>`);
+            await page.addStyleTag({ content: read('css/bootstrap.min.css') });
+            for (const content of [read('js/jquery.min.js'), read('js/jquery-ui.min.js'), fs.readFileSync(SCRIPT, 'utf8')]) {
+                await page.addScriptTag({ content });
+            }
+            await page.evaluate(() => {
+                window.log = [];
+                window.changes = 0;
+                $(document).on('show.bs.modal shown.bs.modal hide.bs.modal hidden.bs.modal shown.bs.tab '
+                    + 'shown.bs.collapse hidden.bs.collapse', e => window.log.push(e.type + ' ' + e.target.id));
+                $(document).on('shown.bs.dropdown hidden.bs.dropdown', e => window.log.push(
+                    `${e.type} ${e.target.id} by ${e.relatedTarget.id}`
+                ));
+                $('#group input').on('change', () => window.changes++);
+            });
+            const state = () => page.evaluate(() => {
+                const box = document.querySelector('.tooltip');
+                const tip = box && (() => {
+                    const target = document.querySelector(`[aria-describedby="${box.id}"]`);
+                    const [a, b] = [target.getBoundingClientRect(), box.getBoundingClientRect()];
+                    const margin = parseFloat(getComputedStyle(box).marginTop);
+                    return {
+                        text: box.textContent, after: box.previousElementSibling?.id, shown: getComputedStyle(box).opacity > 0.8, gap: b.top - margin - a.bottom,
+                        offCentre: (a.left + a.right - b.left - b.right) / 2,
+                    };
+                })();
+                return {
+                    open: $('.modal:visible').map((_, e) => e.id).get(),
+                    backdrops: $('.modal-backdrop').length,
+                    locked: document.body.classList.contains('modal-open'),
+                    focus: document.activeElement.id,
+                    panes: $('.tab-pane:visible').map((_, e) => e.id).get(),
+                    menu: $('#menu .dropdown-menu').is(':visible'),
+                    panel: Math.round($('#panel').is(':visible') ? $('#panel').height() : 0),
+                    panelClass: document.getElementById('panel').className,
+                    pressed: $('#group .active').map((_, e) => e.id).get(),
+                    side: $('#group input:checked').val(),
+                    alert: !!document.getElementById('alert'),
+                    changes: window.changes, events: window.log, tip,
+                };
+            });
+            try {
+                await page.bringToFront();
+                await check(page, state);
+                assert.deepEqual(errors, []);
+                console.log(`ok    ${name}`);
+            } catch (error) {
+                failed++;
+                console.log(`FAIL  ${name}\n      ${error.message.split('\n').slice(0, 12).join('\n      ')}`);
+            }
+            await context.close();
+        };
+        if (FIREFOX) {  // one at a time: only the page in front has the focus
+            for (const entry of Object.entries(checks)) {
+                await run(entry);
+            }
+        } else {
+            await Promise.all(Object.entries(checks).map(run));
+        }
+    } finally {
+        await Promise.race([browser.close(), wait(4000)]);
+    }
+    process.exit(failed ? 1 : 0);
+})();
