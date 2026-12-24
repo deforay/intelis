@@ -22,10 +22,10 @@ use const SAMPLE_STATUS\PENDING_APPROVAL;
  * to. On an instance with auto-approval on, that wrote Accepted onto samples
  * holding no result, which is why EID grids carried them and viral load did not.
  *
- * The EID builder is private but takes no dependencies beyond the cached
- * auto-approve flag, so it is driven directly rather than through a database.
- * buildHepatitisData() carries the identical guard. It resolves the tester
- * through UsersService, which reaches the database, so it is driven through
+ * The EID builder is private. For a row with no tester it needs nothing beyond
+ * the cached auto-approve flag, so it is driven directly rather than through a
+ * database. The tester it saves is in Tests\Integration\InterfacingAssayTest.
+ * buildHepatitisData() carries the identical guard. It is driven through
  * importResult() in Tests\Integration\InterfacingHepatitisImportTest.
  */
 final class InterfacingAutoApproveTest extends TestCase
@@ -50,7 +50,7 @@ final class InterfacingAutoApproveTest extends TestCase
 
         return $method->invoke($this->service($autoApprove), [
             'results' => $results,
-            'tested_by' => 'Analyzer',
+            'tested_by' => '',
             'authorised_date_time' => null,
             'result_accepted_date_time' => null,
             'machine_used' => 'GeneXpert',

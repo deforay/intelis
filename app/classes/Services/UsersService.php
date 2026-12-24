@@ -947,15 +947,18 @@ final class UsersService
             $result = $this->db->rawQueryOne($uQuery, array_replace($params, [$storedName, $storedName]));
         }
         if ($result == null) {
-            $userId = MiscUtility::generateUUID();
-            $userData = [
-                'user_id' => $userId,
-                'user_name' => $storedName,
-                'role_id' => $role,
-                'status' => $status,
-                'testing_lab_id' => $labId,
-            ];
-            $this->db->insert($this->table, $userData);
+            $userId = $this->newUserId($storedName, $labId);
+            // Kept as the user's name on the analyzer too, so it still finds the user
+            // once someone corrects user_name. The user form splits these at a comma.
+            $interfaceNames = str_contains($storedName, ',') ? null : json_encode([$storedName]);
+            // Another import may add the same user meanwhile: then it is there already
+            $this->db->rawQuery(
+                "INSERT INTO $this->table
+                    (user_id, user_name, interface_user_name, role_id, status, testing_lab_id)
+                 VALUES (?, ?, ?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE user_id = VALUES(user_id)",
+                [$userId, $storedName, $interfaceNames, $role, $status, $labId]
+            );
         } else {
             $userId = $result['user_id'];
         }
@@ -963,6 +966,61 @@ final class UsersService
         return $userId;
     }
 
+    /**
+     * The ID for a new user known only by a name. A lab's user gets the same ID on
+     * the lab and on the STS, made from the lab's ID and the name, so a user both
+     * of them add is one user once the lab's users sync. If the user with that ID
+     * was renamed or moved since, the new user gets an ID of its own.
+     *
+     * Anyone who knows the lab and the name can work the ID out, so it starts with
+     * its lab, and only that lab may send it: see labMaySendUserId().
+     */
+    private function newUserId(string $name, ?int $labId): string
+    {
+        if ($labId !== null) {
+            // The name is matched whatever its case, so the ID ignores the case too
+            $userId = "lab$labId-" . MiscUtility::generateUUIDv5(mb_strtolower($name));
+            $holder = $this->db->rawQueryOne(
+                "SELECT user_name, interface_user_name, testing_lab_id FROM $this->table WHERE user_id = ?",
+                [$userId]
+            );
+            // The lookup by name misses an analyzer name in another case, and a user
+            // another import added meanwhile
+            $names = json_decode((string) ($holder['interface_user_name'] ?? ''), true);
+            $names = array_map(strval(...), [$holder['user_name'] ?? '', ...(is_array($names) ? $names : [])]);
+            $sameUser = $holder != null && (int) $holder['testing_lab_id'] === $labId
+                && in_array(mb_strtolower($name), array_map(mb_strtolower(...), $names), true);
+            if ($holder == null || $sameUser) {
+                return $userId;
+            }
+        }
+        return MiscUtility::generateUUID();
+    }
+
+    /**
+     * Whether this is an ID a user can have: letters, digits, "-" and "_", with a
+     * letter or digit at each end. MySQL and the name of a signature file each take
+     * some other characters for these, or skip them, so an ID with any other
+     * character could stand for another user.
+     */
+    public static function isUserId(string $userId): bool
+    {
+        return strlen($userId) <= 50 && preg_match('/^[A-Za-z0-9]([A-Za-z0-9_-]*[A-Za-z0-9])?$/D', $userId) === 1;
+    }
+
+    /**
+     * Whether a user with this ID may be added or changed from outside: by the lab
+     * $labId, or with null, by a caller nobody has identified. An ID newUserId()
+     * made is its own lab's only.
+     */
+    public static function labMaySendUserId(string $userId, ?int $labId): bool
+    {
+        if (!self::isUserId($userId)) {
+            return false;
+        }
+        $made = preg_match('/^lab([0-9]+)-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iD', $userId, $parts) === 1;
+        return !$made || ($labId !== null && $parts[1] === (string) $labId);
+    }
 
     /**
      * The active user an API token belongs to, or null.

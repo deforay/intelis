@@ -81,6 +81,10 @@ final class UserProfileSyncService
             throw new InvalidArgumentException(_translate('userId or email is required'));
         }
 
+        if ($selfUserId === null && $userId !== '' && !UsersService::isUserId($userId)) {
+            throw new InvalidArgumentException(_translate('userId is not valid'));
+        }
+
         $existing = null;
         if ($userId !== '') {
             $this->db->whereEq('user_id', $userId);
@@ -97,6 +101,12 @@ final class UserProfileSyncService
         if (!empty($existing) && $labId !== null) {
             $ownerLab = $existing['testing_lab_id'] === null ? null : (int) $existing['testing_lab_id'];
             if ($ownerLab !== null && $ownerLab !== $labId) {
+                throw new DomainException(_translate('This user belongs to another lab'));
+            }
+        }
+        // The ID sent, and the ID of the user an email found
+        foreach ($labId === null ? [] : array_filter([$userId, (string) ($existing['user_id'] ?? '')]) as $id) {
+            if (!UsersService::labMaySendUserId($id, $labId)) {
                 throw new DomainException(_translate('This user belongs to another lab'));
             }
         }

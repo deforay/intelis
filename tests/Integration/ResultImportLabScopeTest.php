@@ -381,6 +381,39 @@ final class ResultImportLabScopeTest extends TestCase
         self::assertSame('mary', $users->getOrCreateUser('mary', labId: 1), 'a user of no lab is still found');
     }
 
+    /** The lab and the STS each add the user, and must give them one ID. */
+    #[RunInSeparateProcess]
+    public function testANewUsersIdComesFromTheLabAndTheName(): void
+    {
+        $db = LegacyAppHarness::db();
+        $users = ContainerRegistry::get(UsersService::class);
+        $first = $users->getOrCreateUser('Ann Tester', labId: 1);
+        $db->rawQuery('DELETE FROM user_details WHERE user_id = ?', [$first]);
+
+        self::assertSame($first, $users->getOrCreateUser('ann tester', labId: 1, unclaimedOnly: true));
+        self::assertNotSame($first, $users->getOrCreateUser('Ann Tester', labId: 2));
+        // Another import added the user between this one's lookup and its insert
+        self::assertSame($first, new \ReflectionMethod($users, 'newUserId')->invoke($users, 'Ann Tester', 1));
+
+        $db->rawQuery("UPDATE user_details SET user_name = 'Renamed' WHERE user_id = ?", [$first]);
+        self::assertSame($first, $users->getOrCreateUser('ANN TESTER', labId: 1), 'found by the analyzer name');
+
+        $db->rawQuery("UPDATE user_details SET interface_user_name = NULL WHERE user_id = ?", [$first]);
+        $second = $users->getOrCreateUser('Ann Tester', labId: 1);
+        self::assertNotSame($first, $second, 'a user who has neither name now is not credited');
+        self::assertSame($second, $users->getOrCreateUser('Ann Tester', labId: 1));
+        self::assertSame('Renamed', $db->rawQueryValue(
+            'SELECT user_name FROM user_details WHERE user_id = ? LIMIT 1',
+            [$first]
+        ));
+
+        $comma = $users->getOrCreateUser('Tester, Bea', labId: 1);
+        self::assertSame(['interface_user_name' => null], $db->rawQueryOne(
+            'SELECT interface_user_name FROM user_details WHERE user_id = ?',
+            [$comma]
+        ), 'the user form would split it into two names');
+    }
+
     #[RunInSeparateProcess]
     public function testEidResultsReachOnlyTheImportingLabsSample(): void
     {

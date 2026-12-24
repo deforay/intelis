@@ -45,7 +45,7 @@ final class InterfacingAssayTest extends TestCase
 
         LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'r_sample_status', 'global_config', 'form_vl', 'form_eid', 'roles', 'user_details',
-            'instruments', 'instrument_machines', 'test_result_attempts',
+            'instruments', 'instrument_machines', 'test_result_attempts', 'system_config', 'facility_details',
         ]);
 
         LegacyAppHarness::addMigrationColumns('5.7.82', ['form_vl', 'form_eid']);
@@ -140,6 +140,57 @@ final class InterfacingAssayTest extends TestCase
 
         self::assertSame('updated', $outcome['reason']);
         self::assertSame('Xpert HIV-1 Qual', $this->row('form_eid', 'EID-1')['assay_name']);
+    }
+
+    /** The EID branch saved the name itself, so the report found no user to name. */
+    #[RunInSeparateProcess]
+    public function testAnEidResultNamesTheSameTesterAsAViralLoadResult(): void
+    {
+        $this->seed('form_vl', ['sample_code' => 'VL-T']);
+        $this->seed('form_eid', ['sample_code' => 'EID-T']);
+        $tester = ['tested_by' => 'Example Operator^Bench 2'];
+
+        $this->service()->importResult($tester + $this->analyzerRow('VL-T', '1250', 'VL'), 1);
+        $this->service()->importResult($tester + $this->analyzerRow('EID-T', 'Negative', 'EID'), 1);
+
+        $testedBy = $this->row('form_eid', 'EID-T')['tested_by'];
+        self::assertSame($this->row('form_vl', 'VL-T')['tested_by'], $testedBy);
+        self::assertSame(
+            [['user_name' => 'Example Operator']],
+            LegacyAppHarness::db()->rawQuery('SELECT user_name FROM user_details WHERE user_id = ?', [$testedBy])
+        );
+    }
+
+    /** On an STS, a person who signs in there is not the lab's tester of the same name. */
+    #[RunInSeparateProcess]
+    public function testAnStsLoginIsNotTakenForAnEidTester(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('system_config', ['display_name' => 'Type', 'name' => 'sc_user_type', 'value' => 'remoteuser']);
+        $db->insert('user_details', ['user_id' => 'sts', 'user_name' => 'Example Operator', 'login_id' => 'sts']);
+        $this->seed('form_eid', ['sample_code' => 'EID-S']);
+
+        $this->service()->importResult($this->analyzerRow('EID-S', 'Negative', 'EID'), 1);
+
+        self::assertSame(
+            [['user_name' => 'Example Operator', 'testing_lab_id' => 1, 'login_id' => null]],
+            $db->rawQuery(
+                'SELECT user_name, testing_lab_id, login_id FROM user_details WHERE user_id = ?',
+                [$this->row('form_eid', 'EID-S')['tested_by']]
+            )
+        );
+    }
+
+    /** No tester reported adds no user. */
+    #[RunInSeparateProcess]
+    public function testAnEidResultWithNoTesterNamesNobody(): void
+    {
+        $this->seed('form_eid', ['sample_code' => 'EID-N']);
+
+        $this->service()->importResult(['tested_by' => ''] + $this->analyzerRow('EID-N', 'Negative', 'EID'), 1);
+
+        self::assertNull($this->row('form_eid', 'EID-N')['tested_by']);
+        self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT user_id FROM user_details'));
     }
 
     #[RunInSeparateProcess]

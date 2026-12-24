@@ -119,6 +119,15 @@ try {
         throw new SystemException("The user is a facility's contact person, so only the STS can change it");
     }
 
+    // Any x-api-key reaches this route, so it changes no user whose ID can be worked
+    // out, and takes no malformed ID.
+    if (
+        (string) $data['user_id'] !== (string) ($user['user_id'] ?? '')
+        && !UsersService::labMaySendUserId((string) $data['user_id'], null)
+    ) {
+        throw new SystemException("The userId is not valid, or only its lab can change this user");
+    }
+
     if (!empty($post['password'])) {
         $data['password'] = $usersService->passwordHash($post['password']);
     }

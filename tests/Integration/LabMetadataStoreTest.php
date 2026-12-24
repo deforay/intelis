@@ -156,6 +156,24 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame('Lab 7 Renamed', $names['lab-7-account']['user_name'], "the lab's own user is updated");
     }
 
+    /** An ID made for another lab's user is that lab's, even before the user is here. */
+    #[RunInSeparateProcess]
+    public function testALabAddsAUserWithAMadeIdOnlyWhenItIsItsOwn(): void
+    {
+        $db = $this->boot();
+        $uuid = 'cd6cde2c-c2e9-51ef-a9dd-060a9ae6967a';
+
+        self::store(['user_details' => [
+            self::labUser("lab8-$uuid"), self::labUser("l\u{00E1}b8-$uuid"), self::labUser("lab7-$uuid."),
+            self::labUser("lab7-$uuid"),
+        ]], 7);
+
+        self::assertSame(
+            [["user_id" => "lab7-$uuid"]],
+            $db->rawQuery("SELECT user_id FROM user_details WHERE user_id LIKE 'lab%$uuid'")
+        );
+    }
+
     /** Whose user it is comes from the lab's token, never from the row it sends. */
     /**
      * A facility's contact is the STS's. Labs download it without its login, so
