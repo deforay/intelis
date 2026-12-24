@@ -1967,3 +1967,18 @@ body:has(> .page-pop-up[style*="display: block"]) {
 .form-control {
     border-radius: 2px;
 }
+
+/* A field group in a column fills it. Otherwise its width follows the chosen text. */
+.form-inline [class*="col-"] > .form-group {
+    display: block;
+}
+
+/* A plain list gets the arrow of the dropdowns, at the same distance from the edge. */
+select.form-control:not([multiple]):not([size]) {
+    padding-right: 32px;
+    text-overflow: ellipsis;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b7280' stroke-width='1.2'%3E%3Cpath d='M1.5 4 6 8.5 10.5 4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
