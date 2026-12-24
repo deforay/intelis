@@ -310,7 +310,7 @@ foreach ($rResult as $aRow) {
      $row = [];
      $sampleCodeTooltipLines = [];
      $patientTooltipLines = [];
-     if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes' && !empty($key)) {
+     if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
           $aRow['patient_art_no'] = CommonService::crypto('decrypt', $aRow['patient_art_no'], $key);
           $patientFname = CommonService::crypto('decrypt', $patientFname, $key);
           $patientMname = CommonService::crypto('decrypt', $patientMname, $key);

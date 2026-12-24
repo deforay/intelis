@@ -161,9 +161,14 @@ $aQuery = "SELECT * FROM r_vl_art_regimen where art_status ='active'";
 $aResult = $db->query($aQuery);
 
 
-if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes" && !empty($vlQueryInfo['is_encrypted']) && $vlQueryInfo['is_encrypted'] == 'yes') {
+if (!empty($vlQueryInfo['is_encrypted']) && $vlQueryInfo['is_encrypted'] == 'yes') {
      $hiddenPatientFields = $general->hiddenPatientFields($vlQueryInfo);
-     $key = (string) $general->getGlobalConfig('key');
+     $isWithheldByLab = $general->isSTSInstance()
+          && \App\Utilities\HeldBackPatient::isWithheldFromSts($vlQueryInfo, 'vl', (int) $arr['vl_form']);
+     if ($isWithheldByLab) {
+          $hiddenPatientFields = ['artNo', 'patientFirstName', 'patientMiddleName', 'patientLastName'];
+     }
+     $key = $isWithheldByLab ? '' : (string) $general->getGlobalConfig('key');
      $vlQueryInfo['patient_art_no'] = $general->crypto('decrypt', $vlQueryInfo['patient_art_no'], $key);
      if ($patientFirstName != '') {
           $vlQueryInfo['patient_first_name'] = $patientFirstName = $general->crypto('decrypt', $patientFirstName, $key);

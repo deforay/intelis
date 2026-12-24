@@ -620,7 +620,7 @@ final class CommonService
         return array_values(array_filter(
             $fields,
             static fn(string $column): bool => ($saved[$column] ?? '') !== ''
-                && self::decrypt((string) $saved[$column], $key) === '',
+                && self::crypto('decrypt', (string) $saved[$column], $key) === '',
             ARRAY_FILTER_USE_KEY
         ));
     }
@@ -650,7 +650,8 @@ final class CommonService
         $kept = false;
         foreach ($columns as $column) {
             $text = (string) $saved[$column];
-            if ($text !== '' && trim((string) ($row[$column] ?? '')) === '' && self::decrypt($text, $key) === '') {
+            $isBlank = trim((string) ($row[$column] ?? '')) === '';
+            if ($text !== '' && $isBlank && self::crypto('decrypt', $text, $key) === '') {
                 unset($row[$column]);
                 $kept = true;
             }
@@ -665,6 +666,19 @@ final class CommonService
         return ['is_encrypted' => 'yes'] + $row;
     }
 
+    /**
+     * A lab without a key saves the patient of a marked row as plain text. The lab sees its
+     * own patients. The STS does not. No text that encrypt() made is shorter than 56 characters.
+     */
+    private static function isPlainInTheLab(string $text): bool
+    {
+        if (preg_match('/^[A-Za-z0-9_-]{55,}={0,2}$/D', $text) === 1) {
+            return false;
+        }
+        $general = ContainerRegistry::get(self::class);
+        return $general->isLISInstance() || $general->isStandaloneInstance();
+    }
+
     public static function crypto(?string $action, ?string $inputString, $key = null): ?string
     {
         if ($inputString === null || $inputString === '') {
@@ -672,7 +686,7 @@ final class CommonService
         }
         return match ($action) {
             'encrypt' => self::encrypt($inputString, $key),
-            'decrypt' => self::decrypt($inputString, $key),
+            'decrypt' => self::isPlainInTheLab($inputString) ? $inputString : self::decrypt($inputString, $key),
             'doNothing' => $inputString,
             default => null,
         };

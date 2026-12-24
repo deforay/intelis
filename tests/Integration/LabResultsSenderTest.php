@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Registries\ContainerRegistry;
 use App\Services\LabResultsSenderService;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -518,6 +519,41 @@ final class LabResultsSenderTest extends TestCase
         $this->assertSame('40', $post['results'][0]['result']);
         $this->assertArrayNotHasKey('manifests', $post);
         $this->assertArrayNotHasKey('silent', $post);
+    }
+
+    /** @return iterable<string, array{string, string, bool}> the form, the answer, held back */
+    public static function defenceAnswers(): iterable
+    {
+        yield 'form 4, answered yes' => ['4', 'yes', true];
+        yield 'form 4, answered no' => ['4', 'no', false];
+        yield 'another form, where yes means encryption' => ['1', 'yes', false];
+    }
+
+    /** The VL form of Cameroon promises that the name and ID of these patients are not synced. */
+    #[DataProvider('defenceAnswers')]
+    #[RunInSeparateProcess]
+    public function testTheNameAndIdOfADefencePatientAreNotSent(string $form, string $answer, bool $heldBack): void
+    {
+        $this->boot();
+        LegacyAppHarness::db()->insert('global_config', ['display_name' => 'F', 'name' => 'vl_form', 'value' => $form]);
+        $patient = [
+            'patient_art_no' => 'ART-SECRET', 'patient_first_name' => 'First-SECRET',
+            'patient_middle_name' => 'Middle-SECRET', 'patient_last_name' => 'Last-SECRET',
+        ];
+        self::vl('u-1', $patient + ['is_encrypted' => $answer, 'patient_gender' => 'male']);
+        // Another patient in the same post keeps its own details.
+        self::vl('u-2', ['is_encrypted' => null, 'patient_first_name' => 'Public']);
+
+        $this->send('vl', $this->sts());
+
+        $sent = array_column($this->posts[0]['results'], null, 'unique_id');
+        self::assertEquals($heldBack ? [] : $patient, array_intersect_key($sent['u-1'], $patient));
+        self::assertSame(!$heldBack, str_contains(json_encode($this->posts), 'SECRET'));
+        self::assertSame(['40', 'male', $answer], [
+            $sent['u-1']['result'], $sent['u-1']['patient_gender'], $sent['u-1']['is_encrypted'],
+        ]);
+        self::assertSame('Public', $sent['u-2']['patient_first_name']);
+        self::assertSame(['u-1' => 1, 'u-2' => 1], $this->dataSync());
     }
 
     #[RunInSeparateProcess]
