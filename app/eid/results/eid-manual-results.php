@@ -332,7 +332,7 @@ $lastUrl2 = '';
 			<?php
 		} elseif (isset($_COOKIE['collectionDate'])) {
 			?>
-			$('#sampleCollectionDate').val(<?= _jsEscape((string) $_COOKIE['collectionDate']); ?>);
+			showSavedRange('#sampleCollectionDate', <?= _jsEscape((string) $_COOKIE['collectionDate']); ?>);
 			<?php
 		} ?>
 

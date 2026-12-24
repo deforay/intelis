@@ -436,6 +436,31 @@ function setRangeText($fields, text) {
     return $fields.val(text);
 }
 
+// Show a range a page saved earlier, such as in a cookie, in range filters
+// that initDateRangeFilter has set up. It is read in the instance's format,
+// then in DD-MMM-YYYY, which every range was saved in before the filters used
+// the instance's format. The picker moves to it too: left on its default
+// dates, it would write those over the field when it closes. A range that
+// neither format reads leaves the field empty.
+function showSavedRange(selector, text) {
+    var formats = [dayjsDateFormat, 'DD-MMM-YYYY'];
+    var days = String(text || '').trim().split(DATE_RANGE_SEPARATOR).map(function (part) {
+        return moment(part, formats, true);
+    });
+    var readable = days.length === 2 && days[0].isValid() && days[1].isValid();
+    $(selector).each(function () {
+        var $field = $(this);
+        var picker = $field.data('daterangepicker');
+        if (!readable || !picker) {
+            setRangeText($field, '');
+            return;
+        }
+        picker.setStartDate(days[0]);
+        picker.setEndDate(days[1]);
+        setRangeText($field, formatDateRange(picker.startDate, picker.endDate));
+    });
+}
+
 function isUnreadRange(elem) {
     return Boolean(elem.intelisRange) && elem.classList.contains('date-entry-invalid');
 }

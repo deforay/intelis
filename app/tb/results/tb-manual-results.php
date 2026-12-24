@@ -290,7 +290,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
             <?php
         } elseif (($lastUrl1 != '' || $lastUrl2 != '') && isset($_COOKIE['collectionDate'])) {
             ?>
-            $('#sampleCollectionDate').val(<?= _jsEscape((string) $_COOKIE['collectionDate']); ?>);
+            showSavedRange('#sampleCollectionDate', <?= _jsEscape((string) $_COOKIE['collectionDate']); ?>);
             <?php
         } ?>
 

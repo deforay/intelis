@@ -52,7 +52,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
             <tr>
               <td><strong><?php echo _translate("Sample Collection Date"); ?>&nbsp;:</strong></td>
               <td>
-                <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
+                <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
               </td>
               <td>&nbsp;<strong><?php echo _translate("Lab"); ?> &nbsp;:</strong></td>
               <td>
@@ -103,28 +103,14 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
     $("#clinicName").mentat({
       placeholder: "<?php echo _jsTranslate("Select Clinics"); ?>"
     });
-    $('#sampleCollectionDate').daterangepicker({
-        locale: {
-          cancelLabel: "<?= _translate("Clear", true); ?>",
-          format: 'DD-MMM-YYYY',
-          separator: ' to ',
-        },
-        startDate: moment().subtract('days', 365),
-        endDate: moment(),
-        maxDate: moment(),
-        ranges: {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-        }
-      },
-      function(start, end) {
-        startDate = start.format('YYYY-MM-DD');
-        endDate = end.format('YYYY-MM-DD');
-      });
+    initDateRangeFilter('#sampleCollectionDate', {
+      startDate: moment().subtract(365, 'days'),
+      endDate: moment(),
+      presets: ['today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth']
+    }, function(start, end) {
+      startDate = start.format('YYYY-MM-DD');
+      endDate = end.format('YYYY-MM-DD');
+    });
     searchResultData();
   });
 

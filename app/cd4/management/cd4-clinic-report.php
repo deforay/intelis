@@ -97,7 +97,7 @@ $state = $geolocationService->getProvinces("yes");
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="hvlSampleTestDate"><?php echo _translate("Sample Test Date"); ?></label>
-															<input type="text" id="hvlSampleTestDate" name="hvlSampleTestDate" class="form-control stDate" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="background:#fff;" data-date-basis="tested" onchange="syncDateFilters(this)" />
+															<input type="text" id="hvlSampleTestDate" name="hvlSampleTestDate" class="form-control stDate" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" style="background:#fff;" data-date-basis="tested" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
@@ -215,7 +215,7 @@ $state = $geolocationService->getProvinces("yes");
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="rjtSampleCollectionDate"><?php echo _translate("Sample Collection Date"); ?></label>
-															<input type="text" id="rjtSampleCollectionDate" name="rjtSampleCollectionDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" readonly style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
+															<input type="text" id="rjtSampleCollectionDate" name="rjtSampleCollectionDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
@@ -328,7 +328,7 @@ $state = $geolocationService->getProvinces("yes");
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="noResultSampleTestDate"><?php echo _translate("Sample Collection Date"); ?></label>
-															<input type="text" id="noResultSampleTestDate" name="noResultSampleTestDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" readonly style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
+															<input type="text" id="noResultSampleTestDate" name="noResultSampleTestDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
@@ -524,30 +524,14 @@ $state = $geolocationService->getProvinces("yes");
 		$("#hvlFacilityName,#rjtFacilityName,#noResultFacilityName,#stfacilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#stSampleCollectionDate').daterangepicker({
-				locale: {
-					cancelLabel: "<?= _jsTranslate("Clear"); ?>",
-					format: 'DD-MMM-YYYY',
-					separator: ' to ',
-				},
-				showDropdowns: true,
-				alwaysShowCalendars: false,
-				startDate: moment().subtract(28, 'days'),
-				endDate: moment(),
-				maxDate: moment(),
-				ranges: {
-					'Today': [moment(), moment()],
-					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-					'This Month': [moment().startOf('month'), moment().endOf('month')],
-					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-				}
-			},
-			function(start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+		initDateRangeFilter('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#stSampleCollectionDate', {
+			startDate: moment().subtract(28, 'days'),
+			endDate: moment(),
+			presets: ['today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth']
+		}, function(start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#sampleCollectionDate').val('');
 		ClinicReports.registerTab('cd4Below200Report', { init: cd4Below200Report, table: function () { return oTableCd4Below200; } });
 		ClinicReports.registerTab('sampleRjtReport', { init: sampleRjtReport, table: function () { return oTableRjtReport; } });
@@ -894,10 +878,13 @@ $state = $geolocationService->getProvinces("yes");
 	function syncDateFilters(obj) {
 		var field = $("#" + obj.id);
 		var basis = field.attr("data-date-basis");
-		if (!basis) {
+		/* A range that is not a date stays in its field for the user to fix.
+		   Its val() is '', so copying it would empty the field and the other
+		   tabs' filters. */
+		if (!basis || field.hasClass("date-entry-invalid")) {
 			return;
 		}
-		$(".stDate[data-date-basis='" + basis + "']").val(field.val());
+		setRangeText($(".stDate[data-date-basis='" + basis + "']"), field.val());
 	}
 
 	function getByProvince(districtId, facilityId, provinceId) {
