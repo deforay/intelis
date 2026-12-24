@@ -185,7 +185,7 @@ final class Covid19ConfirmationManifestTest extends TestCase
         $notPosted = self::seedSample(self::CLINIC);
 
         self::assertNull(self::drive(self::ADD, [
-            'packageCode' => 'CPM-2', 'sampleCode' => [(string) $first, (string) $second],
+            'packageCode' => 'CPM-2', 'sampleCode' => json_encode([(string) $first, (string) $second]),
         ]));
 
         $manifestId = (int) LegacyAppHarness::db()->rawQueryOne(
@@ -246,7 +246,7 @@ final class Covid19ConfirmationManifestTest extends TestCase
         // never on the form, but the save would take it off the manifest.
         $refusal = self::drive(self::EDIT, [
             'manifestId' => (string) $manifestId, 'manifestCode' => 'CPM-4',
-            'manifestStatus' => 'dispatched', 'sampleCode' => [(string) $own],
+            'manifestStatus' => 'dispatched', 'sampleCode' => json_encode([(string) $own]),
         ]);
 
         self::assertNotNull($refusal, 'the save is refused');

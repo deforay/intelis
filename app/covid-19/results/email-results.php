@@ -39,12 +39,7 @@ $pdResult = $db->query($pdQuery);
 $batchQuery = "SELECT * FROM batch_details WHERE test_type='covid19' AND batch_status='completed'";
 $batchResult = $db->rawQuery($batchQuery);
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
-	.ms-container {
-		width: 100%;
-	}
-
 	.select2-selection__choice {
 		color: #000000 !important;
 	}
@@ -103,7 +98,6 @@ $batchResult = $db->rawQuery($batchQuery);
 											<option></option>
 											<?php
 											foreach ($facilityResult as $facility) { ?>
-												?>
 												<option data-name="<?= _escapeRequestValue($facility['facility_name']); ?>" data-email="<?= _escapeRequestValue($facility['facility_emails']); ?>" data-report-email="<?= _escapeRequestValue($facility['report_email']); ?>" data-id="<?= $facility['facility_id'] ?>" value="<?php echo base64_encode((string) $facility['facility_id']); ?>"><?= _escapeRequestValue($facility['facility_name']); ?></option>
 											<?php } ?>
 										</select>
@@ -284,31 +278,7 @@ $batchResult = $db->rawQuery($batchQuery);
 								</table>
 							</div>
 						</div>
-						<div class="row">
-							<div class="col-md-4"></div>
-							<div class="col-md-8"><strong>
-									<?php echo _translate("Please select maximum 100 samples"); ?>
-								</strong></div>
-						</div>
-						<div class="row" id="sampleDetails">
-							<div class="col-md-9">
-								<div class="form-group">
-									<label for="sample" class="col-lg-3 control-label">
-										<?php echo _translate("Choose Sample(s)"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-9">
-										<div style="width:100%;margin:0 auto;clear:both;">
-											<a href="#" id="select-all-sample" style="float:left" class="btn btn-info btn-xs">
-												<?php echo _translate("Select All"); ?>&nbsp;&nbsp;<em class="fa-solid fa-chevron-right"></em>
-											</a> <a href="#" id="deselect-all-sample" style="float:right" class="btn btn-danger btn-xs"><em class="fa-solid fa-chevron-left"></em>&nbsp;
-												<?php echo _translate("Deselect All"); ?>
-											</a>
-										</div><br /><br />
-										<select id="sample" name="sample[]" multiple="multiple" class="search isRequired" title="<?php echo _htmlTranslate('Select sample(s)'); ?>"></select>
-									</div>
-								</div>
-							</div>
-						</div>
+						<?php require APPLICATION_PATH . '/common/partials/email-sample-picker.php'; ?>
 						<div class="row">
 							<div class="col-md-3"></div>
 							<div class="col-md-9" id="errorMsg" style="color: #dd4b39;"></div>
@@ -316,7 +286,6 @@ $batchResult = $db->rawQuery($batchQuery);
 					</div>
 					<!-- /.box-body -->
 					<div class="box-footer">
-						<input type="hidden" name="selectedSamples" id="selectedSamples" value="" />
 						<input type="hidden" id="type" name="type" value="result" />
 						<input type="hidden" id="toName" name="toName" />
 						<input type="hidden" id="toEmail" name="toEmail" />
@@ -340,11 +309,8 @@ $batchResult = $db->rawQuery($batchQuery);
 	</section>
 	<!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
-	noOfAllowedSamples = 100;
 	var startDate = "";
 	var endDate = "";
 	let samplesData = null;
@@ -384,66 +350,6 @@ $batchResult = $db->rawQuery($batchQuery);
 				endDate = end.format('YYYY-MM-DD');
 			});
 		$('#sampleCollectionDate').val("");
-
-		$('.search').multiSelect({
-			selectableHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _jsTranslate("Enter Sample ID"); ?>">',
-			selectionHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _jsTranslate("Enter Sample ID"); ?>">',
-			afterInit: function(ms) {
-				var that = this,
-					$selectableSearch = that.$selectableUl.prev(),
-					$selectionSearch = that.$selectionUl.prev(),
-					selectableSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selectable:not(.ms-selected)',
-					selectionSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selection.ms-selected';
-
-				that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
-					.on('keydown', function(e) {
-						if (e.which === 40) {
-							that.$selectableUl.focus();
-							return false;
-						}
-					});
-
-				that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
-					.on('keydown', function(e) {
-						if (e.which == 40) {
-							that.$selectionUl.focus();
-							return false;
-						}
-					});
-			},
-			afterSelect: function() {
-				//button disabled
-				if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-					$("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
-					$("#requestSubmit").attr("disabled", true);
-					$("#requestSubmit").css("pointer-events", "none");
-				}
-				this.qs1.cache();
-				this.qs2.cache();
-			},
-			afterDeselect: function() {
-				if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-					$("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
-					$("#requestSubmit").attr("disabled", true);
-					$("#requestSubmit").css("pointer-events", "none");
-				} else if (this.qs2.cache().matchedResultsCount <= noOfAllowedSamples) {
-					$("#errorMsg").html("");
-					$("#requestSubmit").attr("disabled", false);
-					$("#requestSubmit").css("pointer-events", "auto");
-				}
-				this.qs1.cache();
-				this.qs2.cache();
-			}
-		});
-
-		$('#select-all-sample').click(function() {
-			$('#sample').multiSelect('select_all');
-			return false;
-		});
-		$('#deselect-all-sample').click(function() {
-			$('#sample').multiSelect('deselect_all');
-			return false;
-		});
 	});
 
 	function enablePregnant(obj) {
@@ -456,7 +362,6 @@ $batchResult = $db->rawQuery($batchQuery);
 	}
 
 	function getSampleDetails() {
-		$.blockUI();
 		var facilityName = $("#facilityName").val();
 		var sTypeName = $("#sampleType").val();
 		var gender = $("#gender").val();
@@ -473,30 +378,23 @@ $batchResult = $db->rawQuery($batchQuery);
 		var status = $('#sampleStatus').val();
 		var sampleMailSentStatus = $('#sampleMailSentStatus').val();
 		var type = $('#type').val();
-		$.post("/covid-19/results/get-request-sample-code-details.php", {
-				facility: facilityName,
-				sType: sTypeName,
-				sampleCollectionDate: $("#sampleCollectionDate").val(),
-				gender: gender,
-				pregnant: pregnant,
-				state: state,
-				district: district,
-				batch: batch,
-				status: status,
-				mailSentStatus: sampleMailSentStatus,
-				type: type
-			},
-			function(data) {
-				if ($.trim(data) !== "") {
-					$("#sampleDetails").html(data);
-				}
-			});
-		$.unblockUI();
+		emailSamples.load("/covid-19/results/get-request-sample-code-details.php", {
+			facility: facilityName,
+			sType: sTypeName,
+			sampleCollectionDate: $("#sampleCollectionDate").val(),
+			gender: gender,
+			pregnant: pregnant,
+			state: state,
+			district: district,
+			batch: batch,
+			status: status,
+			mailSentStatus: sampleMailSentStatus,
+			type: type
+		});
 	}
 
 	function convertSearchResultToPdf() {
 		$.blockUI();
-		//var sample = $("#sample").val();
 		var id = samplesData.toString();
 		$.post("/covid-19/results/generate-result-pdf.php", {
 				source: 'print',
@@ -574,11 +472,11 @@ $batchResult = $db->rawQuery($batchQuery);
 			alert("No valid Email id available. Please add valid email for Facility Name (To) ");
 			return false;
 		}
-		samplesData = $("#sample").val();
-		let samples = JSON.stringify($("#sample").val());
-		$("#selectedSamples").val(samples);
-		$("#sample").removeClass("isRequired");
-		$("#sample").val(""); // THIS IS IMPORTANT. TO REDUCE NUMBER OF PHP VARIABLES
+		samplesData = emailSamples.chosen();
+		if (samplesData.length === 0) {
+			alert("<?php echo _jsTranslate("Please select at least one sample"); ?>");
+			return false;
+		}
 		flag = deforayValidator.init({
 			formId: 'mailForm'
 		});

@@ -1,18 +1,15 @@
 <?php
 
 use App\Utilities\MiscUtility;
-use App\Services\SecurityService;
 
-
-
-
+// Read before the first update. A damaged list is refused, and then nothing is saved.
+if (isset($_POST['rs_field'])) {
+    $_POST['rs_field'] = implode(',', MiscUtility::postedTexts($_POST['rs_field']));
+}
 
 $tableName = "other_config";
 foreach ($_POST as $fieldName => $fieldValue) {
     if (trim($fieldName) !== '') {
-        if ($fieldName == 'rs_field') {
-            $fieldValue = count($fieldValue) > 0 ? implode(',', $fieldValue) : '';
-        }
         $data = ['value' => $fieldValue];
         $db->whereEq('name', $fieldName);
         $db->update($tableName, $data);

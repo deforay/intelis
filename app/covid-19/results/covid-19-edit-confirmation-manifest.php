@@ -57,14 +57,9 @@ $query = "SELECT vl.sample_code,
 $result = $db->rawQuery($query, [$id]);
 
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
   .select2-selection__choice {
     color: #000000 !important;
-  }
-
-  #ms-sampleCode {
-    width: 110%;
   }
 
   .showFemaleSection {
@@ -142,16 +137,11 @@ $result = $db->rawQuery($query, [$id]);
               </div>
             </div>
             <div class="row" id="sampleDetails">
-              <div class="col-md-8">
+              <div class="col-md-12">
                 <div class="form-group">
                   <div class="col-md-12">
-                    <div style="width:60%;margin:0 auto;clear:both;">
-                      <a href='#' id='select-all-samplecode' style="float:left" class="btn btn-info btn-xs">Select
-                        All&nbsp;&nbsp;<em class="fa-solid fa-chevron-right"></em></a> <a href='#'
-                        id='deselect-all-samplecode' style="float:right" class="btn btn-danger btn-xs"><em
-                          class="fa-solid fa-chevron-left"></em>&nbsp;Deselect All</a>
-                    </div><br /><br />
-                    <select id='sampleCode' name="sampleCode[]" multiple='multiple' class="search">
+                    <select id="sampleCode" name="sampleCode" data-submit-as="json" size="12" multiple="multiple"
+                      aria-label="<?= _htmlTranslate('Selected samples'); ?>">
                       <?php foreach ($result as $sample) {
                         if (!empty($sample[$sCode])) { ?>
                           <option value="<?= _escapeRequestValue($sample['covid19_id']); ?>" <?php echo ($sample['positive_test_manifest_id'] == $id) ? 'selected="selected"' : ''; ?>>
@@ -183,15 +173,17 @@ $result = $db->rawQuery($query, [$id]);
   </section>
   <!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
-  noOfSamples = 100;
-  $(document).ready(function () {
-    //getSampleCodeDetails();
-  });
-
   function validateNow() {
+    const samples = $('#sampleCode').val() ?? [];
+    if (samples.length === 0) {
+      alert("<?= _jsTranslate("Please select at least one sample"); ?>");
+      return false;
+    }
+    if (samples.length > 100) {
+      alert("<?= _jsTranslate("Please select maximum 100 samples"); ?>");
+      return false;
+    }
     flag = deforayValidator.init({
       formId: 'editConfirmationManifestForm'
     });
@@ -202,97 +194,14 @@ $result = $db->rawQuery($query, [$id]);
     }
   }
 
-  $(document).ready(function () {
-    $('.search').multiSelect({
-      selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='Enter Sample ID'>",
-      selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='Enter Sample ID'>",
-      afterInit: function (ms) {
-        var that = this,
-          $selectableSearch = that.$selectableUl.prev(),
-          $selectionSearch = that.$selectionUl.prev(),
-          selectableSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selectable:not(.ms-selected)',
-          selectionSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selection.ms-selected';
-
-        that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
-          .on('keydown', function (e) {
-            if (e.which === 40) {
-              that.$selectableUl.focus();
-              return false;
-            }
-          });
-
-        that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
-          .on('keydown', function (e) {
-            if (e.which == 40) {
-              that.$selectionUl.focus();
-              return false;
-            }
-          });
+  $(function() {
+    $('#sampleCode').dualbox({
+      texts: {
+        available: "<?= _jsTranslate('Available samples'); ?>",
+        selected: "<?= _jsTranslate('Selected samples'); ?>",
       },
-      afterSelect: function () {
-        //button disabled/enabled
-        if (this.qs2.cache().matchedResultsCount == noOfSamples) {
-          alert("You have selected maximum number of samples - " + this.qs2.cache().matchedResultsCount);
-          $("#manifestSubmit").attr("disabled", false);
-          $("#manifestSubmit").css("pointer-events", "auto");
-        } else if (this.qs2.cache().matchedResultsCount <= noOfSamples) {
-          $("#manifestSubmit").attr("disabled", false);
-          $("#manifestSubmit").css("pointer-events", "auto");
-        } else if (this.qs2.cache().matchedResultsCount > noOfSamples) {
-          alert("You have already selected Maximum no. of sample " + noOfSamples);
-          $("#manifestSubmit").attr("disabled", true);
-          $("#manifestSubmit").css("pointer-events", "none");
-        }
-        this.qs1.cache();
-        this.qs2.cache();
-      },
-      afterDeselect: function () {
-        //button disabled/enabled
-        if (this.qs2.cache().matchedResultsCount == 0) {
-          $("#manifestSubmit").attr("disabled", true);
-          $("#manifestSubmit").css("pointer-events", "none");
-        } else if (this.qs2.cache().matchedResultsCount == noOfSamples) {
-          alert("You have selected maximum number of samples - " + this.qs2.cache().matchedResultsCount);
-          $("#manifestSubmit").attr("disabled", false);
-          $("#manifestSubmit").css("pointer-events", "auto");
-        } else if (this.qs2.cache().matchedResultsCount <= noOfSamples) {
-          $("#manifestSubmit").attr("disabled", false);
-          $("#manifestSubmit").css("pointer-events", "auto");
-        } else if (this.qs2.cache().matchedResultsCount > noOfSamples) {
-          $("#manifestSubmit").attr("disabled", true);
-          $("#manifestSubmit").css("pointer-events", "none");
-        }
-        this.qs1.cache();
-        this.qs2.cache();
-      }
-    });
-    $('#select-all-samplecode').click(function () {
-      $('#sampleCode').multiSelect('select_all');
-      return false;
-    });
-    $('#deselect-all-samplecode').click(function () {
-      $('#sampleCode').multiSelect('deselect_all');
-      $("#manifestSubmit").attr("disabled", true);
-      $("#manifestSubmit").css("pointer-events", "none");
-      return false;
     });
   });
-
-  function getSampleCodeDetails() {
-    $.blockUI();
-
-    $.post("/manifests/get-samples-for-manifest.php", {
-      module: $("#module").val()
-    },
-      function (data) {
-        if (data != "") {
-          $("#sampleDetails").html(data);
-          $("#manifestSubmit").attr("disabled", true);
-          $("#manifestSubmit").css("pointer-events", "none");
-        }
-      });
-    $.unblockUI();
-  }
 </script>
 <?php
 require_once(APPLICATION_PATH . '/footer.php');

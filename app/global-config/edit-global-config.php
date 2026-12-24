@@ -55,7 +55,6 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 
 ?>
 <link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
@@ -2729,8 +2728,6 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 	<!-- /.content -->
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
 	let deleteTemplate = [];
 	$(document).ready(function () {
@@ -2750,51 +2747,6 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 			$(".readPage").addClass('disabled');
 			$(".hideFooter").css('display', 'none');
 		}
-		$('.search').multiSelect({
-			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
-			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
-			afterInit: function (ms) {
-				var that = this,
-					$selectableSearch = that.$selectableUl.prev(),
-					$selectionSearch = that.$selectionUl.prev(),
-					selectableSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selectable:not(.ms-selected)',
-					selectionSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selection.ms-selected';
-
-				that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
-					.on('keydown', function (e) {
-						if (e.which === 40) {
-							that.$selectableUl.focus();
-							return false;
-						}
-					});
-
-				that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
-					.on('keydown', function (e) {
-						if (e.which == 40) {
-							that.$selectionUl.focus();
-							return false;
-						}
-					});
-			},
-			afterSelect: function () {
-				this.qs1.cache();
-				this.qs2.cache();
-			},
-			afterDeselect: function () {
-				this.qs1.cache();
-				this.qs2.cache();
-			}
-		});
-
-		$('#select-all-field').click(function () {
-			$('#r_mandatory_fields').multiSelect('select_all');
-			return false;
-		});
-		$('#deselect-all-field').click(function () {
-			$('#r_mandatory_fields').multiSelect('deselect_all');
-			return false;
-		});
-
 		// Add change event handler to existing selects
 		$('.testTypeFileSelect').on('change', handleTestTypeChange);
 

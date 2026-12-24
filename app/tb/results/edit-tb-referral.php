@@ -65,15 +65,9 @@ if ($general->treatAsLIS()) {
 
 ?>
 
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
     .select2-selection__choice {
         color: #000000 !important;
-    }
-
-    .sampleCounterDiv {
-        margin-top: 10px;
-        font-weight: bold;
     }
 </style>
 
@@ -132,39 +126,10 @@ if ($general->treatAsLIS()) {
                     </div>
 
                     <div class="row sampleSelectionArea" style="margin-top: 20px;">
-                        <div class="col-md-5">
-                            <label><?php echo _translate("Available Samples"); ?></label>
-                            <select name="availableSamples" id="search" class="form-control" size="10"
-                                multiple="multiple">
-                            </select>
-                            <div class="sampleCounterDiv">
-                                <?= _translate("Available samples"); ?> : <span id="unselectedCount">0</span>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2" style="padding-top: 40px;">
-                            <button type="button" id="search_rightAll" class="btn btn-block btn-default">
-                                <em class="fa-solid fa-forward"></em>
-                            </button>
-                            <button type="button" id="search_rightSelected" class="btn btn-block btn-primary">
-                                <em class="fa-sharp fa-solid fa-chevron-right"></em>
-                            </button>
-                            <button type="button" id="search_leftSelected" class="btn btn-block btn-warning">
-                                <em class="fa-sharp fa-solid fa-chevron-left"></em>
-                            </button>
-                            <button type="button" id="search_leftAll" class="btn btn-block btn-default">
-                                <em class="fa-solid fa-backward"></em>
-                            </button>
-                        </div>
-
-                        <div class="col-md-5">
-                            <label><?php echo _translate("Selected Samples for Referral"); ?></label>
-                            <select name="referralSamples[]" id="search_to" class="form-control" size="10"
-                                multiple="multiple">
-                            </select>
-                            <div class="sampleCounterDiv">
-                                <?= _translate("Selected samples"); ?> : <span id="selectedCount">0</span>
-                            </div>
+                        <div class="col-md-12">
+                            <select name="referralSamples" id="referralSamples" data-submit-as="json" size="12"
+                                multiple="multiple"
+                                aria-label="<?= _htmlTranslate("Selected Samples for Referral"); ?>"></select>
                         </div>
                     </div>
                     <div class="row sampleSelectionArea" style="margin-top: 30px;display:none;">
@@ -203,9 +168,14 @@ if ($general->treatAsLIS()) {
     </section>
 </div>
 
-
 <script type="text/javascript">
     $(document).ready(function() {
+        $("#referralSamples").dualbox({
+            texts: {
+                available: "<?= _jsTranslate("Available Samples"); ?>",
+                selected: "<?= _jsTranslate("Selected Samples for Referral"); ?>",
+            },
+        });
          <?php if (empty($fromLabId)) { ?>
             $("#referralLabId").mentat({
                 width: '100%',
@@ -256,17 +226,8 @@ if ($general->treatAsLIS()) {
             referralLabId: referralLabId
         }, function(data) {
             if (data && data.trim() !== "") {
-                $("#search").html(data);
+                $("#referralSamples").html(data);
                 $(".sampleSelectionArea").show();
-
-                // Move pre-selected items to the right box BEFORE initializing the plugin
-                $("#search option[selected='selected']").each(function() {
-                    $(this).prop('selected', false).removeAttr('selected');
-                    $("#search_to").html($(this));
-                });
-
-                initializeMultiselect();
-                updateCounters();
             } else {
                 alert("<?php echo _jsTranslate("No samples available for referral"); ?>");
             }
@@ -274,33 +235,9 @@ if ($general->treatAsLIS()) {
         });
     }
 
-    function initializeMultiselect() {
-        $('#search').deforayDualBox({
-            search: {
-                left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-                right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-            },
-            fireSearch: function(value) {
-                return value.length > 2;
-            },
-            autoSelectNext: true,
-            keepRenderingSort: true,
-            moveCallback: function() {
-                updateCounters();
-            }
-        });
-    }
-
-    function updateCounters() {
-        const unselectedCount = $("#search option").length;
-        const selectedCount = $("#search_to option").length;
-        $("#unselectedCount").text(unselectedCount);
-        $("#selectedCount").text(selectedCount);
-    }
-
     function validateForm() {
         const referralLabId = $("#referralLabId").val();
-        const selectedSamples = $("#search_to option").length;
+        const selectedSamples = ($("#referralSamples").val() ?? []).length;
 
         if (!referralLabId) {
             alert("<?php echo _jsTranslate("Please select a referral lab"); ?>");
@@ -311,9 +248,6 @@ if ($general->treatAsLIS()) {
             alert("<?php echo _jsTranslate("Please select at least one sample"); ?>");
             return false;
         }
-
-        // Select all options in the right box before submitting
-        $("#search_to option").prop('selected', true);
 
         $.blockUI();
         return true;

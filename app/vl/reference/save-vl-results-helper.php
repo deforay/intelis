@@ -21,9 +21,12 @@ $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 if ($resultName !== "") {
 	// NULL means the result is available on every instrument.
-	$jsonInstruments = (!empty($_POST['selectedInstruments']))
-		? json_encode(explode(',', (string) $_POST['selectedInstruments']))
-		: null;
+	// A page that was open before an update still posts the IDs with commas between them.
+	$posted = (string) ($_POST['selectedInstruments'] ?? '');
+	$instruments = $posted === '' || strpbrk($posted, '"[]{}') !== false
+		? MiscUtility::postedTexts($posted)
+		: explode(',', $posted);
+	$jsonInstruments = $instruments === [] ? null : json_encode($instruments);
 	$resultId = (isset($_POST['resultId']) && $_POST['resultId'] != "")
 		? (int) base64_decode((string) $_POST['resultId'], true)
 		: null;

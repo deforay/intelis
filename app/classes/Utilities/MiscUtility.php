@@ -98,6 +98,28 @@ final class MiscUtility
         return array_values($read);
     }
 
+    /**
+     * The texts of a list of choices. Dualbox posts them as one JSON field. A page that was
+     * open before an update still posts them as an array.
+     *
+     * @return list<string>
+     * @throws SystemException when the value is not a list of texts
+     */
+    public static function postedTexts(mixed $value): array
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+        $texts = $value;
+        if (is_string($value)) {
+            $texts = str_starts_with(trim($value), '[') ? json_decode($value, true) : null;
+        }
+        if (!is_array($texts) || !array_all($texts, static fn(mixed $text): bool => is_string($text))) {
+            throw new SystemException(_translate('The list of choices is damaged. Open the page again and save.'), 400);
+        }
+        return array_values(array_unique($texts));
+    }
+
     public static function generateRandomString(int $length = 32): string
     {
         try {

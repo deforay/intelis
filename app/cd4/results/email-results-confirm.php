@@ -2,6 +2,7 @@
 
 use App\Registries\AppRegistry;
 use App\Services\DatabaseService;
+use App\Services\TestResultsService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
@@ -14,6 +15,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var TestResultsService $testResults */
+$testResults = ContainerRegistry::get(TestResultsService::class);
 
 $global = $general->getGlobalConfig();
 
@@ -69,11 +73,11 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
                            for ($s = 0; $s < $counter; $s++) {
                               $sampleQuery = "SELECT cd4_id,sample_code FROM form_cd4 as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id where vl.cd4_id = '" . $db->escape((string) $selectedSamplesArray[$s]) . "' AND vl.cd4_result IS NOT NULL AND vl.cd4_result!= '' ORDER BY f.facility_name ASC";
                               $sampleResult = $db->rawQuery($sampleQuery);
-                              if (isset($sampleResult[0]['sample_code'])) {
+                              if (isset($sampleResult[0]['sample_code']) && $testResults->canEmailResults('cd4', [$sampleResult[0]['cd4_id']])) {
                                  $resultOlySamples[] = $sampleResult[0]['cd4_id'];
                                  ?>
                                  <tr>
-                                    <td style="text-align:left;"><?php echo $sampleResult[0]['sample_code']; ?></td>
+                                    <td style="text-align:left;"><?php echo _escapeRequestValue($sampleResult[0]['sample_code']); ?></td>
                                  </tr>
                               <?php }
                            }

@@ -203,7 +203,7 @@ final class ReferralPageLabScopeTest extends TestCase
     {
         return self::drive(LegacyAppHarness::withPost([
             'referralToLabId' => (string) self::RECEIVING_LAB,
-            'referralSamples' => array_map('strval', $samples),
+            'referralSamples' => json_encode(array_map('strval', $samples)),
             'packageCode' => $manifestCode,
             'referralReason' => 'second opinion',
         ], self::MODULES[$testType][3]))[0];

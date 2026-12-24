@@ -22,7 +22,6 @@ require_once APPLICATION_PATH . '/header.php';
 
 
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
@@ -108,36 +107,9 @@ require_once APPLICATION_PATH . '/header.php';
 												<?php echo str_replace("Manage", "", (string) $title); ?>
 												<?php echo _translate("for test type"); ?> </label>
 											<div class="col-lg-12">
-												<div class="col-md-5">
-													<select name="facilities[]" id="search" class="form-control"
-														size="8" multiple="multiple">
-
-													</select>
-													<div class="sampleCounterDiv">
-														<?= _translate("Number of unselected facilities"); ?> : <span
-															id="unselectedCount"></span></div>
-												</div>
-
-												<div class="col-md-2">
-													<button type="button" id="search_rightAll" class="btn btn-block"><em
-															class="fa-solid fa-forward"></em></button>
-													<button type="button" id="search_rightSelected"
-														class="btn btn-block"><em
-															class="fa-sharp fa-solid fa-chevron-right"></em></button>
-													<button type="button" id="search_leftSelected"
-														class="btn btn-block"><em
-															class="fa-sharp fa-solid fa-chevron-left"></em></button>
-													<button type="button" id="search_leftAll" class="btn btn-block"><em
-															class="fa-solid fa-backward"></em></button>
-												</div>
-
-												<div class="col-md-5">
-													<select name="to[]" id="search_to" class="form-control" size="8"
-														multiple="multiple"></select>
-													<div class="sampleCounterDiv">
-														<?= _translate("Number of selected facilities"); ?> : <span
-															id="selectedCount"></span></div>
-												</div>
+												<select name="selectedFacilities" id="mappedFacilities" data-submit-as="json"
+													size="12" multiple="multiple"
+													aria-label="<?= _htmlTranslate("Selected"); ?>"></select>
 
 											</div>
 										</div>
@@ -149,7 +121,6 @@ require_once APPLICATION_PATH . '/header.php';
 						<div class="box-footer">
 							<input type="hidden" name="mappingType" class="form-control" id="mappingType"
 								value="<?= _escapeRequestValue($mappingType); ?>" />
-							<input type="hidden" name="selectedFacilities" id="selectedFacilities" />
 							<a class="btn btn-primary" href="javascript:void(0);"
 								onclick="validateNow();return false;"><?php echo _translate("Submit"); ?></a>
 							<a href="facilities.php" class="btn btn-default"> <?php echo _translate("Cancel"); ?></a>
@@ -174,29 +145,11 @@ require_once APPLICATION_PATH . '/header.php';
 			$("#testType").val(testType);
 			selectedTestType();
 		}
-		$('#search').deforayDualBox({
-			search: {
-				left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-				right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-			},
-			fireSearch: function (value) {
-				return value.length > 2;
-			},
-			autoSelectNext: true,
-			keepRenderingSort: true
-		});
+		$('#mappedFacilities').dualbox();
 
 	});
 
 	function validateNow() {
-
-
-
-		var selVal = [];
-		$('#search_to option').each(function (i, selected) {
-			selVal[i] = $(selected).val();
-		});
-		$("#selectedFacilities").val(JSON.stringify(selVal));
 		flag = deforayValidator.init({
 			formId: 'facilityTestMapForm'
 		});
@@ -220,15 +173,7 @@ require_once APPLICATION_PATH . '/header.php';
 			testType: $('#testType').val()
 		},
 			function (toAppend) {
-				if (toAppend != "" && toAppend != null && toAppend != undefined) {
-					$('#search').html(toAppend)
-					setTimeout(function () {
-						$("#search_rightSelected").trigger('click');
-					}, 10);
-				} else {
-					$('#search').html("");
-					//alert("<?= _translate("No facilities found for the selected facility type. Please add a new facility or edit an existing facility.", true); ?>");
-				}
+				$('#mappedFacilities').html(toAppend);
 				$.unblockUI();
 			});
 	}

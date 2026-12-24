@@ -9,7 +9,7 @@ use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
 
 /** @var DatabaseService $db */
-$db = ContainerRegistry::get('db');
+$db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
@@ -21,7 +21,7 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 $formId = (int) $general->getGlobalConfig('vl_form');
 
-if (!is_array($_POST['batch']) || empty($_POST['batch'])) {
+if (!is_array($_POST['batch'] ?? null)) {
   $_POST['batch'] = [];
 }
 if (!isset($_POST['urgent'])) {
@@ -95,93 +95,9 @@ if (!empty($_POST['sampleCollectionDate'])) {
 $query .= " ORDER BY f.facility_name ASC LIMIT 2500 ";
 //echo $query;die;
 $result = $db->rawQuery($query);
-?>
-<div class="col-md-9">
-  <div class="form-group">
-    <label for="sample" class="col-lg-3 control-label"><?php echo _translate("Choose Sample(s)"); ?> <span
-        class="mandatory">*</span></label>
-    <div class="col-lg-9">
-      <div style="width:100%;margin:0 auto;clear:both;">
-        <a href="#" id="select-all-sample" style="float:left"
-          class="btn btn-info btn-xs"><?php echo _translate("Select All"); ?>&nbsp;&nbsp;<em
-            class="fa-solid fa-chevron-right"></em></a> <a href="#" id="deselect-all-sample" style="float:right"
-          class="btn btn-danger btn-xs"><em
-            class="fa-solid fa-chevron-left"></em>&nbsp;<?php echo _translate("Deselect All"); ?></a>
-      </div><br /><br />
-      <select id="sample" name="sample[]" multiple="multiple" class="search isRequired"
-        title="<?php echo _htmlTranslate('Select sample(s)'); ?>">
-        <?php
-        foreach ($result as $sample) {
-          if (trim((string) $sample['sample_code']) !== '') {
-            ?>
-            <option value="<?= _escapeRequestValue($sample['sample_id']); ?>">
-              <?= ($sample['sample_code']) . " - " . ($sample['facility_name']); ?></option>
-            <?php
-          }
-        }
-        ?>
-      </select>
-    </div>
-  </div>
-</div>
-<script>
-  $(document).ready(function () {
-    $('.search').multiSelect({
-      selectableHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _jsTranslate("Enter Sample ID"); ?>">',
-      selectionHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _jsTranslate("Enter Sample ID"); ?>">',
-      afterInit: function (ms) {
-        var that = this,
-          $selectableSearch = that.$selectableUl.prev(),
-          $selectionSearch = that.$selectionUl.prev(),
-          selectableSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selectable:not(.ms-selected)',
-          selectionSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selection.ms-selected';
-
-        that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
-          .on('keydown', function (e) {
-            if (e.which === 40) {
-              that.$selectableUl.focus();
-              return false;
-            }
-          });
-
-        that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
-          .on('keydown', function (e) {
-            if (e.which == 40) {
-              that.$selectionUl.focus();
-              return false;
-            }
-          });
-      },
-      afterSelect: function () {
-        if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-          $("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
-          $("#requestSubmit").attr("disabled", true);
-          $("#requestSubmit").css("pointer-events", "none");
-        }
-        this.qs1.cache();
-        this.qs2.cache();
-      },
-      afterDeselect: function () {
-        if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-          $("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
-          $("#requestSubmit").attr("disabled", true);
-          $("#requestSubmit").css("pointer-events", "none");
-        } else if (this.qs2.cache().matchedResultsCount <= noOfAllowedSamples) {
-          $("#errorMsg").html("");
-          $("#requestSubmit").attr("disabled", false);
-          $("#requestSubmit").css("pointer-events", "auto");
-        }
-        this.qs1.cache();
-        this.qs2.cache();
-      }
-    });
-    $('#select-all-sample').click(function () {
-      $('#sample').multiSelect('select_all');
-      return false;
-    });
-    $('#deselect-all-sample').click(function () {
-      $('#sample').multiSelect('deselect_all');
-      return false;
-    });
-  });
-</script>
+foreach ($result as $sample) {
+  if (trim((string) $sample['sample_code']) !== '') {
+    echo '<option value="' . _escapeRequestValue($sample['sample_id']) . '">'
+      . _escapeRequestValue($sample['sample_code'] . ' - ' . $sample['facility_name']) . '</option>';
+  }
+}
