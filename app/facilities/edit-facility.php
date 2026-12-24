@@ -1247,6 +1247,8 @@ if ($showInterfaceConnections) {
 
 	});
 	var first = 0;
+	// The targets by test. They stay when a test leaves the list, in case it comes back before the save.
+	var targets = {};
 
 	<?php if ((json_decode((string) $facilityInfo['facility_attributes'], true)['outreach'] ?? '') === 'yes') { ?>
 		// Outreach serves every district, so it has no province or district of its own.
@@ -1391,17 +1393,16 @@ if ($showInterfaceConnections) {
 				$('.availablePlatforms').hide();
 			}
 
+			$('#testDetails input[name="testData[]"]').each(function () {
+				var row = $(this).closest('tr');
+				targets[this.value] = {
+					monthly: row.find('[name="monTar[]"]').val() || '',
+					suppressed: row.find('[name^="supMonTar"]').val() || ''
+				};
+			});
+
 			if (facility && (testType.length > 0) && facility == '2') {
 				var div = '<table aria-describedby="table" class="table table-bordered table-striped" aria-hidden="true" ><thead><th> <?php echo _jsTranslate("Test Type"); ?></th> <th> <?php echo _jsTranslate("Monthly Target"); ?> <span class="mandatory">*</span></th><th><?php echo _jsTranslate("Suppressed Monthly Target"); ?> <span class="mandatory">*</span></th> </thead><tbody>';
-				// The rows follow the order of the list, so a target is found by its test, not by its row.
-				var targets = {};
-				$('#testDetails input[name="testData[]"]').each(function () {
-					var row = $(this).closest('tr');
-					targets[this.value] = {
-						monthly: row.find('[name="monTar[]"]').val() || '',
-						suppressed: row.find('[name^="supMonTar"]').val() || ''
-					};
-				});
 				for (var i = 0; i < testType.length; i++) {
 					var testOrg = '';
 					var extraDiv = '<td></td>';
