@@ -865,6 +865,34 @@ test('a range copied over text that is not a date clears the flag, so the page r
     assert.equal(env.$.valHooks.text.get(el), undefined);
 });
 
+test('a saved range is shown in the instance\'s format, whichever format it was saved in', () => {
+    for (const [dayjsFormat, saved, shown] of [
+        ['DD-MM-YYYY', '01-Nov-2026 to 30-Nov-2026', '01-11-2026 to 30-11-2026'],
+        ['DD-MM-YYYY', '01-11-2026 to 30-11-2026', '01-11-2026 to 30-11-2026'],
+        ['DD-MMM-YYYY', '01-Nov-2026 to 30-Nov-2026', '01-Nov-2026 to 30-Nov-2026'],
+    ]) {
+        const env = rangeFilter('', { dayjsFormat });
+
+        env.context.showSavedRange('#sampleCollectionDate', saved);
+
+        assert.equal(env.fields.sampleCollectionDate, shown);
+        // Opening and closing the picker keeps the range.
+        env.pickers.sampleCollectionDate.show();
+        env.pickers.sampleCollectionDate.hide();
+        assert.equal(env.fields.sampleCollectionDate, shown);
+    }
+});
+
+test('a saved range that neither format reads leaves the field empty', () => {
+    for (const saved of ['', 'abc', '01-Nov-2026', 'Invalid date to Invalid date', '01-Nov-2026 to abc']) {
+        const env = rangeFilter('12-Nov-2026 to 10-Dec-2026', { dayjsFormat: 'DD-MM-YYYY' });
+
+        env.context.showSavedRange('#sampleCollectionDate', saved);
+
+        assert.equal(env.fields.sampleCollectionDate, '', saved);
+    }
+});
+
 test('a range typed into the future stops at today, as the calendar does', () => {
     const env = rangeFilter('');
 
