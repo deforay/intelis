@@ -483,7 +483,6 @@ $activeTests = TestsService::getActiveTests();
     </section>
 </div>
 
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/leaflet/leaflet.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/leaflet/leaflet.markercluster.js') ?>"></script>

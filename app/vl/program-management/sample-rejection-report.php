@@ -134,7 +134,6 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 	</section>
 	<!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
 	$(function() {
@@ -187,4 +186,5 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 	}
 </script>
 <?php
+$pageLibraries = ['charts'];
 require_once APPLICATION_PATH . '/footer.php';

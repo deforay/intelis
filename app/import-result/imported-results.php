@@ -622,7 +622,6 @@ foreach ($rejectionTypeResult as $type) {
 	<!-- /.content -->
 </div>
 
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <link rel="stylesheet" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 

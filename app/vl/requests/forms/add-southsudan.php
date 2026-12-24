@@ -803,7 +803,6 @@ $sFormat = '';
 </div>
 <?= CommonService::barcodeScripts(); ?>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script>
      let provinceName = true;
      let facilityName = true;

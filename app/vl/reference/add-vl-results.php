@@ -20,7 +20,6 @@ $instrumentsService = ContainerRegistry::get(InstrumentsService::class);
 $activeInstruments = $instrumentsService->getInstruments(testType: null, dropDown: true, withFacility: true);
 $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null);
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 <link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 
 <!-- Content Wrapper. Contains page content -->
@@ -159,7 +158,6 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function() {
 

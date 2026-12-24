@@ -22,7 +22,6 @@ require_once APPLICATION_PATH . '/header.php';
 
 
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 <link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
@@ -168,7 +167,6 @@ require_once APPLICATION_PATH . '/header.php';
 	<!-- /.content -->
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function () {
 		let testType = <?= _jsEscape(empty($testType) ? '' : (string) $testType); ?>;
@@ -237,4 +235,5 @@ require_once APPLICATION_PATH . '/header.php';
 	}
 </script>
 <?php
+$pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

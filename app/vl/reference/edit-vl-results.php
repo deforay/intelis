@@ -32,7 +32,6 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 //$instrumentsDropdown = $general->generateSelectOptions($activeInstruments, $selectedInstruments);
 //echo '<pre>'; print_r($selectedInstruments); die;
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 <link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 
 <!-- Content Wrapper. Contains page content -->
@@ -191,7 +190,6 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 
 <script type="text/javascript">
 	$(document).ready(function () {

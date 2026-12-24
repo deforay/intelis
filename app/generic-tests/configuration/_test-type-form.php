@@ -1628,4 +1628,5 @@ $i = 1;
 </script>
 
 <?php
+$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

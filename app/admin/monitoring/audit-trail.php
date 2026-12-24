@@ -835,4 +835,5 @@ try {
     );
 }
 
+$pageLibraries = ['table-buttons'];
 require_once APPLICATION_PATH . '/footer.php';

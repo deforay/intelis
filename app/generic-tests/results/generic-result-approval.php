@@ -409,7 +409,6 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 	</section>
 	<!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
 	var startDate = "";
@@ -900,4 +899,5 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 	</div>
 </div>
 <?php
+$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

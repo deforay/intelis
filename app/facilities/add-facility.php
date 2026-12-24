@@ -1203,4 +1203,5 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 </script>
 
 <?php
+$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

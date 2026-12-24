@@ -1333,4 +1333,5 @@ $testingLabs = $facilitiesService->getTestingLabs();
     });
 </script>
 <?php
+$pageLibraries = ['charts'];
 require_once APPLICATION_PATH . '/footer.php';

@@ -163,7 +163,6 @@ $batResult = $db->rawQuery($batQuery);
 	</section>
 	<!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
 	let searchExecuted = false;
@@ -320,4 +319,5 @@ $batResult = $db->rawQuery($batQuery);
 	}
 </script>
 <?php
+$pageLibraries = ['charts'];
 require_once APPLICATION_PATH . '/footer.php';

@@ -226,7 +226,6 @@ $multiTestResults = $general->treatAsLIS();
 
 <script type="text/javascript"
      src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/test-type-url.js') ?>"></script>
 <script>
      let provinceName = true;
@@ -1248,4 +1247,5 @@ $multiTestResults = $general->treatAsLIS();
      }
 </script>
 
-<?php include APPLICATION_PATH . '/footer.php';
+<?php $pageLibraries = ['selectize'];
+include APPLICATION_PATH . '/footer.php';

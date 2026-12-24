@@ -704,6 +704,7 @@ sort($fileList);
 
 
 <?php
+$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';
 ?>
 <?php require_once WEB_ROOT . '/assets/js/smart-date-format.js.php'; ?>

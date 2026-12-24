@@ -150,7 +150,6 @@ $key = (string) $general->getGlobalConfig('key');
 
 ?>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 <?php if ($cancelledOnManifest !== []) { ?>
 	<div class="col-md-12">
 		<div class="alert alert-warning">
