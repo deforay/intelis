@@ -412,7 +412,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											</label>
 										</th>
 										<td>
-											<select name="testTypeRequested[]" id="testTypeRequested"
+											<select data-count-after="0" name="testTypeRequested[]" id="testTypeRequested"
 												class="select2 form-control" title="<?= _htmlTranslate("Select type of test request"); ?>"
 												style="width:100%" multiple>
 												<optgroup label="Microscopy">

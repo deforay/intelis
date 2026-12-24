@@ -250,7 +250,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row" style="width:15%" class="labels"><?= _translate("ART given to the Mother during"); ?>:</th>
                                         <td style="width:35%;">
-                                            <select class="form-control" multiple name="motherTreatment[]" id="motherTreatment" title="<?= _htmlTranslate("Select the ART given to the mother"); ?>" style="width:100%;">
+                                            <select data-count-after="0" class="form-control" multiple name="motherTreatment[]" id="motherTreatment" title="<?= _htmlTranslate("Select the ART given to the mother"); ?>" style="width:100%;">
                                                 <option value="No ART given"><?= _translate("No ART given"); ?></option>
                                                 <option value="Pregnancy"><?= _translate("Pregnancy"); ?></option>
                                                 <option value="Labour/Delivery"><?= _translate("Labour/Delivery"); ?></option>

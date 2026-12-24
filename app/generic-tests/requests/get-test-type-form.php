@@ -106,7 +106,7 @@ function getDropDownField(array $testAttribute, string $testAttributeId, $value,
 
     $field = sprintf(
         '<div class="col-lg-7">
-            <select name="%s" id="%s" class="' . $commonClass . $choiceClass . ' %s%s%s%s"
+            <select' . ($isMultiple ? ' data-count-after="0"' : '') . ' name="%s" id="%s" class="' . $commonClass . $choiceClass . ' %s%s%s%s"
                 title="%s" %s style="width:%s;">',
         $fieldName,
         $testAttributeId,

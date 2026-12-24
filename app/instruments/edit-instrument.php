@@ -237,7 +237,7 @@ $activeTests = TestsService::getActiveTests();
 										<?php echo _translate("Supported Tests"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<select multiple class="" id="supportedTests" name="supportedTests[]">
+										<select data-count-after="0" multiple class="" id="supportedTests" name="supportedTests[]">
 											<!--<?php if (isset(SYSTEM_CONFIG['modules']['vl']) && SYSTEM_CONFIG['modules']['vl'] === true) { ?>
 												<option value='vl' <?php echo (in_array('vl', $sInfo['supported_tests'])) ? "selected='selected'" : ''; ?>><?php echo _translate("Viral Load"); ?></option>
 											<?php }
