@@ -210,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 86
+intelis_require_shared_fn_version 88
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -2584,6 +2584,8 @@ setup_intelis_cron "${lis_path}" || scheduled_tasks_on=false
 if ! $is_lis; then
     a2ensite -q "${hostname}.conf"
 fi
+configure_apache_compression
+enable_brotli_and_http2
 restart_service apache || {
     print error "Apache did not start. Check the Apache configuration with: sudo apache2ctl configtest"
     log_action "Failed to restart Apache after the database step."

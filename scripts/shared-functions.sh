@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=86
+SHARED_FN_VERSION=88
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4574,7 +4574,9 @@ configure_apache_compression() {
     </IfModule>
 </IfModule>'
 
-    if ! a2query -m deflate >/dev/null 2>&1; then
+    # Off because the server's administrator turned it off: leave it off.
+    local state
+    if ! state="$(a2query -m deflate 2>&1)" && [[ "$state" != *administrator* ]]; then
         a2enmod -q deflate >/dev/null 2>&1 && print info "Enabled Apache module: deflate"
     fi
 
@@ -4587,6 +4589,49 @@ configure_apache_compression() {
     if [ ! -e "/etc/apache2/conf-enabled/${conf_name}.conf" ]; then
         a2enconf -q "$conf_name" >/dev/null 2>&1 && log_action "Enabled Apache config ${conf_name}"
     fi
+}
+
+# Turns on Brotli and HTTP/2 in Apache, where this Apache can use them.
+#
+# Brotli makes scripts and stylesheets smaller than gzip does. public/.htaccess says
+# which files get it. HTTP/2 sends the many files of a page over one connection.
+# Browsers use it only over https, and Apache only with the event or worker MPM, so a
+# server on mod_php (prefork) stays on HTTP/1.1. The module would only log a warning.
+#
+# Both only make pages faster, so nothing here stops setup or an upgrade: when Apache's
+# configuration test fails with a module on, the module goes off again. The caller
+# reloads or restarts Apache.
+#
+# Usage: enable_brotli_and_http2
+enable_brotli_and_http2() {
+    local module mpm state
+
+    if ! command -v a2enmod >/dev/null 2>&1 || ! command -v a2query >/dev/null 2>&1; then
+        return 0
+    fi
+    # A configuration that is broken already says nothing about the modules.
+    if ! apache2ctl -t >/dev/null 2>&1; then
+        return 0
+    fi
+
+    mpm="$(a2query -M 2>/dev/null || true)"
+    for module in brotli http2; do
+        if [ "$module" = http2 ] && [ "$mpm" != event ] && [ "$mpm" != worker ]; then
+            continue
+        fi
+        # On already, or turned off by the server's administrator or by a failed try below.
+        if state="$(a2query -m "$module" 2>&1)" || [[ "$state" == *administrator* ]]; then
+            continue
+        fi
+        if a2enmod -q "$module" >/dev/null 2>&1 && apache2ctl -t >/dev/null 2>&1; then
+            print info "Enabled Apache module: ${module}"
+            log_action "Enabled Apache module: ${module}"
+        else
+            a2dismod -q -f "$module" >/dev/null 2>&1 || true
+            log_action "Apache module ${module} does not work here, so it stays off."
+        fi
+    done
+    return 0
 }
 
 # ===========================================================================
