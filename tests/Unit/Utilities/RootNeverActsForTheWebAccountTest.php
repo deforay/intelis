@@ -121,6 +121,104 @@ final class RootNeverActsForTheWebAccountTest extends TestCase
         self::assertSame("own\nown\nread\n", file_get_contents("$this->dir/repairs"), 'every repair is still tried');
     }
 
+    public function testSettingsThatCouldNotBeWrittenWholeArePutBack(): void
+    {
+        $line = "\$systemConfig['database']['password'] = 'here';\n";
+        $config = "$this->dir/app/configs/config.production.php";
+        file_put_contents($config, "<?php\n$line");
+        file_put_contents("$this->dir/config.production.php", "<?php\n$line// restored\n");
+        $said = $this->bash('shared-functions.sh', ['hand_over_config', 'restore_from_config_backup'], '
+            (cd "$DIR" && command tar -czf config-1.tgz config.production.php)
+            tar() { local a o=(); for a; do [ "$a" = --wildcards ] || o+=("$a"); done; command tar "${o[@]}"; }
+            tee() { printf "<?p" >"$1"; return 1; }
+            restore_from_config_backup "$DIR" "$DIR/app"; echo "$CONFIG_SETTINGS_RESTORED"');
+
+        self::assertSame("false\n", $said);
+        self::assertSame("<?php\n$line", file_get_contents($config));
+    }
+
+    /** @return array<string, array{string, string}> can www-data change the backup, and who then reads it */
+    public static function backups(): array
+    {
+        return ['only root can change it' => ['', 'root'], 'www-data can change part of it' => ['vl', 'web']];
+    }
+
+    /** The restore of the audit trail wrote its plan and the samples as root, through links. */
+    #[DataProvider('backups')]
+    public function testTheWebAccountWritesTheRestoredAuditTrail(string $changeable, string $reader): void
+    {
+        $lis = "$this->dir/app";
+        mkdir("$this->dir/backup/audit-trail/vl", 0755, true);
+        mkdir("$this->dir/backup/db");
+        mkdir("$lis/var/audit-trail/vl", 0755, true);
+        $zip = new \ZipArchive();
+        $zip->open("$this->dir/backup/audit-trail/vl/2026-01.zip", \ZipArchive::CREATE);
+        $zip->addFromString('a.csv.gz', 'older');
+        $zip->addFromString('b.csv.gz', "missing \0 here");
+        $zip->setMtimeName('b.csv.gz', 1767300000);
+        $zip->close();
+        // An unfinished restore: "a" was here before it, and "b" was not
+        file_put_contents("$lis/var/audit-trail/vl/a.csv.zst", 'newer');
+        touch("$lis/var/.audit-trail-restore-incomplete");
+        file_put_contents("$lis/var/.audit-trail-restore-plan.held", 'vl/a');
+        foreach (['', '.merge', '.held.tmp'] as $list) {
+            symlink("$this->dir/secret", "$lis/var/.audit-trail-restore-plan$list");
+        }
+        symlink("$this->dir/secret", "$lis/var/audit-trail/vl/.b.csv.gz.part");
+        // Each step prints its account. rsync has nothing to copy here.
+        $code = 'source ' . escapeshellarg(dirname(__DIR__, 3) . '/scripts/shared-functions.sh') . "\n"
+            . 'DIR=' . escapeshellarg($this->dir) . "\n" . self::STUBS . '
+            web_user_controls() { return 1; }
+            find() { case "$*" in
+                *"-writable -o -user www-data"*) echo ' . $changeable . ' ;;
+                *-readable*) ;;
+                *) command find "$@" ;;
+            esac; }
+            php() { [ "$1" != -- ] || echo "root: $2" >> "$DIR/steps"; command php "$@"; }
+            runuser() { [ "$4" != bash ] || echo "web: $8" >> "$DIR/steps"; shift 3; "$@"; }
+            rsync() { printf "%s\n" "$*" >> "$DIR/rsync"; }
+            restore_audit_trail "$DIR/backup/db" "$DIR/app"; echo $?';
+        file_put_contents("$this->dir/restore.sh", $code);
+        $said = (string) shell_exec('bash ' . escapeshellarg("$this->dir/restore.sh") . ' 2>&1');
+
+        self::assertSame("0\n", $said);
+        self::assertSame('newer', file_get_contents("$lis/var/audit-trail/vl/a.csv.zst"));
+        self::assertSame("missing \0 here", file_get_contents("$lis/var/audit-trail/vl/b.csv.gz"));
+        self::assertSame(1767300000, filemtime("$lis/var/audit-trail/vl/b.csv.gz"));
+        // A Mac has no flock, and then there is no lock
+        self::assertSame(['audit-trail'], array_values(
+            array_diff(scandir("$lis/var") ?: [], ['.', '..', '.audit-trail.lock'])
+        ));
+        self::assertSame('root only', file_get_contents("$this->dir/secret"));
+        $steps = file("$this->dir/steps", FILE_IGNORE_NEW_LINES) ?: [];
+        sort($steps);
+        self::assertSame(
+            $reader === 'web' ? ['web: held', 'web: pick', 'web: plan', 'web: put']
+                : ['root: pick', 'root: plan', 'web: held', 'web: put'],
+            $steps
+        );
+        $rsync = (string) file_get_contents("$this->dir/rsync");
+        self::assertSame($reader === 'root', str_contains($rsync, '-e runuser -u www-data -- env'), $rsync);
+        self::assertSame($reader === 'root', str_contains($rsync, "to=web:$lis/var/audit-trail/"), $rsync);
+        $function = strstr(self::script('shared-functions.sh'), "\nrestore_audit_trail() {");
+        $function = substr((string) $function, 0, (int) strpos((string) $function, "\n}\n"));
+        self::assertDoesNotMatchRegularExpression(
+            '/^\s*(?:if )?(?:! )?(?:rm|mkdir|touch|mv|chown|chmod|rsync)\b.*\$\{?(?:marker|plan|target|lock)\b/m',
+            $function
+        );
+        self::assertDoesNotMatchRegularExpression('/>\s*"\$\{?(?:marker|plan|target|lis_path|lock)\b/', $function);
+    }
+
+    public function testWhatTheWebAccountCouldHaveChangedIsReadAsTheWebAccount(): void
+    {
+        $said = $this->bash('shared-functions.sh', ['web_user_controls'], 'id() { echo 1000; }
+            web_user_controls "$DIR/app/configs"; echo $?;
+            mkdir -m 0555 "$DIR/closed"; web_user_controls "$DIR/closed"; echo $?;
+            web_user_controls /usr/bin; echo $?');
+
+        self::assertSame("0\n0\n1\n", $said);
+    }
+
     public function testSettingsTheWebAccountCannotUseAreGivenToIt(): void
     {
         $file = $this->settings('return [];');
@@ -228,8 +326,7 @@ final class RootNeverActsForTheWebAccountTest extends TestCase
             foreach (preg_grep("/$path/", explode("\n", $code)) as $line) {
                 self::assertDoesNotMatchRegularExpression(
                     "/^\\s*(?:sudo )?(?:chown (?!-R )(?!-h )|chmod |touch |sed -i |cp |php ).*$path/",
-                    // The audit trail's restore: its own step, see restore_audit_trail
-                    str_contains($line, '$marker') ? '' : $line,
+                    $line,
                     $script
                 );
                 self::assertDoesNotMatchRegularExpression("/>>?\\s*$path/", $line, $script);

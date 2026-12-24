@@ -257,6 +257,7 @@ final class SharedFunctionsTrustTest extends TestCase
         $this->assertNotEmpty($function);
         // No room for the copy, so it stops and says how to resume
         $script = "print() { echo \"\$1: \$2\"; }\n"
+            . "as_web_user() { \"\$@\"; }\nown_inside() { :; }\nweb_user_controls() { return 1; }\n"
             . "df() { printf 'Filesystem 1024-blocks Used Available\\nx 1 1 0\\n'; }\n"
             . $function . "\nrestore_audit_trail " . escapeshellarg($dumpDir) . ' ' . escapeshellarg($lisPath) . "\n";
         exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output, $status);
