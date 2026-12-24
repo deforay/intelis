@@ -302,7 +302,7 @@ try {
 						'test_type' => $_POST['testData'][$tf],
 						'facility_id' => $facilityId,
 						'monthly_target' => $_POST['monTar'][$tf],
-						'suppressed_monthly_target' => $_POST['supMonTar'][$tf],
+						'suppressed_monthly_target' => $_POST['supMonTar'][$tf] ?? null,
 						"updated_datetime" => DateUtility::getCurrentDateTime()
 					];
 
