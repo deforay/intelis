@@ -892,6 +892,14 @@ APP_CONN_OK=""
 APP_DECODED_PASSWORD=""
 APP_CONFIG=""
 
+# The settings are PHP that www-data can change, so www-data runs and changes
+# them, and never root.
+app_config_value() { # app_config_value <file> <key>
+  # shellcheck disable=SC2016
+  (cd / && runuser -u www-data -- php -r 'error_reporting(0); $c = include $argv[1];
+    echo $c["database"][$argv[2]] ?? "";' "$1" "$2") 2>/dev/null || true
+}
+
 check_app_credentials() {
   $SERVER_UP || return 0
   [ -n "$INSTALL_PATH" ] || return 0
@@ -901,11 +909,18 @@ check_app_credentials() {
   [ -f "$cfg" ] || return 0
   APP_CONFIG="$cfg"
 
+  if ! (cd / && runuser -u www-data -- test -r "$cfg") 2>/dev/null; then
+    finding warning none \
+      "InteLIS cannot read its settings file" \
+      "The web server's account cannot open ${cfg}, so InteLIS cannot connect to the database. To correct it, run: sudo intelis-refresh -p ${INSTALL_PATH} -m full"
+    return 0
+  fi
+
   local user pass host db
-  user="$(php -r "error_reporting(0); \$c=include '$cfg'; echo \$c['database']['username'] ?? '';" 2>/dev/null || true)"
-  pass="$(php -r "error_reporting(0); \$c=include '$cfg'; echo \$c['database']['password'] ?? '';" 2>/dev/null || true)"
-  host="$(php -r "error_reporting(0); \$c=include '$cfg'; echo \$c['database']['host'] ?? 'localhost';" 2>/dev/null || true)"
-  db="$(php -r "error_reporting(0); \$c=include '$cfg'; echo \$c['database']['db'] ?? '';" 2>/dev/null || true)"
+  user="$(app_config_value "$cfg" username)"
+  pass="$(app_config_value "$cfg" password)"
+  host="$(app_config_value "$cfg" host)"
+  db="$(app_config_value "$cfg" db)"
   [ -n "$user" ] || return 0
 
   if MYSQL_PWD="$pass" timeout -k 3 15 mysql --no-defaults --connect-timeout=5 -u "$user" -h "${host:-localhost}" \
@@ -1199,16 +1214,24 @@ fix_buffer_pool() {
 # work against the live server, so this cannot make a working instance worse.
 fix_app_password() {
   [ -n "$APP_CONFIG" ] && [ -n "$APP_DECODED_PASSWORD" ] || return 1
-  cp "$APP_CONFIG" "${APP_CONFIG}.bak.$(date +%Y%m%d%H%M%S)" || return 1
-  APP_CONFIG="$APP_CONFIG" NEWPASS="$APP_DECODED_PASSWORD" php -r '
+  # www-data makes the change, so it has to own the file. Checked from inside the
+  # folder, and with -h, so a link at either name leads nowhere.
+  (
+    real="$(cd "$INSTALL_PATH" && /bin/pwd -P)/configs"
+    cd "$INSTALL_PATH/configs" && [ "$(/bin/pwd -P)" = "$real" ] &&
+      chown -h www-data:www-data . "$(basename "$APP_CONFIG")"
+  ) 2>/dev/null
+  cd / || return 1
+  runuser -u www-data -- cp "$APP_CONFIG" "${APP_CONFIG}.bak.$(date +%Y%m%d%H%M%S)" || return 1
+  APP_CONFIG="$APP_CONFIG" NEWPASS="$APP_DECODED_PASSWORD" runuser -u www-data -- php -r '
     error_reporting(0);
     $file = getenv("APP_CONFIG");
     $new  = getenv("NEWPASS");
     $src  = file_get_contents($file);
     if ($src === false) { exit(1); }
     $out = preg_replace_callback(
-      "/([\"\x27]password[\"\x27]\s*=>\s*)([\"\x27])(.*?)\2/s",
-      static fn (array $m): string => $m[1] . $m[2] . str_replace(["\\", $m[2]], ["\\\\", "\\" . $m[2]], $new) . $m[2],
+      "/^(\\\$systemConfig\[[\"\x27]database[\"\x27]\]\[[\"\x27]password[\"\x27]\]\s*=\s*)([\"\x27])(?:\\\\.|(?!\\2).)*\\2(?=\s*;)/m",
+      static fn (array $m): string => $m[1] . var_export($new, true),
       $src,
       1,
       $count

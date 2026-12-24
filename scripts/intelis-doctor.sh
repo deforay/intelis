@@ -958,9 +958,10 @@ check_probe() {
   probe="${DOC_ROOT}/.intelis-doctor-probe.php"
   # Never follow a symlink left at that name, and never leave the file behind.
   [ -L "$probe" ] && { PROBE_RESULT=unknown; return; }
-  printf '<?php $m = []; foreach ([%s] as $e) { if (!extension_loaded($e)) { $m[] = $e; } } echo "INTELIS_PHP_OK|", PHP_VERSION, "|", implode(",", $m), "|";' \
-    "$(IFS=,; printf '%s' "${exts[*]}")" >"$probe" 2>/dev/null || { PROBE_RESULT=unwritable; return; }
-  chmod 644 "$probe" 2>/dev/null || true
+  # Only a new file: root must not write through a link put there meanwhile.
+  rm -f -- "$probe" 2>/dev/null
+  (umask 022; set -C; printf '<?php $m = []; foreach ([%s] as $e) { if (!extension_loaded($e)) { $m[] = $e; } } echo "INTELIS_PHP_OK|", PHP_VERSION, "|", implode(",", $m), "|";' \
+    "$(IFS=,; printf '%s' "${exts[*]}")" >"$probe") 2>/dev/null || { PROBE_RESULT=unwritable; return; }
 
   # 127.0.0.1 reaches the DEFAULT vhost. Send the InteLIS vhost's ServerName so
   # the probe is answered by the site being diagnosed rather than by whatever
@@ -1856,15 +1857,30 @@ fix_maintenance() {
 
 fix_permissions() {
   [ -n "$INSTALL_PATH" ] || return 1
-  local dir
+  local dir failed=0
+  # Offline, the shared functions may be an older copy without this check.
+  if ! declare -F hand_over_config >/dev/null; then
+    print warning "The repair needs the newest InteLIS tools. Connect this machine to the internet and run it again."
+    return 1
+  fi
+  # www-data can put a link in place of any folder here. only_inside looks where
+  # each file really is before root changes it.
   for dir in var public/uploads; do
     [ -d "${INSTALL_PATH}/${dir}" ] || continue
-    chown -R "${WEB_USER}:${WEB_USER}" "${INSTALL_PATH}/${dir}" 2>/dev/null || return 1
+    find "${INSTALL_PATH}/${dir}" \( -type d -o -type f \) -print0 |
+      only_inside "$INSTALL_PATH" own "$WEB_USER" 2>/dev/null || failed=1
+    # A folder linked to another disk is not touched above. The message does not
+    # say where the link leads: www-data may have made it.
+    if ! sudo -n -u "$WEB_USER" test -w "${INSTALL_PATH}/${dir}" </dev/null 2>/dev/null; then
+      print warning "${WEB_USER} still cannot write to ${INSTALL_PATH}/${dir}. Make that folder writable for ${WEB_USER}, then run this again."
+      failed=1
+    fi
   done
   # The files themselves only have to be readable; ownership of the tree as a
   # whole is deliberately left alone, because updates run as a different account.
-  chmod -R a+rX "${INSTALL_PATH}/public" 2>/dev/null || true
-  return 0
+  find "${INSTALL_PATH}/public" \( -type d -o -type f \) -print0 |
+    only_inside "$INSTALL_PATH" read "$WEB_USER" 2>/dev/null || true
+  return "$failed"
 }
 
 # Puts the tasks' line back in root's crontab, as an update does, and starts cron.

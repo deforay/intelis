@@ -210,7 +210,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 81
+intelis_require_shared_fn_version 83
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1925,16 +1925,16 @@ log_action "LIS copied to ${lis_path}."
 
 # Set proper permissions
 set_permissions "${lis_path}" "quick" "sync"
-# Batch the ownership pass (one chown call per ~argmax files) instead of forking
-# chown once per file — orders of magnitude faster on a full tree.
-find "${lis_path}" -exec chown www-data:www-data {} + 2>/dev/null || true
+# On a second run the web server's account may have left links in here, so
+# own_inside looks where each file really is.
+own_inside "${lis_path}" recursive . 2>/dev/null
 
 # Run Composer Install as www-data
 print header "Running composer operations"
 cd "${lis_path}"
 
 # Ensure composer files are writable by www-data before running composer commands
-chown www-data:www-data "${lis_path}/composer.json" "${lis_path}/composer.lock" 2>/dev/null || true
+own_inside "${lis_path}" once composer.json composer.lock
 
 # Make sure the CLI PHP Composer uses has phar (and friends) before we call it —
 # a phar blacklist here otherwise aborts Composer with a cryptic error.
@@ -2040,8 +2040,8 @@ if [ "$NEED_FULL_INSTALL" = true ]; then
 
         # Fix permissions on the vendor directory
         print info "Setting permissions on vendor directory..."
-        find "${lis_path}/vendor" -exec chown www-data:www-data {} + 2>/dev/null || true
-        chmod -R 755 "${lis_path}/vendor" 2>/dev/null || true
+        own_inside "${lis_path}" recursive vendor 2>/dev/null
+        as_web_user chmod -R 755 "${lis_path}/vendor" 2>/dev/null || true
 
         print success "Vendor files successfully installed"
 
@@ -2174,7 +2174,7 @@ if [ ! -e "${config_file}" ]; then
     config_is_new=true
     print info  "Renaming config.production.dist.php to config.production.php..."
     log_action "Renaming config.production.dist.php to config.production.php..."
-    mv "${source_file}" "${config_file}"
+    as_web_user mv "${source_file}" "${config_file}"
 else
     echo "File config.production.php already exists. Skipping renaming."
     log_action "File config.production.php already exists. Skipping renaming."
@@ -2276,13 +2276,14 @@ fi
 escaped_mysql_root_password=$(escape_php_string_for_sed "${mysql_root_password}")
 
 # Use sed to update database configurations, using | as a delimiter instead of /
-sed -i "s|\$systemConfig\['database'\]\['host'\]\s*=.*|\$systemConfig['database']['host'] = 'localhost';|" "${config_file}"
-sed -i "s|\$systemConfig\['database'\]\['username'\]\s*=.*|\$systemConfig['database']['username'] = 'root';|" "${config_file}"
-sed -i "s|\$systemConfig\['database'\]\['password'\]\s*=.*|\$systemConfig['database']['password'] = '$escaped_mysql_root_password';|" "${config_file}"
+hand_over_config "${config_file}"
+as_web_user sed -i "s|\$systemConfig\['database'\]\['host'\]\s*=.*|\$systemConfig['database']['host'] = 'localhost';|" "${config_file}"
+as_web_user sed -i "s|\$systemConfig\['database'\]\['username'\]\s*=.*|\$systemConfig['database']['username'] = 'root';|" "${config_file}"
+as_web_user sed -i "s|\$systemConfig\['database'\]\['password'\]\s*=.*|\$systemConfig['database']['password'] = '$escaped_mysql_root_password';|" "${config_file}"
 
-sed -i "s|\$systemConfig\['interfacing'\]\['database'\]\['host'\]\s*=.*|\$systemConfig['interfacing']['database']['host'] = 'localhost';|" "${config_file}"
-sed -i "s|\$systemConfig\['interfacing'\]\['database'\]\['username'\]\s*=.*|\$systemConfig['interfacing']['database']['username'] = 'root';|" "${config_file}"
-sed -i "s|\$systemConfig\['interfacing'\]\['database'\]\['password'\]\s*=.*|\$systemConfig['interfacing']['database']['password'] = '$escaped_mysql_root_password';|" "${config_file}"
+as_web_user sed -i "s|\$systemConfig\['interfacing'\]\['database'\]\['host'\]\s*=.*|\$systemConfig['interfacing']['database']['host'] = 'localhost';|" "${config_file}"
+as_web_user sed -i "s|\$systemConfig\['interfacing'\]\['database'\]\['username'\]\s*=.*|\$systemConfig['interfacing']['database']['username'] = 'root';|" "${config_file}"
+as_web_user sed -i "s|\$systemConfig\['interfacing'\]\['database'\]\['password'\]\s*=.*|\$systemConfig['interfacing']['database']['password'] = '$escaped_mysql_root_password';|" "${config_file}"
 
 # Handle database setup and SQL file import
 if $resume_setup; then
@@ -2473,15 +2474,15 @@ if $is_lis && [ -n "$remote_sts_url" ]; then
     config_file="${lis_path}/configs/config.production.php"
 
     if ! grep -qF "$desired_sts_url" "${config_file}"; then
-        sed -i "s|\$systemConfig\['remoteURL'\]\s*=\s*'.*';|$desired_sts_url|" "${config_file}"
+        as_web_user sed -i "s|\$systemConfig\['remoteURL'\]\s*=\s*'.*';|$desired_sts_url|" "${config_file}"
         print info "Remote STS URL updated in the configuration file."
     else
         print info "Remote STS URL is already set as desired in the configuration file."
     fi
 fi
 
-if grep -q "\['cache_di'\] => false" "${config_file}"; then
-    sed -i "s|\('cache_di' => \)false,|\1true,|" "${config_file}"
+if grep -q "'cache_di' => false," "${config_file}"; then
+    as_web_user sed -i "s|\('cache_di' => \)false,|\1true,|" "${config_file}"
 fi
 
 # Set ACLs

@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 81
+intelis_require_shared_fn_version 83
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -544,9 +544,9 @@ update_configuration() {
     escaped_mysql_root_password=$(escape_php_string_for_sed "${mysql_root_password}")
 
     # Update database configurations in config.production.php
-    sed -i "s|\$systemConfig\['database'\]\['host'\]\s*=.*|\$systemConfig['database']['host'] = 'localhost';|" "${config_file}"
-    sed -i "s|\$systemConfig\['database'\]\['username'\]\s*=.*|\$systemConfig['database']['username'] = 'root';|" "${config_file}"
-    sed -i "s|\$systemConfig\['database'\]\['password'\]\s*=.*|\$systemConfig['database']['password'] = '$escaped_mysql_root_password';|" "${config_file}"
+    as_web_user sed -i "s|\$systemConfig\['database'\]\['host'\]\s*=.*|\$systemConfig['database']['host'] = 'localhost';|" "${config_file}"
+    as_web_user sed -i "s|\$systemConfig\['database'\]\['username'\]\s*=.*|\$systemConfig['database']['username'] = 'root';|" "${config_file}"
+    as_web_user sed -i "s|\$systemConfig\['database'\]\['password'\]\s*=.*|\$systemConfig['database']['password'] = '$escaped_mysql_root_password';|" "${config_file}"
 
     # Prompt for Remote STS URL
     ui_note "The STS is the central server this lab sends its results to." \
@@ -564,7 +564,7 @@ update_configuration() {
     if [ -z "$remote_sts_url" ]; then
         print info "No STS address given. Syncing is not set up."
     else
-        sed -i "s|\$systemConfig\['remoteURL'\]\s*=\s*'.*';|\$systemConfig['remoteURL'] = '$remote_sts_url';|" "${config_file}"
+        as_web_user sed -i "s|\$systemConfig\['remoteURL'\]\s*=\s*'.*';|\$systemConfig['remoteURL'] = '$remote_sts_url';|" "${config_file}"
 
         # A machine that resolves its own STS to itself will sync to itself and
         # report success while nothing leaves the building. That is exactly what
@@ -589,12 +589,14 @@ ensure_cache_di_true() {
 
     # Ask PHP what the current value is (or if it's missing)
     local state
-    state=$(php -r "
-        \$c = require '$file';
-        if (!is_array(\$c)) { echo 'ERR'; exit(0); }
-        if (!isset(\$c['system']['cache_di'])) { echo 'MISSING'; exit(0); }
-        echo (\$c['system']['cache_di'] ? 'TRUE' : 'FALSE');
-    " 2>/dev/null)
+    # As www-data, which can change this file: root must not run what is in it
+    # shellcheck disable=SC2016
+    state=$(as_web_user php -r '
+        $c = require $argv[1];
+        if (!is_array($c)) { echo "ERR"; exit(0); }
+        if (!isset($c["system"]["cache_di"])) { echo "MISSING"; exit(0); }
+        echo $c["system"]["cache_di"] ? "TRUE" : "FALSE";
+    ' "$file" 2>/dev/null)
 
     case "$state" in
         TRUE)
@@ -602,20 +604,23 @@ ensure_cache_di_true() {
             ;;
         FALSE)
             echo "Setting cache_di=true (was false)"
-            cp "$file" "$file.bak.$(date +%Y%m%d%H%M%S)"
+            as_web_user cp "$file" "$file.bak.$(date +%Y%m%d%H%M%S)"
             # Flip only the specific assignment; tolerate whitespace
-            sed -i -E "s|(\['system'\]\['cache_di'\]\s*=\s*)false\s*;|\1true;|g" "$file"
+            as_web_user sed -i -E -e "s|(\['system'\]\['cache_di'\]\s*=\s*)false\s*;|\1true;|g" \
+                -e "s|('cache_di'\s*=>\s*)false|\1true|" "$file"
             ;;
         MISSING)
             echo "Adding cache_di=true (missing)"
-            cp "$file" "$file.bak.$(date +%Y%m%d%H%M%S)"
+            as_web_user cp "$file" "$file.bak.$(date +%Y%m%d%H%M%S)"
             # Insert just before 'return $systemConfig;'. If not found, append.
-            awk -v ins="\$systemConfig['system']['cache_di'] = true;" '
+            # shellcheck disable=SC2016
+            as_web_user sh -c 'awk -v ins="$2" "$3" "$1" >"$1.tmp" && mv "$1.tmp" "$1"' sh "$file" \
+                "\$systemConfig['system']['cache_di'] = true;" '
                 BEGIN{done=0}
-                /^\s*return\s+\$systemConfig\s*;/{ if(!done){print ins; done=1} }
+                /^[[:space:]]*return[[:space:]]+\$systemConfig[[:space:]]*;/{ if(!done){print ins; done=1} }
                 { print }
                 END{ if(!done) print ins }
-            ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+            '
             ;;
         *)
             echo "Could not evaluate config via PHP; skipping change" >&2
@@ -643,6 +648,9 @@ move_dir_fully() {
 
     [ -d "$src" ] || return 0  # silently skip if missing
 
+    # Its place in the installation, for own_inside
+    local rel="${dst#"${lis_path%/}"/}"
+
     # The new name leads back to the old folder: there is one copy, and it stays.
     local src_real dst_real
     src_real="$(readlink -f "$src")"
@@ -666,7 +674,7 @@ move_dir_fully() {
     local renamed=false
     if [ ! -e "$dst" ]; then
         mkdir -p "$(dirname "$dst")"
-        if mv "$src" "$dst" 2>/dev/null; then
+        if mv -T "$src" "$dst" 2>/dev/null; then
             renamed=true
         fi
     fi
@@ -677,7 +685,7 @@ move_dir_fully() {
             # History is never overwritten or dropped. What the new folder lacks
             # is added to it, and the old folder is kept beside it.
             if [ -n "$(find "$src" -type f ! -name .gitkeep ! -name .hgkeep -print -quit)" ]; then
-                chown -h www-data:www-data "$dst" 2>/dev/null || true
+                own_inside "$lis_path" once "$rel" 2>/dev/null
                 if ! audit_trail_add "$src" "$dst" >/dev/null 2>&1 ||
                     ! mv -T "$src" "${dst}-older-copy-$(date +%Y%m%d-%H%M%S)"; then
                     print warning "Part of the audit trail is still in ${src}. Nothing was lost. The next update tries again."
@@ -698,18 +706,18 @@ move_dir_fully() {
     fi
 
     # Ensure destination stays tracked
-    touch "$dst/.hgkeep" 2>/dev/null || true
+    own_inside "$lis_path" once "$rel" 2>/dev/null
+    as_web_user touch "$dst/.hgkeep" 2>/dev/null || true
 
     # Only fix up ownership on the tree we actually copied. A rename preserves
     # every inode's owner and mode untouched, so walking it would be a second
     # full pass over the same audit-trail the rename just avoided — and the
     # files were already www-data's, because the running app is what wrote them.
     if [ "$renamed" = false ]; then
-        chown -R www-data:www-data "$dst" 2>/dev/null || true
-        chmod -R u=rwX,g=rX,o= "$dst" 2>/dev/null || true
+        own_inside "$lis_path" recursive "$rel" 2>/dev/null
+        as_web_user chmod -R u=rwX,g=rX,o= "$dst" 2>/dev/null || true
     else
-        chown www-data:www-data "$dst" 2>/dev/null || true
-        chmod u=rwX,g=rX,o= "$dst" 2>/dev/null || true
+        as_web_user chmod u=rwX,g=rX,o= "$dst" 2>/dev/null || true
     fi
 }
 
@@ -1944,8 +1952,9 @@ prepare_phase() {
     # verification and simultaneous master+vendor extraction. Fail here
     # with a clear message instead of getting halfway through a download
     # and running out mid-extract.
-    # Writable by root alone, whatever the umask: root runs scripts from here
-    mkdir -p "$STAGING_BASE_DIR" && chmod go-w "$STAGING_BASE_DIR"
+    # Writable by root alone, whatever the umask: root runs scripts from here.
+    # Readable by www-data, which copies the vendor files.
+    mkdir -p "$STAGING_BASE_DIR" && chmod 0755 "$STAGING_BASE_DIR"
     local free_mb
     free_mb=$(df -Pm "$STAGING_BASE_DIR" | awk 'NR==2 {print $4}')
     if [ -n "$free_mb" ] && [ "$free_mb" -lt 2048 ]; then
@@ -2212,7 +2221,10 @@ enable_maintenance_mode() {
     local maint_page="${doc_root}/.intelis-maintenance.html"
     local started_at
     started_at="$(date '+%Y-%m-%d %H:%M')"
-    cat > "$maint_page" <<'HTML'
+    # By www-data: a link of its own at this name must not lead root elsewhere
+    own_inside "$lp" once public 2>/dev/null
+    as_web_user rm -f "$maint_page" "${doc_root}/.maintenance" 2>/dev/null || true
+    as_web_user tee "$maint_page" >/dev/null <<'HTML'
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2283,8 +2295,7 @@ if ((navigator.language || '').toLowerCase().indexOf('fr') === 0) {
 </script>
 </body></html>
 HTML
-    sed -i "s/__STARTED_AT__/${started_at}/g" "$maint_page" 2>/dev/null || true
-    chown www-data:www-data "$maint_page" 2>/dev/null || true
+    as_web_user sed -i "s/__STARTED_AT__/${started_at}/g" "$maint_page" 2>/dev/null || true
 
     if command -v a2enconf >/dev/null 2>&1 && [ -d /etc/apache2/conf-available ]; then
         cat > "$conf_file" <<EOF
@@ -2315,7 +2326,7 @@ EOF
     fi
 
     # Also drop a simple marker file as a cheap backstop for app-level checks.
-    touch "${doc_root}/.maintenance" 2>/dev/null || true
+    as_web_user touch "${doc_root}/.maintenance" 2>/dev/null || true
     return 0
 }
 
@@ -2668,15 +2679,16 @@ upgrade_instance() {
     local config_file="${lis_path}/configs/config.production.php"
     local dist_config_file="${lis_path}/configs/config.production.dist.php"
 
+    [ ! -f "${config_file}" ] || hand_over_config "${config_file}"
     if [ -f "${config_file}" ]; then
         if ! grep -q "\$systemConfig\['database'\]\['host'\]" "${config_file}"; then
-            mv "${config_file}" "${config_file}_backup_$(date +%Y%m%d_%H%M%S)"
-            cp "${dist_config_file}" "${config_file}"
+            as_web_user mv "${config_file}" "${config_file}_backup_$(date +%Y%m%d_%H%M%S)"
+            as_web_user cp "${dist_config_file}" "${config_file}"
             update_configuration
         fi
     else
         if [ -f "${dist_config_file}" ]; then
-            cp "${dist_config_file}" "${config_file}"
+            as_web_user cp "${dist_config_file}" "${config_file}"
             update_configuration
         fi
     fi
@@ -2718,7 +2730,7 @@ upgrade_instance() {
     reset_app_cache "$lis_path"
 
     # Ensure composer files are writable by www-data before running composer commands
-    chown www-data:www-data "${lis_path}/composer.json" "${lis_path}/composer.lock" 2>/dev/null || true
+    own_inside "$lis_path" once composer.json composer.lock
 
     # Make sure the CLI PHP Composer uses has phar (and friends) before we call it —
     # a phar blacklist here otherwise aborts Composer with a cryptic error.
@@ -2736,13 +2748,31 @@ upgrade_instance() {
     local staged_vendor="${temp_dir}/vendor"
     if [ -d "$staged_vendor" ] && [ -d "$staged_vendor/composer" ]; then
         print info "Installing dependencies from staged vendor directory..."
-        rsync -a --delete "$staged_vendor/" "${lis_path}/vendor/" &
+        # www-data copies it, once it can read the staged files and owns the
+        # installed ones. With --delete, root would empty the folder a link
+        # named vendor leads to.
+        local vendor_copy=""
+        if [ "$(dirname "$temp_dir")" = "$STAGING_BASE_DIR" ]; then
+            chmod a+rx "$STAGING_BASE_DIR" "$temp_dir" 2>/dev/null || true
+        elif ! as_web_user test -x "$staged_vendor/composer" 2>/dev/null; then
+            # Prepared in a private folder, which stays private
+            mkdir -p "$STAGING_BASE_DIR" && chmod 0755 "$STAGING_BASE_DIR"
+            vendor_copy="$(mktemp -d "${STAGING_BASE_DIR}/vendor-XXXXXX")" && chmod 0755 "$vendor_copy" &&
+                rsync -a "$staged_vendor/" "$vendor_copy/vendor/" && staged_vendor="${vendor_copy}/vendor"
+        fi
+        chmod -R a+rX "$staged_vendor" 2>/dev/null || true
+        own_inside "$lis_path" once .
+        own_inside "$lis_path" recursive vendor
+        as_web_user rsync -a --delete --chmod=755 "$staged_vendor/" "${lis_path}/vendor/" &
         local vendor_sync_pid=$!
         spinner "${vendor_sync_pid}"
-        wait ${vendor_sync_pid}
-
-        chown -R www-data:www-data "${lis_path}/vendor" 2>/dev/null || true
-        chmod -R 755 "${lis_path}/vendor" 2>/dev/null || true
+        if ! wait ${vendor_sync_pid}; then
+            print warning "Not all of the staged vendor files could be copied. Composer downloads them all again."
+            # Composer trusts this list, not the files: without it, none count as there
+            as_web_user rm -f "${lis_path}/vendor/composer/installed.json" 2>/dev/null || true
+            log_action "Staged vendor files were not all copied to ${lis_path}/vendor"
+        fi
+        [ -z "$vendor_copy" ] || rm -rf "$vendor_copy"
 
         # Reconcile the staged vendor against this instance's composer.lock. The
         # staged dir seeds vendor/ (so there's little/nothing to download), but
@@ -2898,7 +2928,8 @@ upgrade_instance() {
             local run_once_bg_notes=()
             local run_once_bg_queue=()
             local run_once_logdir="${lis_path}/var/logs"
-            mkdir -p "$run_once_logdir" 2>/dev/null || true
+            own_inside "$lis_path" once var var/logs 2>/dev/null
+            as_web_user mkdir -p "$run_once_logdir" 2>/dev/null || true
             # Ask once which background scripts still have work, so finished ones
             # are neither launched nor named. If the check fails, fall back to
             # launching them all; each still skips itself when already done.
@@ -2951,8 +2982,10 @@ upgrade_instance() {
                 local script_name bg_log
                 script_name=$(basename "$script_path")
                 bg_log="${run_once_logdir}/${script_name%.php}-$(date +%Y%m%d-%H%M%S).log"
-                sudo -u www-data touch "$bg_log" 2>/dev/null || true
-                nohup sudo -u www-data php "$script_path" >>"$bg_log" 2>&1 9>&- &
+                # www-data opens the log as well: root would write through a link
+                as_web_user touch "$bg_log" 2>/dev/null || bg_log=/dev/null
+                # shellcheck disable=SC2016
+                nohup sudo -u www-data sh -c 'exec php "$1" >>"$2" 2>&1' sh "$script_path" "$bg_log" >/dev/null 2>&1 9>&- &
                 run_once_bg=$((run_once_bg + 1))
                 run_once_bg_notes+=("${script_name}: started in background, log ${bg_log}")
             done
@@ -2978,7 +3011,7 @@ upgrade_instance() {
     # Cleanup
     if [ -f "${lis_path}/startup.php" ]; then
         sudo rm "${lis_path}/startup.php"
-        sudo touch "${lis_path}/startup.php"
+        as_web_user touch "${lis_path}/startup.php"
     fi
 
     if [ -f "${lis_path}/var/cache/CompiledContainer.php" ]; then

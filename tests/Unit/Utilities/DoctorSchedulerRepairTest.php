@@ -69,6 +69,7 @@ final class DoctorSchedulerRepairTest extends TestCase
     {
         $script = 'export DIR=' . escapeshellarg($this->dir) . '; export PATH="$DIR:$PATH"' . "\n"
             . "INSTALL_PATH=\"\$DIR/intelis\"\nSHARED_FN_VERSION=64\nprint() { :; }\nlog_action() { :; }\n"
+            . "as_web_user() { \"\$@\"; }\nown_inside() { :; }\n"
             . "hand_over_task_files() { :; }\ntasks_can_run_as_web_user() { [ ! -e \"\$DIR/not-ready\" ]; }\n"
             . self::functionOf('shared-functions.sh', 'intelis_cron_line')
             . self::functionOf('shared-functions.sh', 'root_task_lines')

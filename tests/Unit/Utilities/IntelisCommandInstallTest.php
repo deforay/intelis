@@ -258,7 +258,12 @@ final class IntelisCommandInstallTest extends TestCase
 
         $this->assertDoesNotMatchRegularExpression('/^\s*(?:nohup\s+)?php\s+"\$script_path"/m', $upgrade);
         $this->assertDoesNotMatchRegularExpression('/\$\(php\s+' . $pending . '/', $upgrade);
-        $this->assertSame(2, preg_match_all('/sudo -u www-data php "\$script_path"/', $upgrade));
+        $this->assertSame(1, preg_match_all('/^\s*sudo -u www-data php "\$script_path"/m', $upgrade));
+        // Root opens no log in the installation either: www-data could have put a link there
+        $this->assertStringContainsString(
+            'nohup sudo -u www-data sh -c \'exec php "$1" >>"$2" 2>&1\' sh "$script_path" "$bg_log"',
+            $upgrade
+        );
         $this->assertSame(1, preg_match_all('/sudo -u www-data php ' . $pending . '/', $upgrade));
     }
 

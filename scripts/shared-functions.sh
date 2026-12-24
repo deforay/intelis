@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=81
+SHARED_FN_VERSION=83
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1469,7 +1469,8 @@ install_intelis_command() {
             print warning "The intelis script at ${lis_path}/intelis does not match the download, so the intelis command was not changed"
             return 1
         fi
-        chmod 755 "${lis_path}/intelis" 2>/dev/null || true
+        own_inside "$lis_path" once intelis 2>/dev/null
+        as_web_user chmod 755 "${lis_path}/intelis" 2>/dev/null || true
         rm -f "$target" 2>/dev/null || true
         ln -s "${lis_path}/intelis" "$target" || return 1
         print info "intelis command linked to ${lis_path}/intelis. It becomes a copy owned by root with a newer release."
@@ -1517,6 +1518,7 @@ install_intelis_command() {
 #   only_inside <root> own <account>      as chown <account>:<its group>
 #   only_inside <root> share <account>    as chown <account>:www-data and
 #                                         chmod u+rwX,g+rwX
+#   only_inside <root> read www-data      as chmod a+rX
 #
 # www-data can write the installation, so it can replace a folder with a link to
 # one of the system's between the moment find lists a path and the moment root
@@ -1573,9 +1575,11 @@ only_inside() {
             }
             next if !(-d $file || -f _);
             if ($what ne "acl") {
-                my $done = chown($uid, $gid, $file);
-                if ($done && $what eq "share") {
-                    my $mode = (stat $file)[2] & 07777;
+                my $done = $what eq "read" || chown($uid, $gid, $file);
+                my $mode = (stat $file)[2] & 07777;
+                if ($what eq "read") {
+                    $done = chmod($mode | 0444 | (-d _ || $mode & 0111 ? 0111 : 0), $file);
+                } elsif ($done && $what eq "share") {
                     $done = chmod($mode | 0660 | (-d _ || $mode & 0111 ? 0110 : 0), $file);
                 }
                 $done or do { warn "$path: $!\n"; $failed = 1; };
@@ -1590,15 +1594,26 @@ only_inside() {
     ' "$root" "${BATCH:-200}" "${PARALLEL:-1}" "$2" "$3"
 }
 
-# Gives folders of an installation to www-data, without following a link out of
-# it. "once" is the folder alone, "recursive" is everything in it.
+# Runs a command as www-data. Root uses it for what it does in an installation:
+# www-data can put a link in place of any file there, and root would write, or
+# give away, what the link points to.
+as_web_user() { # as_web_user <command> [arguments...]
+    if [ "$(id -u)" -ne 0 ]; then
+        "$@"
+    else
+        (cd / && runuser -u www-data -- "$@")
+    fi
+}
+
+# Gives folders or files of an installation to www-data, without following a link
+# out of it. "once" is the folder alone, "recursive" is everything in it.
 #
-#   own_inside <installation> once|recursive <folder>...
+#   own_inside <installation> once|recursive <folder or file>...
 own_inside() {
     local root="${1%/}" depth="$2" d
     shift 2
     for d in "$@"; do
-        [ -d "${root}/${d}" ] || continue
+        [ -e "${root}/${d}" ] || continue
         if [ "$depth" = recursive ] && [ ! -L "${root}/${d}" ]; then
             find "${root}/${d}" \( -type d -o -type f \) -print0
         else
@@ -1624,7 +1639,7 @@ share_inside() { # share_inside <installation> <folder> <account>
 #   - Probes ACL support upfront: filesystems that reject ACLs (overlayfs,
 #     some NFS mounts) fall back to chown/chmod once instead of every file
 #     bouncing through setfacl + the failures log.
-#   - Truncates /tmp/acl_failures.log at start so the warning at the end
+#   - Truncates /var/log/intelis-acl-failures.log at start so the warning at the end
 #     reflects ONLY this run's failures (was previously cumulative across
 #     every upgrade).
 set_permissions() {
@@ -1643,14 +1658,15 @@ set_permissions() {
     # support" and then abort the whole run when chown/chmod fail. Create it
     # so permissions can actually be applied.
     if [[ ! -e "$path" ]]; then
-        if ! mkdir -p "$path" 2>/dev/null; then
+        if ! as_web_user mkdir -p "$path" 2>/dev/null; then
             print warning "Path ${path} does not exist and could not be created. Skipping permissions."
             return 0
         fi
     fi
 
     # Only THIS run's failures should drive the warning at the end.
-    : > /tmp/acl_failures.log
+    local acl_log=/var/log/intelis-acl-failures.log
+    { : >"$acl_log"; } 2>/dev/null || acl_log=/dev/null
 
     if ! command -v setfacl &>/dev/null; then
         print warning "setfacl not found. Falling back to chown/chmod..."
@@ -1745,7 +1761,7 @@ set_permissions() {
         full|deep)
             # Directories: rwx to user + www-data
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type d -print0 \
-                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>"$acl_log" &
             pids+=($!)
 
             # Files: rw to user + www-data, and x where the file is already
@@ -1754,21 +1770,21 @@ set_permissions() {
             # `intelis` then failed with "Permission denied" for whoever ran
             # the upgrade with sudo.
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type f -print0 \
-                | only_inside "$inside" acl "u:${who}:rwX,u:www-data:rwX" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwX,u:www-data:rwX" 2>>"$acl_log" &
             pids+=($!)
         ;;
         quick)
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type d -print0 \
-                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>"$acl_log" &
             pids+=($!)
 
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type f -name "*.php" -print0 \
-                | only_inside "$inside" acl "u:${who}:rw,u:www-data:rw" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rw,u:www-data:rw" 2>>"$acl_log" &
             pids+=($!)
         ;;
         minimal)
             $CPU_NICE $IO_NICE find "$path" "${EXCLUDES[@]}" -type d -print0 \
-                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log &
+                | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>"$acl_log" &
             pids+=($!)
         ;;
       *)
@@ -1784,7 +1800,7 @@ set_permissions() {
     # those machines would never be repaired. Only a handful of files match.
     if [[ "$mode" != "minimal" ]]; then
         find "$path" "${EXCLUDES[@]}" -type f -perm /111 -print0 \
-            | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>/tmp/acl_failures.log || true
+            | only_inside "$inside" acl "u:${who}:rwx,u:www-data:rwx" 2>>"$acl_log" || true
     fi
 
     # Default ACLs on the directories that get written at runtime.
@@ -1812,7 +1828,7 @@ set_permissions() {
     for dflt_dir in var/cache var/logs var/temporary public/temporary public/uploads; do
         [[ -d "${root}/${dflt_dir}" ]] || continue
         $CPU_NICE $IO_NICE find "${root}/${dflt_dir}" -type d -print0 \
-            | only_inside "$inside" acl "$acl_default" 2>>/tmp/acl_failures.log || true
+            | only_inside "$inside" acl "$acl_default" 2>>"$acl_log" || true
     done
 
     # The pruned trees get the roots and their immediate children only -- going
@@ -1821,15 +1837,15 @@ set_permissions() {
     for dflt_dir in "${HEAVY[@]}"; do
         [[ -d "$dflt_dir" ]] || continue
         find "$dflt_dir" -maxdepth 1 -type d -print0 \
-            | only_inside "$inside" acl "$acl_default" 2>>/tmp/acl_failures.log || true
+            | only_inside "$inside" acl "$acl_default" 2>>"$acl_log" || true
     done
 
     if [[ "$wait_mode" == "sync" ]]; then
         for pid in "${pids[@]}"; do wait "$pid"; done
-        if [[ -s /tmp/acl_failures.log ]]; then
+        if [[ -s "$acl_log" ]]; then
             local n_fail
-            n_fail=$(wc -l </tmp/acl_failures.log | tr -d ' ')
-            print warning "Some ACL operations failed (${n_fail} line(s)). See /tmp/acl_failures.log"
+            n_fail=$(wc -l <"$acl_log" | tr -d ' ')
+            print warning "Some ACL operations failed (${n_fail} line(s)). See ${acl_log}"
         fi
         print success "Permissions applied (sync)."
     else
@@ -2310,27 +2326,36 @@ extract_mysql_password_from_config() {
         print error "Config file not found: $config_file"
         return 1
     fi
-    php -r "
-        error_reporting(0);
-        \$config = include '$config_file';
-        echo isset(\$config['database']['password']) ? trim(\$config['database']['password']) : '';
-    "
+    extract_config_value "$config_file" database.password
 }
 
 # Read any dotted key out of an instance config, e.g. database.username.
+#
+# The settings are PHP that www-data can change, so www-data runs them and never
+# root. A file it cannot read yet, such as one put back by hand, is given to it.
 extract_config_value() {
     local config_file="$1" dotted_key="$2"
     [ -f "$config_file" ] || return 1
-    php -r "
+    config_file="$(cd "$(dirname "$config_file")" && pwd)/$(basename "$config_file")"
+    hand_over_config "$config_file"
+    # shellcheck disable=SC2016
+    as_web_user php -r '
         error_reporting(0);
-        \$config = include '$config_file';
-        \$value = \$config;
-        foreach (explode('.', '$dotted_key') as \$part) {
-            if (!is_array(\$value) || !isset(\$value[\$part])) { echo ''; exit; }
-            \$value = \$value[\$part];
+        $value = include $argv[1];
+        foreach (explode(".", $argv[2]) as $part) {
+            $value = is_array($value) ? ($value[$part] ?? "") : "";
         }
-        echo is_scalar(\$value) ? trim((string) \$value) : '';
-    " 2>/dev/null
+        echo is_scalar($value) ? trim((string) $value) : "";
+    ' "$config_file" "$dotted_key" 2>/dev/null
+}
+
+# Gives <install>/configs/<file> to www-data when it cannot read and change it.
+hand_over_config() { # hand_over_config <install>/configs/<file>
+    local folder="${1%/*}"
+    # shellcheck disable=SC2016
+    as_web_user sh -c '[ -r "$1" ] && [ -w "$1" ] && [ -w "$2" ]' sh "$1" "$folder" 2>/dev/null && return 0
+    own_inside "${folder%/*}" once "${folder##*/}" "${folder##*/}/${1##*/}" 2>/dev/null
+    as_web_user chmod u+rwX "$folder" "$1" 2>/dev/null || true
 }
 
 # Put back the settings, signatures, report templates and logos from the newest
@@ -2380,12 +2405,19 @@ restore_from_config_backup() { # restore_from_config_backup <config-backup-folde
         db_password_line="$(grep -m1 "^[[:space:]]*\$systemConfig\['database'\]\['password'\]" "$config_file" || true)"
         if [[ -n "$db_password_line" ]] && grep -qxF "$db_password_line" "${tmp_dir}/merged.php" &&
             php -l "${tmp_dir}/merged.php" >/dev/null 2>&1; then
-            cp -p "$config_file" "${config_file}.pre-restore"
-            chmod 600 "${config_file}.pre-restore"
-            # cat, not mv: the config keeps its owner and permissions.
-            cat "${tmp_dir}/merged.php" >"$config_file"
-            CONFIG_SETTINGS_RESTORED=true
-            print success "Settings restored. The previous settings are in ${config_file}.pre-restore"
+            hand_over_config "$config_file"
+            # An earlier restore may have left a .pre-restore that only root can write.
+            # tee, not mv: the config keeps its owner and permissions.
+            if as_web_user rm -f "${config_file}.pre-restore" &&
+                as_web_user cp -p "$config_file" "${config_file}.pre-restore" &&
+                as_web_user chmod 600 "${config_file}.pre-restore" &&
+                as_web_user tee "$config_file" <"${tmp_dir}/merged.php" >/dev/null; then
+                CONFIG_SETTINGS_RESTORED=true
+                print success "Settings restored. The previous settings are in ${config_file}.pre-restore"
+            else
+                CONFIG_RESTORE_INCOMPLETE=true
+                print warning "The settings could not be written to ${config_file}. This machine keeps its own settings."
+            fi
         else
             print warning "The settings backup does not merge cleanly. This machine keeps its own settings."
         fi
@@ -2397,8 +2429,9 @@ restore_from_config_backup() { # restore_from_config_backup <config-backup-folde
     tar -tzf "$archive" 2>/dev/null >"${tmp_dir}/contents.txt" || CONFIG_RESTORE_INCOMPLETE=true
     grep '^uploads/' "${tmp_dir}/contents.txt" >"${tmp_dir}/uploads.txt" || true
     if [[ -s "${tmp_dir}/uploads.txt" ]]; then
-        if tar -xzf "$archive" -C "${lis_path}/public" --wildcards 'uploads/*'; then
-            (cd "${lis_path}/public" && xargs -d '\n' chown www-data:www-data <"${tmp_dir}/uploads.txt") 2>/dev/null || true
+        own_inside "$lis_path" once public
+        own_inside "$lis_path" recursive public/uploads
+        if as_web_user tar -xzf - -C "${lis_path}/public" --wildcards 'uploads/*' <"$archive"; then
             print success "Signatures, report templates and logos restored"
         else
             CONFIG_RESTORE_INCOMPLETE=true
@@ -2499,8 +2532,11 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
     # running (AuditBundleService::writeGuard holds it shared while it writes).
     # The lock goes when this shell exits or the descriptor is closed below.
     local lock="${lis_path}/var/.audit-trail.lock" lock_fd=""
-    if command -v flock >/dev/null 2>&1 && touch "$lock" 2>/dev/null; then
-        chown www-data:www-data "$lock" 2>/dev/null || true
+    if command -v flock >/dev/null 2>&1; then
+        own_inside "$lis_path" once var var/.audit-trail.lock
+        as_web_user touch "$lock" 2>/dev/null || true
+    fi
+    if command -v flock >/dev/null 2>&1 && [ -f "$lock" ]; then
         exec {lock_fd}>>"$lock"
         if ! flock -n -x "$lock_fd"; then
             print info "Waiting for the audit trail archiving that is running now to finish."
@@ -2841,15 +2877,16 @@ repair_html_escaped_db_password() {
     fi
 
     backup="${config_file}.bak.$(date +%Y%m%d%H%M%S)"
-    cp "$config_file" "$backup" || return 1
+    hand_over_config "$config_file"
+    as_web_user cp "$config_file" "$backup" || return 1
 
     local escaped
     escaped="$(escape_php_string_for_sed "$decoded")"
-    sed -i "s|\$systemConfig\['database'\]\['password'\][[:space:]]*=.*|\$systemConfig['database']['password'] = '$escaped';|" "$config_file"
+    as_web_user sed -i "s|\$systemConfig\['database'\]\['password'\][[:space:]]*=.*|\$systemConfig['database']['password'] = '$escaped';|" "$config_file"
 
     # Verify the file still parses and now holds the working password, or put it back.
     if [ "$(extract_mysql_password_from_config "$config_file" 2>/dev/null || true)" != "$decoded" ]; then
-        cp "$backup" "$config_file"
+        as_web_user cp "$backup" "$config_file"
         print warning "Could not rewrite the database password in ${config_file}; restored the original."
         return 1
     fi
@@ -2977,12 +3014,8 @@ chown_app_tree() {
     local lp="${1%/}"
     [ -d "$lp" ] || return 0
 
-    # Batched and parallel, for the same reason the ACL pass is: one chown per
-    # file is one fork per file, and an instance is tens of thousands of them.
-    # Capped, though (see io_walk_jobs), and at idle I/O priority: every caller
-    # runs this in the background after the site is already back up.
-    local jobs
-    jobs=$(io_walk_jobs)
+    # At idle I/O priority: every caller runs this in the background after the
+    # site is already back up.
     local -a io_nice=(nice -n 10)
     command -v ionice >/dev/null 2>&1 && io_nice+=(ionice -c3)
 
@@ -2995,17 +3028,18 @@ chown_app_tree() {
         prune+=(-o -path "$d")
     done
 
-    "${io_nice[@]}" find "$lp" \
-        \( "${prune[@]}" \) -prune \
-        -o -print0 \
-        | "${io_nice[@]}" xargs -0 -r -n 200 -P "$jobs" chown -h www-data:www-data 2>/dev/null || true
-
-    # The pruned roots still need the right owner themselves; their contents do
-    # not, and set_permissions has given them default ACLs so new entries
-    # inherit access without anyone walking what is already there.
-    for d in "${heavy[@]}"; do
-        chown -h www-data:www-data "$d" 2>/dev/null || true
-    done
+    # only_inside checks where each file really is before it changes the owner.
+    {
+        "${io_nice[@]}" find "$lp" \
+            \( "${prune[@]}" \) -prune \
+            -o \( -type d -o -type f \) \( -not -user www-data -o -not -group www-data \) -print0
+        # The pruned roots still need the right owner themselves; their contents
+        # do not, and set_permissions has given them default ACLs so new entries
+        # inherit access without anyone walking what is already there.
+        for d in "${heavy[@]}"; do
+            [ ! -d "$d" ] || printf '%s\0' "$d"
+        done
+    } | CPU_NICE="${io_nice[*]}" only_inside "$lp" own www-data 2>/dev/null || true
 
     own_audit_trail_files "$lp"
     return 0
@@ -3267,9 +3301,9 @@ pause_cron() {
     local lis_path="$1"
     [ -n "$lis_path" ] || return 0
 
-    mkdir -p "${lis_path}/var" 2>/dev/null || true
-    if touch "${lis_path}/var/cron-paused" 2>/dev/null; then
-        chown www-data:www-data "${lis_path}/var/cron-paused" 2>/dev/null || true
+    own_inside "$lis_path" once var 2>/dev/null
+    # shellcheck disable=SC2016
+    if as_web_user sh -c 'mkdir -p "$1" && rm -f "$1/cron-paused" && : >"$1/cron-paused"' sh "${lis_path}/var" 2>/dev/null; then
         print info "Scheduled tasks paused for the database step."
     else
         # Not fatal. The window is short and the DDL now fails fast rather than
@@ -3291,7 +3325,11 @@ setup_intelis_cron() {
     cron_job="$(intelis_cron_line "$lis_path")"
 
     # Without the script, the line would only fail every minute.
-    if [ ! -f "${lis_path}/cron.sh" ] || ! chmod +x "${lis_path}/cron.sh"; then
+    if ! as_web_user test -x "${lis_path}/cron.sh" 2>/dev/null; then
+        own_inside "$lis_path" once cron.sh 2>/dev/null
+        as_web_user chmod +x "${lis_path}/cron.sh" 2>/dev/null
+    fi
+    if [ ! -f "${lis_path}/cron.sh" ] || [ ! -x "${lis_path}/cron.sh" ]; then
         print error "The scheduled tasks need ${lis_path}/cron.sh, which is missing or cannot be run."
         log_action "cron.sh is missing or cannot be run. Cron job for LIS not added."
         return 1
@@ -3952,7 +3990,8 @@ setup_mysql_config() {
     local mysql_cnf="/root/.my.cnf"
 
     if [ ! -f "$mysql_cnf" ] && [ -f "$config_file" ]; then
-        local pw=$(php -r "error_reporting(0);\$c=@include '$config_file';echo isset(\$c['database']['password'])?trim(\$c['database']['password']):'';")
+        local pw
+        pw="$(extract_config_value "$config_file" database.password)"
         if [ -n "$pw" ]; then
             cat > "$mysql_cnf" << 'EOF'
 [client]
