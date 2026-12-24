@@ -1,6 +1,7 @@
 <?php
 // imported in tb-add-request.php based on country in global config
 
+use App\Services\TbTestsService;
 use App\Registries\ContainerRegistry;
 use App\Services\TbService;
 use App\Utilities\DateUtility;
@@ -48,7 +49,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 $typeOfPatient = $tbInfo['patient_type'] ?? '';
 
 $reasonForTbTest = json_decode((string) $tbInfo['reason_for_tb_test']);
-$testTypeRequested = json_decode((string) $tbInfo['tests_requested']);
+$testTypeRequested = TbTestsService::requestedTests($tbInfo['tests_requested'] ?? null);
 //$testTypeRequested = explode(',', $tbInfo['tests_requested']);
 $diagnosis = (array) $reasonForTbTest->elaboration->diagnosis;
 $followup = (array) $reasonForTbTest->elaboration->followup;
@@ -446,9 +447,9 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												</optgroup>
 												<optgroup label="Xpert MTB">
 													<option value="MTB/RIF" <?php echo (is_array($testTypeRequested) && in_array("MTB/RIF", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>MTB/RIF</option>
-													<option value="MTB/RIF ULTRA" <?php echo (is_array($tbInfo['tests_requested']) && in_array("MTB/RIF ULTRA", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>
+													<option value="MTB/RIF ULTRA" <?php echo (is_array($testTypeRequested) && in_array("MTB/RIF ULTRA", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>
 														MTB/RIF ULTRA</option>
-													<option value="TB LAM" <?php echo (is_array($tbInfo['tests_requested']) && in_array("TB LAM", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>TB LAM
+													<option value="TB LAM" <?php echo (is_array($testTypeRequested) && in_array("TB LAM", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>TB LAM
 													</option>
 												</optgroup>
 											</select>

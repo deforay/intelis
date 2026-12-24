@@ -69,6 +69,22 @@ final class TbTestsService
     ];
 
     /**
+     * The tests that form_tb.tests_requested names. It holds a JSON list. Requests from
+     * older versions hold the names with commas between them.
+     *
+     * @return list<string>
+     */
+    public static function requestedTests(?string $saved): array
+    {
+        $tests = json_validate((string) $saved) ? json_decode((string) $saved, true) : $saved;
+        if (!is_array($tests)) {
+            $tests = explode(',', (string) $tests);
+        }
+        $tests = array_map(static fn($test) => is_scalar($test) ? trim((string) $test) : '', $tests);
+        return array_values(array_filter($tests, static fn(string $test) => $test !== ''));
+    }
+
+    /**
      * Whether the instance's TB request form shows its result section to this user,
      * by the rule the forms themselves use: to a user who may enter results or who is
      * not at a collection site, and on the Rwanda form never on an STS.
