@@ -660,10 +660,7 @@ $sFormat = '';
                                                                  <div class="col-md-6 vlResult">
                                                                       <label class="col-lg-5 control-label  labels" for="vlResult"><?= _translate("Viral Load Result (copies/mL)"); ?> </label>
                                                                       <div class="col-lg-7 resultInputContainer">
-                                                                           <input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" onchange="calculateLogValue(this)" disabled>
-                                                                           <datalist id="possibleVlResults">
-
-                                                                           </datalist>
+                                                                           <input data-editable autocomplete="off" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" onchange="calculateLogValue(this)" disabled>
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -1275,7 +1272,7 @@ $sFormat = '';
 
           //Get VL results by platform id
           var platformId = str1[3];
-          $("#possibleVlResults").html('');
+          $("#vlResult").mentat('presets', '');
           $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
@@ -1283,7 +1280,7 @@ $sFormat = '';
                     // alert(data);
                     $("#vlResult").attr("disabled", false);
                     if (data != "") {
-                         $("#possibleVlResults").html(data);
+                         $("#vlResult").mentat('presets', data);
                     }
                });
 

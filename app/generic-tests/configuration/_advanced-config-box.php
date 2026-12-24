@@ -155,16 +155,15 @@ $advNote = (string) ($advCfg['resultPdfNote'] ?? '');
                 <div class="adv-field">
                     <label for="advPatientIdLabel"><?= _translate("Patient ID field label"); ?></label>
                     <div class="resultInputContainer">
-                        <input type="text" class="form-control input-sm" id="advPatientIdLabel"
+                        <select data-editable class="form-control input-sm" id="advPatientIdLabel"
                             name="resultConfig[advancedFormConfig][patientIdLabel]"
-                            list="advPatientIdLabelPresets" data-keep-placeholder value="<?= htmlspecialchars($advLabel, ENT_QUOTES, 'UTF-8') ?>"
-                            placeholder="<?= _htmlTranslate('Default (EPID)'); ?>" autocomplete="off"
+                            data-value="<?= htmlspecialchars($advLabel, ENT_QUOTES, 'UTF-8') ?>"
                             title="<?= _htmlTranslate('Label for the Patient ID field on the request form. Leave blank for the default. Pick a preset or type your own.'); ?>">
-                        <datalist id="advPatientIdLabelPresets">
+                            <option value=""><?= _htmlTranslate('Default (EPID)'); ?></option>
                             <option value="EPID">EPID</option>
                             <option value="Patient ID">Patient ID</option>
                             <option value="Patient ART">Patient ART</option>
-                        </datalist>
+                        </select>
                     </div>
                 </div>
             </div>

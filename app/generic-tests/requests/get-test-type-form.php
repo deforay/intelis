@@ -396,35 +396,25 @@ if (!empty($testResultsAttribute)) {
             if ($resultType == 'qualitative') {
                 $cs = 4;
                 $subTestResultSection .= '<tr><th scope="row" colspan="4" class="text-right final-result-row">Final Result</th>';
-                // $subTestResultSection .= '<td><select class="form-control result-select dynamicSelect2 editableSelect" name="finalResult[' . $subTest . ']" id="finalResult' . $key . '" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');" >';
-                $subTestResultSection .= '<td class="resultInputContainer"><input list="resultListQl' . $key . '" autocomplete="off" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" class="form-control" placeholder="Enter final result" title="Enter the final result" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
-                $subTestResultSection .= '<datalist id="resultListQl' . $key . '">';
-                if (!empty($testResultsAttribute[$resultType])) {
-                    foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
-                        $selected = (isset($finalTestResults[strtolower($subTest)]['final_result']) && $finalTestResults[strtolower($subTest)]['final_result'] == trim((string) $r)) ? "selected='selected'" : "";
-                        $selectedResult = (isset($_POST['result']) && ($_POST['result'] == trim((string) $r))) ? "selected='selected'" : "";
-                        $selected = isset($subTest) && ($subTest !== '' && $subTest !== '0') ? $selected ?? $selectedResult : $selectedResult ?? $selected;
-                        // $subTestResultSection .= '<option value="' . trim((string) $r) . '" ' . $selected . '>' . ($r) . '</option>';
-                        $subTestResultSection .= '<option value="' . trim((string) $r) . '"> ' . $r . ' </option>';
-                    }
+                $subTestResultSection .= '<td class="resultInputContainer"><select data-editable class="form-control" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" data-value="' . _escapeRequestValue($finalTestResults[strtolower($subTest)]['final_result']) . '" title="Enter the final result" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
+                $resultOptions = '';
+                foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] ?? [] as $expected) {
+                    $expected = _escapeRequestValue(trim((string) $expected));
+                    $resultOptions .= '<option value="' . $expected . '">' . $expected . '</option>';
                 }
-                $subTestResultSection .= '</datalist></td></tr>';
+                $subTestResultSection .= '<option value=""></option>' . $resultOptions . '</select>';
+                // The page takes the results of a new test row from here.
+                $subTestResultSection .= '<template id="resultOptions' . $key . '"><option value="">' . _htmlTranslate('-- Select --') . '</option>' . $resultOptions . '</template></td></tr>';
             } else {
                 $cs = 5;
                 $subTestResultSection .= '<tr><th scope="row" colspan="4" class="text-right final-result-row">Final Result</th>';
-                $subTestResultSection .= '<td class="resultInputContainer"><input type="text" autocomplete="off" list="resultList' . $key . '" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" class="form-control result-text" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" placeholder="Enter final result" title="Enter the final result" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
-                if (!empty($testResultsAttribute['quantitative_result'])) {
-                    $subTestResultSection .= '<datalist id="resultList' . $key . '">';
-                    if (!empty($testResultsAttribute['quantitative_result'])) {
-                        foreach ($testResultsAttribute['quantitative_result'] as $qkey => $qrow) {
-                            $selected = (isset($finalTestResults[strtolower($subTest)]['final_result']) && $finalTestResults[strtolower($subTest)]['final_result'] == trim((string) $qrow)) ? "selected='selected'" : "";
-                            $selectedResult = (isset($_POST['result']) && strtolower((string) $_POST['result']) === trim((string) $qrow)) ? "selected='selected'" : "";
-                            $selected = isset($subTest) && ($subTest !== '' && $subTest !== '0') ? $selected ?? $selectedResult : $selectedResult ?? $selected;
-                            $subTestResultSection .= '<option value="' . trim((string) $qrow) . '" ' . $selected . ' data-interpretation="' . $testResultsAttribute['quantitative_result_interpretation'][$qkey] . '"> ' . ($qrow) . ' </option>';
-                        }
-                        $subTestResultSection .= '</datalist></td></tr>';
-                    }
+                $subTestResultSection .= '<td class="resultInputContainer"><select data-editable class="form-control result-text" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" data-value="' . _escapeRequestValue($finalTestResults[strtolower($subTest)]['final_result']) . '" title="Enter the final result" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
+                $subTestResultSection .= '<option value=""></option>';
+                foreach ($testResultsAttribute['quantitative_result'] ?? [] as $expected) {
+                    $expected = _escapeRequestValue(trim((string) $expected));
+                    $subTestResultSection .= '<option value="' . $expected . '">' . $expected . '</option>';
                 }
+                $subTestResultSection .= '</select></td></tr>';
                 $subTestResultSection .= '<tr class="testResultUnit"><th scope="row" colspan="5" class="text-right final-result-row">Test Result Unit</th>';
                 $subTestResultSection .= '<td>
                 <select class="form-control testResultUnit resultUnit" id="finalTestResultUnit' . $key . '" name="finalTestResultUnit[' . $subTest . ']" placeholder="Please Enter test result unit" title="Enter test result unit"><option value="">--Select--</option>';

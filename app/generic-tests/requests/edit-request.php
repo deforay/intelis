@@ -1271,7 +1271,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		$('.ins-row-' + row + subrow).attr('disabled', true);
 		$('.ins-row-' + row + subrow).addClass('disabled');
 		testCounter = (subrow + 1);
-		options = $("#resultListQl" + row).html();
+		options = $('#resultOptions' + row).html();
 		testMethodOptions = $("#testName" + row + (testCounter - 1)).html();
 		if ($('.qualitative-field').hasClass('testResultUnit')) {
 			unitTest = `<td class="testResultUnit">

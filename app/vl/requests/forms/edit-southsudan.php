@@ -753,10 +753,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 												<div class="col-md-6 vlResult" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'none' : 'block'; ?>;">
 													<label class="col-lg-5 control-label" for="vlResult"><?= _translate("Viral Load Result (copies/mL)"); ?> </label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
-														<datalist id="possibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-														</datalist>
+														<input data-editable class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 													</div>
 												</div>
 											</div>
@@ -1360,7 +1357,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 
 		//Get VL results by platform id
 		var platformId = str1[3];
-		$("#possibleVlResults").html('');
+		$("#vlResult").mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
@@ -1368,7 +1365,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				// alert(data);
 				$("#vlResult").attr("disabled", false);
 				if (data != "") {
-					$("#possibleVlResults").html(data);
+					$("#vlResult").mentat('presets', data);
 				}
 			});
 	}

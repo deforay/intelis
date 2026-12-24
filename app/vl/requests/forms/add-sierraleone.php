@@ -506,10 +506,7 @@ $sFormat = '';
                                                             <div class="col-md-4">
                                                                  <label for="rmTestingVlValue" class="col-lg-3 control-label">Previous VL Result</label>
                                                                  <div class="col-lg-7 resultInputContainer">
-                                                                      <input list="rmTestingPossibleVlResults" class="form-control" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="">
-                                                                      <datalist id="rmTestingPossibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-                                                                      </datalist>
+                                                                      <input data-editable class="form-control" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="">
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-4">
@@ -546,10 +543,7 @@ $sFormat = '';
                                                             <div class="col-md-4">
                                                                  <label for="repeatTestingVlValue" class="col-lg-3 control-label">Previous VL Result</label>
                                                                  <div class="col-lg-7 resultInputContainer">
-                                                                      <input list="repeatTestingPossibleVlResults" class="form-control" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="">
-                                                                      <datalist id="repeatTestingPossibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-                                                                      </datalist>
+                                                                      <input data-editable class="form-control" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="">
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-4">
@@ -586,10 +580,7 @@ $sFormat = '';
                                                             <div class="col-md-4">
                                                                  <label for="suspendTreatmentVlValue" class="col-lg-3 control-label">Previous VL Result</label>
                                                                  <div class="col-lg-7 resultInputContainer">
-                                                                      <input list="suspendTreatmentPossibleVlResults" class="form-control" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="">
-                                                                      <datalist id="suspendTreatmentPossibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-                                                                      </datalist>
+                                                                      <input data-editable class="form-control" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="">
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-4">
@@ -771,10 +762,7 @@ $sFormat = '';
                                                             <div class="col-md-4 vlResult">
                                                                  <label class="col-lg-5 control-label  labels" for="vlResult">Viral Load Result (copies/mL) </label>
                                                                  <div class="col-lg-7 resultInputContainer">
-                                                                      <input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" onchange="calculateLogValue(this)" disabled>
-                                                                      <datalist id="possibleVlResults">
-
-                                                                      </datalist>
+                                                                      <input data-editable autocomplete="off" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" onchange="calculateLogValue(this)" disabled>
                                                                  </div>
                                                             </div>
                                                             <div class="vlLog col-md-4">
@@ -1137,7 +1125,7 @@ $sFormat = '';
           $(".hideTestData").hide();
           $("." + chosenClass).show();
 
-          getVlResults(null, chosenClass + 'PossibleVlResults', chosenClass + 'VlValue');
+          getVlResults(null, chosenClass + 'VlValue');
 
           if ($("#selectedSample").val() != "") {
                patientInfo = JSON.parse($("#selectedSample").val());
@@ -1388,14 +1376,14 @@ $sFormat = '';
 
           //Get VL results by platform id
           var platformId = str1[3];
-          $("#possibleVlResults").html('');
+          $("#vlResult").mentat('presets', '');
           $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
                function(data) {
                     $("#vlResult").attr("disabled", false);
                     if (data != "") {
-                         $("#possibleVlResults").html(data);
+                         $("#vlResult").mentat('presets', data);
                     }
                });
 
@@ -1597,7 +1585,7 @@ $sFormat = '';
           }
      }
 
-     function getVlResults(testingPlatformId, datalistId, vlResultId) {
+     function getVlResults(testingPlatformId, vlResultId) {
 
           let platformId = null;
           if (testingPlatformId) {
@@ -1610,14 +1598,14 @@ $sFormat = '';
           if (platformId) {
                $("#" + vlResultId).attr("disabled", false);
           }
-          $("#" + datalistId).html('');
+          $("#" + vlResultId).mentat('presets', '');
           $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
                function(data) {
                     // alert(data);
                     if (data != "") {
-                         $("#" + datalistId).html(data);
+                         $("#" + vlResultId).mentat('presets', data);
                     }
                });
      }

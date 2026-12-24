@@ -1000,12 +1000,12 @@ if ($isLisInstance) {
                                             <?php echo _translate("Final Interpretation"); ?>
                                         </label>
                                         <div class="resultInputContainer">
-                                            <input type="text" list="possibleFinalResults" class="form-control" id="finalResult" name="finalResult" value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
-                                            <datalist id="possibleFinalResults">
+                                            <select data-editable class="form-control" id="finalResult" name="finalResult" data-value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
+                                                <option value=""></option>
                                                 <?php foreach ($tbResults as $resultValue) { ?>
                                                     <option value="<?= _escapeRequestValue($resultValue); ?>"><?= _escapeRequestValue($resultValue); ?></option>
                                                 <?php } ?>
-                                            </datalist>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
@@ -1661,6 +1661,7 @@ if ($isLisInstance) {
 
     // Document ready function
     $(document).ready(function () {
+        drawEditableBoxes();
         const finalResult = document.getElementById('finalResult');
         if (finalResult) {
             finalResult.dataset.previousValue = finalResult.value;

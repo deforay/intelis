@@ -1123,8 +1123,7 @@ $multiTestResults = $general->treatAsLIS();
           $('.ins-row-' + row + subrow).attr('disabled', true);
           $('.ins-row-' + row + subrow).addClass('disabled');
           testCounter = (subrow + 1);
-          // Prepend the default "-- Select --" option; the datalist only holds the real result options.
-          options = '<option value="">-- Select --</option>' + $("#resultListQl" + row).html();
+          options = $('#resultOptions' + row).html();
           testMethodOptions = $("#testName" + row + (testCounter - 1)).html();
           if ($('.qualitative-field').hasClass('testResultUnit')) {
                unitTest = `<td class="testResultUnit">
