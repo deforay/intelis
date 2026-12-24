@@ -18,10 +18,7 @@ $general = ContainerRegistry::get(CommonService::class);
 $instrumentsService = ContainerRegistry::get(InstrumentsService::class);
 
 $activeInstruments = $instrumentsService->getInstruments(testType: null, dropDown: true, withFacility: true);
-$instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null);
 ?>
-<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
-
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -106,34 +103,12 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 							<div class="col-md-12">
 								<h4 style="font-weight:bold;"> <?php echo _translate("Available For Instrument"); ?></h4>
 
-								<div class="col-md-5">
-									<select name="instruments[]" id="search" class="form-control" size="8" multiple="multiple">
-										<?php foreach ($activeInstruments as $key => $ins) {
-										?>
-											<option value="<?php echo _sanitizeOutput($key); ?>"><?php echo $ins; ?> </option>
-										<?php
-										} ?>
-									</select>
-									<div class="sampleCounterDiv"><?= _translate("Number of unselected instruments"); ?> : <span id="unselectedCount"></span></div>
-								</div>
-
-								<div class="col-md-2">
-									<button type="button" id="search_rightAll" class="btn btn-block"><em class="fa-solid fa-forward"></em></button>
-									<button type="button" id="search_rightSelected" class="btn btn-block"><em class="fa-sharp fa-solid fa-chevron-right"></em></button>
-									<button type="button" id="search_leftSelected" class="btn btn-block"><em class="fa-sharp fa-solid fa-chevron-left"></em></button>
-									<button type="button" id="search_leftAll" class="btn btn-block"><em class="fa-solid fa-backward"></em></button>
-								</div>
-
-								<div class="col-md-5">
-									<select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple">
-										<?php foreach ($selectedInstruments as $value) {
-											if (!empty($activeInstruments) && array_key_exists($value, $activeInstruments)) { ?>
-												<option value="<?php echo _sanitizeOutput($value); ?>"><?php echo $activeInstruments[$value]; ?> </option>
-										<?php }
-										} ?>
-									</select>
-									<div class="sampleCounterDiv"><?= _translate("Number of selected instruments"); ?> : <span id="selectedCount"></span></div>
-								</div>
+								<select name="selectedInstruments" id="selectedInstruments" data-submit-as="json" size="12"
+									multiple="multiple" aria-label="<?= _htmlTranslate("Available For Instrument"); ?>">
+									<?php foreach ($activeInstruments as $key => $instrument) { ?>
+										<option value="<?= _escapeRequestValue($key); ?>"><?= _escapeRequestValue($instrument); ?></option>
+									<?php } ?>
+								</select>
 							</div>
 						</div>
 						<br>
@@ -141,8 +116,6 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 					</div>
 					<!-- /.box-body -->
 					<div class="box-footer">
-						<input type="hidden" name="selectedInstruments" id="selectedInstruments" />
-
 						<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?php echo _htmlTranslate("Submit"); ?></a>
 						<a href="vl-results.php" class="btn btn-default"><?php echo _htmlTranslate("Cancel"); ?></a>
 					</div>
@@ -156,39 +129,13 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
-
 <script type="text/javascript">
 	$(document).ready(function() {
-
-		$('#search').deforayDualBox({
-			search: {
-				left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-				right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-			},
-			fireSearch: function(value) {
-				return value.length > 2;
-			},
-			autoSelectNext: true,
-			keepRenderingSort: true
-		});
-
-		$("#instruments").multipleSelect({
-			placeholder: "<?= _jsTranslate('Select Instruments'); ?>",
-			width: '100%'
-		});
-
+		$('#selectedInstruments').dualbox();
 
 	});
 
-
 	function validateNow() {
-		$("#search").val(""); // THIS IS IMPORTANT. TO REDUCE NUMBER OF PHP VARIABLES
-		var selVal = [];
-		$('#search_to option').each(function(i, selected) {
-			selVal[i] = $(selected).val();
-		});
-		$("#selectedInstruments").val(selVal);
 		flag = deforayValidator.init({
 			formId: 'addResults'
 		});

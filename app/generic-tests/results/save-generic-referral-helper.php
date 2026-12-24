@@ -34,9 +34,9 @@ if ($general->hasNoAssignedLab()) {
 
 // The sample ids come from the browser: every one must be a sample the user may
 // change. Before the try, so a refusal is answered as a 403, not as a failed save.
-$postedSamples = $_POST['referralSamples'] ?? [];
+$referralSamples = MiscUtility::postedIds($_POST['referralSamples'] ?? null);
 ContainerRegistry::get(SampleAccessService::class)
-    ->assertCanEditAll('generic-tests', is_array($postedSamples) ? $postedSamples : [$postedSamples]);
+    ->assertCanEditAll('generic-tests', $referralSamples);
 
 try {
     // Validate required fields
@@ -60,14 +60,13 @@ try {
         MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
     }
 
-    if (empty($_POST['referralSamples']) || !is_array($_POST['referralSamples'])) {
+    if ($referralSamples === []) {
         $_SESSION['alertMsg'] = _translate("Please select at least one sample");
         MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
     }
 
     // This page refers generic-tests samples only. The table is never taken from the post.
     $testType = 'generic-tests';
-    $referralSamples = $_POST['referralSamples'];
     $referredTo = $_POST['referralToLabId'];
 
     // Get current user and lab information

@@ -22,12 +22,6 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 	}
 }
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
-<style>
-	.ms-container {
-		width: 100%;
-	}
-</style>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -84,22 +78,14 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 							</div>
 						</div>
 						<div class="row">
-							<div class="col-md-6">
+							<div class="col-md-12">
 								<div class="form-group">
 									<label for="rs_field"
-										class="col-lg-3 control-label"><?php echo _translate("Choose Fields"); ?>
+										class="col-lg-2 control-label" style="width: 12.5%;"><?php echo _translate("Choose Fields"); ?>
 										*</label>
 									<div class="col-lg-9">
-										<div style="width:100%;margin:0 auto;clear:both;">
-											<a href="#" id="select-all-field" style="float:left"
-												class="btn btn-info btn-xs"><?php echo _translate("Select All"); ?>&nbsp;&nbsp;<em
-													class="fa-solid fa-chevron-right"></em></a> <a href="#"
-												id="deselect-all-field" style="float:right"
-												class="btn btn-danger btn-xs"><em
-													class="fa-solid fa-chevron-left"></em>&nbsp;<?php echo _translate("Deselect All"); ?></a>
-										</div><br /><br />
-										<select id="rs_field" name="rs_field[]" multiple="multiple"
-											class="search isRequired" title="<?= _htmlTranslate("Select the email fields"); ?>">
+										<select id="rs_field" name="rs_field" data-submit-as="json" size="12" multiple="multiple"
+											class="isRequired" title="<?= _htmlTranslate("Select the email fields"); ?>">
 											<option value="Sample ID" <?php echo (in_array("Sample ID", $resultArr) ? "selected='selected'" : ""); ?>><?php echo _translate("Sample ID"); ?>
 											</option>
 											<option value="Urgency" <?php echo (in_array("Urgency", $resultArr) ? "selected='selected'" : ""); ?>><?php echo _translate("Urgency"); ?>
@@ -199,54 +185,9 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 	</section>
 	<!-- /.content -->
 </div>
-<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
-<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function () {
-		$('.search').multiSelect({
-			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
-			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
-			afterInit: function (ms) {
-				var that = this,
-					$selectableSearch = that.$selectableUl.prev(),
-					$selectionSearch = that.$selectionUl.prev(),
-					selectableSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selectable:not(.ms-selected)',
-					selectionSearchString = '#' + that.$container.attr('id') + ' .ms-elem-selection.ms-selected';
-
-				that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
-					.on('keydown', function (e) {
-						if (e.which === 40) {
-							that.$selectableUl.focus();
-							return false;
-						}
-					});
-
-				that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
-					.on('keydown', function (e) {
-						if (e.which == 40) {
-							that.$selectionUl.focus();
-							return false;
-						}
-					});
-			},
-			afterSelect: function () {
-				this.qs1.cache();
-				this.qs2.cache();
-			},
-			afterDeselect: function () {
-				this.qs1.cache();
-				this.qs2.cache();
-			}
-		});
-
-		$('#select-all-field').click(function () {
-			$('#rs_field').multiSelect('select_all');
-			return false;
-		});
-		$('#deselect-all-field').click(function () {
-			$('#rs_field').multiSelect('deselect_all');
-			return false;
-		});
+		$('#rs_field').dualbox();
 	});
 
 	$('#rs_email').on('change', function () {

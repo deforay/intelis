@@ -61,4 +61,22 @@ final class PostedIdsTest extends TestCase
         $this->expectExceptionCode(400);
         MiscUtility::postedIds(_sanitizeInput($posted));
     }
+
+    public function testItReadsTexts(): void
+    {
+        self::assertSame([], MiscUtility::postedTexts(null));
+        self::assertSame([], MiscUtility::postedTexts('[]'));
+        self::assertSame(['Sample ID', 'Is Patient Pregnant?'], MiscUtility::postedTexts(
+            _sanitizeInput('["Sample ID","Is Patient Pregnant?","Sample ID"]')
+        ));
+        self::assertSame(['Urgency'], MiscUtility::postedTexts(['Urgency']));
+        foreach (['["Urgency"', 'Urgency', '[true]', '[["Urgency"]]'] as $damaged) {
+            try {
+                MiscUtility::postedTexts($damaged);
+                self::fail($damaged);
+            } catch (SystemException $e) {
+                self::assertSame(400, $e->getCode());
+            }
+        }
+    }
 }

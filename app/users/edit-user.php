@@ -533,50 +533,22 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <?php echo _translate("Map User to Selected Facilities (optional)"); ?>
                                         </h4>
 
-                                        <div class="col-md-5">
-                                             <select name="mappedFacilities[]" id="search" class="form-control" size="8"
-                                                  multiple="multiple">
-                                             </select>
-                                             <div class="sampleCounterDiv">
-                                                  <?= _translate("Number of unselected facilities"); ?> : <span
-                                                       id="unselectedCount"></span>
-                                             </div>
-                                        </div>
-
-                                        <div class="col-md-2">
-                                             <button type="button" id="search_rightAll" class="btn btn-block"><em
-                                                       class="fa-solid fa-forward"></em></button>
-                                             <button type="button" id="search_rightSelected" class="btn btn-block"><em
-                                                       class="fa-sharp fa-solid fa-chevron-right"></em></button>
-                                             <button type="button" id="search_leftSelected" class="btn btn-block"><em
-                                                       class="fa-sharp fa-solid fa-chevron-left"></em></button>
-                                             <button type="button" id="search_leftAll" class="btn btn-block"><em
-                                                       class="fa-solid fa-backward"></em></button>
-                                        </div>
-
-                                        <div class="col-md-5">
-                                             <select name="to[]" id="search_to" class="form-control" size="8"
-                                                  multiple="multiple">
-                                                  <?php foreach ($preselectedFacilities as $value) {
+                                        <select name="selectedFacility" id="mappedFacilities" data-submit-as="json" size="12"
+                                             multiple="multiple" aria-label="<?= _htmlTranslate("Selected"); ?>">
+                                             <?php foreach ($preselectedFacilities as $value) {
                                                        if ($activeFacilities !== [] && array_key_exists($value, $activeFacilities)) { ?>
-                                                            <option value="<?= _escapeRequestValue($value); ?>">
-                                                                 <?php echo $activeFacilities[$value]; ?>
+                                                            <option value="<?= _escapeRequestValue($value); ?>" data-mapped="1" selected>
+                                                                 <?= _escapeRequestValue($activeFacilities[$value]); ?>
                                                             </option>
                                                        <?php }
                                                   } ?>
-                                             </select>
-                                             <div class="sampleCounterDiv">
-                                                  <?= _translate("Number of selected facilities"); ?> : <span
-                                                       id="selectedCount"></span>
-                                             </div>
-                                        </div>
+                                        </select>
                                    </div>
                               </div>
                          </div>
 
                          <!-- /.box-body -->
                          <div class="box-footer">
-                              <input type="hidden" name="selectedFacility" id="selectedFacility" />
                               <input type="hidden" name="removedSignatureImage" id="removedSignatureImage" />
                               <a class="btn btn-primary" href="javascript:void(0);"
                                    onclick="validateNow();return false;"><?php echo _translate("Submit"); ?></a>
@@ -630,17 +602,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                getFacilitiesToMap();
           <?php } ?>
 
-          $('#search').deforayDualBox({
-               search: {
-                    left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
-                    right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />'
-               },
-               fireSearch: function (value) {
-                    return value.length > 2;
-               },
-               autoSelectNext: true,
-               keepRenderingSort: true
-          });
+          $('#mappedFacilities').dualbox();
 
           $("#showFilter").click(function () {
                $("#showFilter").hide();
@@ -801,32 +763,19 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                districtId: $('#districtId').val(),
                selectedFacility: '<?php echo _jsStringEscape($facilityMap); ?>'
           },
-               function (toAppend) {
-                    if (toAppend != "" && toAppend != null && toAppend != undefined) {
-                         $('#search').html(toAppend)
-                         setTimeout(function () {
-                              $("#search_rightSelected").trigger('click');
-                         }, 10);
-                         var count = $('#search option').length;
-                         $("#unselectedCount").html(count);
-
-                    } else {
-                         $('#search').html("");
-                         //alert("<?= _translate("No facilities found for the selected facility type. Please add a new facility or edit an existing facility.", true); ?>");
-                         $("#unselectedCount").html(0);
-                    }
+               // The facilities now chosen stay, and so do the ones taken out, to put them back.
+               function (options) {
+                    const kept = $('#mappedFacilities option').filter((index, option) =>
+                         option.selected || 'mapped' in option.dataset).get();
+                    const values = new Set(kept.map((option) => option.value));
+                    const found = $('<select multiple>').html(options).find('option').get()
+                         .filter((option) => !values.has(option.value));
+                    document.getElementById('mappedFacilities').replaceChildren(...kept, ...found);
                     $.unblockUI();
                });
      }
 
      function validateNow() {
-          $("#search").val(""); // THIS IS IMPORTANT. TO REDUCE NUMBER OF PHP VARIABLES
-          var selVal = [];
-          $('#search_to option').each(function (i, selected) {
-               selVal[i] = $(selected).val();
-          });
-          $("#selectedFacility").val(JSON.stringify(selVal));
-
           flag = deforayValidator.init({
                formId: 'userEditForm'
           });

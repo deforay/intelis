@@ -5,6 +5,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\SampleAccessService;
+use App\Utilities\MiscUtility;
 
 
 /** @var DatabaseService $db */
@@ -14,7 +15,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 $packageTable = "covid19_positive_confirmation_manifest";
 
-$sampleIds = is_array($_POST['sampleCode'] ?? null) ? array_values($_POST['sampleCode']) : [];
+$sampleIds = MiscUtility::postedIds($_POST['sampleCode'] ?? null);
 
 if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== "" && $sampleIds !== []) {
     $lastId = (int) ($_POST['manifestId'] ?? 0);

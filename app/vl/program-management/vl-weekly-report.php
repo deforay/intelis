@@ -24,12 +24,7 @@ $facilityQuery = "SELECT * FROM facility_details WHERE " . implode(' AND ', $fac
 
 $facilityResult = $db->rawQuery($facilityQuery);
 ?>
-<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
-  .ms-container {
-    width: 100%;
-  }
-
   .select2-selection__choice {
     color: #000000 !important;
   }

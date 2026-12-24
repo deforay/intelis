@@ -5,6 +5,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\SampleAccessService;
 use App\Utilities\DateUtility;
+use App\Utilities\MiscUtility;
 
 $module = 'C19';
 /** @var DatabaseService $db */
@@ -16,7 +17,7 @@ $general = ContainerRegistry::get(CommonService::class);
 $tableName1 = "covid19_positive_confirmation_manifest";
 $tableName2 = "form_covid19";
 
-$sampleIds = is_array($_POST['sampleCode'] ?? null) ? $_POST['sampleCode'] : [];
+$sampleIds = MiscUtility::postedIds($_POST['sampleCode'] ?? null);
 
 if (count($sampleIds) > 0 && ($_POST['packageCode'] ?? '') != '') {
     $db->beginTransaction();
