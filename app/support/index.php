@@ -122,7 +122,7 @@ $_GET = _sanitizeInput($request->getQueryParams());
 <!-- DataTables -->
 <script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
-<?php require_once WEB_ROOT . '/assets/js/form-checks.js.php'; ?>
+<?php require_once APPLICATION_PATH . '/includes/_form-checks.php'; ?>
 <script type="text/javascript">
 	$(document).ready(function (e) {
 		// Submit form data via Ajax

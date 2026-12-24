@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The settings of public/assets/js/form-checks.js.php on the copy of Litmus the pages
+ * The settings of app/includes/_form-checks.php on the copy of Litmus the pages
  * load. tests/Smoke/controls.cjs checks whole forms, in a browser.
  */
 
@@ -12,7 +12,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const scripts = path.resolve(__dirname, '../../../public/assets/js');
-const page = fs.readFileSync(path.join(scripts, 'form-checks.js.php'), 'utf8');
+const page = fs.readFileSync(path.resolve(__dirname, '../../../app/includes/_form-checks.php'), 'utf8');
 const settings = page.match(/<script type="text\/javascript">([\s\S]*)<\/script>/)[1]
     .replace(/<\?= _jsTranslate\('(.*?)'\); \?>/g, '$1');
 
