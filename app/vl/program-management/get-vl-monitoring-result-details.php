@@ -169,8 +169,8 @@ foreach ($rResult as $aRow) {
           $patientMname = $general->crypto('decrypt', $patientMname, $key);
           $patientLname = $general->crypto('decrypt', $patientLname, $key);
      }
-     $row[] = $aRow['patient_art_no'];
-     $row[] = ($patientFname . " " . $patientMname . " " . $patientLname);
+     $row[] = _escapeRequestValue($aRow['patient_art_no']);
+     $row[] = _escapeRequestValue($patientFname . " " . $patientMname . " " . $patientLname);
      $row[] = ($aRow['facility_name']);
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
