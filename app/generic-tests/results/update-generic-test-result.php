@@ -1050,8 +1050,10 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 					});
 
 
-					$(".multipleSelectize").selectize({
-						plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+					$(".multipleChoice").mentat({
+						placeholder: "<?= _jsTranslate('Please select one or more options'); ?>",
+						allowClear: true,
+						width: '100%'
 					});
 
 					// Attach date pickers to any date fields just injected
@@ -1295,5 +1297,4 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'generic-tests';
 require APPLICATION_PATH . '/includes/_run-history.php';
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

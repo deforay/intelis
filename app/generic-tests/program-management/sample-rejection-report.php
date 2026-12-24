@@ -118,8 +118,10 @@ $sampleTypeDetails = $genericService->getGenericSampleTypes();
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
 	$(function() {
-		$("#clinicName").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#clinicName").mentat({
+			placeholder: "<?= _jsTranslate('Select clinic name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 		$("#labName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
@@ -183,5 +185,5 @@ $sampleTypeDetails = $genericService->getGenericSampleTypes();
 	}
 </script>
 <?php
-$pageLibraries = ['charts', 'selectize'];
+$pageLibraries = ['charts'];
 require_once APPLICATION_PATH . '/footer.php';

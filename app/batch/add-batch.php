@@ -418,8 +418,10 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
             placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
         });
 
-        $("#facilityName").selectize({
-            plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+        $("#facilityName").mentat({
+            placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+            allowClear: true,
+            width: '100%'
         });
 
 
@@ -571,5 +573,5 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
     }
 </script>
-<?php $pageLibraries = ['selectize', 'sqids'];
+<?php $pageLibraries = ['sqids'];
 require_once APPLICATION_PATH . '/footer.php';

@@ -94,11 +94,11 @@ function getDropDownField(array $testAttribute, string $testAttributeId, $value,
     $isMultiple = $testAttribute['field_type'] == 'multiple';
     $title = _translate("Please select an option");
     $commonClass = "form-control";
-    $selectizeCls = "";
+    $choiceClass = "";
     if ($isMultiple) {
         $fieldName .= '[]';
         $commonClass = "";
-        $selectizeCls = "multipleSelectize";
+        $choiceClass = "multipleChoice";
         $inputClass = "";
         $title = _translate("Please select one or more options");
     }
@@ -106,7 +106,7 @@ function getDropDownField(array $testAttribute, string $testAttributeId, $value,
 
     $field = sprintf(
         '<div class="col-lg-7">
-            <select name="%s" id="%s" class="' . $commonClass . $selectizeCls . ' %s%s%s%s"
+            <select name="%s" id="%s" class="' . $commonClass . $choiceClass . ' %s%s%s%s"
                 title="%s" %s style="width:%s;">',
         $fieldName,
         $testAttributeId,

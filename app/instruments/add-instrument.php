@@ -704,7 +704,6 @@ sort($fileList);
 
 
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';
 ?>
 <?php require_once WEB_ROOT . '/assets/js/smart-date-format.js.php'; ?>
@@ -752,8 +751,10 @@ require_once APPLICATION_PATH . '/footer.php';
 			placeholder: '<?php echo _jsTranslate("-- Select --"); ?>'
 		});
 
-		$("#supportedTests").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#supportedTests").mentat({
+			placeholder: "<?= _jsTranslate('Select Test Types'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 
 		$('input').tooltip();

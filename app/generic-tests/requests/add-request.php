@@ -1003,8 +1003,10 @@ $multiTestResults = $general->treatAsLIS();
                                    placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
                               });
 
-                              $(".multipleSelectize").selectize({
-                                   plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+                              $(".multipleChoice").mentat({
+                                  placeholder: "<?= _jsTranslate('Please select one or more options'); ?>",
+                                  allowClear: true,
+                                  width: '100%'
                               });
 
                               // Attach date pickers to any date fields just injected
@@ -1243,5 +1245,5 @@ $multiTestResults = $general->treatAsLIS();
      }
 </script>
 
-<?php $pageLibraries = ['selectize'];
+<?php
 include APPLICATION_PATH . '/footer.php';

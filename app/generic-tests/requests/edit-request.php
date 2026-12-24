@@ -1125,8 +1125,10 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
 
-					$(".multipleSelectize").selectize({
-						plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+					$(".multipleChoice").mentat({
+						placeholder: "<?= _jsTranslate('Please select one or more options'); ?>",
+						allowClear: true,
+						width: '100%'
 					});
 
 					// Attach date pickers to any date fields just injected
@@ -1374,5 +1376,5 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		}
 	}
 </script>
-<?php } $pageLibraries = ['selectize'];
+<?php }
 require_once APPLICATION_PATH . '/footer.php';

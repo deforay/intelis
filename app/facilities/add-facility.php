@@ -838,8 +838,10 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	$(document).ready(function() {
 
 
-		$("#testType").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#testType").mentat({
+			placeholder: "<?= _jsTranslate('Choose at least one test type'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 
 		$(".testSignType").mentat({
@@ -1203,5 +1205,4 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 </script>
 
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

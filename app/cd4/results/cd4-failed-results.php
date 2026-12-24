@@ -294,8 +294,10 @@ $sResult = $db->rawQuery($sQuery);
     var selectedTestsId = [];
     var oTable = null;
     $(document).ready(function() {
-        $("#status").selectize({
-            plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+        $("#status").mentat({
+            placeholder: "<?= _jsTranslate('Select Sample Status'); ?>",
+            allowClear: true,
+            width: '100%'
         });
         $("#state").mentat({
             placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
@@ -617,5 +619,4 @@ $sResult = $db->rawQuery($sQuery);
     }
 </script>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

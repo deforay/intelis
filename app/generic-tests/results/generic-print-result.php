@@ -596,8 +596,10 @@ $state = $geolocationService->getProvinces("yes");
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>",
 			width: '100%'
 		});
-		$("#facility,#printFacility, #labId, #printLabId").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#facility,#printFacility, #labId, #printLabId").mentat({
+			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 		$('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate').daterangepicker({
 				locale: {
@@ -1267,5 +1269,4 @@ $state = $geolocationService->getProvinces("yes");
 	}
 </script>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

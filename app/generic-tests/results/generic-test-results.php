@@ -349,8 +349,10 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 	var selectedTestsId = [];
 	var oTable = null;
 	$(document).ready(function () {
-		$("#facilityName").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#facilityName").mentat({
+			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
@@ -557,5 +559,4 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 	}
 </script>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

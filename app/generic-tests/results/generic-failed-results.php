@@ -260,8 +260,10 @@ $state = $geolocationService->getProvinces("yes");
     var selectedTestsId = [];
     var oTable = null;
     $(document).ready(function() {
-        $("#status").selectize({
-            plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+        $("#status").mentat({
+            placeholder: "<?= _jsTranslate('Select Sample Status'); ?>",
+            allowClear: true,
+            width: '100%'
         });
         $("#state").mentat({
             placeholder: "<?php echo _jsTranslate("Select Province"); ?>",
@@ -277,8 +279,10 @@ $state = $geolocationService->getProvinces("yes");
             width: "100%"
 
         });
-        $("#facilityName").selectize({
-            plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+        $("#facilityName").mentat({
+            placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+            allowClear: true,
+            width: '100%'
         });
 
         loadVlRequestData();
@@ -620,5 +624,4 @@ $state = $geolocationService->getProvinces("yes");
     }
 </script>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

@@ -426,8 +426,10 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 			placeholder: "<?php echo _jsTranslate("Select Sample Type"); ?>",
 			allowClear: true
 		});
-		$("#facilityName").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#facilityName").mentat({
+			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 
 		$("#bulkRejectionReason").mentat({
@@ -899,5 +901,4 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 	</div>
 </div>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';

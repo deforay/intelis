@@ -383,8 +383,10 @@ $state = $geolocationService->getProvinces("yes");
 			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
-		$("#facilityName").selectize({
-			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
+		$("#facilityName").mentat({
+			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
 		});
 		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
@@ -717,5 +719,4 @@ $state = $geolocationService->getProvinces("yes");
 	}
 </script>
 <?php
-$pageLibraries = ['selectize'];
 require_once APPLICATION_PATH . '/footer.php';
