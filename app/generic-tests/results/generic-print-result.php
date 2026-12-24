@@ -596,8 +596,13 @@ $state = $geolocationService->getProvinces("yes");
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>",
 			width: '100%'
 		});
-		$("#facility,#printFacility, #labId, #printLabId").mentat({
+		$("#facility, #printFacility").mentat({
 			placeholder: "<?= _jsTranslate('Select facility name'); ?>",
+			allowClear: true,
+			width: '100%'
+		});
+		$("#labId, #printLabId").mentat({
+			placeholder: "<?= _jsTranslate('Select Testing Lab'); ?>",
 			allowClear: true,
 			width: '100%'
 		});
