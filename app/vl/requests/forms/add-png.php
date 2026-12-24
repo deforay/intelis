@@ -117,7 +117,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 											<label for="reqClinician">Requesting Medical Officer <span class="mandatory">*</span></label>
 										</td>
 										<td style="width:20%">
-											<input type="text" class="form-control isRequired " name="reqClinician" id="reqClinician" placeholder="<?= _htmlTranslate("Officer's name"); ?>" title="Enter Medical Officer Name" style="width:100%;">
+											<input type="text" class="form-control isRequired " name="reqClinician" id="reqClinician" placeholder="<?= _htmlTranslate("Officer's name"); ?>" title="<?= _htmlTranslate("Enter Medical Officer Name"); ?>" style="width:100%;">
 										</td>
 										<td style="width:10%" class="labels">
 											<label for="reqClinicianPhoneNumber">Clinic/Ward Telephone </label>

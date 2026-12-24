@@ -526,7 +526,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <tr>
                                             <th scope="row"><?= _translate("Is Result Authorized ?"); ?></th>
                                             <td>
-                                                <select name="isResultAuthorized" id="isResultAuthorized" class="disabled-field form-control isRequired" title="<?= _htmlTranslate('Is Result authorized ?'); ?>" style="width:100%">
+                                                <select name="isResultAuthorized" id="isResultAuthorized" class="disabled-field form-control isRequired" title="<?= _htmlTranslate("Select whether the result is authorized"); ?>" style="width:100%">
                                                     <option value=""><?= _translate("-- Select --"); ?></option>
                                                     <option value='yes' <?php echo ($covid19Info['is_result_authorised'] == 'yes') ? "selected='selected'" : ""; ?>> <?= _translate("Yes"); ?> </option>
                                                     <option value='no' <?php echo ($covid19Info['is_result_authorised'] == 'no') ? "selected='selected'" : ""; ?>> <?= _translate("No"); ?> </option>

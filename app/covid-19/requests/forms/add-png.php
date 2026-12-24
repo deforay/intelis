@@ -285,7 +285,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <option value="symptomatic">Symptomatic</option>
                                             <option value="unknown">Unknown</option>
                                         </select>-->
-                                        <select name="asymptomatic" id="asymptomatic" class="form-control isRequired" title="Asymptomatic" onchange="asymptomaticFn(this.value);">
+                                        <select name="asymptomatic" id="asymptomatic" class="form-control isRequired" title="<?= _htmlTranslate("Select whether the patient is asymptomatic"); ?>" onchange="asymptomaticFn(this.value);">
                                             <option value="">--Select--</option>
                                             <option value="yes">Yes</option>
                                             <option value="no">No</option>

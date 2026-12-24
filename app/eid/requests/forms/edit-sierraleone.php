@@ -206,9 +206,9 @@ $aResult = $db->query($aQuery);
                                     </tr>
                                     <tr>
                                         <th scope="row" class="labels">Infant Age (months) <span class="mandatory">*</span></th>
-                                        <td><input type="number" step=".1" max="60" maxlength="4" class="form-control isRequired" id="childAge" name="childAge" placeholder="<?= _htmlTranslate("Age"); ?>" title="Age" style="width:100%;" onchange="" value="<?= htmlspecialchars((string) $eidInfo['child_age']); ?>" /></td>
+                                        <td><input type="number" step=".1" max="60" maxlength="4" class="form-control isRequired" id="childAge" name="childAge" placeholder="<?= _htmlTranslate("Age"); ?>" title="<?= _htmlTranslate("Enter the age"); ?>" style="width:100%;" onchange="" value="<?= htmlspecialchars((string) $eidInfo['child_age']); ?>" /></td>
                                         <th scope="row" class="labels">Caretaker phone number<span class="mandatory">*</span></th>
-                                        <td><input type="text" class="form-control isRequired phone-number" id="caretakerPhoneNumber" name="caretakerPhoneNumber" placeholder="<?= _htmlTranslate("Caretaker Phone Number"); ?>" title="Caretaker Phone Number" style="width:100%;" value="<?= htmlspecialchars((string) $eidInfo['caretaker_phone_number']); ?>" onchange="" /></td>
+                                        <td><input type="text" class="form-control isRequired phone-number" id="caretakerPhoneNumber" name="caretakerPhoneNumber" placeholder="<?= _htmlTranslate("Caretaker Phone Number"); ?>" title="<?= _htmlTranslate("Enter the phone number of the caretaker"); ?>" style="width:100%;" value="<?= htmlspecialchars((string) $eidInfo['caretaker_phone_number']); ?>" onchange="" /></td>
                                     </tr>
                                 </table>
 

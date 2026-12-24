@@ -128,7 +128,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         <?php } else { ?>
                                             <td><label for="sampleCode">Échantillon ID </label><span class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="Échantillon ID" style="width:100%;" />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _htmlTranslate("Enter the Sample ID"); ?>" style="width:100%;" />
                                             </td>
                                         <?php } ?>
                                         <th scope="row"><label for="testNumber">Prélévement</label></th>
@@ -146,19 +146,19 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row"><label for="province">Province </label><span class="mandatory">*</span></th>
                                         <td>
-                                            <select class="form-control isRequired" name="province" id="province" title="Province" onchange="getfacilityDetails(this);" style="width:100%;">
+                                            <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Select province"); ?>" onchange="getfacilityDetails(this);" style="width:100%;">
                                                 <?php echo $province; ?>
                                             </select>
                                         </td>
                                         <td><label for="district">Zone de Santé </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <select class="form-control isRequired" name="district" id="district" title="Zone de Santé" style="width:100%;" onchange="getfacilityDistrictwise(this);">
+                                            <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;" onchange="getfacilityDistrictwise(this);">
                                                 <option value=""><?= _translate("-- Select --"); ?> </option>
                                             </select>
                                         </td>
                                         <td><label for="facilityId">POINT DE COLLECT </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <select class="form-control isRequired " name="facilityId" id="facilityId" title="Nom de Structure" style="width:100%;" oninput="generateSampleCode();getfacilityProvinceDetails(this);">
+                                            <select class="form-control isRequired " name="facilityId" id="facilityId" title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;" oninput="generateSampleCode();getfacilityProvinceDetails(this);">
                                                 <?php echo $facility; ?>
                                             </select>
                                         </td>
@@ -187,7 +187,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="lastName">Nom de famille <span class="mandatory">*</span></label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control isRequired" id="lastName" name="lastName" placeholder="<?= _htmlTranslate("Last name"); ?>" title="Nom de famille" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control isRequired" id="lastName" name="lastName" placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter the last name"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="firstName">Prénom </label></th>
                                         <td style="width:35% !important">
@@ -471,7 +471,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width: 15%;"><label for="specimenType"> Type(s) d' échantillon(s) dans le tube (cochez au moins une des cases suivants) <span class="mandatory">*</span></label></th>
                                         <td style="width: 35%;">
-                                            <select class="form-control isRequired" id="specimenType" name="specimenType" title="Type(s) d' échantillon(s) dans le tube">
+                                            <select class="form-control isRequired" id="specimenType" name="specimenType" title="<?= _htmlTranslate("Select the sample type"); ?>">
                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                 <?php echo $general->generateSelectOptions($specimenTypeResult); ?>
                                             </select>
@@ -494,7 +494,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="sampleCollectionDate">Date de prélèvement de l'échantillon <span class="mandatory">*</span></label></th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample collection date"); ?>" title="Date de prélèvement de l'échantillon" onchange="generateSampleCode(); checkCollectionDate(this.value);" />
+                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample collection date"); ?>" title="<?= _htmlTranslate("Enter the sample collection date"); ?>" onchange="generateSampleCode(); checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                         </td>
                                         <th scope="row" style="width:15% !important">Échantillon expédié le <span class="mandatory">*</span> </th>
@@ -508,7 +508,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="asymptomatic">Asymptomatic <span class="mandatory">*</span></label></th>
                                         <td style="width:35% !important;">
-                                            <select name="asymptomatic" id="asymptomatic" class="form-control isRequired" title="Asymptomatic" onchange="asymptomaticFn(this.value);">
+                                            <select name="asymptomatic" id="asymptomatic" class="form-control isRequired" title="<?= _htmlTranslate("Select whether the patient is asymptomatic"); ?>" onchange="asymptomaticFn(this.value);">
                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                 <option value="yes">Oui</option>
                                                 <option value="no">Non</option>

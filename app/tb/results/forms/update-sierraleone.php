@@ -288,7 +288,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 										<th scope="row">Complete Address<span class="mandatory">*</span></th>
 										<td><input type="text" class="form-control isRequired" id="patientAddress"
 												name="patientAddress" placeholder="<?= _htmlTranslate("Patient's full address"); ?>"
-												title="Patient Complete Address" style="width:100%;" onchange=""
+												title="<?= _htmlTranslate("Enter the complete address of the patient"); ?>" style="width:100%;" onchange=""
 												value="<?= _escapeRequestValue($tbInfo['patient_address']); ?>" /></td>
 										<th scope="row">Telephone</th>
 										<td><input type="text" class="form-control phone-number" id="patientPhoneNumber"

@@ -161,7 +161,7 @@ $storageInfo = $storageService->getLabStorage();
 										<td><label for="district">Zone de santé </label><span class="mandatory">*</span>
 										</td>
 										<td>
-											<select class="form-control isRequired" name="district" id="district" title="Veuillez choisir le quartier" style="width:100%;" onchange="getfacilityDistrictwise(this);">
+											<select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;" onchange="getfacilityDistrictwise(this);">
 												<option value=""><?= _translate("-- Select --"); ?> </option>
 												<?php foreach ($districtResult as $districtName) { ?>
 													<option value="<?= _escapeRequestValue($districtName['facility_district']); ?>" <?php echo ($stateResult['facility_district'] == $districtName['facility_district']) ? "selected='selected'" : "" ?>><?php echo ($districtName['facility_district']); ?></option>
@@ -171,7 +171,7 @@ $storageInfo = $storageService->getLabStorage();
 										<td><label for="facilityId">POINT DE COLLECT <span class="mandatory">*</span></label>
 										</td>
 										<td>
-											<select class="form-control isRequired" name="facilityId" id="facilityId" title="Veuillez choisir le POINT DE COLLECT" onchange="getfacilityProvinceDetails(this);" style="width:100%;">
+											<select class="form-control isRequired" name="facilityId" id="facilityId" title="<?= _htmlTranslate("Select facility"); ?>" onchange="getfacilityProvinceDetails(this);" style="width:100%;">
 												<?= $facility; ?>
 											</select>
 										</td>
@@ -179,11 +179,11 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td><label for="reqClinician">Demandeur <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control isRequired" id="reqClinician" name="reqClinician" placeholder="<?= _htmlTranslate("Requester"); ?>" title="Veuillez saisir le demandeur" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" style="width:100%;" />
+											<input type="text" class="form-control isRequired" id="reqClinician" name="reqClinician" placeholder="<?= _htmlTranslate("Requester"); ?>" title="<?= _htmlTranslate("Enter requesting clinician name"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" style="width:100%;" />
 										</td>
 										<td><label for="reqClinicianPhoneNumber">Téléphone <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Veuillez entrer le téléphone" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" style="width:100%;" />
+											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="<?= _htmlTranslate("Enter phone number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" style="width:100%;" />
 										</td>
 										<td><label for="supportPartner">Partenaire d'appui <span class="mandatory">*</span></label></td>
 										<td>

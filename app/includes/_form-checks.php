@@ -9,6 +9,18 @@
     const isAnEmail = Litmus.rules.get('email').validate;
     Litmus.use({
         name: 'intelis',
+        legacy: {
+            display: ['inline', function (errors, now) {
+                // Messages in a closed part of the page cannot be seen.
+                const messages = Array.from(now.validator.root.querySelectorAll('.lt-message'));
+                const seen = messages.some(function (message) {
+                    return message.getClientRects().length > 0 && getComputedStyle(message).visibility === 'visible';
+                });
+                if (now.reason === 'validate' && errors.length && !seen) {
+                    deforayValidator.printError(errors[0].message);
+                }
+            }]
+        },
         messages: {
             required: "<?= _jsTranslate('This field is required'); ?>",
             email: "<?= _jsTranslate('Please enter a valid email id'); ?>",

@@ -267,7 +267,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="reqClinician">Requesting Medical Officer <span class="mandatory">*</span></label>
 										</td>
 										<td>
-											<input type="text" class="form-control isRequired" name="reqClinician" id="reqClinician" placeholder="<?= _htmlTranslate("Officer's name"); ?>" title="Enter Medical Officer Name" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>">
+											<input type="text" class="form-control isRequired" name="reqClinician" id="reqClinician" placeholder="<?= _htmlTranslate("Officer's name"); ?>" title="<?= _htmlTranslate("Enter Medical Officer Name"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>">
 										</td>
 										<td class="labels">
 											<label for="reqClinicianPhoneNumber">Clinic/Ward Telephone </label>

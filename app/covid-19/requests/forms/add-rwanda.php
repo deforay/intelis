@@ -357,7 +357,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row" style="width:15% !important">Lab Sample Collected? <span class="mandatory">*</span> </th>
                                         <td style="width:35% !important;">
-                                            <select name="isSampleCollected" id="isSampleCollected" class="form-control isRequired" title="Is Lab Sample collected ?" style="width:100%">
+                                            <select name="isSampleCollected" id="isSampleCollected" class="form-control isRequired" title="<?= _htmlTranslate("Select whether the sample is collected"); ?>" style="width:100%">
                                                 <option value="">-- Select --</option>
                                                 <option value='yes'> Yes </option>
                                                 <option value='no'> No </option>

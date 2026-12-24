@@ -297,7 +297,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 										<th scope="row">Complete Address<span class="mandatory">*</span></th>
 										<td><input type="text" class="form-control isRequired" id="patientAddress"
 												name="patientAddress" placeholder="<?= _htmlTranslate("Patient's full address"); ?>"
-												title="Patient Complete Address" style="width:100%;" onchange="" /></td>
+												title="<?= _htmlTranslate("Enter the complete address of the patient"); ?>" style="width:100%;" onchange="" /></td>
 										<th scope="row">Telephone</th>
 										<td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
 												name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Patient's phone number"); ?>"
@@ -336,7 +336,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<label class="radio-inline" style="margin-left:0;">
 												<input type="radio" class="isRequired diagnosis-check"
 													id="reasonForTbTest1" name="reasonForTbTest[reason]"
-													value="diagnosis" title="Select reason for examination"
+													value="diagnosis" title="<?= _htmlTranslate("Select the reason for examination"); ?>"
 													onchange="checkSubReason(this,'diagnosis','followup-uncheck');">
 												<strong>Diagnosis</strong>
 											</label>
@@ -345,7 +345,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<label class="radio-inline" style="margin-left:0;">
 												<input type="radio" class="isRequired followup-uncheck"
 													id="reasonForTbTest2" name="reasonForTbTest[reason]"
-													value="followup" title="Select reason for examination"
+													value="followup" title="<?= _htmlTranslate("Select the reason for examination"); ?>"
 													onchange="checkSubReason(this,'follow-up','diagnosis-check');">
 												<strong>Follow Up</strong>
 											</label>

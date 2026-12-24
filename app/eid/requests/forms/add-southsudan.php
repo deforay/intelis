@@ -244,7 +244,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 class="mandatory">*</span></th>
                                         <td><input type="number" step=".1" max="60" maxlength="4"
                                                 class="form-control isRequired" id="childAge" name="childAge"
-                                                placeholder="<?= _htmlTranslate("Age"); ?>" title="Age" style="width:100%;" onchange="" /></td>
+                                                placeholder="<?= _htmlTranslate("Age"); ?>" title="<?= _htmlTranslate("Enter the age"); ?>" style="width:100%;" onchange="" /></td>
                                         <th scope="row" class="labels">Mother ART Number</th>
                                         <td><input type="text" class="form-control " id="mothersId" name="mothersId"
                                                 placeholder="<?= _htmlTranslate("Mother ART Number"); ?>" title="Mother ART Number"

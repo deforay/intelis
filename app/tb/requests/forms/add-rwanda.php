@@ -229,7 +229,7 @@ if ($isLisInstance) {
                                         <input type="number" max="150" maxlength="3" class="form-control isRequired"
                                             id="patientAge" name="patientAge"
                                             placeholder="<?php echo _htmlTranslate("Age (in years)"); ?>"
-                                            title="<?php echo _htmlTranslate("Patient Age"); ?>" />
+                                            title="<?= _htmlTranslate("Enter Patient age"); ?>" />
                                     </td>
                                 </tr>
                                 <tr>

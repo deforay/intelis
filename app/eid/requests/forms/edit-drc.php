@@ -173,11 +173,11 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td><label for="reqClinicianPhoneNumber">Demander le numéro de téléphone du clinicien <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Veuillez entrer le téléphone" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['request_clinician_phone_number']); ?>" />
+											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="<?= _htmlTranslate("Enter phone number"); ?>" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['request_clinician_phone_number']); ?>" />
 										</td>
 										<td><label for="labId">Nom du Laboratoire <span class="mandatory">*</span></label> </td>
 										<td>
-											<select name="labId" id="labId" class="form-control isRequired" title="Nom du Laboratoire" style="width:100%;">
+											<select name="labId" id="labId" class="form-control isRequired" title="<?= _htmlTranslate("Select the laboratory"); ?>" style="width:100%;">
 												<?= $general->generateSelectOptions($testingLabs, $eidInfo['lab_id'], '-- Sélectionner --'); ?>
 											</select>
 										</td>
@@ -276,7 +276,7 @@ $storageInfo = $storageService->getLabStorage();
 									</tr>
 									<tr>
 										<th scope="row">Age en mois <span class="mandatory">*</span></th>
-										<td><input type="number" value="<?= htmlspecialchars((string) $eidInfo['child_age']); ?>" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control isRequired" id="childAge" name="childAge" placeholder="<?php echo _htmlTranslate("Age in years"); ?>" title="<?php echo _htmlTranslate("Age in years"); ?>" style="width:100%;" onchange="$('#childDob').val('')" /></td>
+										<td><input type="number" value="<?= htmlspecialchars((string) $eidInfo['child_age']); ?>" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control isRequired" id="childAge" name="childAge" placeholder="<?php echo _htmlTranslate("Age in years"); ?>" title="<?= _htmlTranslate("Enter the age in years"); ?>" style="width:100%;" onchange="$('#childDob').val('')" /></td>
 										<th scope="row">Age en semaines</th>
 										<td><input type="number" value="<?= htmlspecialchars((string) $eidInfo['child_age_in_weeks']); ?>" maxlength="5" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="childAgeInWeeks" name="childAgeInWeeks" placeholder="<?php echo _htmlTranslate("Age in weeks"); ?>" title="<?php echo _htmlTranslate("Age in weeks"); ?>" style="width:100%;" /></td>
 									</tr>
@@ -454,7 +454,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<th scope="row" style="width:15%;"> Type d'échantillon<span class="mandatory">*</span></th>
 										<td style="width:35%;">
-											<select name="specimenType" id="specimenType" class="form-control isRequired" title="Veuillez choisir le type d'échantillon" style="width:100%">
+											<select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Select the sample type"); ?>" style="width:100%">
 												<option value="">-- Selecione --</option>
 												<?php foreach ($sampleResult as $name) { ?>
 													<option value="<?= _escapeRequestValue($name['sample_id']); ?>" <?php echo ($eidInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : ""; ?>><?= $name['sample_name']; ?></option>

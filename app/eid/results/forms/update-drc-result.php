@@ -143,7 +143,7 @@ $storageInfo = $storageService->getLabStorage();
 								<tr>
 									<td><label for="labId">Nom du Laboratoire <span class="mandatory">*</span></label> </td>
 									<td>
-										<select name="labId" id="labId" class="form-control isRequired" title="Nom du Laboratoire" style="width:100%;">
+										<select name="labId" id="labId" class="form-control isRequired" title="<?= _htmlTranslate("Select the laboratory"); ?>" style="width:100%;">
 											<?= $general->generateSelectOptions($testingLabs, $eidInfo['lab_id'], '-- Sélectionner --'); ?>
 										</select>
 									</td>
@@ -481,7 +481,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<th scope="row"><?= _translate("Is Sample Rejected?"); ?> <span class="mandatory">*</span></th>
 										<td>
-											<select class="form-control isRequired" name="isSampleRejected" title="Veuillez sélectionner si l'échantillon est rejeté ou non?" id="isSampleRejected" onchange="checkTestStatus(true);">
+											<select class="form-control isRequired" name="isSampleRejected" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>" id="isSampleRejected" onchange="checkTestStatus(true);">
 												<option value=''><?= _translate("-- Select --"); ?></option>
 												<option value="yes" <?php echo ($eidInfo['is_sample_rejected'] == 'yes') ? "selected='selected'" : ""; ?>> Oui </option>
 												<option value="no" <?php echo ($eidInfo['is_sample_rejected'] == 'no') ? "selected='selected'" : ""; ?>> Non </option>

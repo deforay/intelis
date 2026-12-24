@@ -216,7 +216,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
 
                                     <th scope="row"><?= _translate('Prophylactic ARV given to child'); ?><span class="mandatory">*</span></th>
                                     <td>
-                                        <select class="form-control isRequired" name="childProphylacticArv" id="childProphylacticArv" title="<?= _htmlTranslate('Prophylactic ARV given to child'); ?>" onchange="showOtherARV();">
+                                        <select class="form-control isRequired" name="childProphylacticArv" id="childProphylacticArv" title="<?= _htmlTranslate("Select the prophylactic ARV given to the child"); ?>" onchange="showOtherARV();">
                                             <option value=''> <?= _translate('-- Select --'); ?> </option>
                                             <option value='nothing' <?php echo ($eidInfo['child_prophylactic_arv'] == 'nothing') ? "selected='selected'" : ""; ?>> <?= _translate('Nothing'); ?> </option>
                                             <option value='nvp' <?php echo ($eidInfo['child_prophylactic_arv'] == 'nvp') ? "selected='selected'" : ""; ?>> <?= _translate('NVP'); ?> </option>
@@ -562,7 +562,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                     <tr>
                                         <td style="width:25%;"><label for=""><?= _translate('Sample Test Date'); ?><span class="mandatory">*</span> </label></td>
                                         <td style="width:25%;">
-                                            <input type="text" class="form-control dateTime isRequired" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate('Sample Test Date'); ?>" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime'], true) ?>" style="width:100%;" />
+                                            <input type="text" class="form-control dateTime isRequired" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample test date"); ?>" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime'], true) ?>" style="width:100%;" />
                                         </td>
 
 

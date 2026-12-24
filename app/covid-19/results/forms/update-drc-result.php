@@ -141,7 +141,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <td>
                                             <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                 class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                placeholder="<?= _htmlTranslate("EPID number"); ?>" title="N°EPID" style="width:100%;" onchange="" />
+                                                placeholder="<?= _htmlTranslate("EPID number"); ?>" title="<?= _htmlTranslate("Enter the EPID number"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                     <?php } ?>
                                     <th scope="row"><label for="testNumber">Prélévement</label></th>
@@ -162,7 +162,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td><label for="province">Province </label><span class="mandatory">*</span></td>
                                     <td>
                                         <select class="form-control isRequired" name="province" id="province"
-                                            title="Province" onchange="getfacilityDetails(this);" style="width:100%;">
+                                            title="<?= _htmlTranslate("Select province"); ?>" onchange="getfacilityDetails(this);" style="width:100%;">
                                             <?php echo $province; ?>
                                         </select>
                                     </td>
@@ -170,7 +170,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     </td>
                                     <td>
                                         <select class="form-control isRequired" name="district" id="district"
-                                            title="Zone de Santé " style="width:100%;"
+                                            title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;"
                                             onchange="getfacilityDistrictwise(this);">
                                             <option value=""><?= _translate("-- Select --"); ?> </option>
                                         </select>
@@ -179,7 +179,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             class="mandatory">*</span></td>
                                     <td>
                                         <select class="form-control isRequired " name="facilityId" id="facilityId"
-                                            title="POINT DE COLLECT" style="width:100%;"
+                                            title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;"
                                             onchange="getfacilityProvinceDetails(this);">
                                             <?php echo $facility; ?>
                                         </select>
@@ -206,7 +206,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <span class="mandatory">*</span></label></th>
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control isRequired" id="lastName" name="lastName"
-                                            placeholder="<?= _htmlTranslate("Last name"); ?>" title="Nom de famille" style="width:100%;"
+                                            placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter the last name"); ?>" style="width:100%;"
                                             value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                     </td>
                                     <th scope="row" style="width:15% !important"><label for="firstName">Prénom </label>
@@ -222,14 +222,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <span class="mandatory">*</span> </label></th>
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control isRequired" id="patientId"
-                                            name="patientId" placeholder="<?= _htmlTranslate("EPID number"); ?>" title="Code Patient"
+                                            name="patientId" placeholder="<?= _htmlTranslate("EPID number"); ?>" title="<?= _htmlTranslate("Enter the Patient ID"); ?>"
                                             style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                     </td>
                                     <th scope="row"><label for="dob">Date de naissance <span class="mandatory">*</span>
                                         </label></th>
                                     <td>
                                         <input type="text" class="form-control isRequired" id="dob" name="dob"
-                                            placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Date de naissance"
+                                            placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="<?= _htmlTranslate("Enter the Date of Birth"); ?>"
                                             style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['patient_dob']); ?>" />
                                     </td>
@@ -618,7 +618,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                 class="mandatory">*</span></label></th>
                                     <td style="width: 35%;">
                                         <select class="form-control isRequired" id="specimenType" name="specimenType"
-                                            title="Type(s) d' échantillon(s) dans le tube">
+                                            title="<?= _htmlTranslate("Select the sample type"); ?>">
                                             <option value="">--Select--</option>
                                             <?php echo $general->generateSelectOptions($specimenTypeResult, $covid19Info['specimen_type']); ?>
                                         </select>
@@ -655,7 +655,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['sample_collection_date'])); ?>"
                                             type="text" name="sampleCollectionDate" id="sampleCollectionDate"
                                             placeholder="<?= _htmlTranslate("Sample collection date"); ?>"
-                                            title="Date de prélèvement de l'échantillon" />
+                                            title="<?= _htmlTranslate("Enter the sample collection date"); ?>" />
                                     </td>
                                     <th scope="row" style="width:15% !important">Échantillon expédié le <span
                                             class="mandatory">*</span> </th>
@@ -675,7 +675,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <span class="mandatory">*</span></label></th>
                                     <td style="width:35% !important;">
                                         <select name="asymptomatic" id="asymptomatic" class="form-control isRequired"
-                                            title="Asymptomatic" onchange="asymptomaticFn(this.value);">
+                                            title="<?= _htmlTranslate("Select whether the patient is asymptomatic"); ?>" onchange="asymptomaticFn(this.value);">
                                             <option value="">--Select--</option>
                                             <option value="yes" <?php echo ($covid19Info['asymptomatic'] == 'yes') ? "selected='selected'" : ""; ?>>Oui</option>
                                             <option value="no" <?php echo ($covid19Info['asymptomatic'] == 'no') ? "selected='selected'" : ""; ?>>Non</option>
@@ -979,7 +979,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <input type="text" class="form-control isRequired" id="sampleReceivedDate"
                                                 name="sampleReceivedDate"
                                                 placeholder="<?= _htmlTranslate("Enter date"); ?>"
-                                                title="Date de réception de l'échantillon"
+                                                title="<?= _htmlTranslate("Enter the sample received date"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                 onchange="" style="width:100%;" />
                                         </td>
@@ -987,7 +987,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         </th>
                                         <td>
                                             <select class="form-control isRequired" name="sampleCondition"
-                                                id="sampleCondition" title="Condition de l'échantillon">
+                                                id="sampleCondition" title="<?= _htmlTranslate("Select the condition of the sample"); ?>">
                                                 <option value=''> -- Sélectionner -- </option>
                                                 <option value="adequate" <?php echo ($covid19Info['sample_condition'] == 'adequate') ? "selected='selected'" : ""; ?>> Adéquat </option>
                                                 <option value="not-adequate" <?php echo ($covid19Info['sample_condition'] == 'not-adequate') ? "selected='selected'" : ""; ?>> Non Adéquat </option>
@@ -1000,7 +1000,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                 class="mandatory">*</span></th>
                                         <td>
                                             <select class="form-control result-focus isRequired" name="isSampleRejected"
-                                                id="isSampleRejected" title="<?= _htmlTranslate("Is Sample Rejected?"); ?>">
+                                                id="isSampleRejected" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
                                                 <option value=''> -- Sélectionner -- </option>
                                                 <option value="yes" <?php echo ($covid19Info['is_sample_rejected'] == 'yes') ? "selected='selected'" : ""; ?>> Oui </option>
                                                 <option value="no" <?php echo ($covid19Info['is_sample_rejected'] == 'no') ? "selected='selected'" : ""; ?>> Non </option>
@@ -1178,7 +1178,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                         </th>
                                                         <td>
                                                             <select class="form-control result-focus isRequired"
-                                                                name="result" id="result" title="Résultat final">
+                                                                name="result" id="result" title="<?= _htmlTranslate("Select the final result"); ?>">
                                                                 <option value=''> -- Sélectionner -- </option>
                                                                 <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
                                                                     <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($covid19Info['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>
@@ -1239,14 +1239,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                 value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                 name="reviewedOn" id="reviewedOn"
                                                 class="dateTime disabled-field form-control isRequired"
-                                                placeholder="<?= _htmlTranslate("Review date"); ?>" title="Date de revu" /></td>
+                                                placeholder="<?= _htmlTranslate("Review date"); ?>" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Le résultat est-il autorisé?</th>
                                         <td>
                                             <select name="isResultAuthorized" id="isResultAuthorized"
                                                 class="disabled-field form-control isRequired"
-                                                title="Le résultat est-il autorisé?" style="width:100%">
+                                                title="<?= _htmlTranslate("Select whether the result is authorized"); ?>" style="width:100%">
                                                 <option value=""><?= _translate("-- Select --"); ?> </option>
                                                 <option value='yes' <?php echo ($covid19Info['is_result_authorised'] == 'yes') ? "selected='selected'" : ""; ?>> Oui </option>
                                                 <option value='no' <?php echo ($covid19Info['is_result_authorised'] == 'no') ? "selected='selected'" : ""; ?>> Non </option>

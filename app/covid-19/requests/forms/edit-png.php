@@ -386,7 +386,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <option value="unknown" < ?php echo (isset($covid19Info['suspected_case']) && $covid19Info['suspected_case'] == 'unknown') ? "selected='selected'" : ""; ?>>Unknown</option>
                                         </select>-->
                                         <select name="asymptomatic" id="asymptomatic" class="form-control isRequired"
-                                            title="Asymptomatic" onchange="asymptomaticFn(this.value);">
+                                            title="<?= _htmlTranslate("Select whether the patient is asymptomatic"); ?>" onchange="asymptomaticFn(this.value);">
                                             <option value="">--Select--</option>
                                             <option value="yes" <?php echo (isset($covid19Info['asymptomatic']) && $covid19Info['asymptomatic'] == 'yes') ? "selected='selected'" : ""; ?>>
                                                 Yes</option>
