@@ -26,7 +26,7 @@ use Throwable;
  *   count. The lab printed the result, and has no other install to tell.
  * - On a standalone install, from the print page only: the first print date,
  *   and the date columns the module names in $firstPrintColumns, when empty.
- * - From the print page only: one print event per sample.
+ * - From the print page only: one print event per sample in a PDF the user gets.
  *
  * Every save is worked out from the row as it is when saved, not as it was
  * read. A print saved by someone else meanwhile still counts, and a newer
@@ -117,26 +117,36 @@ final class ResultPrintRecorder
     /**
      * Saves everything printed() recorded, or nothing.
      *
+     * @param bool $details whether answer() will send the details. It then deletes a PDF with only
+     *                      old results, so nobody printed those, and they get no print event.
      * @return list<int> the ids of the samples that now have a print date, from this print or an
      *                   earlier one. A result that changed before its first print was saved has none.
      */
-    public function save(): array
+    public function save(bool $details = false): array
     {
         $changed = [];
+        $changedEvents = [];
         $this->db->beginTransaction();
         try {
             foreach ($this->printed as ['sample' => $sample, 'event' => $event]) {
-                if ($this->hasChanged($sample)) {
+                $hasChanged = $this->hasChanged($sample);
+                if ($hasChanged) {
                     $changed[(int) $sample[$this->idColumn]] = self::code($sample);
                 }
                 $this->stamp($sample);
-                if ($this->fromPrintPage && $event !== null) {
-                    $this->db->insert('activity_log', [
-                        'event_type' => 'print-result',
-                        'action' => $event,
-                        'resource' => 'print-test-result',
-                        'date_time' => $this->now,
-                    ]);
+                if (!$this->fromPrintPage || $event === null) {
+                    continue;
+                }
+                if ($hasChanged) {
+                    $changedEvents[] = $event;
+                } else {
+                    $this->saveEvent($event);
+                }
+            }
+            // The page of a changed sample is in the user's hands only when the PDF is.
+            if (!$details || !$this->allIn($changed)) {
+                foreach ($changedEvents as $event) {
+                    $this->saveEvent($event);
                 }
             }
             $marked = $this->withPrintDate();
@@ -163,11 +173,7 @@ final class ResultPrintRecorder
         if (!$details) {
             return DownloadTokenUtility::sign($file);
         }
-        $ids = array_unique(array_map(
-            fn(array $print): int => (int) $print['sample'][$this->idColumn],
-            $this->printed
-        ));
-        $usable = count($this->changed) < count($ids);
+        $usable = !$this->allIn($this->changed);
         if (!$usable && is_file($file)) {
             unlink($file);
         }
@@ -176,6 +182,27 @@ final class ResultPrintRecorder
             'printed' => array_map(strval(...), $this->marked),
             'changed' => array_values($this->changed),
         ], JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    private function saveEvent(string $event): void
+    {
+        $this->db->insert('activity_log', [
+            'event_type' => 'print-result',
+            'action' => $event,
+            'resource' => 'print-test-result',
+            'date_time' => $this->now,
+        ]);
+    }
+
+    /**
+     * Whether every printed sample is in $changed, so the PDF shows only old results.
+     *
+     * @param array<int, string> $changed
+     */
+    private function allIn(array $changed): bool
+    {
+        $ids = array_map(fn(array $print): int => (int) $print['sample'][$this->idColumn], $this->printed);
+        return array_diff($ids, array_keys($changed)) === [];
     }
 
     /** @return list<int> the ids of the printed samples that have a print date */

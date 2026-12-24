@@ -31,7 +31,7 @@ function list() {
     for (let id = 11; id <= 20; id++) {
         rows.add(String(id));
     }
-    const state = { rows, reloads: 0, printedReloads: 0, unticked: [], ticked: new Set(), alerts: [] };
+    const state = { rows, reloads: 0, printedReloads: 0, unticked: [], ticked: new Set(), warnings: [], opened: [] };
     const settings = { nTable: {}, _iDisplayStart: 10 };
     const boxes = (ids) => ({
         length: ids.length,
@@ -54,12 +54,13 @@ function list() {
     $.each = each;
     const context = vm.createContext({
         $,
-        alert: (message) => state.alerts.push(message),
+        window: { open: (url) => state.opened.push(url) },
         document,
         dtCountAgain: (settings, count) => { state.recounted = count; },
         dtForgetTotal: (table) => { state[table === settings ? 'forgot' : 'printedForgot'] = true; },
     });
     vm.runInContext(source, context);
+    context.showChangedResults = (message, codes, advice, open) => state.warnings.push({ message, codes, open });
 
     const unprinted = { fnSettings: () => settings, fnDraw: () => { state.reloads++; } };
     const printed = { fnSettings: () => ({}), fnDraw: () => { state.printedReloads++; } };
@@ -68,7 +69,7 @@ function list() {
         print: (...ids) => context.removePrintedRows(unprinted, printed, ids, ids),
         /** The server marked only some of the samples asked for. */
         printMarking: (ids, marked) => context.removePrintedRows(unprinted, printed, ids, marked),
-        warn: (answer) => context.warnChangedResults(answer),
+        open: (answer) => context.openResultPdf(answer),
         fire: (name) => events[name]({}, settings),
         openPrintedTab: () => Object.values(tab).forEach((fn) => fn()),
         /** The first row asked of the server, and the total the pager then shows. */
@@ -159,14 +160,22 @@ test('the list reloads when the server did not mark a sample as printed', () => 
     assert.ok(results.rows.has('13'), 'the sample is not taken off the list');
 });
 
-test('a print names the results that changed, and says nothing when none did', () => {
+test('a PDF with old results opens only from the pop-up that names them', () => {
     const results = list();
-    results.warn({ file: 'token', printed: ['12'], changed: [] });
-    assert.deepEqual(results.alerts, []);
-    results.warn({ file: 'token', printed: ['12'], changed: ['VL001', 'VL007'] });
-    assert.match(results.alerts[0], /Do not use their pages[^]*VL001\nVL007/);
-    results.warn({ file: null, printed: [], changed: ['VL001'] });
-    assert.match(results.alerts[1], /was not opened[^]*VL001/);
+    results.open({ file: 'one', printed: ['12'], changed: [] });
+    assert.deepEqual(results.opened, ['/download.php?f=one']);
+    assert.deepEqual(results.warnings, []);
+
+    results.open({ file: 'two', printed: ['12'], changed: ['VL001', 'VL007'] });
+    assert.equal(results.opened.length, 1, 'not before the user has seen the warning');
+    assert.match(results.warnings[0].message, /Do not use their pages/);
+    assert.deepEqual(results.warnings[0].codes, ['VL001', 'VL007']);
+    results.warnings[0].open();
+    assert.equal(results.opened[1], '/download.php?f=two');
+
+    results.open({ file: null, printed: [], changed: ['VL001'] });
+    assert.match(results.warnings[1].message, /was not opened/);
+    assert.equal(results.warnings[1].open, null);
 });
 
 test('a ticked row that is printed alone leaves the selection', () => {

@@ -658,7 +658,7 @@ if (!empty($requestResult)) {
         if ($pages !== []) {
             ContainerRegistry::get(PdfJoiner::class)->joinFiles($pages, $resultFile);
         }
-        $printRecorder->save();
+        $printRecorder->save(($_POST['answer'] ?? '') === 'json');
     } catch (Throwable $e) {
         if (is_file($resultFile)) {
             unlink($resultFile);

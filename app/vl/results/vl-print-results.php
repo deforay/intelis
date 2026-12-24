@@ -1407,14 +1407,11 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					alert("<?= _translate("Unable to generate result PDF", true); ?>");
 				} else {
 					$.unblockUI();
-					if (data.file) {
-						window.open('/download.php?f=' + data.file, '_blank');
-					}
+					openResultPdf(data);
 					// The Print button is the same on both tabs. Only a first print changes a list.
 					if ($('#notPrintedData').hasClass('active')) {
 						removePrintedRows(unprintedTable, null, [String(id)], data.printed);
 					}
-					warnChangedResults(data);
 				}
 			}, 'json').fail(function(xhr) {
 			$.unblockUI();
@@ -1464,15 +1461,17 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					alert("<?= _translate("Unable to generate download", true); ?>");
 				} else {
 					$.unblockUI();
-					if (data.file) {
-						window.open('/download.php?f=' + data.file, '_blank');
-					}
+					openResultPdf(data);
 					if (newData == null) {
 						selectedRows = [];
+						selectedRowsId = [];
+						$("#checkedRows").val('');
 						$(".checkRows").prop('checked', false);
 						$("#checkRowsData").prop('checked', false);
 					} else {
 						selectedPrintedRows = [];
+						selectedPrintedRowsId = [];
+						$("#checkedPrintedRows").val('');
 						$(".checkPrintedRows").prop('checked', false);
 						$("#checkPrintedRowsData").prop('checked', false);
 					}
@@ -1491,7 +1490,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					if (newData == null) {
 						removePrintedRows(unprintedTable, null, printedIds, data.printed);
 					}
-					warnChangedResults(data);
 				}
 			}, 'json').fail(function(xhr) {
 			$.unblockUI();

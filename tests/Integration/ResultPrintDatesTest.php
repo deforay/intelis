@@ -299,6 +299,7 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
         self::assertCount(1, $answer['changed']);
         self::assertStringContainsString('0002', $answer['changed'][0]);
         self::assertOpens($answer['file']);
+        self::assertSame(2, self::events(), 'the PDF holds both pages');
     }
 
     /** A PDF with only old results does not open, also when the sample was printed before. */
@@ -318,5 +319,18 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
         self::assertSame(['2'], $answer['printed'], 'its first print date stays');
         self::assertCount(1, $answer['changed']);
         self::assertSame([], array_values(array_diff($files(), $before)), 'the old PDF is deleted');
+        self::assertSame(0, self::events(), 'nobody got the PDF');
+    }
+
+    /** Other pages, such as the import summary, open the PDF also when its results changed. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAnOldPdfThatStillOpensIsInTheActivityLog(string $module): void
+    {
+        $this->ready($module, 'vluser');
+        $this->whileJoining(self::change($module));
+
+        self::assertOpens($this->resultPrint($module, ids: '2'));
+        self::assertSame(1, self::events());
     }
 }

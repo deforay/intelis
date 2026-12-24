@@ -1316,20 +1316,52 @@ $remoteURL = $general->getRemoteURL();
     }
 
     /**
-     * After a print: names the samples whose results changed while the PDF was being made. Their
-     * pages show the old results. With no file, every page did, and no PDF opened.
+     * After a print: opens the PDF. When results changed while it was being made, their pages show
+     * the old results, so a pop-up names the samples first and its button opens the PDF. With no
+     * file, every page was old, and there is no PDF to open.
      *
      * answer: what ResultPrintRecorder::answer() sent
      */
-    function warnChangedResults(answer) {
+    function openResultPdf(answer) {
+        var open = answer.file ? function () {
+            window.open('/download.php?f=' + answer.file, '_blank');
+        } : null;
         if (!answer.changed.length) {
+            open();
             return;
         }
-        var message = answer.file
-            ? "<?= _jsTranslate("These results changed while the PDF was being made. Do not use their pages in the PDF, because they show the old results."); ?>"
-            : "<?= _jsTranslate("The PDF was not opened, because these results changed while it was being made."); ?>";
-        alert(message + "\n\n" + answer.changed.join("\n") + "\n\n"
-            + "<?= _jsTranslate("Please print them again. A result that is not on the list may be waiting for approval."); ?>");
+        showChangedResults(
+            open
+                ? "<?= _jsTranslate("These results changed while the PDF was being made. Do not use their pages in the PDF, because they show the old results."); ?>"
+                : "<?= _jsTranslate("The PDF was not opened, because these results changed while it was being made."); ?>",
+            answer.changed,
+            "<?= _jsTranslate("Please print them again. A result that is not on the list may be waiting for approval."); ?>",
+            open
+        );
+    }
+
+    /** The pop-up of openResultPdf(). open: what its "Open the PDF" button does, or null for no such button. */
+    function showChangedResults(message, codes, advice, open) {
+        var popUp = $('<div class="modal fade" tabindex="-1" role="alertdialog" aria-modal="true" data-backdrop="static">'
+            + '<div class="modal-dialog"><div class="modal-content">'
+            + '<div class="modal-body"><p></p><ul style="max-height:40vh;overflow-y:auto;"></ul><p></p></div>'
+            + '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal"></button></div>'
+            + '</div></div></div>');
+        popUp.attr('aria-label', message);
+        popUp.find('p').first().text(message).end().last().text(advice);
+        codes.forEach(function (code) {
+            $('<li>').text(code).appendTo(popUp.find('ul'));
+        });
+        popUp.find('button').text("<?= _jsTranslate("Close"); ?>");
+        if (open) {
+            $('<button type="button" class="btn btn-primary" data-dismiss="modal">')
+                .text("<?= _jsTranslate("Open the PDF"); ?>")
+                .on('click', open)
+                .appendTo(popUp.find('.modal-footer'));
+        }
+        popUp.on('hidden.bs.modal', function () {
+            popUp.remove();
+        }).appendTo(document.body).modal('show');
     }
 
     // The readable message of a failed AJAX call. The server answers an error as

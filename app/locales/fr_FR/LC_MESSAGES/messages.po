@@ -46184,6 +46184,10 @@ msgstr "Le PDF n'a pas été ouvert, car ces résultats ont changé pendant sa c
 msgid "Please print them again. A result that is not on the list may be waiting for approval."
 msgstr "Veuillez les imprimer à nouveau. Un résultat absent de la liste est peut-être en attente d'approbation."
 
+#: public/assets/js/main.js.php
+msgid "Open the PDF"
+msgstr "Ouvrir le PDF"
+
 #: public/assets/js/main.js.php:236
 msgid "You do not have access to this data."
 msgstr "Vous n'avez pas accès à ces données."
