@@ -132,7 +132,6 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 
 
 	<!-- Bootstrap 3.3.6 -->
-	<link rel="stylesheet" href="<?= _asset('/assets/css/fonts.css') ?>">
 	<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 
 	<link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">

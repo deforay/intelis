@@ -27,6 +27,10 @@ Options -Indexes +FollowSymLinks
   <FilesMatch "\.(js|css)$">
     Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{QUERY_STRING} =~ /^v=[0-9]+$/"
   </FilesMatch>
+  # Fonts have no ?v= in the CSS, so a browser keeps them for 30 days.
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
 </IfModule>
 
 

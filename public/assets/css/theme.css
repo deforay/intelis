@@ -1301,29 +1301,6 @@ h6 .label {
     color: #ed6b75;
 }
 
-[class^=m-icon-],
-[class^=m-icon-big-] {
-    display: inline-block;
-    background-image: url(../img/syncfusion-icons.png);
-    background-position: 0 0;
-    background-repeat: no-repeat;
-}
-
-[class^=m-icon-] {
-    width: 14px;
-    height: 14px;
-    margin-top: 3px;
-    line-height: 14px;
-    vertical-align: top;
-}
-
-[class^=m-icon-big-] {
-    width: 30px;
-    height: 30px;
-    margin: 6px;
-    vertical-align: middle;
-}
-
 .modal {
     z-index: 10050;
     outline: 0;
