@@ -229,13 +229,6 @@ return [
         '/support/index.php',
         '/system-admin/admin-header.php',
     ],
-    '/assets/js/deforayValidation.js' => [
-        '/assets/js/main.js.php',
-        '/login/login.php',
-        '/support/index.php',
-        '/system-admin/login/login.php',
-        '/system-admin/setup/index.php',
-    ],
     '/assets/js/dom-to-image-more.min.js' => [
         '/reports/sample-referral-network.php',
     ],
@@ -248,6 +241,13 @@ return [
     '/assets/js/facility-code-check.js' => [
         '/facilities/add-facility.php',
         '/facilities/edit-facility.php',
+    ],
+    '/assets/js/form-checks.js.php' => [
+        '/assets/js/main.js.php',
+        '/login/login.php',
+        '/support/index.php',
+        '/system-admin/login/login.php',
+        '/system-admin/setup/index.php',
     ],
     '/assets/js/highcharts-accessibility.js' => [
         '/assets/js/main.js.php',
@@ -356,6 +356,9 @@ return [
     '/assets/js/list-chips.js' => [
         '/roles/roles.php',
         '/users/users.php',
+    ],
+    '/assets/js/litmus.legacy.min.js' => [
+        '/assets/js/form-checks.js.php',
     ],
     '/assets/js/main.js.php' => [
         '/footer.php',

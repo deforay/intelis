@@ -2,8 +2,9 @@
 
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
- * public/assets/js/ui-controls.js, and in the text box of text-box.js, on a page of
- * its own. It needs no server and no database.
+ * public/assets/js/ui-controls.js, in the text box of text-box.js, and in a form with
+ * the checks of form-checks.js.php, on a page of its own. It needs no server and no
+ * database.
  *
  *   node controls.cjs                    check ui-controls.js
  *   node controls.cjs path/to/other.js   check another script with the same markup and calls
@@ -48,9 +49,55 @@ const PAGE = `
 <div><span id="narrow" title="A note">Narrow</span></div>
 <div class="text-box" hidden><button data-command="bold">B</button><button data-command="subscript">S</button>
   <div class="text-box-text" id="noteBox" contenteditable="true"></div></div>
-<textarea id="note"><p>Old <i>text</i></p><ul><li>One</li></ul></textarea>`;
+<textarea id="note"><p>Old <i>text</i></p><ul><li>One</li></ul></textarea>
+<form id="request"><input id="sample" class="isRequired" title="Enter the sample"><input id="phone" class="isMobile">
+  <input id="collected"><input id="platform" title="Choose a platform">
+  <input type="password" name="password" id="pass"><input type="password" name="password" class="confirmPassword"
+  title="The passwords differ"></form>`;
+
+// The settings of form-checks.js.php, without its PHP.
+const FORM_CHECKS = read('js/form-checks.js.php')
+    .match(/<script type="text\/javascript">([\s\S]*)<\/script>/)[1]
+    .replace(/<\?= _jsTranslate\('(.*?)'\); \?>/g, '$1');
+
+// Fills the form, then sends it. Returns the answer and the message.
+const send = (page, values) => page.evaluate(fields => {
+    let message = '';
+    window.alert = text => { message = text; };
+    for (const [id, value] of Object.entries({ sample: 'A1', ...fields })) {
+        document.getElementById(id).value = value;
+    }
+    return [deforayValidator.init({ formId: 'request' }), message];
+}, values);
 
 const checks = {
+    async 'a form stops at a blank required field with its own message'(page) {
+        assert.deepEqual(await send(page, { sample: '' }), [false, 'Enter the sample']);
+        assert.deepEqual(await send(page, { sample: '   ' }), [false, 'Enter the sample']);
+        assert.deepEqual(await send(page, {}), [true, '']);
+    },
+    async 'a form stops at a typed date that cannot be read'(page) {
+        await page.evaluate(() => {
+            window.IntelisDateEntry = { problem: field => (field.value === '99' ? 'Bad date' : '') };
+        });
+        assert.deepEqual(await send(page, { collected: '99' }), [false, 'Bad date']);
+        assert.deepEqual(await send(page, { collected: '01' }), [true, '']);
+    },
+    async 'a form runs the checks that wrap deforayValidator.validate'(page) {
+        await page.evaluate(() => {
+            const original = deforayValidator.validate;
+            deforayValidator.validate = function () {
+                document.getElementById('platform').classList.add('isRequired');
+                return original.apply(this, arguments);
+            };
+        });
+        assert.deepEqual(await send(page, {}), [false, 'Choose a platform']);
+        assert.deepEqual(await send(page, { platform: 'x' }), [true, '']);
+    },
+    async 'a new password needs its confirmation, and a phone field takes any text'(page) {
+        assert.deepEqual(await send(page, { pass: 'secret' }), [false, 'The passwords differ']);
+        assert.deepEqual(await send(page, { pass: '', phone: 'ask the nurse' }), [true, '']);
+    },
     async 'a button opens a pop-up, and Close shuts it'(page, state) {
         await page.click('#opener');
         await wait(450);
@@ -296,6 +343,8 @@ const checks = {
                 await page.addScriptTag({ content });
             }
             await page.addScriptTag({ content: read('js/text-box.js') });
+            await page.addScriptTag({ content: read('js/litmus.legacy.min.js') });
+            await page.addScriptTag({ content: FORM_CHECKS });
             await page.evaluate(() => {
                 window.log = [];
                 window.changes = 0;

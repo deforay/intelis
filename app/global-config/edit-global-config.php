@@ -840,7 +840,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													class="col-lg-4 control-label"><?php echo _translate("Minimum Length of Phone Number"); ?></label>
 												<div class="col-lg-8">
 													<input type="text"
-														class="form-control forceNumeric readPage isNumeric"
+														class="form-control forceNumeric readPage isNumeric isRequired"
 														id="min_phone_length" name="min_phone_length"
 														placeholder="<?php echo _htmlTranslate('Min'); ?>"
 														title="<?php echo _htmlTranslate('Enter minimun length of phone number'); ?>"
@@ -858,7 +858,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													class="col-lg-4 control-label"><?php echo _translate("Maximum Length of Phone Number"); ?></label>
 												<div class="col-lg-8">
 													<input type="text"
-														class="form-control forceNumeric readPage isNumeric"
+														class="form-control forceNumeric readPage isNumeric isRequired"
 														id="max_phone_length" name="max_phone_length"
 														placeholder="<?php echo _htmlTranslate('Max'); ?>"
 														title="<?php echo _htmlTranslate('Enter maximum length of phone number'); ?>"
@@ -1263,7 +1263,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="vl_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="vl_min_patient_id_length" name="vl_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
@@ -1540,7 +1540,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="eid_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="eid_min_patient_id_length" name="eid_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
@@ -1751,7 +1751,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="covid19_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="covid19_min_patient_id_length"
 															name="covid19_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
@@ -1941,7 +1941,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="hepatitis_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="hepatitis_min_patient_id_length"
 															name="hepatitis_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
@@ -2105,7 +2105,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="tb_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="tb_min_patient_id_length" name="tb_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
@@ -2313,7 +2313,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="cd4_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="cd4_min_patient_id_length" name="cd4_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
@@ -2481,7 +2481,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<label for="generic_min_patient_id_length"
 														class="col-lg-4 control-label"><?php echo _translate("Minimum Patient ID Length"); ?></label>
 													<div class="col-lg-4">
-														<input type="text" class="form-control forceNumeric isNumeric"
+														<input type="text" class="form-control forceNumeric isNumeric isRequired"
 															id="generic_min_patient_id_length"
 															name="generic_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"

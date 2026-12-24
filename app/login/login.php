@@ -324,7 +324,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 	<div style="padding:1% 2%;width:100%;position:absolute;bottom:1.5%;color:#fff;background:rgba(0,0,0,0.1);">
 		<small class="pull-right" style="font-weight:bold;">v <?= VERSION; ?></small>
 	</div>
-	<script type="text/javascript" src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
+	<?php require_once WEB_ROOT . '/assets/js/form-checks.js.php'; ?>
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
 	<script type="text/javascript">
 		$.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
