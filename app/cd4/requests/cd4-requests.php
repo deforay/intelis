@@ -535,7 +535,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									<input type="checkbox" onclick="fnShowHide(this.value);"
 										value="<?php echo $i += 1; ?>" id="iCol<?php echo $i; ?>"
 										data-showhide="patient_art_no" class="showhideCheckBox" /> <label
-										for="iCol<?php echo $i; ?>"><?php echo _translate("Art No"); ?></label> <br>
+										for="iCol<?php echo $i; ?>"><?php echo _translate("ART No"); ?></label> <br>
 								</div>
 								<div class="col-md-3">
 									<input type="checkbox" onclick="fnShowHide(this.value);"

@@ -399,11 +399,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("VL"); ?><input type="hidden" name="testType[]" id="testType1" value="vl" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in vl"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in VL"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in VL"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in vl"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in VL"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in VL"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in vl"); ?>' /></td>
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in VL"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in VL"); ?>' /></td>
 											</tr>
 										<?php }
 										if (SYSTEM_CONFIG['modules']['eid']) { ?>

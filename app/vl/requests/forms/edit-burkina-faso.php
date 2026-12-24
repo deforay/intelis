@@ -282,7 +282,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                               <div class="box box-primary">
                                    <div class="box-header with-border">
                                         <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>&nbsp;&nbsp;&nbsp;
-                                        <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("ART number or patient name"); ?>" title="Enter art number or patient name" />&nbsp;&nbsp;
+                                        <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("ART number or patient name"); ?>" title="Enter ART number or patient name" />&nbsp;&nbsp;
                                         <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                    </div>
                                    <div class="box-body">
@@ -297,7 +297,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group" style=" width: 100%; ">
                                                        <label for="dob"><?= _translate("Date of Birth"); ?> </label>
-                                                       <input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="Enter dob" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" />
+                                                       <input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="Enter DOB" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">

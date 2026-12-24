@@ -190,7 +190,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                 </div>
                                 <div class="box-header with-border">
                                     <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>&nbsp;&nbsp;&nbsp;
-                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Enter Case ID or Patient Name"); ?>" title="<?= _htmlTranslate("Enter art number or patient name"); ?>" />&nbsp;&nbsp;
+                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Enter Case ID or Patient Name"); ?>" title="<?= _htmlTranslate("Enter ART number or patient name"); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _translate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?= _translate("No Patient Found"); ?></strong></span>
                                 </div>
                                 <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
@@ -225,7 +225,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                     <tr>
                                         <th scope="row"><label for="dob"><?= _translate("Date of Birth"); ?> <span class="mandatory">*</span></label></th>
                                         <td>
-                                            <input type="text" name="dob" id="dob" value="<?= _escapeRequestValue($covid19Info['patient_dob']); ?>" class="form-control date" placeholder="<?= _htmlTranslate('Enter DOB'); ?>" title="Enter dob" onchange="getAge();" <?php if ($ageInfo === "ageUnreported") {
+                                            <input type="text" name="dob" id="dob" value="<?= _escapeRequestValue($covid19Info['patient_dob']); ?>" class="form-control date" placeholder="<?= _htmlTranslate('Enter DOB'); ?>" title="Enter DOB" onchange="getAge();" <?php if ($ageInfo === "ageUnreported") {
                                                                                                                                                                                                                                                     echo "readonly";
                                                                                                                                                                                                                                                 } ?> />
 

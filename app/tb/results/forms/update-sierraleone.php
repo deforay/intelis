@@ -220,7 +220,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 								<div class="box-header with-border">
 									<input style="width:30%;" type="text" name="patientNoSearch" id="patientNoSearch"
 										class="" placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>"
-										title="Enter art number or patient name" />&nbsp;&nbsp;
+										title="Enter ART number or patient name" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);"
 										class="btn btn-default btn-sm" onclick="showPatientList();"><em
 											class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span

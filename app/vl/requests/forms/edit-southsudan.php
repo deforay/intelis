@@ -300,13 +300,13 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="artNo"><?= _translate("ART (TRACNET) No."); ?> <span class="mandatory">*</span></label>
-											<input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="<?= _htmlTranslate("Enter art number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
+											<input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="<?= _htmlTranslate("Enter ART number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="dob"><?= _translate("Date of Birth"); ?> </label>
-											<input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="<?= _htmlTranslate("Enter dob"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" />
+											<input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="<?= _htmlTranslate("Enter DOB"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" />
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
@@ -473,7 +473,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<option value="other"><?= _translate("Other"); ?></option>
 
 													</select>
-													<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
+													<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter ART regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
 												</div>
 											</div>
 											<div class="col-xs-3 col-md-3">

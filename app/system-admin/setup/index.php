@@ -101,7 +101,7 @@ fclose($myfile);
               <span class="input-group-addon"><em class="fa-solid fa-right-to-bracket"></em></span>
               <input id="login-id" type="text" class="form-control isRequired" name="loginid" value=""
                 placeholder="<?= _htmlTranslate('Login ID'); ?>"
-                title="<?php echo _htmlTranslate('Enter the login id'); ?>">
+                title="<?php echo _htmlTranslate('Enter the login ID'); ?>">
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>

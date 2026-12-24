@@ -253,7 +253,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                               <div class="box box-primary">
                                    <div class="box-header with-border">
                                         <h3 class="box-title"><?= _translate('Patient Information'); ?></h3>&nbsp;&nbsp;&nbsp;
-                                        <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate('Enter Unique ART Number or Patient Name'); ?>" title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate('Enter Unique ART Number or Patient Name'); ?>" title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
                                         <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                    </div>
 
@@ -274,14 +274,14 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="artNo"><?= _translate('Unique ART (TRACNET) No.'); ?> <span class="mandatory">*</span></label>
-                                                       <input type="text" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate('Enter ART Number'); ?>" title="<?= _htmlTranslate('Enter art number'); ?>" onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
+                                                       <input type="text" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate('Enter ART Number'); ?>" title="<?= _htmlTranslate('Enter ART number'); ?>" onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
                                                        <span class="artNoGroup" id="artNoGroup"></span>
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="dob"><?= _translate('Date of Birth'); ?> <span class='mandatory'>*</span></label>
-                                                       <input type="text" name="dob" id="dob" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" class="form-control date" placeholder="<?= _htmlTranslate('Enter DOB'); ?>" title="Enter dob" onchange="getAge();checkARTInitiationDate();" <?php if ($ageInfo === "ageUnreported") {
+                                                       <input type="text" name="dob" id="dob" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" class="form-control date" placeholder="<?= _htmlTranslate('Enter DOB'); ?>" title="Enter DOB" onchange="getAge();checkARTInitiationDate();" <?php if ($ageInfo === "ageUnreported") {
                                                                                                                                                                                                                                                                                         echo "readonly";
                                                                                                                                                                                                                                                                                    } ?> />
                                                        <?php if ($general->isLISInstance()) { ?>

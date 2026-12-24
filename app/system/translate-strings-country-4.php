@@ -4,7 +4,7 @@
 
 // THIS FILE IS USED TO GENERATE THE STRING TRANSLATIONS FOR COUNTRY ID: 4.
 
-_translate("Control Vl Testing");
+_translate("Control VL Testing");
 _translate("Coinfection");
 _translate("Recency");
 _translate("Other");

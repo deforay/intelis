@@ -13380,7 +13380,7 @@ msgstr "EMR/FHIR - OBTENIR DES TESTS"
 #: app/vl/requests/vl-requests.php:704 app/vl/results/vl-failed-results.php:214
 #: app/vl/results/vl-print-results.php:344
 #: app/vl/results/vl-print-results.php:718 app/vl/results/vlTestResult.php:223
-msgid "Art No"
+msgid "ART No"
 msgstr "N° ART"
 
 #: app/cd4/requests/cd4-requests.php:586 app/cd4/requests/cd4-requests.php:643
@@ -16910,7 +16910,7 @@ msgstr "Sélectionnez le régime ART"
 #: app/vl/results/forms/update-rwanda-result.php:306
 #: app/vl/results/forms/update-sierraleone-result.php:418
 #: app/vl/results/forms/update-southsudan-result.php:445
-msgid "Enter art regimen"
+msgid "Enter ART regimen"
 msgstr "Saisissez le régime ART"
 
 #: app/cd4/results/forms/update-rwanda-result.php:559
@@ -21966,34 +21966,6 @@ msgstr "DÉTAILS DU CAS/DONNÉES DÉMOGRAPHIQUES"
 #: app/covid-19/requests/forms/edit-southsudan.php:174
 msgid "Enter Case ID or Patient Name"
 msgstr "Saisir l'identifiant du cas ou le nom du patient"
-
-#: app/covid-19/requests/forms/add-cameroon.php:197
-#: app/covid-19/requests/forms/edit-cameroon.php:193
-#: app/eid/requests/forms/add-burkina-faso.php:200
-#: app/eid/requests/forms/add-cameroon.php:193
-#: app/eid/requests/forms/add-cameroon.php:340
-#: app/eid/requests/forms/add-drc.php:213
-#: app/eid/requests/forms/add-drc.php:285
-#: app/eid/requests/forms/add-png.php:157
-#: app/eid/requests/forms/add-png.php:191
-#: app/eid/requests/forms/add-rwanda.php:150
-#: app/eid/requests/forms/add-rwanda.php:216
-#: app/eid/requests/forms/add-sierraleone.php:221
-#: app/eid/requests/forms/add-southsudan.php:274
-#: app/eid/requests/forms/edit-burkina-faso.php:206
-#: app/eid/requests/forms/edit-cameroon.php:221
-#: app/eid/requests/forms/edit-cameroon.php:388
-#: app/eid/requests/forms/edit-png.php:214
-#: app/eid/requests/forms/edit-png.php:264
-#: app/eid/requests/forms/edit-rwanda.php:195
-#: app/eid/requests/forms/edit-rwanda.php:295
-#: app/eid/requests/forms/edit-sierraleone.php:221
-#: app/eid/requests/forms/edit-southsudan.php:302
-#: app/vl/requests/forms/add-cameroon.php:224
-#: app/vl/requests/forms/add-southsudan.php:226
-#: app/vl/requests/forms/edit-cameroon.php:266
-msgid "Enter art number or patient name"
-msgstr "Saisir le numéro ART ou le nom du patient"
 
 #: app/covid-19/requests/forms/add-cameroon.php:198
 #: app/covid-19/requests/forms/edit-cameroon.php:194
@@ -27904,7 +27876,7 @@ msgstr "Date du diagnostic VIH"
 #: app/eid/requests/forms/edit-cameroon.php:494
 #: app/eid/results/forms/update-burkina-faso-result.php:269
 #: app/eid/results/forms/update-cameroon-result.php:297
-msgid "Enter date of Mother's Hiv Test"
+msgid "Enter date of Mother's HIV Test"
 msgstr "Saisir la date du test VIH de la mère"
 
 #: app/eid/requests/forms/add-burkina-faso.php:274
@@ -29220,7 +29192,7 @@ msgstr "Mise à jour du résultat du test"
 
 #: app/eid/results/forms/update-cameroon-result.php:96
 #: app/generic-tests/requests/_request-form-body.php:191
-msgid "Enter sample id"
+msgid "Enter sample ID"
 msgstr "Saisissez l'identifiant de l'échantillon"
 
 #: app/eid/results/forms/update-png-result.php:515
@@ -31992,14 +31964,6 @@ msgstr "Numéro de laboratoire"
 #: app/generic-tests/requests/_request-form-body.php:400
 msgid "Enter Laboratory Number"
 msgstr "Saisir le numéro du laboratoire"
-
-#: app/generic-tests/requests/_request-form-body.php:411
-#: app/vl/requests/forms/add-cameroon.php:254
-#: app/vl/requests/forms/add-southsudan.php:251
-#: app/vl/requests/forms/edit-southsudan.php:309
-#: app/vl/results/forms/update-cameroon-result.php:323
-msgid "Enter dob"
-msgstr "Saisir la date de naissance"
 
 #: app/generic-tests/requests/_request-form-body.php:417
 #: app/vl/requests/forms/add-burkina-faso.php:228
@@ -35182,32 +35146,32 @@ msgstr "Nombre d'étalonneurs"
 
 #: app/instruments/add-instrument.php:410
 #: app/instruments/edit-instrument.php:624
-msgid "Enter No of In-House Controls in vl"
+msgid "Enter No of In-House Controls in VL"
 msgstr "Saisissez le nombre de contrôles internes pour VL"
 
 #: app/instruments/add-instrument.php:410
 #: app/instruments/edit-instrument.php:623
-msgid "No of In-House Controls in vl"
+msgid "No of In-House Controls in VL"
 msgstr "Nombre de contrôles internes pour VL"
 
 #: app/instruments/add-instrument.php:412
 #: app/instruments/edit-instrument.php:631
-msgid "Enter No of Manufacturer Controls in vl"
+msgid "Enter No of Manufacturer Controls in VL"
 msgstr "Saisissez le nombre de contrôles du fabricant pour VL"
 
 #: app/instruments/add-instrument.php:412
 #: app/instruments/edit-instrument.php:630
-msgid "No of Manufacturer Controls in vl"
+msgid "No of Manufacturer Controls in VL"
 msgstr "Nombre de contrôles du fabricant pour VL"
 
 #: app/instruments/add-instrument.php:414
 #: app/instruments/edit-instrument.php:638
-msgid "Enter No of Calibrators in vl"
+msgid "Enter No of Calibrators in VL"
 msgstr "Saisissez le nombre d'étalonneurs pour VL"
 
 #: app/instruments/add-instrument.php:414
 #: app/instruments/edit-instrument.php:637
-msgid "No of Calibrators in vl"
+msgid "No of Calibrators in VL"
 msgstr "Nombre d'étalons pour VL"
 
 #: app/instruments/add-instrument.php:422
@@ -35484,30 +35448,6 @@ msgstr "Sélectionnez l'état de l'instrument"
 msgid "Enter Approved By for CD4 Test"
 msgstr "Saisissez Approuvé par pour le test CD4"
 
-#: app/instruments/edit-instrument.php:651
-msgid "No of In-House Controls in eid"
-msgstr "Nombre de contrôles internes dans l'EID"
-
-#: app/instruments/edit-instrument.php:652
-msgid "Enter No of In-House Controls in eid"
-msgstr "Indiquez le nombre de contrôles internes dans l'EID"
-
-#: app/instruments/edit-instrument.php:658
-msgid "No of Manufacturer Controls in eid"
-msgstr "Nombre de contrôles fabricant en EID"
-
-#: app/instruments/edit-instrument.php:659
-msgid "Enter No of Manufacturer Controls in eid"
-msgstr "Saisissez le nombre de contrôles du fabricant dans l'EID"
-
-#: app/instruments/edit-instrument.php:665
-msgid "No of Calibrators in eid"
-msgstr "Nombre d'étalonneurs dans l'EID"
-
-#: app/instruments/edit-instrument.php:666
-msgid "Enter No of Calibrators in eid"
-msgstr "Saisissez le nombre d'étalonneurs dans l'EID"
-
 #: app/instruments/edit-instrument.php:707
 msgid "No of In-House Controls in hepatitis"
 msgstr "Nombre de contrôles internes dans le domaine de l'hépatite"
@@ -35532,10 +35472,6 @@ msgstr "Nombre de calibrateurs dans le domaine de l'hépatite"
 #: app/instruments/edit-instrument.php:722
 msgid "Enter No of Calibrators in hepatitis"
 msgstr "Saisissez le nombre de calibrateurs dans le domaine de l'hépatite"
-
-#: app/instruments/edit-instrument.php:729
-msgid "tb"
-msgstr "tb"
 
 #: app/instruments/instruments.php:11 app/instruments/instruments.php:18
 #: app/reports/sample-referral-network.php:644
@@ -35607,7 +35543,7 @@ msgid "Login ID"
 msgstr "Identifiant de connexion"
 
 #: app/login/login.php:296 app/system-admin/setup/index.php:100
-msgid "Enter the login id"
+msgid "Enter the login ID"
 msgstr "Saisissez l'identifiant de connexion"
 
 #: app/login/login.php:302 app/other-config/editOtherConfig.php:54
@@ -39057,7 +38993,7 @@ msgid "Manage User Login History"
 msgstr "Gérer l'historique des connexions des utilisateurs"
 
 #: app/system-admin/user-login-history/userLoginIndex.php:41
-msgid "Select login id"
+msgid "Select login ID"
 msgstr "Sélectionnez l'identifiant de connexion"
 
 #: app/system-admin/user-login-history/userLoginIndex.php:71
@@ -39082,7 +39018,7 @@ msgid "Enter Manifest Code"
 msgstr "Saisir le code du manifeste"
 
 #: app/system/translate-strings-country-4.php:7
-msgid "Control Vl Testing"
+msgid "Control VL Testing"
 msgstr "Test VL de contrôle"
 
 #: app/system/translate-strings-country-4.php:8
@@ -42924,7 +42860,7 @@ msgid "Image Size"
 msgstr "Taille de l'image"
 
 #: app/users/addUser.php:258
-msgid "Enter login id"
+msgid "Enter login ID"
 msgstr "Saisissez l'identifiant de connexion"
 
 #: app/users/addUser.php:259 app/users/editUser.php:371
@@ -43285,7 +43221,7 @@ msgstr "Cliquez pour télécharger le fichier"
 
 #: app/vl/program-management/upload-vl-control.php:124
 msgid ""
-"Click here to download the Excel format for uploading vl controls in bulk"
+"Click here to download the Excel format for uploading VL controls in bulk"
 msgstr ""
 "Cliquez ici pour télécharger le format Excel pour télécharger des contrôles "
 "vl en masse"
@@ -43639,7 +43575,7 @@ msgid "ART Code"
 msgstr "Code ART"
 
 #: app/vl/reference/add-vl-art-code-details.php:47
-msgid "Enter art code"
+msgid "Enter ART code"
 msgstr "Saisir le code TARV"
 
 #: app/vl/reference/add-vl-art-code-details.php:47
@@ -43655,13 +43591,13 @@ msgid "Parent ART Code"
 msgstr "Code TARV parent"
 
 #: app/vl/reference/add-vl-art-code-details.php:68
-msgid "Select parent art code"
+msgid "Select parent ART code"
 msgstr "Sélectionner le code TARV parent"
 
 #: app/vl/reference/add-vl-art-code-details.php:79
 #: app/vl/reference/add-vl-test-failure-reason.php:43
 #: app/vl/reference/edit-vl-test-failure-reason.php:63
-msgid "Select art status"
+msgid "Select ART status"
 msgstr "Sélectionner le statut TARV"
 
 #: app/vl/reference/add-vl-results.php:31 app/vl/reference/vl-results.php:33
@@ -43780,7 +43716,7 @@ msgid "Group this code with another regimen when reporting"
 msgstr "Regrouper ce code avec un autre schéma thérapeutique dans les rapports"
 
 #: app/vl/reference/save-vl-art-code-details-helper.php:39
-msgid "Art Code details saved successfully"
+msgid "ART Code details saved successfully"
 msgstr "Les détails du code TARV ont été enregistrés avec succès"
 
 #: app/vl/reference/save-vl-results-helper.php:44
@@ -44410,7 +44346,7 @@ msgstr "Saisir le numéro unique d'ART ou le nom du patient"
 #: app/vl/requests/forms/edit-cameroon.php:287
 #: app/vl/requests/forms/edit-southsudan.php:303
 #: app/vl/results/forms/update-cameroon-result.php:317
-msgid "Enter art number"
+msgid "Enter ART number"
 msgstr "Saisir le numéro TARV"
 
 #: app/vl/requests/forms/add-cameroon.php:277
@@ -49241,9 +49177,6 @@ msgstr "Mois suivant"
 
 #~ msgid "Co-infection"
 #~ msgstr "Co-infection"
-
-#~ msgid "Control VL Testing"
-#~ msgstr "Test VL de contrôle"
 
 #~ msgid "Length"
 #~ msgstr "Longueur"

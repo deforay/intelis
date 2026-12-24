@@ -167,7 +167,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
                                     <h3 class="box-title"><?= _translate("PATIENT INFORMATION"); ?></h3>
                                 </div>
                                 <div class="box-header with-border">
-                                    <input type="text" name="artPatientNo" id="artPatientNo" placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>" title="Enter art number or patient name" />&nbsp;&nbsp;
+                                    <input type="text" name="artPatientNo" id="artPatientNo" placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>" title="Enter ART number or patient name" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _translate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                 </div>
                                 <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">

@@ -274,7 +274,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
                                                        placeholder="<?php echo _htmlTranslate('Login ID'); ?>"
-                                                       title="<?php echo _htmlTranslate('Enter login id'); ?>"
+                                                       title="<?php echo _htmlTranslate('Enter login ID'); ?>"
                                                        onblur='warnIfValueInUse("user-details.login-id", this, null,"<?= _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>",null)' />
                                                   <small class="form-text text-muted">
                                                        <?php echo _translate("Only lowercase letters, numbers, hyphens (-), and underscores (_) are allowed. No spaces."); ?>
