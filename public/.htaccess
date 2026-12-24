@@ -12,11 +12,21 @@ Options -Indexes +FollowSymLinks
   Header always append Vary Accept-Encoding
 </IfModule>
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE application/json text/plain text/html text/css application/javascript
+  # Newer systems send scripts as text/javascript, older ones as application/javascript
+  AddOutputFilterByType DEFLATE application/json text/plain text/html text/css text/javascript application/javascript
 </IfModule>
 
 <IfModule mod_brotli.c>
-  AddOutputFilterByType BROTLI_COMPRESS text/css application/javascript
+  AddOutputFilterByType BROTLI_COMPRESS text/css text/javascript application/javascript
+</IfModule>
+
+# ---- Keep versioned files
+# _asset() adds ?v=<time of the last change>, so a changed file has a new address and
+# the browser never needs to ask about the old one again.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{QUERY_STRING} =~ /^v=[0-9]+$/"
+  </FilesMatch>
 </IfModule>
 
 
