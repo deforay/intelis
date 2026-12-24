@@ -396,11 +396,7 @@ try {
 
     $tbData['is_encrypted'] = 'no';
     if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-        $tbData = CommonService::encryptPatientDetails(
-            $tbData,
-            ['patient_id', 'patient_name', 'patient_surname'],
-            (string) $general->getGlobalConfig('key')
-        );
+        $tbData = CommonService::encryptPatientDetails($tbData, 'form_tb', (string) $general->getGlobalConfig('key'));
     }
 
     $id = false;

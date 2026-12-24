@@ -484,11 +484,7 @@ try {
 
 	$covid19Data['is_encrypted'] = 'no';
 	if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-		$covid19Data = CommonService::encryptPatientDetails(
-			$covid19Data,
-			['patient_id', 'patient_name', 'patient_surname'],
-			(string) $general->getGlobalConfig('key')
-		);
+		$covid19Data = CommonService::encryptPatientDetails($covid19Data, 'form_covid19', (string) $general->getGlobalConfig('key'));
 	}
 	$covid19Data = $general->keepHiddenPatientDetails(
 		$covid19Data,

@@ -9,6 +9,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
 use App\Services\CommonService;
+use App\Services\PatientKeyService;
 use App\Utilities\FileCacheUtility;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -668,6 +669,33 @@ final class VlResultStatusOnClearTest extends TestCase
         self::assertEquals($expected + ['patient_gender' => 'female'], $row, 'the rest of the edit is saved');
     }
 
+    /** The form was opened without the key and shows a blank. The key arrives, then the form is saved. */
+    #[RunInSeparateProcess]
+    public function testAKeyThatArrivesWhileTheFormIsOpenErasesNoPatient(): void
+    {
+        $key = str_repeat('k', 32);
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', ['display_name' => 'Key', 'name' => 'key', 'value' => base64_encode($key)]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $saved = [
+            'patient_first_name' => CommonService::encrypt('Hidden', $key),
+            'patient_last_name' => CommonService::encrypt('Shown', $key),
+        ];
+        $id = $this->seed(['result_status' => RECEIVED_AT_TESTING_LAB, 'is_encrypted' => 'yes'] + $saved);
+
+        $this->drive(self::EDIT, self::editPost($id, [
+            'encryptPII' => 'yes', 'patientFirstName' => '', 'patientLastName' => '',
+            'hiddenFields' => ['patientFirstName'],
+        ]));
+
+        $row = $db->rawQueryOne(
+            'SELECT is_encrypted, patient_first_name, patient_last_name FROM form_vl WHERE vl_sample_id = ?',
+            [$id]
+        );
+        self::assertSame(['yes', $saved['patient_first_name']], [$row['is_encrypted'], $row['patient_first_name']]);
+        self::assertSame('', (string) $row['patient_last_name'], 'a name the user cleared is cleared');
+    }
+
     /** @return iterable<string, array{string}> */
     public static function editHelpers(): iterable
     {
@@ -687,9 +715,10 @@ final class VlResultStatusOnClearTest extends TestCase
             return;
         }
         $columns = "/%s\(.*?(\['\w+', '\w+'[^\]]*\])/s";
-        self::assertSame(1, preg_match(sprintf($columns, 'encryptPatientDetails'), $code, $encrypted));
+        self::assertSame(1, preg_match('/encryptPatientDetails\(\s*\$\w+,\s*\'(\w+)\'/', $code, $table));
         self::assertSame(1, preg_match(sprintf($columns, 'keepHiddenPatientDetails'), $code, $kept));
-        self::assertSame($encrypted[1], $kept[1]);
+        preg_match_all("/'(\w+)'/", $kept[1], $names);
+        self::assertSame(PatientKeyService::ENCRYPTED[$table[1]][1], $names[1]);
         // The edit page tells the footer which fields it shows blank.
         $page = $file === ROOT_PATH . '/app/patients/save-patient-helper.php'
             ? ROOT_PATH . '/app/patients/edit-patient.php'

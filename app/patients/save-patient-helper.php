@@ -38,11 +38,7 @@ try {
 
     $patientData['is_encrypted'] = 'no';
     if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-        $patientData = CommonService::encryptPatientDetails(
-            $patientData,
-            ['patient_code', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
-            (string) $general->getGlobalConfig('key')
-        );
+        $patientData = CommonService::encryptPatientDetails($patientData, 'patients', (string) $general->getGlobalConfig('key'));
     }
     if (isset($_POST['patientId'])) {
         $patientData = $general->keepHiddenPatientDetails(

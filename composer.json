@@ -171,6 +171,7 @@
         "audit-triggers-install": "@php bin/setup/regenerate-audit-triggers.php --apply install",
         "archive-audit-tables": "@php app/tasks/archive-audit-tables.php",
         "token": "@php bin/token.php",
+        "encryption-key": "@php bin/setup/encryption-key.php",
         "backup-key": "@php bin/backup-key.php",
         "backup-key-admin": "@php bin/backup-key-admin.php",
         "sts-setup": [
@@ -221,6 +222,7 @@
             "@fixes",
             "@purge-cache",
             "@db:collation",
+            "@encryption-key",
             "@sts-setup"
         ],
         "post-update": [
@@ -233,6 +235,7 @@
             "@fixes",
             "@db:collation",
             "@purge-cache",
+            "@encryption-key",
             "@token",
             "@metadata-sync",
             "@housekeeping",
@@ -296,6 +299,7 @@
         "clear-logs": "Remove generated log files from var/logs (--keep=N and/or --days=N to retain recent ones)",
         "audit-triggers-drop": "Drop all audit triggers (triggers only; no table or row data is touched)",
         "audit-triggers-install": "Install or regenerate the audit triggers that record form_* changes into audit_log",
+        "encryption-key": "Make the key that encrypts patient details, on an STS or a standalone instance that has none",
         "token": "Generate or refresh the STS API auth token (no-op on non-LIS instances)",
         "db:repair": "Reinstall audit triggers and recalculate sequence counters from actual table data",
         "install-hooks": "Symlink the repo git hooks into .git/hooks (run once per clone; no-op on tarball deploys)",

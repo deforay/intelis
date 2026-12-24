@@ -836,6 +836,8 @@ $patientProvince = $patientProvinceInfo[0];
                             value="<?= _escapeRequestValue($covid19Info['covid19_id']); ?>" />
                         <input type="hidden" name="sampleCodeCol" id="sampleCodeCol"
                             value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
+                        <?php // This form has no "Encrypt PII" list: an encrypted patient stays encrypted. ?>
+                        <input type="hidden" name="encryptPII" value="<?= ($covid19Info['is_encrypted'] ?? '') === 'yes' ? 'yes' : 'no'; ?>" />
                         <input type="hidden" name="oldStatus" id="oldStatus"
                             value="<?= _escapeRequestValue($covid19Info['result_status']); ?>" />
                         <input type="hidden" name="provinceCode" id="provinceCode" />

@@ -570,18 +570,19 @@ final class CommonService
      * users choose the option to keep these patients from view.
      *
      * @param array<string, mixed> $row
-     * @param list<string> $columns
+     * @param key-of<PatientKeyService::ENCRYPTED> $table
      * @return array<string, mixed>
      */
-    public static function encryptPatientDetails(array $row, array $columns, string $key): array
+    public static function encryptPatientDetails(array $row, string $table, string $key): array
     {
-        if (strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+        $key = PatientKeyService::bytes($key);
+        if ($key === null) {
             LoggerUtility::logWarning('Encrypt PII was chosen, but this instance has no valid encryption key.');
             $form = (int) ContainerRegistry::get(self::class)->getGlobalConfig('vl_form');
             return ['is_encrypted' => $form === CAMEROON ? 'yes' : 'no'] + $row;
         }
         $mark = 'no';
-        foreach ($columns as $column) {
+        foreach (PatientKeyService::ENCRYPTED[$table][1] as $column) {
             if (($row[$column] ?? '') !== '') {
                 $row[$column] = self::encryptOrFail((string) $row[$column], $key);
                 $mark = 'yes';
@@ -591,7 +592,7 @@ final class CommonService
     }
 
     /** encrypt() gives the plain text back when it fails. This stops the save instead. */
-    private static function encryptOrFail(string $text, string $key): string
+    public static function encryptOrFail(string $text, string $key): string
     {
         $encrypted = self::encrypt($text, $key);
         if ($encrypted === $text) {
@@ -599,6 +600,15 @@ final class CommonService
         }
         return $encrypted;
     }
+
+    /** The form field of each patient detail that "Encrypt PII" encrypts. */
+    private const array PATIENT_FIELDS = [
+        'patient_art_no' => 'artNo', 'patient_id' => 'patientId', 'patient_code' => 'patientCode',
+        'patient_first_name' => 'patientFirstName', 'patient_middle_name' => 'patientMiddleName',
+        'patient_last_name' => 'patientLastName', 'patient_name' => 'firstName', 'patient_surname' => 'lastName',
+        'child_id' => 'childId', 'child_name' => 'childName', 'child_surname' => 'childSurname',
+        'mother_id' => 'mothersId', 'mother_name' => 'mothersName', 'mother_surname' => 'mothersSurname',
+    ];
 
     /**
      * The form fields of the patient details that the key does not open. The edit form shows
@@ -609,16 +619,9 @@ final class CommonService
      */
     public function hiddenPatientFields(array $saved): array
     {
-        $fields = [
-            'patient_art_no' => 'artNo', 'patient_id' => 'patientId', 'patient_code' => 'patientCode',
-            'patient_first_name' => 'patientFirstName', 'patient_middle_name' => 'patientMiddleName',
-            'patient_last_name' => 'patientLastName', 'patient_name' => 'firstName', 'patient_surname' => 'lastName',
-            'child_id' => 'childId', 'child_name' => 'childName', 'child_surname' => 'childSurname',
-            'mother_id' => 'mothersId', 'mother_name' => 'mothersName', 'mother_surname' => 'mothersSurname',
-        ];
         $key = (string) $this->getGlobalConfig('key');
         return array_values(array_filter(
-            $fields,
+            self::PATIENT_FIELDS,
             static fn(string $column): bool => ($saved[$column] ?? '') !== ''
                 && self::crypto('decrypt', (string) $saved[$column], $key) === '',
             ARRAY_FILTER_USE_KEY
@@ -651,7 +654,9 @@ final class CommonService
         foreach ($columns as $column) {
             $text = (string) $saved[$column];
             $isBlank = trim((string) ($row[$column] ?? '')) === '';
-            if ($text !== '' && $isBlank && self::crypto('decrypt', $text, $key) === '') {
+            // The key can arrive while the form is open: the form says what it could not show.
+            $wasHidden = in_array(self::PATIENT_FIELDS[$column] ?? '', (array) ($_POST['hiddenFields'] ?? []), true);
+            if ($text !== '' && $isBlank && ($wasHidden || self::crypto('decrypt', $text, $key) === '')) {
                 unset($row[$column]);
                 $kept = true;
             }
@@ -661,7 +666,7 @@ final class CommonService
         }
         // The kept text needs the mark, so what was typed beside it is encrypted too.
         if (($row['is_encrypted'] ?? null) !== 'yes') {
-            $row = self::encryptPatientDetails($row, $columns, $key);
+            $row = self::encryptPatientDetails($row, $table, $key);
         }
         return ['is_encrypted' => 'yes'] + $row;
     }
@@ -685,8 +690,10 @@ final class CommonService
             return $inputString;
         }
         return match ($action) {
-            'encrypt' => self::encrypt($inputString, $key),
-            'decrypt' => self::isPlainInTheLab($inputString) ? $inputString : self::decrypt($inputString, $key),
+            'encrypt' => self::encrypt($inputString, PatientKeyService::bytes($key)),
+            'decrypt' => self::isPlainInTheLab($inputString)
+                ? $inputString
+                : self::decrypt($inputString, PatientKeyService::bytes($key) ?? ''),
             'doNothing' => $inputString,
             default => null,
         };

@@ -47,9 +47,17 @@ final class MetadataTokenGateWiringTest extends TestCase
         self::assertStringContainsString(
             "\$condition = MetadataTokenGate::globalConfigCondition(\$answer, \$condition);\n"
                 . "\$response['globalConfig'] = \$general->fetchDataFromTable('global_config', \$condition);\n"
-                . "\$response['globalConfig'] = MetadataTokenGate::globalConfigFor(\$answer, "
-                . "\$response['globalConfig'] ?: []);",
+                . "\$response['globalConfig'] = MetadataTokenGate::globalConfigFor(\n    \$answer,\n"
+                . "    \$response['globalConfig'] ?: [],\n    !empty(\$data[MetadataTokenGate::CAN_CHANGE_KEY])\n);",
             $source
+        );
+    }
+
+    public function testTheLabSaysThatItCanTakeAnotherKey(): void
+    {
+        self::assertStringContainsString(
+            'MetadataTokenGate::CAN_CHANGE_KEY => true,',
+            self::source('app/tasks/remote/sts-metadata-receiver.php')
         );
     }
 

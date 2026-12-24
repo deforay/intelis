@@ -444,11 +444,7 @@ try {
 
 	$eidData['is_encrypted'] = 'no';
 	if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-		$eidData = CommonService::encryptPatientDetails(
-			$eidData,
-			['child_id', 'child_name', 'child_surname', 'mother_id', 'mother_name', 'mother_surname'],
-			(string) $general->getGlobalConfig('key')
-		);
+		$eidData = CommonService::encryptPatientDetails($eidData, 'form_eid', (string) $general->getGlobalConfig('key'));
 	}
 	$eidData = $general->keepHiddenPatientDetails(
 		$eidData,

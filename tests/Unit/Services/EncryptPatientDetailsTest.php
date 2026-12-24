@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class EncryptPatientDetailsTest extends TestCase
 {
-    private const array COLUMNS = ['patient_id', 'patient_name', 'patient_surname'];
-
     private const array PATIENT = [
         'sample_code' => 'TB-1', 'is_encrypted' => 'no',
         'patient_id' => 'P-7', 'patient_name' => 'Example Name', 'patient_surname' => '',
@@ -26,12 +24,13 @@ final class EncryptPatientDetailsTest extends TestCase
     public function testAValidKeyEncryptsTheFilledColumnsAndMarksTheRow(): void
     {
         $key = str_repeat('k', 32);
-        $row = CommonService::encryptPatientDetails(self::PATIENT, [...self::COLUMNS, 'patient_middle_name'], $key);
+        $row = CommonService::encryptPatientDetails(self::PATIENT, 'form_tb', $key);
+        $part = CommonService::encryptPatientDetails(['patient_id' => 'P-7'], 'form_tb', $key);
 
         self::assertSame('yes', $row['is_encrypted']);
         self::assertSame('TB-1', $row['sample_code']);
         self::assertSame('', $row['patient_surname']);
-        self::assertArrayNotHasKey('patient_middle_name', $row, 'a column the page did not send stays out');
+        self::assertArrayNotHasKey('patient_name', $part, 'a column the page did not send stays out');
         self::assertNotSame('P-7', $row['patient_id']);
         self::assertSame('P-7', CommonService::crypto('decrypt', $row['patient_id'], $key));
         self::assertSame('Example Name', CommonService::crypto('decrypt', $row['patient_name'], $key));
@@ -44,7 +43,7 @@ final class EncryptPatientDetailsTest extends TestCase
 
         self::assertEquals(
             ['is_encrypted' => 'no'] + $row,
-            CommonService::encryptPatientDetails($row, self::COLUMNS, str_repeat('k', 32))
+            CommonService::encryptPatientDetails($row, 'form_tb', str_repeat('k', 32))
         );
     }
 
@@ -53,7 +52,7 @@ final class EncryptPatientDetailsTest extends TestCase
     {
         yield 'no key' => [''];
         yield 'too short' => ['short'];
-        yield 'base64, 44 characters' => [base64_encode(str_repeat('k', 32))];
+        yield 'base64 of 31 bytes' => [base64_encode(str_repeat('k', 31))];
     }
 
     #[DataProvider('invalidKeys')]
@@ -73,9 +72,21 @@ final class EncryptPatientDetailsTest extends TestCase
             };
             ContainerRegistry::setContainer(new Container([CommonService::class => $general]));
 
-            $row = CommonService::encryptPatientDetails(['is_encrypted' => null] + self::PATIENT, self::COLUMNS, $key);
+            $row = CommonService::encryptPatientDetails(['is_encrypted' => null] + self::PATIENT, 'form_tb', $key);
 
             self::assertEquals(['is_encrypted' => $mark] + self::PATIENT, $row, "form $form");
+        }
+    }
+
+    /** The script saves the key as base64. A key set by hand can be the 32 characters. */
+    public function testAKeyOpensTheTextInBothForms(): void
+    {
+        $key = random_bytes(32);
+        $row = CommonService::encryptPatientDetails(self::PATIENT, 'form_tb', base64_encode($key));
+
+        self::assertSame('yes', $row['is_encrypted']);
+        foreach ([$key, base64_encode($key)] as $form) {
+            self::assertSame('P-7', CommonService::crypto('decrypt', $row['patient_id'], $form));
         }
     }
 
@@ -105,6 +116,29 @@ final class EncryptPatientDetailsTest extends TestCase
         }
 
         self::assertSame([], $found);
+    }
+
+    /** A form that forgets the saved choice takes the encryption off on the next save. */
+    public function testEveryEditFormKeepsAnEncryptedPatientEncrypted(): void
+    {
+        $tests = '/app/{vl,cd4,eid,hepatitis,tb,covid-19}/requests/forms/edit-*.php';
+        $forms = [
+            ...(glob(ROOT_PATH . $tests, GLOB_BRACE) ?: []),
+            ROOT_PATH . '/app/patients/edit-patient.php',
+        ];
+        self::assertGreaterThan(25, count($forms));
+        foreach ($forms as $form) {
+            // The first form of the page is the one it saves. A pop-up can hold another.
+            $code = explode('</form>', (string) file_get_contents($form))[0];
+            self::assertMatchesRegularExpression(
+                '/<select name="encryptPII"(?:(?!<\/select>).)*value="yes"[^\n]*is_encrypted[^\n]*===? ?'
+                    . '["\']yes["\']\)? \? ["\']selected'
+                    . '|<input type="hidden" name="encryptPII" value="[^\n]*is_encrypted[^\n]*'
+                    . '=== \'yes\' \? \'yes\' : \'no\'/s',
+                $code,
+                basename(dirname($form, 3)) . '/' . basename($form)
+            );
+        }
     }
 
     /** Every page saves through encryptPatientDetails(), so none can mark a plain row. */

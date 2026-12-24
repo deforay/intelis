@@ -1360,6 +1360,8 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                         <input type="hidden" name="deletedRow" id="deletedRow" value="" />
                         <!-- <input type="hidden" name="patientCodePrefix" id="patientCodePrefix" value="<?= _escapeRequestValue($patientCodePrefix); ?>" />
                         <input type="hidden" name="patientCodeKey" id="patientCodeKey" value="<?= _escapeRequestValue($patientCodeKey); ?>" /> -->
+                        <?php // This form has no "Encrypt PII" list: an encrypted patient stays encrypted. ?>
+                        <input type="hidden" name="encryptPII" value="<?= ($covid19Info['is_encrypted'] ?? '') === 'yes' ? 'yes' : 'no'; ?>" />
                         <input type="hidden" name="covid19SampleId" id="covid19SampleId"
                             value="<?= _escapeRequestValue($covid19Info['covid19_id']); ?>" />
                         <input type="hidden" name="sampleCodeCol" id="sampleCodeCol"

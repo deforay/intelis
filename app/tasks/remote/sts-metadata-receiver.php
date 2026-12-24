@@ -23,6 +23,8 @@ use App\Utilities\DateUtility;
 use App\Exceptions\SystemException;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
+use App\Services\PatientKeyService;
+use App\Services\STS\MetadataTokenGate;
 use App\Utilities\LoggerUtility;
 use App\Utilities\SyncConsole;
 use App\Utilities\StsUrlUtility;
@@ -231,6 +233,7 @@ $payload = [
     'partnersLastModified' => $forceFlag ? null : $general->getLastModifiedDateTime('r_implementation_partners'),
     'geoDivisionsLastModified' => $forceFlag ? null : $general->getLastModifiedDateTime('geographical_divisions'),
     //'patientsLastModified'          => $forceFlag ? null : $general->getLastModifiedDateTime('patients'),
+    MetadataTokenGate::CAN_CHANGE_KEY => true,
     'time' => time(),
     "instanceId" => $general->getInstanceId()
 ];
@@ -603,6 +606,10 @@ try {
             try {
 
                 $db->beginTransaction();
+                // A new encryption key also encrypts this lab's patients again.
+                if ($dataType === 'globalConfig') {
+                    $dataValues = ContainerRegistry::get(PatientKeyService::class)->acceptFromSts($dataValues);
+                }
                 // Truncate table if truncate flag is set and table can be truncated
                 if ($cliMode && $truncateFlag && $dataToSync[$dataType]['canTruncate']) {
                     $db->rawQuery("TRUNCATE TABLE {$dataToSync[$dataType]['tableName']}");
@@ -692,13 +699,15 @@ try {
                     _invalidateFileCacheByTags(['r_implementation_partners']);
                 } elseif ($dataToSync[$dataType]['tableName'] === 'r_funding_sources') {
                     _invalidateFileCacheByTags(['r_funding_sources']);
-                } elseif ($dataToSync[$dataType]['tableName'] === 'global_config') {
-                    // unset global config cache so that it can be reloaded with new values
-                    // this is set in CommonService::getGlobalConfig()
-                    (ContainerRegistry::get(FileCacheUtility::class))->delete('app_global_config');
                 }
 
                 $db->commitTransaction();
+
+                // Only now: before the commit, another request would cache the old settings
+                // again. CommonService::getGlobalConfig() fills this cache.
+                if ($dataToSync[$dataType]['tableName'] === 'global_config') {
+                    ContainerRegistry::get(FileCacheUtility::class)->delete('app_global_config');
+                }
             } catch (Throwable $e) {
                 $db->rollbackTransaction();
 
@@ -726,6 +735,7 @@ try {
             }
         }
     }
+    ContainerRegistry::get(PatientKeyService::class)->finishKeyChange();
     $id = $db->update('s_vlsm_instance', ['last_remote_reference_data_sync' => DateUtility::getCurrentDateTime()]);
 } catch (Throwable $e) {
     $metadataFailed = true;

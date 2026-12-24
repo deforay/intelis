@@ -299,11 +299,7 @@ try {
 
     $vlData['is_encrypted'] = 'no';
     if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-        $vlData = CommonService::encryptPatientDetails(
-            $vlData,
-            ['patient_art_no', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
-            (string) $general->getGlobalConfig('key')
-        );
+        $vlData = CommonService::encryptPatientDetails($vlData, 'form_cd4', (string) $general->getGlobalConfig('key'));
     }
 
     $id = 0;

@@ -1254,7 +1254,7 @@ case "$command" in
 
     provision)          cmd_provision "$@" ;;
     primary)            cmd_primary "$@" ;;
-    install|migrate|token|db:collation|audit-triggers-install|purge-cache)
+    install|migrate|token|encryption-key|db:collation|audit-triggers-install|purge-cache)
                         run_app_composer "$command" "$@" ;;
 
     *)                  run_passthrough "$command" "$@" ;;

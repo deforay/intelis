@@ -387,6 +387,14 @@ final class MetadataTokenGateTest extends TestCase
         );
     }
 
+    public function testAnOlderLabGetsNoKeyThatItCouldNotChangeTo(): void
+    {
+        $rows = [['name' => 'key', 'value' => 'k'], ['name' => 'vl_form', 'value' => '7']];
+
+        self::assertSame([$rows[1]], MetadataTokenGate::globalConfigFor(MetadataTokenGate::WITH_TOKEN, $rows, false));
+        self::assertSame($rows, MetadataTokenGate::globalConfigFor(MetadataTokenGate::WITH_TOKEN, $rows, true));
+    }
+
     public function testATokenSendsOnlySecretsThatLabsGet(): void
     {
         $this->addSetting('key', 'patient-data-key');

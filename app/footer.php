@@ -130,7 +130,10 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 
 
 	<?php
-	if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes") {
+	if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes"
+		// On this form the answer also keeps the name and ID from the STS. That needs no key.
+		&& ((int) ($arr['vl_form'] ?? 0) === \COUNTRY\CAMEROON
+			|| \App\Services\PatientKeyService::bytes($arr['key'] ?? null) !== null)) {
 	?>
 		$('.encryptPIIContainer').show();
 	<?php
@@ -148,6 +151,9 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 		const hiddenFields = <?= json_encode($hiddenPatientFields, JSON_THROW_ON_ERROR); ?>;
 		$('input').filter(function () {
 			return hiddenFields.includes(this.name) && this.value.trim() === '';
+		}).each(function () {
+			// So the save keeps the text also when the key arrives while this form is open.
+			$('<input type="hidden" name="hiddenFields[]">').val(this.name).insertAfter(this);
 		}).val('').removeClass('isRequired').prop('readonly', <?= empty($isWithheldByLab) ? 'false' : 'true'; ?>)
 			.attr('placeholder', <?= json_encode(empty($isWithheldByLab) ? _translate('Hidden. Leave blank to keep the saved text.') : _translate('Withheld by the lab'), JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP); ?>);
 	<?php

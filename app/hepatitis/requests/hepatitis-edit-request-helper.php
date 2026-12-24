@@ -313,11 +313,7 @@ try {
 
 		$hepatitisData['is_encrypted'] = 'no';
 		if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-			$hepatitisData = CommonService::encryptPatientDetails(
-				$hepatitisData,
-				['patient_id', 'patient_name', 'patient_surname'],
-				(string) $general->getGlobalConfig('key')
-			);
+			$hepatitisData = CommonService::encryptPatientDetails($hepatitisData, 'form_hepatitis', (string) $general->getGlobalConfig('key'));
 		}
 		$hepatitisData = $general->keepHiddenPatientDetails(
 			$hepatitisData,
