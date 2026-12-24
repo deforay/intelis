@@ -59,7 +59,8 @@ final class Cd4ResultBandUtility
         // or "/" and a letter, and has no "%" in it.
         $count = "[0-9]+([.][0-9]+)?(([cumµμ]|/[a-zµμ])[^%]*)?$";
 
-        return "CASE
+        // In brackets: the SQL parser that builds a list's count query cuts a WHERE off at a bare CASE.
+        return "(CASE
             WHEN NULLIF(TRIM({$alias}.cd4_result), '') IS NULL THEN NULL
             WHEN $value REGEXP '^$count' THEN
                 CASE
@@ -71,6 +72,6 @@ final class Cd4ResultBandUtility
             WHEN $value REGEXP '^>=$count' AND $number >= 500 THEN '" . self::FROM_500 . "'
             WHEN $value REGEXP '^>$count' AND $number >= 499 THEN '" . self::FROM_500 . "'
             ELSE '" . self::OTHER . "'
-        END";
+        END)";
     }
 }

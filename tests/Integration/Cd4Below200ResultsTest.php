@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -76,16 +77,27 @@ final class Cd4Below200ResultsTest extends TestCase
         );
     }
 
-    /** @return list<string> the CD4 results the tab lists, sorted */
-    private function listedResults(): array
+    /**
+     * @param array<string, mixed> $post
+     * @return array<string, mixed> the answer of the tab
+     */
+    private function answer(array $post = []): array
     {
-        $post = ['sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 100];
+        $post += ['sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 100];
         $request = LegacyAppHarness::withPost($post, self::PAGE);
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();
         $output = json_decode($body, true);
         self::assertIsArray($output, $body);
+        return $output;
+    }
 
+    /**
+     * @param array<string, mixed> $output
+     * @return list<string> the CD4 results the tab lists, sorted
+     */
+    private static function results(array $output): array
+    {
         // The result is the column before the status, the last one.
         $results = array_map(fn(array $row) => (string) $row[count($row) - 2], $output['aaData']);
         sort($results);
@@ -106,6 +118,34 @@ final class Cd4Below200ResultsTest extends TestCase
         $this->seed(['cd4_result' => '120', 'result_status' => 6]);
         $this->seed(['cd4_result' => '100', 'is_sample_rejected' => 'yes', 'result_status' => 4]);
 
-        self::assertSame(['&lt;50', '0', '150', "199c/\u{00b5}L"], $this->listedResults());
+        self::assertSame(['&lt;50', '0', '150', "199c/\u{00b5}L"], self::results($this->answer()));
+    }
+
+    /**
+     * The total was always 0, so the pager had no pages and said the list was empty.
+     * The table asks for its rows, and then for the total by itself.
+     *
+     * @param array<string, int> $post
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('requestsForTheTotal')]
+    public function testTheTotalCountsEveryResultBelow200(array $post, int $rows): void
+    {
+        foreach (['150', '&lt;50', '120', '200', '350', 'Invalid'] as $result) {
+            $this->seed(['cd4_result' => $result]);
+        }
+        $this->seed(['cd4_result' => '100', 'result_status' => 6]);
+
+        $page = $this->answer(['iDisplayLength' => 2] + $post);
+
+        self::assertCount($rows, $page['aaData']);
+        self::assertSame([3, 3], [$page['iTotalRecords'], $page['iTotalDisplayRecords']]);
+    }
+
+    /** @return iterable<string, array{array<string, int>, int}> */
+    public static function requestsForTheTotal(): iterable
+    {
+        yield 'with the rows' => [[], 2];
+        yield 'by itself' => [['countOnly' => 1], 0];
     }
 }
