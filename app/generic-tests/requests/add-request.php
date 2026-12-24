@@ -227,6 +227,7 @@ $multiTestResults = $general->treatAsLIS();
 <script type="text/javascript"
      src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/test-type-url.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>
      let provinceName = true;
      let facilityName = true;
@@ -663,7 +664,7 @@ $multiTestResults = $general->treatAsLIS();
           });
           if (flag) {
                $("#saveNext").val('');
-               saveButtons(false);
+               saveButtonsOff();
                $.blockUI();
                var provinceCode = ($("#province").find(":selected").attr("data-code") == null || $("#province").find(":selected").attr("data-code") == '') ? $("#province").find(":selected").attr("data-name") : $("#province").find(":selected").attr("data-code");
                <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'auto2' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
@@ -690,7 +691,7 @@ $multiTestResults = $general->treatAsLIS();
           });
           $("#saveNext").val(option);
           if (flag) {
-               saveButtons(false);
+               saveButtonsOff();
                $.blockUI();
                var provinceCode = ($("#province").find(":selected").attr("data-code") == null || $("#province").find(":selected").attr("data-code") == '') ? $("#province").find(":selected").attr("data-name") : $("#province").find(":selected").attr("data-code");
                <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'auto2' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
@@ -814,17 +815,9 @@ $multiTestResults = $general->treatAsLIS();
           }
      }
 
-     // Off while a save runs, so that a second click saves nothing. On again when it failed.
-     function saveButtons(on) {
-          $('.btn-disabled').each(function () {
-               if (on) {
-                    this.onclick = $(this).data('save');
-                    $(this).removeAttr('disabled');
-               } else {
-                    $(this).data('save', this.onclick).attr('disabled', 'yes');
-                    this.onclick = null;
-               }
-          });
+     // Off while a save runs, so that a second click saves nothing. SampleReservation turns them on again.
+     function saveButtonsOff() {
+          $('.btn-disabled').attr('disabled', 'yes').prop('onclick', null);
      }
 
      function insertSampleCode(formId, requestSampleId = null, sampleCode = null, sampleCodeKey = null, sampleCodeFormat = null, countryId = null, sampleCollectionDate = null, provinceCode = null, provinceId = null) {
@@ -835,29 +828,22 @@ $multiTestResults = $general->treatAsLIS();
           formData += "&countryId=" + encodeURIComponent(countryId);
           // The Sample ID starts with the test's short code. The form itself posts the test's id.
           formData += "&prefix=" + encodeURIComponent($('#testType').find(':selected').data('short'));
-          $.post("/generic-tests/requests/insert-sample.php", formData,
-               function (data) {
-                    //alert(data);
-                    if (data > 0) {
-                         $.unblockUI();
-                         document.getElementById("requestSampleId").value = data;
-                         document.getElementById(formId).submit();
-                    } else {
-                         $.unblockUI();
-                         saveButtons(true);
-                         if ($.trim(data) !== '' && $.trim(data) !== '0') {
-                              alert($.trim(data));
-                              return;
-                         }
-                         $("#sampleCollectionDate").val('');
-                         generateSampleCode();
-                         alert("<?= _jsTranslate("Could not save this form. Please try again."); ?>");
+          SampleReservation.save({
+               url: '/generic-tests/requests/insert-sample.php',
+               data: formData,
+               formId: formId,
+               idField: 'requestSampleId',
+               message: "<?= _jsTranslate("Could not save this form. Please try again."); ?>",
+               refused: function (answer) {
+                    if (answer !== '' && answer !== '0') {
+                         alert(answer);
+                         return;
                     }
-               }).fail(function () {
-                    $.unblockUI();
-                    saveButtons(true);
+                    $("#sampleCollectionDate").val('');
+                    generateSampleCode();
                     alert("<?= _jsTranslate("Could not save this form. Please try again."); ?>");
-               });
+               }
+          });
      }
 
      function clearDOB(val) {

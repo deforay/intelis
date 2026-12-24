@@ -4,6 +4,10 @@ namespace App\Services;
 
 use Sqids\Sqids;
 use App\Exceptions\SystemException;
+use App\Utilities\DateUtility;
+
+use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
+use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 
 /**
  * The one place that turns a sample id into a link and a link back into a sample.
@@ -25,6 +29,13 @@ final class SampleAccessService
     private const int MIN_LENGTH = 10;
     private const string RESERVATIONS = 'reservedSampleIds';
     private const int RESERVATIONS_KEPT = 50;
+    private const string RESERVATION_TRIES = 'reservedSampleTries';
+
+    /** What the Sample ID queue and the sync write on a new row that nobody has edited. */
+    private const array SET_WITHOUT_AN_EDIT = [
+        'sample_code', 'sample_code_format', 'sample_code_key', 'remote_sample', 'remote_sample_code',
+        'remote_sample_code_format', 'remote_sample_code_key', 'data_sync', 'form_attributes',
+    ];
 
     /** @var array{string, int}|null the reservation assertCanComplete() took in this request */
     private ?array $taken = null;
@@ -401,6 +412,120 @@ final class SampleAccessService
             }
             throw $e;
         }
+    }
+
+    /**
+     * Reserves a row for an add page, once per opened page. The page sends the same
+     * reservationKey each time it tries to save. When a dropped connection lost
+     * the answer, the next try gets the row that is already there. A new row
+     * would leave the first one behind as an incomplete sample.
+     *
+     * The row is new when its reservation was used, when a detail that decides the
+     * Sample ID or that the add save leaves alone is different, or when anyone
+     * has changed the row since.
+     *
+     * @param array<string, mixed> $post what insertSample() gets
+     * @param callable(): mixed $insert insertSample() with its sample data returned
+     * @return array{id: int, uniqueId: ?string}
+     */
+    public function reserveOnce(string $testType, array $post, callable $insert): array
+    {
+        $key = $post['reservationKey'] ?? null;
+        $key = is_string($key) && preg_match('/^[0-9a-f]{32}$/D', $key) === 1 ? $key : null;
+        $details = $this->reservationDetails($post);
+
+        $earlier = $key === null ? null : $this->earlierReservation($testType, $key, $details);
+        if ($earlier !== null) {
+            return $earlier;
+        }
+
+        $inserted = $insert();
+        $id = is_array($inserted) ? (int) ($inserted['id'] ?? 0) : 0;
+        if ($id <= 0) {
+            return ['id' => 0, 'uniqueId' => null];
+        }
+        $this->recordReservation($testType, $id);
+        if ($key !== null && isset($_SESSION[self::RESERVATIONS][$testType])) {
+            $tries = $_SESSION[self::RESERVATION_TRIES][$testType] ?? [];
+            $tries[$id] = [
+                'key' => $key,
+                'details' => $details,
+                'content' => $this->reservedRow($testType, $id)['content'] ?? null,
+            ];
+            $_SESSION[self::RESERVATION_TRIES][$testType] = array_slice($tries, -self::RESERVATIONS_KEPT, null, true);
+        }
+        return ['id' => $id, 'uniqueId' => $inserted['uniqueId'] ?? null];
+    }
+
+    /** @return array{id: int, uniqueId: ?string}|null the unused, unchanged row this page reserved before */
+    private function earlierReservation(string $testType, string $key, string $details): ?array
+    {
+        $unused = $_SESSION[self::RESERVATIONS][$testType] ?? [];
+        foreach ($_SESSION[self::RESERVATION_TRIES][$testType] ?? [] as $id => $try) {
+            if ($try['key'] !== $key || $try['details'] !== $details || !in_array($id, $unused, true)) {
+                continue;
+            }
+            $row = $this->reservedRow($testType, $id);
+            if ($row !== null && $row['content'] === $try['content']) {
+                return ['id' => $id, 'uniqueId' => $row['unique_id']];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The row, when this user may open it, with a hash of its content. The last
+     * modified time cannot show a change on its own: it holds whole seconds.
+     *
+     * @return array{unique_id: ?string, content: string}|null
+     */
+    private function reservedRow(string $testType, int $id): ?array
+    {
+        $table = TestsService::getTestTableName($testType);
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        $scope = $this->general->labScopeWhere('');
+        $row = $this->db->rawQueryOne(
+            "SELECT * FROM $table WHERE $primaryKey = ?" . ($scope === '' ? '' : " AND $scope"),
+            [$id]
+        );
+        // The add save asks the same, before it writes a corrected facility.
+        if (empty($row) || !$this->canOpen($row) || $this->hasTestResults($testType, $id)) {
+            return null;
+        }
+        $content = array_diff_key($row, array_flip(self::SET_WITHOUT_AN_EDIT));
+        // The queue sets one of these two again. Any other status, such as cancelled, is someone's decision.
+        if (in_array((int) $row['result_status'], [RECEIVED_AT_CLINIC, RECEIVED_AT_TESTING_LAB], true)) {
+            unset($content['result_status']);
+        }
+        return ['unique_id' => $row['unique_id'], 'content' => hash('sha256', serialize($content))];
+    }
+
+    /** Whether tests are saved for this sample. The add save of some modules replaces them. */
+    private function hasTestResults(string $testType, int $id): bool
+    {
+        $child = TestsService::getChildResultTable($testType);
+        if ($child === null) {
+            return false;
+        }
+        ['table' => $table, 'key' => $sampleColumn] = $child;
+        return !empty($this->db->rawQueryOne("SELECT 1 AS found FROM $table WHERE $sampleColumn = ? LIMIT 1", [$id]));
+    }
+
+    /**
+     * What a row keeps from the moment it is reserved: its Sample ID, which comes from
+     * the date, the province, the prefix and the lab, and the province itself, which
+     * not every add save writes again.
+     *
+     * @param array<string, mixed> $post
+     */
+    private function reservationDetails(array $post): string
+    {
+        $collected = $post['sampleCollectionDate'] ?? null;
+        $details = [is_string($collected) ? (DateUtility::isoDateFormat($collected) ?? $collected) : null];
+        foreach (['province', 'provinceId', 'provinceCode', 'prefix', 'testType', 'labId'] as $field) {
+            $details[] = $post[$field] ?? null;
+        }
+        return hash('sha256', (string) json_encode($details, JSON_PARTIAL_OUTPUT_ON_ERROR));
     }
 
     /**

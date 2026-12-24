@@ -127,24 +127,20 @@ require_once($cd4Form);
 require_once WEB_ROOT . "/assets/js/test-specific/cd4.js.php";
 ?>
 
+<script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>
     function insertSampleCode(formId) {
         $.blockUI();
         let formData = $("#" + formId).serialize();
 
 
-        $.post("/cd4/requests/insert-sample.php", formData,
-            function(data) {
-                if (data > 0) {
-                    $.unblockUI();
-                    document.getElementById("cd4SampleId").value = data;
-                    document.getElementById(formId).submit();
-                } else {
-                    $.unblockUI();
-                    generateSampleCode();
-                    alert("<?= _jsTranslate("Could not save this form. Please try again."); ?>");
-                }
-            });
+        SampleReservation.save({
+            url: '/cd4/requests/insert-sample.php',
+            data: formData,
+            formId: formId,
+            idField: 'cd4SampleId',
+            message: "<?= _jsTranslate("Could not save this form. Please try again."); ?>"
+        });
     }
 </script>
 <?php include APPLICATION_PATH . '/footer.php';

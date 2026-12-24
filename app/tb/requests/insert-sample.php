@@ -22,9 +22,12 @@ try {
     $_POST['insertOperation'] = true;
     // The lab the add save will keep: on a LIS, the operator's own lab, not a posted one.
     $_POST['labId'] = ContainerRegistry::get(CommonService::class)->resolveRequestLabId($_POST['labId'] ?? null);
-    $inserted = $tbService->insertSample($_POST, true);
-    // The add save fills in this row and no other one.
-    ContainerRegistry::get(SampleAccessService::class)->recordReservation('tb', (int) ($inserted['id'] ?? 0));
+    // The add save fills in this row and no other one. A save tried again gets the same row.
+    $inserted = ContainerRegistry::get(SampleAccessService::class)->reserveOnce(
+        'tb',
+        $_POST,
+        fn(): mixed => $tbService->insertSample($_POST, true)
+    );
     $response = $inserted['id'];
     // Commit transaction
     $db->commitTransaction();

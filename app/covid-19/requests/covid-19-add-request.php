@@ -110,6 +110,7 @@ require_once($fileArray[$arr['vl_form']]);
 
 ?>
 
+<script type="text/javascript" src="<?= _asset('/assets/js/reserve-sample.js') ?>"></script>
 <script>
     $(document).ready(function() {
 
@@ -180,21 +181,13 @@ require_once($fileArray[$arr['vl_form']]);
         formData += "&provinceCode=" + encodeURIComponent(provinceCode);
         formData += "&provinceId=" + encodeURIComponent(provinceId);
         formData += "&countryId=" + encodeURIComponent(countryId);
-        $.post("/covid-19/requests/insert-sample.php", formData,
-            function(data) {
-                //console.log(data);
-                if (data > 0) {
-                    $.unblockUI();
-                    document.getElementById("covid19SampleId").value = data;
-                    document.getElementById(formId).submit();
-                } else {
-                    $.unblockUI();
-                    //$("#sampleCollectionDate").val('');
-                    generateSampleCode();
-                    $(".submitButton").show();
-                    alert("<?= _translate("We could not save this form. Please try saving again.", true); ?>");
-                }
-            });
+        SampleReservation.save({
+            url: '/covid-19/requests/insert-sample.php',
+            data: formData,
+            formId: formId,
+            idField: 'covid19SampleId',
+            message: "<?= _translate("We could not save this form. Please try saving again.", true); ?>"
+        });
     }
 </script>
 <?php

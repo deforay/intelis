@@ -21,6 +21,7 @@ const source = fs.readFileSync(file, 'utf8')
     .replace(/<\?php } else { \?>[\s\S]*?<\?php } \?>/g, '')
     .replace(/<\?php if [\s\S]*?\?>/g, '')
     .replace(/<\?(php|=)[\s\S]*?\?>/g, 'Please try again');
+const reserve = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/reserve-sample.js'), 'utf8');
 
 /** One function of the page, up to the closing brace at its own indent. */
 function cut(name) {
@@ -33,20 +34,23 @@ function cut(name) {
 function page(answers) {
     const log = { alerts: [], posted: [], submitted: [], blocked: false };
     const fields = { '#sampleCode': '', '#saveNext': '', '#sampleCollectionDate': '25-Sep-2026' };
-    const buttons = ['validateNow()', "validateSaveNow('next')"].map((call) => ({
-        data: {}, disabled: false, onclick: () => vm.runInContext(call, context),
-    }));
-    const wrap = (el) => ({
-        data(name, value) {
-            if (value === undefined) { return el.data[name]; }
-            el.data[name] = value;
-            return wrap(el);
-        },
-        attr() { el.disabled = true; return wrap(el); },
-        removeAttr() { el.disabled = false; return wrap(el); },
+    // A browser compiles the onclick attribute into a handler each time it is set.
+    const buttons = ['validateNow()', "validateSaveNow('next')"].map((call) => {
+        const button = { disabled: false };
+        button.getAttribute = () => call;
+        button.setAttribute = (name, code) => { button.onclick = () => vm.runInContext(code, context); };
+        button.removeAttribute = () => { button.disabled = false; };
+        button.setAttribute('onclick', call);
+        return button;
     });
-    const $ = (selector) => (buttons.includes(selector) ? wrap(selector) : {
+    const $ = (selector) => ({
         each(run) { if (selector === '.btn-disabled') { buttons.forEach((button) => run.call(button)); } },
+        attr(name) {
+            if (selector === '.btn-disabled') { buttons.forEach((button) => { button.disabled = true; }); }
+            return $(selector);
+        },
+        prop() { buttons.forEach((button) => { button.onclick = null; }); },
+        show() {},
         serialize: () => 'testType=7',
         find: () => ({ data: () => 'MAL', attr: () => '1' }),
         val(value) {
@@ -66,10 +70,13 @@ function page(answers) {
     });
     const form = { submit() { log.submitted.push(fields['#saveNext']); } };
     const context = vm.createContext({
-        $, alert: (text) => log.alerts.push(text), generateSampleCode() {}, flag: false,
+        $, crypto: globalThis.crypto, ajaxErrorMessage: (xhr, fallback) => fallback,
+        alert: (text) => log.alerts.push(text), generateSampleCode() {}, flag: false,
         deforayValidator: { init: () => true }, document: { getElementById: () => form },
     });
-    vm.runInContext(['saveButtons', 'insertSampleCode', 'validateNow', 'validateSaveNow'].map(cut).join('\n'), context);
+    context.window = context;
+    vm.runInContext(reserve, context);
+    vm.runInContext(['saveButtonsOff', 'insertSampleCode', 'validateNow', 'validateSaveNow'].map(cut).join('\n'), context);
     return {
         log, fields,
         /** Clicks a button as a browser does: nothing happens when it has no handler. */
