@@ -3,7 +3,7 @@
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
  * public/assets/js/ui-controls.js, in the text box of text-box.js, and in a form with
- * the checks of form-checks.js.php, on a page of its own. It needs no server and no
+ * the checks of _form-checks.php, on a page of its own. It needs no server and no
  * database.
  *
  *   node controls.cjs                    check ui-controls.js
@@ -55,8 +55,8 @@ const PAGE = `
   <input type="password" name="password" id="pass"><input type="password" name="password" class="confirmPassword"
   title="The passwords differ"></form>`;
 
-// The settings of form-checks.js.php, without its PHP.
-const FORM_CHECKS = read('js/form-checks.js.php')
+// The settings of _form-checks.php, without its PHP.
+const FORM_CHECKS = fs.readFileSync(path.resolve(__dirname, '../../app/includes/_form-checks.php'), 'utf8')
     .match(/<script type="text\/javascript">([\s\S]*)<\/script>/)[1]
     .replace(/<\?= _jsTranslate\('(.*?)'\); \?>/g, '$1');
 

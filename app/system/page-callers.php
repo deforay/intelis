@@ -242,13 +242,6 @@ return [
         '/facilities/add-facility.php',
         '/facilities/edit-facility.php',
     ],
-    '/assets/js/form-checks.js.php' => [
-        '/assets/js/main.js.php',
-        '/login/login.php',
-        '/support/index.php',
-        '/system-admin/login/login.php',
-        '/system-admin/setup/index.php',
-    ],
     '/assets/js/highcharts-accessibility.js' => [
         '/assets/js/main.js.php',
     ],
@@ -358,7 +351,7 @@ return [
         '/users/users.php',
     ],
     '/assets/js/litmus.legacy.min.js' => [
-        '/assets/js/form-checks.js.php',
+        '/includes/_form-checks.php',
     ],
     '/assets/js/main.js.php' => [
         '/footer.php',
@@ -3224,6 +3217,13 @@ return [
     ],
     '/import-result/update-imported-sample.php' => [
         '/import-result/imported-results.php',
+    ],
+    '/includes/_form-checks.php' => [
+        '/assets/js/main.js.php',
+        '/login/login.php',
+        '/support/index.php',
+        '/system-admin/login/login.php',
+        '/system-admin/setup/index.php',
     ],
     '/includes/_page-notices.php' => [
         '/footer.php',

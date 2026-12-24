@@ -105,7 +105,7 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
             </div>
         </div>
     </div>
-    <?php require_once WEB_ROOT . '/assets/js/form-checks.js.php'; ?>
+    <?php require_once APPLICATION_PATH . '/includes/_form-checks.php'; ?>
     <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
     <script type="text/javascript">
         $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
