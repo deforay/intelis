@@ -40,9 +40,18 @@ use App\Services\InterfacingService;
  */
 
 RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
+    // Setup fills in the database's host and user on every machine, with the tool or
+    // without. Not marked as done: a lab that turns the tool on later gets this then.
+    if (empty(SYSTEM_CONFIG['interfacing']['enabled'])) {
+        MiscUtility::safeCliEcho('Analyzer details from the Interface Tool… the tool is turned off here.' . PHP_EOL);
+        exit(RunOnceUtility::EXIT_SKIPPED);
+    }
+
     $config = SYSTEM_CONFIG['interfacing']['database'] ?? [];
     if (empty($config['host']) || empty($config['username'])) {
-        MiscUtility::safeCliEcho('Analyzer details from the Interface Tool… no Interface Tool database here.' . PHP_EOL);
+        MiscUtility::safeCliEcho(
+            'Analyzer details from the Interface Tool… no Interface Tool database here.' . PHP_EOL
+        );
         return;
     }
 
