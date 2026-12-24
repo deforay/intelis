@@ -313,15 +313,11 @@ try {
 
 		$hepatitisData['is_encrypted'] = 'no';
 		if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-			$key = (string) $general->getGlobalConfig('key');
-			$encryptedPatientId = $general->crypto('encrypt', $hepatitisData['patient_id'], $key);
-			$encryptedPatientName = $general->crypto('encrypt', $hepatitisData['patient_name'], $key);
-			$encryptedPatientSurName = $general->crypto('encrypt', $hepatitisData['patient_surname'], $key);
-
-			$hepatitisData['patient_id'] = $encryptedPatientId;
-			$hepatitisData['patient_name'] = $encryptedPatientName;
-			$hepatitisData['patient_surname'] = $encryptedPatientSurName;
-			$hepatitisData['is_encrypted'] = 'yes';
+			$hepatitisData = CommonService::encryptPatientDetails(
+				$hepatitisData,
+				['patient_id', 'patient_name', 'patient_surname'],
+				(string) $general->getGlobalConfig('key')
+			);
 		}
 
 

@@ -316,24 +316,11 @@ try {
 
 	$eidData['is_encrypted'] = 'no';
 	if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-		$key = (string) $general->getGlobalConfig('key');
-		$encryptedChildId = $general->crypto('encrypt', $eidData['child_id'], $key);
-		$encryptedChildName = $general->crypto('encrypt', $eidData['child_name'], $key);
-		$encryptedChildSurName = $general->crypto('encrypt', $eidData['child_surname'], $key);
-
-		$encryptedMotherId = $general->crypto('encrypt', $eidData['mother_id'], $key);
-		$encryptedotherName = $general->crypto('encrypt', $eidData['mother_name'], $key);
-		$encryptedMotherSurName = $general->crypto('encrypt', $eidData['mother_surname'], $key);
-
-		$eidData['child_id'] = $encryptedChildId;
-		$eidData['child_name'] = $encryptedChildName;
-		$eidData['child_surname'] = $encryptedChildSurName;
-
-		$eidData['mother_id'] = $encryptedMotherId;
-		$eidData['mother_name'] = $encryptedotherName;
-		$eidData['mother_surname'] = $encryptedMotherSurName;
-
-		$eidData['is_encrypted'] = 'yes';
+		$eidData = CommonService::encryptPatientDetails(
+			$eidData,
+			['child_id', 'child_name', 'child_surname', 'mother_id', 'mother_name', 'mother_surname'],
+			(string) $general->getGlobalConfig('key')
+		);
 	}
 
 	$formAttributes = [

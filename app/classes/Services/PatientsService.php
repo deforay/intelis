@@ -108,19 +108,11 @@ final class PatientsService
 
             $data['is_encrypted'] = 'no';
             if (isset($params['encryptPII']) && $params['encryptPII'] == 'yes') {
-                $key = base64_decode((string) $this->commonService->getGlobalConfig('key'));
-                $encryptedPatientId = $this->commonService->crypto('encrypt', $data['patient_code'], $key);
-                $encryptedPatientFirstName = $this->commonService->crypto('encrypt', $data['patient_first_name'], $key);
-                $encryptedPatientMiddleName = $this->commonService
-                    ->crypto('encrypt', $data['patient_middle_name'], $key);
-                $encryptedPatientLastName = $this->commonService
-                    ->crypto('encrypt', $data['patient_last_name'], $key);
-
-                $data['patient_code'] = $encryptedPatientId;
-                $data['patient_first_name'] = $encryptedPatientFirstName;
-                $data['patient_middle_name'] = $encryptedPatientMiddleName;
-                $data['patient_last_name'] = $encryptedPatientLastName;
-                $data['is_encrypted'] = 'yes';
+                $data = CommonService::encryptPatientDetails(
+                    $data,
+                    ['patient_code', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
+                    base64_decode((string) $this->commonService->getGlobalConfig('key'))
+                );
             }
 
             $data['patient_province'] = $params['patient_province'] ?? null;

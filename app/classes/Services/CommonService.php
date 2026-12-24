@@ -563,6 +563,43 @@ final class CommonService
         }
     }
 
+    /**
+     * Encrypts a patient's details for saving, and marks the row encrypted. With no valid
+     * key the row stays as it is, marked 'no': a row marked encrypted that holds plain
+     * text shows a blank patient. On the Cameroon form the mark stays 'yes', because its
+     * users choose the option to keep these patients from view.
+     *
+     * @param array<string, mixed> $row
+     * @param list<string> $columns
+     * @return array<string, mixed>
+     */
+    public static function encryptPatientDetails(array $row, array $columns, string $key): array
+    {
+        if (strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+            LoggerUtility::logWarning('Encrypt PII was chosen, but this instance has no valid encryption key.');
+            $form = (int) ContainerRegistry::get(self::class)->getGlobalConfig('vl_form');
+            return ['is_encrypted' => $form === CAMEROON ? 'yes' : 'no'] + $row;
+        }
+        $mark = 'no';
+        foreach ($columns as $column) {
+            if (($row[$column] ?? '') !== '') {
+                $row[$column] = self::encryptOrFail((string) $row[$column], $key);
+                $mark = 'yes';
+            }
+        }
+        return ['is_encrypted' => $mark] + $row;
+    }
+
+    /** encrypt() gives the plain text back when it fails. This stops the save instead. */
+    private static function encryptOrFail(string $text, string $key): string
+    {
+        $encrypted = self::encrypt($text, $key);
+        if ($encrypted === $text) {
+            throw new SystemException('The patient details could not be encrypted.');
+        }
+        return $encrypted;
+    }
+
     public static function crypto(?string $action, ?string $inputString, $key = null): ?string
     {
         if ($inputString === null || $inputString === '') {

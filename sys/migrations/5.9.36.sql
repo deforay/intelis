@@ -8,3 +8,15 @@ UPDATE `r_vl_test_reasons` SET `test_reason_name` = 'Control VL Testing', `updat
 
 UPDATE `system_config` SET `value` = '5.9.36' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

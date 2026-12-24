@@ -522,15 +522,11 @@ try {
 
     $tbData['is_encrypted'] = 'no';
     if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-        $key = (string) $general->getGlobalConfig('key');
-        $encryptedPatientId = $general->crypto('encrypt', $tbData['patient_id'], $key);
-        $encryptedPatientName = $general->crypto('encrypt', $tbData['patient_name'], $key);
-        $encryptedPatientSurName = $general->crypto('encrypt', $tbData['patient_surname'], $key);
-
-        $tbData['patient_id'] = $encryptedPatientId;
-        $tbData['patient_name'] = $encryptedPatientName;
-        $tbData['patient_surname'] = $encryptedPatientSurName;
-        $tbData['is_encrypted'] = 'yes';
+        $tbData = CommonService::encryptPatientDetails(
+            $tbData,
+            ['patient_id', 'patient_name', 'patient_surname'],
+            (string) $general->getGlobalConfig('key')
+        );
     }
 
     if (!empty($_POST['tbSampleId'])) {

@@ -377,21 +377,13 @@ try {
      }
 
 
-     $vlData['is_encrypted'] = 'no';
+     $vlData['is_encrypted'] = null;
      if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
-          $key = (string) $general->getGlobalConfig('key');
-          $encryptedPatientId = $general->crypto('encrypt', $vlData['patient_art_no'], $key);
-          $encryptedPatientFirstName = $general->crypto('encrypt', $vlData['patient_first_name'], $key);
-          $encryptedPatientMiddleName = $general->crypto('encrypt', $vlData['patient_middle_name'], $key);
-          $encryptedPatientLastName = $general->crypto('encrypt', $vlData['patient_last_name'], $key);
-
-          $vlData['patient_art_no'] = $encryptedPatientId;
-          $vlData['patient_first_name'] = $encryptedPatientFirstName;
-          $vlData['patient_middle_name'] = $encryptedPatientMiddleName;
-          $vlData['patient_last_name'] = $encryptedPatientLastName;
-          $vlData['is_encrypted'] = 'yes';
-     } else {
-          $vlData['is_encrypted'] = null;
+          $vlData = CommonService::encryptPatientDetails(
+               $vlData,
+               ['patient_art_no', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
+               (string) $general->getGlobalConfig('key')
+          );
      }
 
      // Drop every result column this form did not send.
