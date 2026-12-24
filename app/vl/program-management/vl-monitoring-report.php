@@ -197,7 +197,7 @@ $state = $geolocationService->getProvinces("yes");
 					districts: true,
 				},
 				function(data) {
-					Obj.parseJSON(data);
+					var Obj = $.parseJSON(data);
 					$("#district").html(Obj['districts']);
 				});
 			$.unblockUI();
