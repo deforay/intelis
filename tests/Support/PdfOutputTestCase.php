@@ -1019,19 +1019,24 @@ abstract class PdfOutputTestCase extends TestCase
      * @param 'cd4'|'hepatitis'|'tb'|'eid'|'vl'|'covid-19'|'generic-tests' $module
      * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
      * @param ?string $ids the samples to ask for, instead of the module's test samples
+     * @param array<string, string> $post more values to send
      */
     protected function resultPrint(
         string $module,
         array $sampleChanges = [],
         string $source = 'print',
-        ?string $ids = null
+        ?string $ids = null,
+        array $post = []
     ): string {
         if ($sampleChanges !== []) {
             $this->resultReady($module, [], $sampleChanges);
         }
         $ids ??= self::PRINTED_MODULES[$module][2];
         return trim($this->body(
-            LegacyAppHarness::withPost(['id' => $ids, 'source' => $source], "/$module/results/generate-result-pdf.php")
+            LegacyAppHarness::withPost(
+                ['id' => $ids, 'source' => $source] + $post,
+                "/$module/results/generate-result-pdf.php"
+            )
         ));
     }
 

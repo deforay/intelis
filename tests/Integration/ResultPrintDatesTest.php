@@ -212,18 +212,10 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
     public function testAResultChangedDuringThePrintIsNotPrinted(string $module): void
     {
         $this->ready($module, 'vluser');
-        [$table, $key] = self::PRINTED_MODULES[$module];
-        $change = match ($module) {
-            'vl' => "result_value_log = '9.99'",
-            'cd4' => "cd4_result = '999'",
-            'hepatitis' => "hcv_vl_count = '999'",
-            'eid' => "result = 'changed'",
-            // The results are in rows of their own, whose saves move this date.
-            default => "last_modified_datetime = '2026-10-01 11:59:00'",
-        };
+        $change = self::change($module);
         $mysqli = LegacyAppHarness::db()->mysqli();
         $mysqli->query("CREATE TRIGGER print_dates_edit AFTER INSERT ON activity_log FOR EACH ROW
-            UPDATE $table SET $change WHERE $key = 2");
+            $change");
         try {
             $this->resultPrint($module, ids: '1,2');
         } finally {
@@ -233,5 +225,98 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
         self::assertSame(self::NOW, self::saved($module, 1)['printed']);
         self::assertNull(self::saved($module, 2)['printed']);
         self::assertNull(self::saved($module, 2)['lis']);
+    }
+
+    /** The SQL that changes the results of sample 2, as an edit does. */
+    private static function change(string $module): string
+    {
+        [$table, $key] = self::PRINTED_MODULES[$module];
+        $change = match ($module) {
+            'vl' => "result_value_log = '9.99'",
+            'cd4' => "cd4_result = '999'",
+            'hepatitis' => "hcv_vl_count = '999'",
+            'eid' => "result = 'changed'",
+            // The results are in rows of their own, whose saves move this date.
+            default => "last_modified_datetime = '2026-10-01 11:59:00'",
+        };
+        return "UPDATE $table SET $change WHERE $key = 2";
+    }
+
+    /** @return array{file: ?string, printed: list<string>, changed: list<string>} what a print page is told */
+    private function details(string $module, string $ids): array
+    {
+        $answer = json_decode($this->resultPrint($module, ids: $ids, post: ['answer' => 'json']), true);
+        self::assertIsArray($answer);
+        sort($answer['printed']);
+        return $answer;
+    }
+
+    private static function assertOpens(?string $token): void
+    {
+        self::assertNotNull(DownloadTokenUtility::resolve((string) $token, $reason), (string) $reason);
+    }
+
+    /** Sample 1 was printed before. Both have a print date now, so both leave the "not yet printed" list. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modulesByInstance')]
+    public function testThePrintPageHearsWhichSamplesArePrinted(string $module, string $by): void
+    {
+        $place = $by === 'sts' ? 'sts' : 'lis';
+        $this->ready($module, $by === 'lis' ? 'vluser' : 'remoteuser', [1 => [
+            "result_printed_on_{$place}_datetime" => self::BEFORE, 'result_printed_datetime' => self::BEFORE,
+        ]]);
+        $_SESSION['accessType'] = $by === 'sts' ? 'collection-site' : 'testing-lab';
+        $_SESSION['labId'] = 5;
+        $answer = $this->details($module, '1,2');
+
+        self::assertSame(['1', '2'], $answer['printed']);
+        self::assertSame([], $answer['changed']);
+        self::assertOpens($answer['file']);
+    }
+
+    /** On a standalone install a reprint saves no date. The sample is still a printed one. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAStandaloneReprintIsStillPrinted(string $module): void
+    {
+        $this->ready($module, 'standalone', [1 => ['result_printed_datetime' => self::BEFORE]]);
+        $answer = $this->details($module, '1,2');
+
+        self::assertSame(['1', '2'], $answer['printed']);
+        self::assertSame([], $answer['changed']);
+    }
+
+    /** The PDF still opens for the other sample, and the page can name the one that changed. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testThePrintPageHearsWhichResultChanged(string $module): void
+    {
+        $this->ready($module, 'vluser');
+        $this->whileJoining(self::change($module));
+        $answer = $this->details($module, '1,2');
+
+        self::assertSame(['1'], $answer['printed']);
+        self::assertCount(1, $answer['changed']);
+        self::assertStringContainsString('0002', $answer['changed'][0]);
+        self::assertOpens($answer['file']);
+    }
+
+    /** A PDF with only old results does not open, also when the sample was printed before. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAPdfWithOnlyChangedResultsIsNotOffered(string $module): void
+    {
+        $this->ready($module, 'vluser', [2 => [
+            'result_printed_on_lis_datetime' => self::BEFORE, 'result_printed_datetime' => self::BEFORE,
+        ]]);
+        $this->whileJoining(self::change($module));
+        $files = static fn(): array => glob(TEMP_PATH . '/*.pdf') ?: [];
+        $before = $files();
+        $answer = $this->details($module, '2');
+
+        self::assertNull($answer['file']);
+        self::assertSame(['2'], $answer['printed'], 'its first print date stays');
+        self::assertCount(1, $answer['changed']);
+        self::assertSame([], array_values(array_diff($files(), $before)), 'the old PDF is deleted');
     }
 }

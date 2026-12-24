@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Utilities\DateUtility;
+use App\Utilities\DownloadTokenUtility;
 use InvalidArgumentException;
 use Throwable;
 
@@ -37,6 +38,12 @@ final class ResultPrintRecorder
 {
     /** @var list<array{sample: array<string, mixed>, event: ?string}> */
     private array $printed = [];
+
+    /** @var list<int> the samples with a print date after save() */
+    private array $marked = [];
+
+    /** @var array<int, string> the code of each sample whose results changed while it printed, by id */
+    private array $changed = [];
 
     private readonly string $now;
 
@@ -88,22 +95,40 @@ final class ResultPrintRecorder
      */
     public static function event(string $test, array $sample): string
     {
-        $codes = array_filter([$sample['sample_code'] ?? '', $sample['remote_sample_code'] ?? '']);
-        $code = implode(' / ', array_unique($codes));
         return sprintf(
             _translate('%1$s printed the %2$s result of sample %3$s'),
             ($_SESSION['userName'] ?? '') ?: _translate('System'),
             _translate($test),
-            $code
+            self::code($sample)
         );
     }
 
-    /** Saves everything printed() recorded, or nothing. */
-    public function save(): void
+    /**
+     * The sample's code by the lab and by the STS, such as "VL001 / R001".
+     *
+     * @param array<string, mixed> $sample the sample's row
+     */
+    private static function code(array $sample): string
     {
+        $codes = array_filter([$sample['sample_code'] ?? '', $sample['remote_sample_code'] ?? '']);
+        return implode(' / ', array_unique($codes));
+    }
+
+    /**
+     * Saves everything printed() recorded, or nothing.
+     *
+     * @return list<int> the ids of the samples that now have a print date, from this print or an
+     *                   earlier one. A result that changed before its first print was saved has none.
+     */
+    public function save(): array
+    {
+        $changed = [];
         $this->db->beginTransaction();
         try {
             foreach ($this->printed as ['sample' => $sample, 'event' => $event]) {
+                if ($this->hasChanged($sample)) {
+                    $changed[(int) $sample[$this->idColumn]] = self::code($sample);
+                }
                 $this->stamp($sample);
                 if ($this->fromPrintPage && $event !== null) {
                     $this->db->insert('activity_log', [
@@ -114,11 +139,98 @@ final class ResultPrintRecorder
                     ]);
                 }
             }
+            $marked = $this->withPrintDate();
             $this->db->commitTransaction();
         } catch (Throwable $e) {
             $this->db->rollbackTransaction();
             throw $e;
         }
+        $this->changed = $changed;
+        return $this->marked = $marked;
+    }
+
+    /**
+     * What a result page answers once the print is saved: the download token of $file. The print
+     * pages ask for $details, and get JSON:
+     *
+     * - file: the token, or null when every result in the PDF changed while it was made. Such a
+     *   PDF shows only old results, so it is deleted.
+     * - printed: the ids save() returned, as text
+     * - changed: the codes of the samples whose pages show an old result, reprints included
+     */
+    public function answer(string $file, bool $details): string
+    {
+        if (!$details) {
+            return DownloadTokenUtility::sign($file);
+        }
+        $ids = array_unique(array_map(
+            fn(array $print): int => (int) $print['sample'][$this->idColumn],
+            $this->printed
+        ));
+        $usable = count($this->changed) < count($ids);
+        if (!$usable && is_file($file)) {
+            unlink($file);
+        }
+        return json_encode([
+            'file' => $usable ? DownloadTokenUtility::sign($file) : null,
+            'printed' => array_map(strval(...), $this->marked),
+            'changed' => array_values($this->changed),
+        ], JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    /** @return list<int> the ids of the printed samples that have a print date */
+    private function withPrintDate(): array
+    {
+        $ids = array_map(fn(array $print): int => (int) $print['sample'][$this->idColumn], $this->printed);
+        if ($ids === []) {
+            return [];
+        }
+        $rows = $this->db->rawQuery(
+            "SELECT $this->idColumn AS id FROM $this->table"
+            . " WHERE $this->idColumn IN (" . implode(',', array_fill(0, count($ids), '?')) . ')'
+            . ' AND ' . self::date('result_printed_datetime') . ' IS NOT NULL',
+            $ids
+        );
+        return array_map(intval(...), array_column($rows, 'id'));
+    }
+
+    /**
+     * Whether the sample's results are no longer those its page printed. Locks the row, so they
+     * stay as they are until the print is saved.
+     *
+     * @param array<string, mixed> $sample
+     */
+    private function hasChanged(array $sample): bool
+    {
+        [$same, $values] = $this->sameResults($sample);
+        $row = $this->db->rawQueryOne(
+            "SELECT ($same) AS same FROM $this->table WHERE $this->idColumn = ? FOR UPDATE",
+            [...$values, $sample[$this->idColumn]]
+        );
+        return !empty($row) && (int) $row['same'] === 0;
+    }
+
+    /**
+     * The condition that a row still holds the results its page printed, and its values.
+     *
+     * @param array<string, mixed> $sample
+     * @return array{string, list<mixed>}
+     */
+    private function sameResults(array $sample): array
+    {
+        $conditions = [];
+        $values = [];
+        foreach ($this->resultColumns as $column) {
+            $conditions[] = "$column <=> ?";
+            $values[] = $sample[$column] ?? null;
+        }
+        if ($this->resultsInOtherRows) {
+            // A first print on the STS moves the date too, to its own print date.
+            $conditions[] = '(last_modified_datetime <=> ?'
+                . ' OR COALESCE(last_modified_datetime = result_printed_on_sts_datetime, FALSE))';
+            $values[] = $sample['last_modified_datetime'] ?? null;
+        }
+        return [implode(' AND ', $conditions), $values];
     }
 
     /**
@@ -212,16 +324,7 @@ final class ResultPrintRecorder
     private function update(array $sample, array $data, ?string $condition = null): void
     {
         $this->db->whereEq($this->idColumn, $sample[$this->idColumn]);
-        foreach ($this->resultColumns as $column) {
-            $this->db->whereRaw("$column <=> ?", [$sample[$column] ?? null]);
-        }
-        if ($this->resultsInOtherRows) {
-            // A first print on the STS moves the date too, to its own print date.
-            $this->db->whereRaw(
-                '(last_modified_datetime <=> ? OR last_modified_datetime = result_printed_on_sts_datetime)',
-                [$sample['last_modified_datetime'] ?? null]
-            );
-        }
+        $this->db->whereRaw(...$this->sameResults($sample));
         if ($condition !== null) {
             $this->db->whereRaw($condition);
         }

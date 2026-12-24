@@ -75,6 +75,14 @@ final class ResultPrintFailureTest extends TestCase
                 $remove = strpos($post, 'removePrintedRows(');
                 self::assertNotFalse($remove, basename($file) . ' takes the printed rows off its list');
                 self::assertLessThan($remove, $open, basename($file) . ' opens the PDF first');
+                self::assertMatchesRegularExpression(
+                    '/removePrintedRows\([^;]*, data\.printed\);/',
+                    $post,
+                    basename($file) . ' keeps the rows the server did not mark as printed'
+                );
+                self::assertStringContainsString("answer: 'json'", $post, basename($file));
+                self::assertStringContainsString('if (data.file) {', $post, basename($file) . ' opens no old PDF');
+                self::assertStringContainsString('warnChangedResults(data);', $post, basename($file));
                 self::assertDoesNotMatchRegularExpression('/fnDraw\(|printedResults\(/', $post, basename($file));
             }
         }
