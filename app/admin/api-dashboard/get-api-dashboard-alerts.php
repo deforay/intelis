@@ -5,6 +5,7 @@ use App\Utilities\AdminFilterClauseBuilder;
 use App\Services\TestsService;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
+use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use Psr\Http\Message\ServerRequestInterface;
@@ -19,13 +20,18 @@ session_write_close();
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+
 try {
     $testType = $_POST['testType'] ?? 'vl';
     $table = TestsService::getTestTableName($testType);
     $primaryColumn = TestsService::getPrimaryColumn($testType);
 
-    $sWhere = [];
-    $duplicatesWhere = [];
+    // A lab sees its own samples, and those that no lab has yet.
+    $sWhere = array_filter([$general->labScopeWhere('t')]);
+    // A lab sees its own samples, and those that no lab has yet.
+    $duplicatesWhere = array_filter([$general->labScopeWhere('t1')]);
 
     // This endpoint runs two queries over different aliases, so the same filters are
     // built twice. AdminFilterClauseBuilder is the one copy of them; state and

@@ -3,7 +3,7 @@
 // The scripts that nearly every page uses. A page that needs one of the larger
 // libraries names it before it includes the footer:
 //
-//   $pageLibraries = ['charts', 'table-buttons', 'excel-button'];
+//   $pageLibraries = ['charts', 'csv-download'];
 $pageLibraries ??= [];
 
 require_once WEB_ROOT . '/assets/js/settings.js.php';
@@ -90,16 +90,8 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
     });
 </script>
 <?php } ?>
-<?php if (in_array('excel-button', $pageLibraries, true)) { ?>
-<script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js'); ?>"></script>
-<?php } ?>
-<?php if (in_array('table-buttons', $pageLibraries, true)) { ?>
-<script type="text/javascript" src="<?= _asset('/assets/js/dataTables.buttons.min.js') ?>"></script>
-<?= \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(
-    _asset('/assets/js/buttons.html5.min.js'),
-    WEB_ROOT . '/assets/js/csv-cell.js',
-    _translate('CSV export is not available on this page. Reload the page and try again.')
-) ?>
+<?php if (in_array('csv-download', $pageLibraries, true)) { ?>
+<script type="text/javascript" src="<?= _asset('/assets/js/csv-cell.js') ?>"></script>
 <?php } ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/dualbox.min.js') ?>"></script>

@@ -13,8 +13,7 @@ final class PageLibrariesTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function libraries(): iterable
     {
-        yield 'table buttons' => ['table-buttons', '/\bextend["\']?\s*:/'];
-        yield 'Excel button' => ['excel-button', '/\bextend["\']?\s*:\s*["\']excel/'];
+        yield 'CSV download' => ['csv-download', '/\bcsvDownload\(/'];
         yield 'charts' => ['charts', '/Highcharts\.|\.highcharts\(|clinic-reports\.js/'];
     }
 

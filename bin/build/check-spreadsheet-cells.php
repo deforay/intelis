@@ -26,15 +26,8 @@
  * stored.
  *
  * Rule 3, CSV made in the browser. public/assets/js/csv-cell.js holds the
- * same rule for scripts: it makes every DataTables CSV button safe, and its
- * csvDownload() saves a CSV file a page builds itself.
- * SpreadsheetUtility::buttonsWithCsvGuard() loads the Buttons HTML5 script,
- * then a hold that stops CSV buttons exporting, then csv-cell.js inline, which
- * lets them export safely. buttons.html5 may be named only in PHP code, as
- * the whole first argument of a call that names the class in full:
- * \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(
- * _asset('/assets/js/buttons.html5.min.js'), ...). Any other mention fails,
- * a comment too. No script other than csv-cell.js may name
+ * same rule for scripts: its csvDownload() saves a CSV file a page builds
+ * itself. No script other than csv-cell.js may name
  * text/csv. In a page, the script is the page's markup; PHP code, such as a
  * Content-Type header, is not read for text/csv. Minified libraries are left
  * out.
@@ -64,13 +57,7 @@ const SOURCE_DIRS = ['app', 'bin', 'sys', 'public', 'scripts', 'run-once', 'dev'
 /** Files allowed to name OpenSpout's own cell builders (rule 1). */
 const EXEMPT_CELLS = ['app/classes/Utilities/SpreadsheetUtility.php', 'bin/build/check-spreadsheet-cells.php'];
 
-/** The page map generate-page-callers.php writes: it lists the script's file as data, and loads nothing. */
-const PAGE_MAP = 'app/system/page-callers.php';
-
-/** This check: its description names what it looks for. */
-const SELF_PATH = 'bin/build/check-spreadsheet-cells.php';
-
-/** The browser script that holds the CSV rule (rule 3): it names csvHtml5 and text/csv itself. */
+/** The browser script that holds the CSV rule (rule 3): it names text/csv itself. */
 const BROWSER_HELPER = 'public/assets/js/csv-cell.js';
 
 /** Files allowed to write CSV without csvValue() (rule 2). */
@@ -217,47 +204,6 @@ function refusedCsvWriting(string $source): array
 }
 
 /**
- * The offsets of "buttons.html5" in PHP code that calls
- * \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), ...),
- * with the class named in full and the path, in single quotes, as the whole
- * first argument. The tokenizer reads the call, so a comment, markup or a
- * method of the same name on another class does not count.
- *
- * @return list<int>
- */
-function loaderArguments(string $source): array
-{
-    $code = [];
-    $offset = 0;
-    foreach (token_get_all($source) as $token) {
-        $text = is_array($token) ? $token[1] : $token;
-        if (!is_array($token) || $token[0] !== T_WHITESPACE) {
-            $code[] = [is_array($token) ? $token[0] : null, $text, $offset];
-        }
-        $offset += strlen($text);
-    }
-    $allowed = [];
-    foreach (array_keys($code) as $i) {
-        $call = array_slice($code, $i, 9);
-        if (count($call) < 9) {
-            continue;
-        }
-        // PHP names ignore case. The path is a URL, so it must match exactly.
-        $texts = array_map(static fn(array $part): string => strtolower($part[1]), $call);
-        $texts[6] = $call[6][1];
-        $path = "'/assets/js/buttons.html5.min.js'";
-        $expected = ['\\app\\utilities\\spreadsheetutility', '::', 'buttonswithcsvguard', '(', '_asset', '(', $path, ')'];
-        if (
-            array_slice($texts, 0, 8) === $expected
-            && in_array($texts[8], [',', ')'], true)
-        ) {
-            $allowed[] = $call[6][2] + 1 + strlen('/assets/js/');
-        }
-    }
-    return $allowed;
-}
-
-/**
  * The CSV a page or script makes in the browser without csv-cell.js, as
  * "line: what". See rule 3 in the description above.
  *
@@ -268,21 +214,7 @@ function refusedBrowserCsv(string $source, bool $isScript): array
     $lineOf = static fn(int $offset): int => substr_count($source, "\n", 0, $offset) + 1;
     $found = [];
 
-    // (a) The Buttons HTML5 script, which defines csvHtml5, is named only as
-    // the first argument of SpreadsheetUtility::buttonsWithCsvGuard(), which
-    // prints it with the CSV hold and guard. Any other mention, a comment too,
-    // fails, so nothing here needs reading closely.
-    $allowed = $isScript ? [] : loaderArguments($source);
-    preg_match_all('/buttons\.html5/i', $source, $mentions, PREG_OFFSET_CAPTURE);
-    foreach ($mentions[0] as [, $offset]) {
-        if (!in_array($offset, $allowed, true)) {
-            $found[] = $lineOf($offset) . ': names the Buttons HTML5 script: load it with '
-                . 'SpreadsheetUtility::buttonsWithCsvGuard()';
-            break;
-        }
-    }
-
-    // (b) No other script makes a text/csv file. In a page, the script is
+    // No other script makes a text/csv file. In a page, the script is
     // the page's own markup: PHP code, such as a Content-Type header, is not.
     $scripts = $isScript ? [[$source, 0]] : [];
     if (!$isScript) {
@@ -331,9 +263,7 @@ foreach ($dirs as $dir) {
         $read++;
         $source = (string) file_get_contents($path);
         $shown = str_starts_with($path, "$root/") ? substr($path, strlen("$root/")) : $path;
-        $browserCsv = str_ends_with($path, '/' . SELF_PATH) || str_ends_with($path, '/' . PAGE_MAP)
-            ? []
-            : refusedBrowserCsv($source, $isScript);
+        $browserCsv = refusedBrowserCsv($source, $isScript);
         foreach ($browserCsv as $call) {
             $csvProblems[] = "$shown:$call";
         }
@@ -366,7 +296,7 @@ foreach ($csvProblems as $problem) {
 if ($csvProblems !== []) {
     fwrite(STDERR, 'check-spreadsheet-cells: ' . count($csvProblems)
         . ' CSV writer(s) can write text that a spreadsheet program runs as a formula. '
-        . 'Use SpreadsheetUtility::putCsv() or CsvExportWriter in PHP, and csvSafeData or csvLine() '
+        . 'Use SpreadsheetUtility::putCsv() or CsvExportWriter in PHP, and csvDownload() '
         . "from csv-cell.js in the browser.\n");
 }
 if ($problems !== [] || $csvProblems !== [] || $missing !== []) {

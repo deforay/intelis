@@ -24,6 +24,10 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 $testType = $_GET['testType'] ?? 'vl';
 $dateRange = $_GET['dateRange'] ?? '';
+$labName = $_GET['labName'] ?? '';
+$state = $_GET['state'] ?? '';
+$district = $_GET['district'] ?? '';
+$facilityId = $_GET['facilityId'] ?? '';
 
 ?>
 
@@ -188,6 +192,10 @@ $dateRange = $_GET['dateRange'] ?? '';
                 "data": function (d) {
                     d.testType = <?= _jsEscape((string) $testType); ?>;
                     d.dateRange = <?= _jsEscape((string) $dateRange); ?>;
+                    d.labName = <?= _jsEscape((string) $labName); ?>;
+                    d.state = <?= _jsEscape((string) $state); ?>;
+                    d.district = <?= _jsEscape((string) $district); ?>;
+                    d.facilityId = <?= _jsEscape((string) $facilityId); ?>;
                 }
             },
             "columns": [{
@@ -253,12 +261,10 @@ $dateRange = $_GET['dateRange'] ?? '';
                         followUp = '<button type="button" class="btn btn-xs btn-primary js-follow-up" data-url="' + escapeAttribute(row.follow_up_url) + '" data-code="' + code + '" title="Follow Up">' +
                             '<em class="fa-solid fa-search"></em></button>';
                     }
-                    return '<div class="btn-group">' + followUp +
-                        '<button type="button" class="btn btn-xs btn-info js-add-note" data-code="' + code + '" title="Add Note">' +
-                        '<em class="fa-solid fa-sticky-note"></em></button>' +
-                        '<button type="button" class="btn btn-xs btn-warning js-send-alert" data-code="' + code + '" title="Send Alert">' +
-                        '<em class="fa-solid fa-bell"></em></button>' +
-                        '</div>';
+                    // TODO: Add Note, Send Alert and the followUpModal pop-up are hidden. The pages they
+                    // call, add-sample-note.php and send-missing-sample-alert.php, do not exist yet.
+                    // Their scripts below stay: draw .js-add-note and .js-send-alert here, with data-code.
+                    return followUp;
                 }
             }
             ],
@@ -267,31 +273,18 @@ $dateRange = $_GET['dateRange'] ?? '';
             ], // Sort by days pending, descending
             "pageLength": 25,
             "responsive": true,
-            "dom": 'Bfrtip',
-            "buttons": [{
-                extend: 'excel',
-                text: '<em class="fa-solid fa-file-excel"></em> Export Excel',
-                className: 'btn btn-success btn-sm',
-                exportOptions: {
-                    columns: [0, 1, 2, 3, 4, 5, 6, 7] // Exclude actions column
-                }
-            },
-            {
-                extend: 'pdf',
-                text: '<em class="fa-solid fa-file-pdf"></em> Export PDF',
-                className: 'btn btn-danger btn-sm',
-                exportOptions: {
-                    columns: [0, 1, 2, 3, 4, 5, 6, 7] // Exclude actions column
-                }
-            }
-            ]
+            "dom": 'frtip'
         });
     });
 
     function loadPriorityCounts() {
         $.post("/admin/api-dashboard/get-missing-samples-priority-counts.php", {
             testType: <?= _jsEscape((string) $testType); ?>,
-            dateRange: <?= _jsEscape((string) $dateRange); ?>
+            dateRange: <?= _jsEscape((string) $dateRange); ?>,
+            labName: <?= _jsEscape((string) $labName); ?>,
+            state: <?= _jsEscape((string) $state); ?>,
+            district: <?= _jsEscape((string) $district); ?>,
+            facilityId: <?= _jsEscape((string) $facilityId); ?>
         }, function (data) {
             const counts = JSON.parse(data);
             $("#highPriorityCount").text(counts.high || 0);
@@ -351,8 +344,19 @@ $dateRange = $_GET['dateRange'] ?? '';
         }
     }
 
+    // Exports every row that matches the search, in the order of the list.
     function exportMissingSamples() {
-        window.open('/admin/api-dashboard/export-missing-samples.php?testType=<?= _jsStringEscape(urlencode((string) $testType)); ?>&dateRange=<?= _jsStringEscape(urlencode((string) $dateRange)); ?>', '_blank');
+        const listed = dataTable.ajax.params();
+        IntelisExport.start('/admin/api-dashboard/export-missing-samples.php', {
+            testType: <?= _jsEscape((string) $testType); ?>,
+            dateRange: <?= _jsEscape((string) $dateRange); ?>,
+            labName: <?= _jsEscape((string) $labName); ?>,
+            state: <?= _jsEscape((string) $state); ?>,
+            district: <?= _jsEscape((string) $district); ?>,
+            facilityId: <?= _jsEscape((string) $facilityId); ?>,
+            search: { value: listed.search.value },
+            order: listed.order
+        }, <?= _jsEscape(_translate('Missing Sample Receipts - Detailed Analysis')); ?>);
     }
 </script>
 
@@ -396,5 +400,4 @@ $dateRange = $_GET['dateRange'] ?? '';
 </div>
 
 <?php
-$pageLibraries = ['table-buttons', 'excel-button'];
 require_once APPLICATION_PATH . '/footer.php';

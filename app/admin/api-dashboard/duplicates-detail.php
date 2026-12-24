@@ -201,24 +201,7 @@ $facilityId = $_GET['facilityId'] ?? '';
             ], // Sort by risk_sort_value desc, then days span asc
             "pageLength": 25,
             "responsive": true,
-            "dom": 'Bfrtip',
-            "buttons": [{
-                extend: 'excel',
-                text: '<em class="fa-solid fa-file-excel"></em> Export Excel',
-                className: 'btn btn-success btn-sm',
-                exportOptions: {
-                    columns: [1, 2, 3, 4, 5, 6, 7, 8] // Exclude the hidden sort column
-                }
-            },
-            {
-                extend: 'pdf',
-                text: '<em class="fa-solid fa-file-pdf"></em> Export PDF',
-                className: 'btn btn-danger btn-sm',
-                exportOptions: {
-                    columns: [1, 2, 3, 4, 5, 6, 7, 8] // Exclude the hidden sort column
-                }
-            }
-            ],
+            "dom": 'frtip',
             "createdRow": function (row, data, dataIndex) {
                 // Add CSS classes based on risk level (using the visible column)
                 const riskLevel = $(data[1]).text().trim();
@@ -237,19 +220,21 @@ $facilityId = $_GET['facilityId'] ?? '';
         dataTable.ajax.reload();
     }
 
+    // Exports every row that matches the search, in the order of the list.
     function exportDuplicates() {
-        const params = new URLSearchParams({
+        const listed = dataTable.ajax.params();
+        IntelisExport.start('/admin/api-dashboard/export-duplicates.php', {
             testType: <?= _jsEscape((string) $testType); ?>,
             dateRange: <?= _jsEscape((string) $dateRange); ?>,
             labName: <?= _jsEscape((string) $labName); ?>,
             state: <?= _jsEscape((string) $state); ?>,
             district: <?= _jsEscape((string) $district); ?>,
-            facilityId: <?= _jsEscape((string) $facilityId); ?>
-        });
-        window.open('/admin/api-dashboard/export-duplicates.php?' + params.toString(), '_blank');
+            facilityId: <?= _jsEscape((string) $facilityId); ?>,
+            search: { value: listed.search.value },
+            order: listed.order
+        }, <?= _jsEscape(_translate('Potential Duplicate Entries - Detailed Analysis')); ?>);
     }
 </script>
 
 <?php
-$pageLibraries = ['table-buttons', 'excel-button'];
 require_once APPLICATION_PATH . '/footer.php';
