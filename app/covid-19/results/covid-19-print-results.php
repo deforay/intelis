@@ -890,14 +890,11 @@ $state = $geolocationService->getProvinces("yes");
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
-                    if (data.file) {
-                        window.open('/download.php?f=' + data.file, '_blank');
-                    }
+                    openResultPdf(data);
                     // The Print button is the same on both tabs. Only a first print changes a list.
                     if ($('#notPrintedData').hasClass('active')) {
                         removePrintedRows(oTable, opTable, [String(id)], data.printed);
                     }
-                    warnChangedResults(data);
                 }
             }, 'json').fail(function(xhr) {
             $.unblockUI();
@@ -944,15 +941,17 @@ $state = $geolocationService->getProvinces("yes");
                     alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
-                    if (data.file) {
-                        window.open('/download.php?f=' + data.file, '_blank');
-                    }
+                    openResultPdf(data);
                     if (newData == null) {
                         selectedRows = [];
+                        selectedRowsId = [];
+                        $("#checkedRows").val('');
                         $(".checkRows").prop('checked', false);
                         $("#checkRowsData").prop('checked', false);
                     } else {
                         selectedPrintedRows = [];
+                        selectedPrintedRowsId = [];
+                        $("#checkedPrintedRows").val('');
                         $(".checkPrintedRows").prop('checked', false);
                         $("#checkPrintedRowsData").prop('checked', false);
                     }
@@ -969,7 +968,6 @@ $state = $geolocationService->getProvinces("yes");
                     if (newData == null) {
                         removePrintedRows(oTable, opTable, printedIds, data.printed);
                     }
-                    warnChangedResults(data);
                 }
             }, 'json').fail(function(xhr) {
             $.unblockUI();

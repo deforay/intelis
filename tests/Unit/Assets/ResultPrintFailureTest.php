@@ -57,11 +57,12 @@ final class ResultPrintFailureTest extends TestCase
     public function testAPrintPageOpensThePdfAndDoesNotReloadItsLists(): void
     {
         $prints = 0;
+        $emptied = 0;
         foreach (glob(dirname(__DIR__, 3) . '/app/*/results/*print-result*.php') ?: [] as $file) {
             $page = (string) file_get_contents($file);
             preg_match_all(self::POST, $page, $posts, PREG_OFFSET_CAPTURE);
             foreach ($posts[0] as [$post, $at]) {
-                $open = strpos($post, "window.open('/download.php");
+                $open = strpos($post, 'openResultPdf(data);');
                 if ($open === false) {
                     continue;
                 }
@@ -81,12 +82,20 @@ final class ResultPrintFailureTest extends TestCase
                     basename($file) . ' keeps the rows the server did not mark as printed'
                 );
                 self::assertStringContainsString("answer: 'json'", $post, basename($file));
-                self::assertStringContainsString('if (data.file) {', $post, basename($file) . ' opens no old PDF');
-                self::assertStringContainsString('warnChangedResults(data);', $post, basename($file));
+                self::assertStringNotContainsString('window.open(', $post, basename($file) . ' warns first');
+                // A bulk print empties the whole selection: a row still on the list must not look ticked.
+                foreach (['Rows', 'PrintedRows'] as $rows) {
+                    if (str_contains($post, "selected$rows = [];")) {
+                        $emptied++;
+                        self::assertStringContainsString("selected{$rows}Id = [];", $post, basename($file));
+                        self::assertStringContainsString("$(\"#checked$rows\").val('');", $post, basename($file));
+                    }
+                }
                 self::assertDoesNotMatchRegularExpression('/fnDraw\(|printedResults\(/', $post, basename($file));
             }
         }
         self::assertSame(14, $prints, 'one print and one bulk print for each test');
+        self::assertSame(14, $emptied, 'each bulk print empties the selection of its list');
     }
 
     /** A manifest print covers the page while it works, and says when it fails. */
