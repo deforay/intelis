@@ -142,13 +142,16 @@ final class FixedFilterReportSearchTest extends TestCase
         self::assertEqualsCanonicalizing(['S1', '100257'], self::found($page, '10025'));
     }
 
-    /** @return iterable<string, array{array<string, array<string, mixed>>, string}> */
+    /** @return iterable<string, array{array<string, array<string, mixed>>, string, string}> */
     public static function turnaroundExports(): iterable
     {
         $noBatch = ['sample_batch_id' => null];
         $notTestedYet = ['sample_tested_datetime' => '2099-01-01 00:00:00'];
-        yield 'found by the start of its code' => [['12345' => [], 'X123' => [], '12346' => $noBatch], '12345'];
-        yield 'a date the table leaves out' => [['12345' => $notTestedYet, 'X123' => []], 'X123'];
+        yield 'found by the start of its code' => [['12345' => [], 'X123' => [], '12346' => $noBatch], '123', '12345'];
+        yield 'a date the table leaves out' => [['12345' => $notTestedYet, 'X123' => []], '123', 'X123'];
+        yield 'a date the table leaves out, without a search' => [
+            ['12345' => $notTestedYet, 'X123' => []], '', 'X123',
+        ];
     }
 
     /**
@@ -159,8 +162,11 @@ final class FixedFilterReportSearchTest extends TestCase
      */
     #[RunInSeparateProcess]
     #[DataProvider('turnaroundExports')]
-    public function testTheVlTurnaroundExportHasTheSampleOnTheScreen(array $samples, string $shown): void
-    {
+    public function testTheVlTurnaroundExportHasTheSampleOnTheScreen(
+        array $samples,
+        string $text,
+        string $shown
+    ): void {
         self::boot(self::VL_TAT);
         LegacyAppHarness::db()->insert('batch_details', [
             'batch_id' => 7, 'batch_code' => 'BT2026', 'test_type' => 'vl', 'machine' => '',
@@ -173,9 +179,9 @@ final class FixedFilterReportSearchTest extends TestCase
             'batchCode' => 'BT2026', 'labName' => self::LAB, 'sampleCollectionDate' => '01-Mar-2026 to 31-Mar-2026',
         ];
 
-        self::assertSame([$shown], self::found(self::VL_TAT, '123', $filters));
+        self::assertSame([$shown], self::found(self::VL_TAT, $text, $filters));
 
-        [, $file] = ListingSortProbe::post(self::VL_TAT_EXPORT, ['sSearch' => '123'] + $filters);
+        [, $file] = ListingSortProbe::post(self::VL_TAT_EXPORT, ['sSearch' => $text] + $filters);
         self::assertSame([$shown], self::codesIn(TEMP_PATH . '/' . urldecode($file), array_keys($samples)));
     }
 
