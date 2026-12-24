@@ -85,9 +85,10 @@ if (!empty($testTypeInfo)) {
 		$editTestType = $editTestType ? $editTestType . ',' . $test['test_type'] : $test['test_type'];
 
 		$testOrg = '';
+		$extraDiv = '<td></td>';
 		if ($test['test_type'] == 'vl') {
 			$testOrg = 'Viral Load';
-			$extraDiv = '<td><input type="text" class="" name="supMonTar[]" id ="supMonTar' . $tf . '" value="' . $test['suppressed_monthly_target'] . '" title="Enter Suppressed monthly target"/></td>';
+			$extraDiv = '<td><input type="text" class="" name="supMonTar[' . $tf . ']" id ="supMonTar' . $tf . '" value="' . $test['suppressed_monthly_target'] . '" title="Enter Suppressed monthly target"/></td>';
 		} elseif ($test['test_type'] == 'eid') {
 			$testOrg = 'Early Infant Diagnosis';
 			$extraDiv = '<td></td>';
@@ -1392,19 +1393,24 @@ if ($showInterfaceConnections) {
 
 			if (facility && (testType.length > 0) && facility == '2') {
 				var div = '<table aria-describedby="table" class="table table-bordered table-striped" aria-hidden="true" ><thead><th> <?php echo _jsTranslate("Test Type"); ?></th> <th> <?php echo _jsTranslate("Monthly Target"); ?> <span class="mandatory">*</span></th><th><?php echo _jsTranslate("Suppressed Monthly Target"); ?> <span class="mandatory">*</span></th> </thead><tbody>';
+				// The rows follow the order of the list, so a target is found by its test, not by its row.
+				var targets = {};
+				$('#testDetails input[name="testData[]"]').each(function () {
+					var row = $(this).closest('tr');
+					targets[this.value] = {
+						monthly: row.find('[name="monTar[]"]').val() || '',
+						suppressed: row.find('[name^="supMonTar"]').val() || ''
+					};
+				});
 				for (var i = 0; i < testType.length; i++) {
 					var testOrg = '';
-					if ($('#monTar' + i).val())
-						var oldMonTar = $('#monTar' + i).val();
-					else
-						var oldMonTar = '';
+					var extraDiv = '<td></td>';
+					var oldTargets = targets[testType[i]] || { monthly: '', suppressed: '' };
+					var oldMonTar = oldTargets.monthly;
 					if (testType[i] == 'vl') {
-						if ($("#supMonTar" + i).val())
-							var supM = $("#supMonTar" + i).val();
-						else
-							var supM = '';
+						var supM = oldTargets.suppressed;
 						testOrg = 'Viral Load';
-						var extraDiv = '<td><input type="text" class="" name="supMonTar[]" id ="supMonTar' + i + '" value="' + supM + '" title="<?php echo _jsTranslate('Enter Suppressed monthly target', true); ?>"/></td>';
+						var extraDiv = '<td><input type="text" class="" name="supMonTar[' + i + ']" id ="supMonTar' + i + '" value="' + supM + '" title="<?php echo _jsTranslate('Enter Suppressed monthly target', true); ?>"/></td>';
 					} else if (testType[i] == 'eid') {
 						testOrg = '<?php echo _translate("Early Infant Diagnosis", true); ?>';
 						var extraDiv = '<td></td>';
