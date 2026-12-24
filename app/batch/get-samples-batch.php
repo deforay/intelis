@@ -185,7 +185,7 @@ if (isset($_POST['batchId'])) {
     }
 } else { ?>
     <div class="col-md-5" id="sampleDetails">
-        <select name="unbatchedSamples[]" id="search" class="form-control" size="8" multiple="multiple">
+        <select id="search" class="form-control" size="8" multiple="multiple">
             <?php foreach ($result as $sample) {
                 $labCode = "";
                 if ($sample['lab_assigned_code'] != "") {

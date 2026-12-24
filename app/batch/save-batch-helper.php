@@ -47,10 +47,7 @@ try {
     // The sample ids are posted. Every one must be a sample the user may
     // change: their facilities and, in cloud-LIS, their lab. Checked before
     // anything is written.
-    $sampleAccess->assertCanChangeAll($testType, array_merge(
-        (array) ($_POST['batchedSamples'] ?? []),
-        (array) ($_POST['unbatchedSamples'] ?? [])
-    ));
+    $sampleAccess->assertCanChangeAll($testType, (array) ($_POST['batchedSamples'] ?? []));
 
     if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== "") {
         if (!empty($_POST['batchId'])) {
@@ -98,16 +95,9 @@ try {
                 }
 
 
+                // Only the samples of the right list. A page opened before the update also
+                // posts the highlighted sample of the left list, as unbatchedSamples.
                 $selectedSamples = $_POST['batchedSamples'] ?? [];
-                //Merging disabled samples into existing samples
-                if (!empty($_POST['unbatchedSamples'])) {
-                    if (!empty($selectedSamples)) {
-                        $selectedSamples = array_unique(array_merge($_POST['unbatchedSamples'], $selectedSamples));
-                    } else {
-                        $selectedSamples = $_POST['unbatchedSamples'];
-                    }
-                }
-
                 $uniqueSampleIds = array_values(array_unique(array_map('intval', $selectedSamples)));
                 if ($uniqueSampleIds !== []) {
                     $db->whereIn($testTablePrimaryKey, $uniqueSampleIds);
