@@ -517,8 +517,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
     </div>
 
 
-    <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
-
     <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
 
     <script type="text/javascript">

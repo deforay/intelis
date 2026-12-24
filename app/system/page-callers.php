@@ -154,6 +154,12 @@ return [
     '/api/version.php' => [
         '/assets/js/main.js.php',
     ],
+    '/assets/js/blockblock.min.js' => [
+        '/assets/js/main.js.php',
+        '/login/login.php',
+        '/system-admin/login/login.php',
+        '/system-admin/setup/index.php',
+    ],
     '/assets/js/buttons.html5.min.js' => [
         '/assets/js/main.js.php',
     ],
@@ -247,13 +253,6 @@ return [
         '/users/add-user.php',
         '/users/edit-user.php',
     ],
-    '/assets/js/jquery.blockUI.js' => [
-        '/assets/js/main.js.php',
-        '/login/login.php',
-        '/setup/index.php',
-        '/system-admin/login/login.php',
-        '/system-admin/setup/index.php',
-    ],
     '/assets/js/jquery.maskedinput.js' => [
         '/assets/js/main.js.php',
     ],
@@ -317,6 +316,12 @@ return [
         '/hepatitis/management/hepatitis-clinic-report.php',
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
+    ],
+    '/assets/js/please-wait.js' => [
+        '/assets/js/main.js.php',
+        '/login/login.php',
+        '/system-admin/login/login.php',
+        '/system-admin/setup/index.php',
     ],
     '/assets/js/reserve-sample.js' => [
         '/cd4/requests/cd4-add-request.php',

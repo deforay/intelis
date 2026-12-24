@@ -105,9 +105,10 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
         </div>
     </div>
     <?php require_once APPLICATION_PATH . '/includes/_form-checks.php'; ?>
-    <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
+    <script src="<?= _asset('/assets/js/blockblock.min.js') ?>"></script>
+    <script src="<?= _asset('/assets/js/please-wait.js') ?>"></script>
     <script type="text/javascript">
-        $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
+        BlockBlock.defaults.message = '<?= _jsTranslate("Please wait..."); ?>';
     </script>
     <script type="text/javascript">
         function validateNow() {

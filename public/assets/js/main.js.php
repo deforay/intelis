@@ -58,7 +58,8 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
         labels: intelisSettings.dates.messages.calendar
     });
 </script>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/blockblock.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/please-wait.js') ?>"></script>
 <?php if (in_array('charts', $pageLibraries, true)) { ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/highcharts-exporting.js') ?>"></script>
@@ -498,10 +499,9 @@ $remoteURL = $general->getRemoteURL();
         alert(message);
     };
 
-    // Global BlockUI defaults
-    if (typeof $.blockUI !== 'undefined') {
-        $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
-    }
+    // The "Please wait" card of $.blockUI()
+    BlockBlock.defaults.message = '<?= _jsTranslate("Please wait..."); ?>';
+    BlockBlock.defaults.slowMessage = '<?= _jsTranslate("This takes longer than usual. The work continues."); ?>';
 
     $.ajaxSetup({
         beforeSend: function(xhr, settings) {
