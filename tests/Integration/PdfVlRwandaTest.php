@@ -119,6 +119,84 @@ final class PdfVlRwandaTest extends PdfOutputTestCase
         });
     }
 
+    /** @return array<string, array{array<string, string>, string, string}> the saved fields, the date and the result */
+    public static function previousTests(): array
+    {
+        $none = ['last_viral_load_date' => null, 'last_viral_load_result' => null];
+        return [
+            'saved by the API' => [
+                ['last_viral_load_date' => '2025-09-01', 'last_viral_load_result' => '450',
+                    'last_vl_date_routine' => '2026-01-05', 'last_vl_result_routine' => '900'],
+                '01-Sep-2025', '450',
+            ],
+            'a routine test' => [
+                ['last_vl_date_routine' => '2026-01-05', 'last_vl_result_routine' => '900'] + $none,
+                '05-Jan-2026', '900',
+            ],
+            'a repeat after adherence counselling' => [
+                ['last_vl_date_failure_ac' => '2026-02-06', 'last_vl_result_failure_ac' => '<20'] + $none,
+                '06-Feb-2026', '<20',
+            ],
+            'a suspected failure' => [
+                ['last_vl_date_failure' => '2026-03-07', 'last_vl_result_failure' => 'tnd'] + $none,
+                '07-Mar-2026', 'Target Not Detected',
+            ],
+            'a recency test' => [
+                ['last_vl_date_recency' => '2026-04-08', 'last_vl_result_recency' => '77'] + $none,
+                '08-Apr-2026', '77',
+            ],
+            'two reasons, the latest first' => [
+                ['last_vl_date_routine' => '2026-05-09', 'last_vl_result_routine' => '11',
+                    'last_vl_date_recency' => '2025-05-09', 'last_vl_result_recency' => '22'] + $none,
+                '09-May-2026', '11',
+            ],
+            'two reasons, the latest last' => [
+                ['last_vl_date_routine' => '2025-05-09', 'last_vl_result_routine' => '11',
+                    'last_vl_date_recency' => '2026-05-09', 'last_vl_result_recency' => '22'] + $none,
+                '09-May-2026', '22',
+            ],
+            'every reason filled in, the chosen one corrected' => [
+                ['reason' => 'failure', 'last_vl_date_routine' => '2026-05-09', 'last_vl_result_routine' => '900',
+                    'last_vl_date_failure_ac' => '2026-05-08', 'last_vl_result_failure_ac' => '450',
+                    'last_vl_date_recency' => '2026-05-09', 'last_vl_result_recency' => '900'] + $none,
+                '08-May-2026', '450',
+            ],
+            'the chosen reason holds nothing' => [
+                ['reason' => 'Routine', 'last_vl_date_failure' => '2026-05-09', 'last_vl_result_failure' => '33']
+                    + $none,
+                '09-May-2026', '33',
+            ],
+            'a result with no date' => [['last_vl_result_failure' => '3100'] + $none, '', '3100'],
+            'no previous test' => [$none, '', ''],
+        ];
+    }
+
+    /** The request form saves the previous test under the reason for the new one. The report printed it blank. */
+    #[RunInSeparateProcess]
+    #[DataProvider('previousTests')]
+    public function testThePreviousTestPrints(array $saved, string $date, string $value): void
+    {
+        $reason = $saved['reason'] ?? null;
+        unset($saved['reason']);
+        $this->resultReady('vl');
+        $db = LegacyAppHarness::db();
+        if ($reason !== null) {
+            $saved['reason_for_vl_testing'] = $db->insert('r_vl_test_reasons', ['test_reason_name' => $reason]);
+        }
+        $db->whereEq('vl_sample_id', 1);
+        $db->update('form_vl', $saved);
+        $text = self::pageText($this->vlPdf('1'), 1);
+
+        self::assertMatchesRegularExpression(
+            '/Date of Last VL Test\s+:[ \xC2\xA0]*' . preg_quote($date, '/') . '\s*\n/',
+            $text
+        );
+        self::assertMatchesRegularExpression(
+            '/previous viral load\(copies.mL\)\s+:[ \xC2\xA0]*' . preg_quote($value, '/') . '\s*\n/',
+            $text
+        );
+    }
+
     /** With faces turned off, only the key prints them. */
     #[RunInSeparateProcess]
     public function testNoFacePrintsWhenTurnedOff(): void

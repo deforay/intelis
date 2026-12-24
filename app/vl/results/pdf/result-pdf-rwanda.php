@@ -172,6 +172,31 @@ if (trim($message) !== '') {
     $html .= '<p class="message">' . nl2br($e(trim($message))) . '</p>';
 }
 
+// The previous test. The API saves it in fields of its own. The request form saves
+// it under the reasons for testing. The form can fill in every reason, and the user
+// sees and corrects only the chosen one, so that one counts first. Then the latest.
+$previousDate = $date($result['last_viral_load_date'] ?? null);
+$previousResult = trim((string) ($result['last_viral_load_result'] ?? ''));
+if ($previousDate === '' && $previousResult === '') {
+    $chosen = strtolower(trim((string) ($result['test_reason_name'] ?? '')));
+    $previousTests = [];
+    $fieldsByReason = ['routine' => 'routine', 'failure' => 'failure_ac', 'suspect' => 'failure', 'recency' => 'recency'];
+    foreach ($fieldsByReason as $reason => $field) {
+        $testedOn = $date($result["last_vl_date_$field"] ?? null);
+        $value = trim((string) ($result["last_vl_result_$field"] ?? ''));
+        if ($testedOn !== '' || $value !== '') {
+            $order = [$reason === $chosen, $testedOn === '' ? '' : $result["last_vl_date_$field"]];
+            $previousTests[] = [$order, $testedOn, $value];
+        }
+    }
+    if ($previousTests !== []) {
+        [, $previousDate, $previousResult] = max($previousTests);
+    }
+}
+if ($previousResult === 'tnd') {
+    $previousResult = _translate('Target Not Detected');
+}
+
 // The approver, or else the one the instrument names. A signature is the
 // signer's own: see getSignerSignature().
 [$approverId, $approvedBy] = $usersService->getResultSigner(
@@ -201,9 +226,9 @@ $qrCode = $qrLink === null ? '' : QrCodeImage::html($qrLink, 30);
 $html .= '<table class="previous">'
     . '<tr><td class="heading">' . $e(_translate('PREVIOUS RESULTS')) . '</td>'
     . '<td class="qr" rowspan="3">' . $qrCode . '</td></tr>'
-    . '<tr><td>' . $line(_translate('Date of Last VL Test'), $date($result['last_viral_load_date'] ?? null)) . '</td></tr>'
+    . '<tr><td>' . $line(_translate('Date of Last VL Test'), $previousDate) . '</td></tr>'
     . '<tr><td class="last">'
-    . $line(_translate('Result of previous viral load(copies/mL)'), $result['last_viral_load_result'] ?? '')
+    . $line(_translate('Result of previous viral load(copies/mL)'), $previousResult)
     . '</td></tr></table>';
 
 // What each face means, by the limit the country sets
