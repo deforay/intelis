@@ -48729,6 +48729,9 @@ msgstr "%s disponible(s)"
 msgid "The list of choices is damaged. Open the page again and save."
 msgstr "La liste des choix est endommagée. Ouvrez de nouveau la page et enregistrez."
 
+msgid "This takes longer than usual. The work continues."
+msgstr "Cette opération prend plus de temps que d'habitude. Le travail continue."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

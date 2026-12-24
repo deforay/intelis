@@ -1917,6 +1917,8 @@ body:has(> .page-pop-up[style*="display: block"]) {
     --mentat-radius: 2px;
     --dualbox-accent: #3c8dbc;
     --dualbox-hover: #eaf3f8;
+    /* Over the top bar, under a pop-up */
+    --blockblock-z-index: 1035;
     --dualbox-border: #d2d6de;
     --dualbox-radius: 2px;
 }
@@ -1934,6 +1936,7 @@ body:has(> .page-pop-up[style*="display: block"]) {
 select.form-control:not([multiple]):not([size]) {
     padding-right: 32px;
     text-overflow: ellipsis;
+    line-height: 1.5;
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b7280' stroke-width='1.2'%3E%3Cpath d='M1.5 4 6 8.5 10.5 4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;

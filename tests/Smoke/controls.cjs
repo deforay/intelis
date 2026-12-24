@@ -3,7 +3,7 @@
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
  * public/assets/js/ui-controls.js, in the text box of text-box.js, in the messages of
- * toasts.js, in the calendar of date-picker.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
+ * toasts.js, in the card of please-wait.js, in the calendar of date-picker.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
  * database.
  *
  *   node controls.cjs                    check ui-controls.js
@@ -740,6 +740,78 @@ const checks = {
             }, both);
             assert.equal(top, free);
         }
+    },
+    async 'the wait card covers the page and stops the keys until the work is done'(page) {
+        await page.addScriptTag({ content: read('js/blockblock.min.js') });
+        await page.addScriptTag({ content: read('js/please-wait.js') });
+        await page.evaluate(() => { BlockBlock.defaults.message = 'Please wait...'; BlockBlock.defaults.slowAfter = 300; });
+        const cards = () => page.$$eval('.blockblock:not(.blockblock-leaving) .blockblock-card', all => all.map(e => e.innerText.trim()));
+        await page.focus('#field2');
+        await page.evaluate(() => {
+            window.clicks = 0;
+            document.addEventListener('click', () => window.clicks++);
+            $.unblockUI();
+            $.blockUI();
+            $.blockUI({ message: '<h3>Sending<br>S-1</h3>' });
+        });
+        // The page is covered at once, but a short task ends before anything shows.
+        const seen = await page.evaluate(async () => {
+            const most = async ms => {
+                let opacity = 0;
+                for (const end = performance.now() + ms; performance.now() < end;) {
+                    await new Promise(requestAnimationFrame);
+                    document.querySelectorAll('.blockblock').forEach(e => { opacity = Math.max(opacity, getComputedStyle(e).opacity); });
+                }
+                return opacity;
+            };
+            $.unblockUI();
+            await new Promise(done => setTimeout(done, 300));
+            $.blockUI();
+            const covered = document.elementFromPoint(5, 5).className;
+            const during = await most(60);
+            $.unblockUI();
+            const after = await most(300);
+            $.blockUI({ message: '<h3>Sending<br>S-1</h3>' });
+            return { covered, during, after };
+        });
+        assert.deepEqual(seen, { covered: 'blockblock', during: 0, after: 0 });
+        assert.deepEqual(await cards(), ['Sending\nS-1']);
+        await wait(500);
+        assert.equal(await page.$eval('.blockblock:not(.blockblock-leaving)', e => getComputedStyle(e).opacity), '1');
+        const [left, top, right, bottom] = await page.$eval('.blockblock-card', card => {
+            const at = card.getBoundingClientRect();
+            return [at.left, at.top, document.documentElement.clientWidth - at.right, innerHeight - at.bottom];
+        });
+        assert.ok(Math.abs(left - right) <= 1 && Math.abs(top - bottom) <= 1, `${left} ${top} ${right} ${bottom}`);
+        const at = await page.evaluate(() => {
+            const field = document.getElementById('field2');
+            field.scrollIntoView({ block: 'start' });
+            const box = field.getBoundingClientRect();
+            return [box.left + 4, box.top + 4];
+        });
+        await page.keyboard.type('a');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).closest('.blockblock') !== null, at), true);
+        assert.deepEqual(await page.evaluate(() => [$('#field2').val(), document.activeElement.id]), ['', 'field2']);
+        assert.equal(await page.evaluate(() => { BlockBlock.defaults.slowMessage = 'Still <b>working'; $.blockUI(); return $('.blockblock-slow').length; }), 0);
+        await wait(500);
+        assert.deepEqual(await page.$$eval('.blockblock-slow', all => all.map(e => e.textContent)), ['Still <b>working']);
+        await page.evaluate(() => { BlockBlock.defaults.slowMessage = ''; });
+        // A page that ends one task and starts the next keeps the new card.
+        await page.evaluate(() => { $.unblockUI(); $.blockUI(); });
+        await wait(600);
+        assert.deepEqual(await cards(), ['Please wait...']);
+        // The text of an open card changes in place, so it does not fade in again.
+        assert.equal(await page.evaluate(() => {
+            const card = document.querySelector('.blockblock-card');
+            $.blockUI({ message: '<h3>Second step</h3>' });
+            return card.isConnected && card.innerText.trim();
+        }), 'Second step');
+        await page.evaluate(() => $.unblockUI());
+        await page.keyboard.type('b');
+        await page.mouse.click(...at);
+        await wait(600);
+        assert.deepEqual(await page.evaluate(() => [$('#field2').val(), window.clicks, $('.blockblock').length]), ['b', 1, 0]);
     },
     async 'tooltips'(page, state) {
         await page.evaluate(() => $('#tip, #tipField').tooltip());
