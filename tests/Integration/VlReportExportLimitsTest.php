@@ -93,6 +93,24 @@ final class VlReportExportLimitsTest extends TestCase
         }
     }
 
+    #[RunInSeparateProcess]
+    public function testTheMonitoringListShowsThePatientsName(): void
+    {
+        LegacyAppHarness::withSession(['roleId' => 1]);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_vl SET patient_first_name = 'Ama', patient_middle_name = 'K', patient_last_name = 'Doe'"
+        );
+
+        [$json, $body] = ListingSortProbe::post(
+            self::FOLDER . self::LIST,
+            ListingSortProbe::FIRST_COLUMN_SORT
+        );
+
+        self::assertIsArray($json, $body);
+        self::assertNotEmpty($json['aaData']);
+        self::assertSame(['Ama K Doe'], array_values(array_unique(array_column($json['aaData'], 3))));
+    }
+
     /** @return iterable<string, array{array<string, mixed>, array<string, mixed>, int, int}> */
     public static function monitoring(): iterable
     {
