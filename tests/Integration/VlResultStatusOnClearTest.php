@@ -493,4 +493,141 @@ final class VlResultStatusOnClearTest extends TestCase
             self::assertSame('ART-1', CommonService::crypto('decrypt', $row['patient_art_no'], $key));
         }
     }
+
+    /** @return iterable<string, array{string, array<string, string>, array<string, ?string>}> */
+    public static function savesOfAHiddenPatient(): iterable
+    {
+        $saved = ['patient_art_no' => 'ART-1', 'patient_first_name' => 'Example', 'patient_last_name' => 'Person'];
+        $blank = ['encryptPII' => 'yes', 'artNo' => '', 'patientFirstName' => '', 'patientLastName' => ''];
+
+        yield 'all blank' => ['yes', $blank, ['is_encrypted' => 'yes'] + $saved];
+        yield 'all blank, with "No" chosen' =>
+            ['yes', ['encryptPII' => 'no'] + $blank, ['is_encrypted' => 'yes'] + $saved];
+        yield 'a new first name typed' => [
+            'yes',
+            ['patientFirstName' => 'New'] + $blank,
+            ['is_encrypted' => 'yes', 'patient_first_name' => 'New'] + $saved,
+        ];
+        yield 'the option is off' => [
+            'no',
+            ['artNo' => 'ART-1', 'patientFirstName' => 'Example'] + $blank,
+            ['is_encrypted' => 'yes'] + $saved,
+        ];
+    }
+
+    /**
+     * Without a key, a marked sample opens with blank patient fields.
+     *
+     * @param array<string, string> $post
+     * @param array<string, ?string> $expected
+     */
+    #[DataProvider('savesOfAHiddenPatient')]
+    #[RunInSeparateProcess]
+    public function testAHiddenPatientStaysSavedWhenTheFormSendsBlanks(
+        string $option,
+        array $post,
+        array $expected
+    ): void {
+        $db = LegacyAppHarness::db();
+        foreach (['display_encrypt_pii_option' => $option, 'vl_form' => '4', 'key' => ''] as $name => $value) {
+            $db->insert('global_config', ['display_name' => $name, 'name' => $name, 'value' => $value]);
+        }
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $id = $this->seed([
+            'result_status' => RECEIVED_AT_TESTING_LAB,
+            'is_encrypted' => 'yes', 'patient_first_name' => 'Example', 'patient_last_name' => 'Person',
+        ]);
+
+        $this->drive(self::EDIT, self::editPost($id, $post));
+
+        $row = $db->rawQueryOne(
+            'SELECT is_encrypted, patient_art_no, patient_first_name, patient_last_name
+                FROM form_vl WHERE vl_sample_id = ?',
+            [$id]
+        );
+        self::assertEquals($expected, $row);
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyTheFieldsTheKeyDoesNotOpenAreHidden(): void
+    {
+        $key = str_repeat('k', 32);
+        LegacyAppHarness::db()->insert('global_config', ['display_name' => 'Key', 'name' => 'key', 'value' => $key]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+
+        self::assertSame(['mothersId', 'childName'], array_values(array_intersect(
+            ['mothersId', 'childName', 'childId', 'mothersName', 'childSurname'],
+            ContainerRegistry::get(CommonService::class)->hiddenPatientFields([
+                'child_id' => CommonService::encrypt('C-1', $key),
+                'mother_id' => CommonService::encrypt('M-1', str_repeat('x', 32)),
+                'child_name' => 'Plain name',
+                'mother_name' => '',
+                'child_surname' => null,
+            ])
+        )));
+    }
+
+    /** The saved text is of another key. The name typed beside it must stay readable. */
+    #[RunInSeparateProcess]
+    public function testANameTypedBesideAHiddenOneIsEncryptedToo(): void
+    {
+        $db = LegacyAppHarness::db();
+        $key = str_repeat('k', 32);
+        $hidden = CommonService::encrypt('A-1', str_repeat('x', 32));
+        $db->insert('global_config', ['display_name' => 'Key', 'name' => 'key', 'value' => $key]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $id = $this->seed([
+            'result_status' => RECEIVED_AT_TESTING_LAB, 'is_encrypted' => 'yes', 'patient_art_no' => $hidden,
+        ]);
+
+        $this->drive(self::EDIT, self::editPost($id, [
+            'encryptPII' => 'no', 'artNo' => '', 'patientFirstName' => 'New',
+        ]));
+
+        $row = $db->rawQueryOne(
+            'SELECT is_encrypted, patient_art_no, patient_first_name FROM form_vl WHERE vl_sample_id = ?',
+            [$id]
+        );
+        self::assertSame('yes', $row['is_encrypted']);
+        self::assertSame($hidden, $row['patient_art_no']);
+        self::assertSame('New', CommonService::crypto('decrypt', $row['patient_first_name'], $key));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function editHelpers(): iterable
+    {
+        foreach (glob(ROOT_PATH . '/app/*/requests/*edit*request-helper.php') ?: [] as $file) {
+            yield basename($file) => [$file];
+        }
+        yield 'patients' => [ROOT_PATH . '/app/patients/save-patient-helper.php'];
+    }
+
+    /** Every page that can encrypt an existing patient keeps the hidden one, for the same columns. */
+    #[DataProvider('editHelpers')]
+    public function testEveryEditPageKeepsAHiddenPatient(string $file): void
+    {
+        $code = (string) file_get_contents($file);
+        if (!str_contains($code, 'encryptPatientDetails(')) {
+            self::assertStringContainsString('generic-tests', $file);
+            return;
+        }
+        $columns = "/%s\(.*?(\['\w+', '\w+'[^\]]*\])/s";
+        self::assertSame(1, preg_match(sprintf($columns, 'encryptPatientDetails'), $code, $encrypted));
+        self::assertSame(1, preg_match(sprintf($columns, 'keepHiddenPatientDetails'), $code, $kept));
+        self::assertSame($encrypted[1], $kept[1]);
+        // The edit page tells the footer which fields it shows blank.
+        $page = $file === ROOT_PATH . '/app/patients/save-patient-helper.php'
+            ? ROOT_PATH . '/app/patients/edit-patient.php'
+            : str_replace('-helper.php', '.php', $file);
+        self::assertMatchesRegularExpression(
+            '/hiddenPatientFields\(\$\w+\);\s*\$key = /',
+            (string) file_get_contents($page)
+        );
+        // The result goes into the row that the update then saves.
+        self::assertSame(1, preg_match(
+            '/(\$\w+) = \$general->keepHiddenPatientDetails\(\s*\1,\s*\$tableName,\s*\'(\w+)\',\s*(?:\(int\) )?'
+                . '(\$_POST\[\'\w+\'\]).*whereEq\(\'\2\', (?:\(int\) )?\3\);.*update\(\$tableName, \1\)/s',
+            $code
+        ));
+    }
 }

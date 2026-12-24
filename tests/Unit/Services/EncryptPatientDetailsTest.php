@@ -102,6 +102,10 @@ final class EncryptPatientDetailsTest extends TestCase
         foreach ($files as $file) {
             $code = (string) file_get_contents((string) $file);
             $callers += substr_count($code, 'CommonService::encryptPatientDetails(');
+            // CommonService sets the mark for the pages.
+            if (basename((string) $file) === 'CommonService.php') {
+                continue;
+            }
             if (preg_match('/\[[\'"]is_encrypted[\'"]\]\s*=\s*[\'"]yes/', $code) === 1) {
                 $found[] = (string) $file;
             }

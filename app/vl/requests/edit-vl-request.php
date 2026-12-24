@@ -162,6 +162,7 @@ $aResult = $db->query($aQuery);
 
 
 if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes" && !empty($vlQueryInfo['is_encrypted']) && $vlQueryInfo['is_encrypted'] == 'yes') {
+     $hiddenPatientFields = $general->hiddenPatientFields($vlQueryInfo);
      $key = (string) $general->getGlobalConfig('key');
      $vlQueryInfo['patient_art_no'] = $general->crypto('decrypt', $vlQueryInfo['patient_art_no'], $key);
      if ($patientFirstName != '') {

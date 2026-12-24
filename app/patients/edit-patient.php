@@ -25,6 +25,7 @@ $patientQueryInfo = $db->rawQueryOne($patientQuery, [$id]);
 $patientQueryInfo['patient_dob'] = DateUtility::humanReadableDateFormat($patientQueryInfo['patient_dob'] ?? '');
 
 if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted'] == 'yes') {
+    $hiddenPatientFields = $general->hiddenPatientFields($patientQueryInfo);
     $key = (string) $general->getGlobalConfig('key');
     $patientQueryInfo['patient_code'] = $general->crypto('decrypt', $patientQueryInfo['patient_code'], $key);
     $patientQueryInfo['patient_first_name'] = $general->crypto('decrypt', $patientQueryInfo['patient_first_name'], $key);

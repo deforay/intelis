@@ -528,6 +528,13 @@ try {
             (string) $general->getGlobalConfig('key')
         );
     }
+    $tbData = $general->keepHiddenPatientDetails(
+        $tbData,
+        $tableName,
+        'tb_id',
+        (int) $_POST['tbSampleId'],
+        ['patient_id', 'patient_name', 'patient_surname']
+    );
 
     if (!empty($_POST['tbSampleId'])) {
         // A signer this session's lab may not name is not saved: see withSignersInScope().

@@ -600,6 +600,71 @@ final class CommonService
         return $encrypted;
     }
 
+    /**
+     * The form fields of the patient details that the key does not open. The edit form shows
+     * them blank, and they can stay blank: keepHiddenPatientDetails() keeps the saved text.
+     *
+     * @param array<string, mixed> $saved the row as saved, marked encrypted
+     * @return list<string>
+     */
+    public function hiddenPatientFields(array $saved): array
+    {
+        $fields = [
+            'patient_art_no' => 'artNo', 'patient_id' => 'patientId', 'patient_code' => 'patientCode',
+            'patient_first_name' => 'patientFirstName', 'patient_middle_name' => 'patientMiddleName',
+            'patient_last_name' => 'patientLastName', 'patient_name' => 'firstName', 'patient_surname' => 'lastName',
+            'child_id' => 'childId', 'child_name' => 'childName', 'child_surname' => 'childSurname',
+            'mother_id' => 'mothersId', 'mother_name' => 'mothersName', 'mother_surname' => 'mothersSurname',
+        ];
+        $key = (string) $this->getGlobalConfig('key');
+        return array_values(array_filter(
+            $fields,
+            static fn(string $column): bool => ($saved[$column] ?? '') !== ''
+                && self::decrypt((string) $saved[$column], $key) === '',
+            ARRAY_FILTER_USE_KEY
+        ));
+    }
+
+    /**
+     * Keeps the patient details that the edit form could not show. A row marked encrypted
+     * can hold text its key does not open. The form shows it as a blank field, and a blank
+     * that comes back must not erase the saved text.
+     *
+     * @param array<string, mixed> $row the row to save
+     * @param list<string> $columns
+     * @return array<string, mixed>
+     */
+    public function keepHiddenPatientDetails(
+        array $row,
+        string $table,
+        string $idColumn,
+        mixed $id,
+        array $columns
+    ): array {
+        $list = '`' . implode('`, `', $columns) . '`';
+        $saved = $this->db->rawQueryOne("SELECT is_encrypted, $list FROM `$table` WHERE `$idColumn` = ?", [$id]);
+        if (($saved['is_encrypted'] ?? null) !== 'yes') {
+            return $row;
+        }
+        $key = (string) $this->getGlobalConfig('key');
+        $kept = false;
+        foreach ($columns as $column) {
+            $text = (string) $saved[$column];
+            if ($text !== '' && trim((string) ($row[$column] ?? '')) === '' && self::decrypt($text, $key) === '') {
+                unset($row[$column]);
+                $kept = true;
+            }
+        }
+        if (!$kept) {
+            return $row;
+        }
+        // The kept text needs the mark, so what was typed beside it is encrypted too.
+        if (($row['is_encrypted'] ?? null) !== 'yes') {
+            $row = self::encryptPatientDetails($row, $columns, $key);
+        }
+        return ['is_encrypted' => 'yes'] + $row;
+    }
+
     public static function crypto(?string $action, ?string $inputString, $key = null): ?string
     {
         if ($inputString === null || $inputString === '') {

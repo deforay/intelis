@@ -450,6 +450,13 @@ try {
 			(string) $general->getGlobalConfig('key')
 		);
 	}
+	$eidData = $general->keepHiddenPatientDetails(
+		$eidData,
+		$tableName,
+		'eid_id',
+		(int) $_POST['eidSampleId'],
+		['child_id', 'child_name', 'child_surname', 'mother_id', 'mother_name', 'mother_surname']
+	);
 
 	//Update patient Information in Patients Table
 	// $patientsService->savePatient($_POST, 'form_eid');

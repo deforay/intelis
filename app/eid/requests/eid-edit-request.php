@@ -190,6 +190,7 @@ $condition = "status ='active' AND test_type='eid'";
 $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_actions', $condition);
 
 if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes" && !empty($eidInfo['is_encrypted']) && $eidInfo['is_encrypted'] == 'yes') {
+    $hiddenPatientFields = $general->hiddenPatientFields($eidInfo);
     $key = (string) $general->getGlobalConfig('key');
     $eidInfo['child_id'] = $general->crypto('decrypt', $eidInfo['child_id'], $key);
     $eidInfo['mother_id'] = $general->crypto('decrypt', $eidInfo['mother_id'], $key);

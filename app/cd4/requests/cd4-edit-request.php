@@ -154,6 +154,7 @@ $aQuery = "SELECT * FROM r_vl_art_regimen where art_status ='active'";
 $aResult = $db->query($aQuery);
 
 if (!empty($cd4QueryInfo['is_encrypted']) && $cd4QueryInfo['is_encrypted'] == 'yes') {
+     $hiddenPatientFields = $general->hiddenPatientFields($cd4QueryInfo);
      $key = (string) $general->getGlobalConfig('key');
      $cd4QueryInfo['patient_art_no'] = $general->crypto('decrypt', $cd4QueryInfo['patient_art_no'], $key);
      if ($patientFirstName != '') {

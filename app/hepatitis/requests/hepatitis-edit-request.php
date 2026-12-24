@@ -139,6 +139,7 @@ $testPlatformList = $general->withSavedPlatforms(
 );
 
 if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes" && !empty($hepatitisInfo['is_encrypted']) && $hepatitisInfo['is_encrypted'] == 'yes') {
+    $hiddenPatientFields = $general->hiddenPatientFields($hepatitisInfo);
     $key = (string) $general->getGlobalConfig('key');
     $hepatitisInfo['patient_id'] = $general->crypto('decrypt', $hepatitisInfo['patient_id'], $key);
     if ($hepatitisInfo['patient_name'] != '') {
