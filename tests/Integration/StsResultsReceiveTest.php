@@ -133,6 +133,129 @@ final class StsResultsReceiveTest extends TestCase
         self::assertFalse($db->isTransactionActive());
     }
 
+    /** @return iterable<string, array{string, string, array<string, ?string>, list<?string>}> */
+    public static function answersFromTheLab(): iterable
+    {
+        $kept = ['ART-1', 'Example', 'Middle', 'Name'];
+        $sent = ['patient_art_no' => 'ART-1', 'patient_first_name' => 'Example', 'patient_middle_name' => 'Middle',
+            'patient_last_name' => 'Name'];
+
+        yield 'changed to yes' => ['4', 'no', ['is_encrypted' => 'yes'], [null, null, null, null]];
+        yield 'still no' => ['4', 'no', ['is_encrypted' => 'no'], $kept];
+        yield 'answer not sent' => ['4', 'no', [], $kept];
+        yield 'registered on the STS' => ['4', 'yes', ['is_encrypted' => 'yes'], $kept];
+        yield 'an older lab that still sends them' => ['4', 'no', ['is_encrypted' => 'yes'] + $sent, $kept];
+        yield 'another sample with the same code' => [
+            '4', 'no', ['is_encrypted' => 'yes', 'unique_id' => 'u-other'], $kept,
+        ];
+        yield 'a form without the promise' => ['7', 'no', ['is_encrypted' => 'yes'], $kept];
+    }
+
+    /**
+     * A name that reached the STS before the lab changed the answer to "Yes" is erased there.
+     *
+     * @param array<string, ?string> $fromLab
+     * @param list<?string> $expected
+     */
+    #[DataProvider('answersFromTheLab')]
+    #[RunInSeparateProcess]
+    public function testTheStsErasesANameTheLabNowWithholds(
+        string $form,
+        string $registeredOnSts,
+        array $fromLab,
+        array $expected
+    ): void {
+        $db = $this->boot();
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => $form]);
+        self::stsRequest($db, 'form_vl', 'u-1', [
+            'remote_sample' => $registeredOnSts, 'is_encrypted' => 'no', 'patient_art_no' => 'ART-1',
+            'patient_first_name' => 'Example', 'patient_middle_name' => 'Middle', 'patient_last_name' => 'Name',
+            'form_attributes' => '{"duplicateDetection":{"searchCriteria":{"patientId":"ART-1"}},"kept":1}',
+        ]);
+
+        self::sts()->receiveResults('vl', self::payload([
+            self::vlResult('u-1', $fromLab + ['remote_sample' => 'no', 'form_attributes' => '{"sent":2}']),
+        ]));
+        // The next upload is judged as the first: neither can change whose sample it is.
+        self::sts()->receiveResults('vl', self::payload([
+            self::vlResult('u-1', $fromLab + ['form_attributes' => '{"sent":3}', 'reason_for_vl_testing' => 2]),
+        ]));
+
+        $row = array_values($this->committed('form_vl'))[0];
+        if ($expected[0] === null) {
+            self::assertStringNotContainsString('ART-1', (string) $row['form_attributes']);
+        }
+        self::assertStringContainsString('kept', (string) $row['form_attributes']);
+        self::assertSame($expected, [
+            $row['patient_art_no'], $row['patient_first_name'], $row['patient_middle_name'], $row['patient_last_name'],
+        ]);
+        self::assertSame('40', $row['result'], 'the result is saved all the same');
+    }
+
+    /** @return array<string, mixed> the saved row after these uploads, each with these values */
+    private function afterUploads(array $saved, array $uploads): array
+    {
+        $db = $this->boot();
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => '4']);
+        if ($saved !== []) {
+            self::stsRequest($db, 'form_vl', 'u-1', $saved);
+        }
+        foreach ($uploads as $upload) {
+            self::sts()->receiveResults('vl', self::payload([self::vlResult('u-1', $upload)]));
+        }
+        return array_values($this->committed('form_vl'))[0];
+    }
+
+    /** The lab's flag came with "No", so the answer "Yes" meets a row that says where it was registered. */
+    #[RunInSeparateProcess]
+    public function testASampleRegisteredOnTheStsKeepsItsNameWhateverTheLabSentBefore(): void
+    {
+        $row = $this->afterUploads(
+            ['remote_sample' => 'yes', 'patient_first_name' => 'Example'],
+            [['remote_sample' => 'no', 'is_encrypted' => 'no'], ['remote_sample' => 'no', 'is_encrypted' => 'yes']]
+        );
+
+        self::assertSame(['yes', 'Example'], [$row['remote_sample'], $row['patient_first_name']]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyTheSamplesOwnLabErasesAName(): void
+    {
+        $row = $this->afterUploads(
+            ['remote_sample' => 'no', 'patient_first_name' => 'Example', 'lab_id' => self::LAB + 50],
+            [['is_encrypted' => 'yes']]
+        );
+
+        self::assertSame('Example', $row['patient_first_name']);
+    }
+
+    /** The version before this one leaves out the name and ID, but not the copy in the attributes. */
+    #[RunInSeparateProcess]
+    public function testANewSampleBringsNoCopyInItsAttributes(): void
+    {
+        $row = $this->afterUploads([], [[
+            'is_encrypted' => 'yes', 'remote_sample' => 'no',
+            'form_attributes' => '{"duplicateDetection":{"searchCriteria":{"patientId":"ART-1"}},"kept":1}',
+        ]]);
+
+        self::assertStringNotContainsString('ART-1', (string) $row['form_attributes']);
+        self::assertStringContainsString('kept', (string) $row['form_attributes']);
+    }
+
+    /** A retry must not bring the sample back to the top of the lists. */
+    #[RunInSeparateProcess]
+    public function testARepeatedUploadLeavesAnErasedRowAsItIs(): void
+    {
+        $upload = ['is_encrypted' => 'yes', 'lab_id' => (string) self::LAB];
+        $this->afterUploads(['remote_sample' => 'no', 'patient_first_name' => 'Example'], [$upload]);
+        LegacyAppHarness::db()->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-01-01 00:00:00'");
+        $row = LegacyAppHarness::db()->rawQueryOne('SELECT * FROM form_vl');
+
+        self::sts()->receiveResults('vl', self::payload([array_intersect_key($row, self::vlResult('u-1', $upload))]));
+
+        self::assertSame('2026-01-01 00:00:00', $this->committed('form_vl')['u-1']['last_modified_datetime']);
+    }
+
     /**
      * Batch ids are local to each install. The lab's batch number names an
      * unrelated STS batch with the same number, so the STS keeps its own.

@@ -15,6 +15,7 @@ use App\Utilities\SavedResultGuard;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\HeldBackPatient;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
@@ -650,7 +651,8 @@ try {
             $formAttributes['duplicateWarning'] = $duplicateWarning;
         }
         if (isset($duplicateInfo[$rootKey]) && !isset($duplicateInfo[$rootKey]['error'])) {
-            $formAttributes['duplicateDetection'] = $duplicateInfo[$rootKey];
+            // Without the name and ID it searched for: the attributes are synced and are no place for them.
+            $formAttributes['duplicateDetection'] = array_diff_key($duplicateInfo[$rootKey], ['searchCriteria' => true]);
         }
 
         // Finalize form attributes
@@ -704,6 +706,10 @@ try {
             }
             // A signer outside the client's lab is not saved: see withSignersInScope().
             $vlFulldata = $usersService->withSignersInScope($vlFulldata, 'form_vl', 'vl_sample_id', $data['vlSampleId'], $apiUsersLab);
+            // The STS stores no name or ID the lab withholds, as when it is edited there.
+            if ($general->isSTSInstance() && HeldBackPatient::isWithheldFromSts($storedSample, 'vl', $formId)) {
+                $vlFulldata = HeldBackPatient::withoutStsEntry($vlFulldata);
+            }
             $db->whereEq('vl_sample_id', $data['vlSampleId']);
             $id = $db->update('form_vl', $vlFulldata);
         }

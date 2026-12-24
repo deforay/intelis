@@ -237,6 +237,33 @@ final class ApiUpdateScopeTest extends TestCase
         );
     }
 
+    /** @return iterable<string, array{string, ?string}> remote_sample, saved name and ID */
+    public static function markedSamples(): iterable
+    {
+        yield 'registered in the lab' => ['no', null];
+        yield 'registered on the STS' => ['yes', 'P-POSTED'];
+    }
+
+    /** The lab withholds the name and ID of this patient, so a post does not bring them to the STS. */
+    #[DataProvider('markedSamples')]
+    #[RunInSeparateProcess]
+    public function testAVlPostStoresNoPatientTheLabWithholds(string $registeredOnSts, ?string $expected): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => '4']);
+        $db->rawQuery(
+            "UPDATE form_vl SET is_encrypted = 'yes', remote_sample = ? WHERE vl_sample_id = 40",
+            [$registeredOnSts]
+        );
+
+        $this->postSample('vl', ['patientArtNo' => 'P-POSTED', 'patientFirstName' => 'P-POSTED']);
+
+        $row = $this->rows('SELECT * FROM form_vl WHERE vl_sample_id = 40')[0];
+        self::assertSame($expected, $row['patient_art_no']);
+        self::assertSame($expected, $row['patient_first_name']);
+        self::assertSame('yes', $row['is_encrypted']);
+    }
+
     #[RunInSeparateProcess]
     public function testAnEidPostChangesOnlyItsSample(): void
     {

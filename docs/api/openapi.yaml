@@ -2416,6 +2416,10 @@ paths:
         belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
 
+        Withheld patients. A lab can withhold the name and ID of a patient from the STS. A post to the
+        STS for such a sample saves the rest of the record. The STS does not store patientArtNo,
+        patientFirstName, patientMiddleName or patientLastName, and the response is still a success.
+
         Result versions. A client that sends `"capabilities": {"supports": ["result-version"]}` at
         the top of the body has each sample checked against the result it last pulled. Each record
         then carries `resultVersion`, the value fetch-results returned for that sample, left out
