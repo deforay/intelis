@@ -48627,6 +48627,117 @@ msgstr "Certains de ces échantillons ne sont plus dans ce laboratoire. Refaites
 msgid "%d older results are left out."
 msgstr "%d résultats plus anciens ne sont pas affichés."
 
+msgid "Enter the Sample ID or Remote Sample ID"
+msgstr "Saisissez l'ID de l'échantillon ou l'ID de l'échantillon à distance"
+
+msgid "Enter the ART number"
+msgstr "Saisissez le numéro ARV"
+
+msgid "userId is not valid"
+msgstr "userId n'est pas valide"
+
+msgid "Enter the last name"
+msgstr "Saisissez le nom de famille"
+
+msgid "Select whether the patient is asymptomatic"
+msgstr "Indiquez si le patient est asymptomatique"
+
+msgid "Select whether the sample is collected"
+msgstr "Indiquez si l'échantillon est prélevé"
+
+msgid "Select whether the result is authorized"
+msgstr "Indiquez si le résultat est autorisé"
+
+msgid "Enter the EPID number"
+msgstr "Saisissez le N° EPID"
+
+msgid "Select the condition of the sample"
+msgstr "Sélectionnez l'état de l'échantillon"
+
+msgid "Enter the age"
+msgstr "Saisissez l'âge"
+
+msgid "Select the prophylactic ARV given to the child"
+msgstr "Sélectionnez l'ARV prophylactique administré à l'enfant"
+
+msgid "Select the ART given to the child"
+msgstr "Sélectionnez les ARV administrés à l'enfant"
+
+msgid "Enter the phone number of the caretaker"
+msgstr "Saisissez le numéro de téléphone de la personne en charge"
+
+msgid "This field is required"
+msgstr "Ce champ est obligatoire"
+
+msgid "Please enter a valid email id"
+msgstr "Saisissez une adresse e-mail valide"
+
+msgid "Please enter a valid number."
+msgstr "Saisissez un nombre valide."
+
+msgid "Please make sure password and confirm password are the same"
+msgstr "Le mot de passe et sa confirmation doivent être identiques"
+
+msgid "Bold"
+msgstr "Gras"
+
+msgid "Italic"
+msgstr "Italique"
+
+msgid "Underline"
+msgstr "Souligné"
+
+msgid "Subscript"
+msgstr "Indice"
+
+msgid "Enter the reason for changing this manifest"
+msgstr "Saisissez la raison de la modification de ce manifeste"
+
+msgid "Select the reason for examination"
+msgstr "Sélectionnez le motif de l'examen"
+
+msgid "Enter the complete address of the patient"
+msgstr "Saisissez l'adresse complète du patient"
+
+msgid "Enter the full name"
+msgstr "Saisissez le nom complet"
+
+msgid "Enter Medical Officer Name"
+msgstr "Saisissez le nom du médecin"
+
+msgid "Select whether the patient agrees to receive SMS"
+msgstr "Indiquez si le patient accepte de recevoir des SMS"
+
+msgid "Enter the date treatment was initiated"
+msgstr "Saisissez la date de début du traitement"
+
+msgid "Preparing the PDF"
+msgstr "Préparation du PDF"
+
+msgid "It opens in a new tab when it is ready."
+msgstr "Il s'ouvre dans un nouvel onglet dès qu'il est prêt."
+
+msgid "counting total..."
+msgstr "calcul du total..."
+
+msgid "Type the dates in numbers, day first. For example, 01112026 to 30112026 is 1 to 30 November 2026."
+msgstr "Saisissez les dates en chiffres, le jour en premier. Par exemple, 01112026 to 30112026 correspond à la période du 1er au 30 novembre 2026."
+
+msgid "Date of birth cannot be later than Sample Collection Date"
+msgstr "La date de naissance ne peut pas être postérieure à la date de prélèvement de l'échantillon"
+
+msgid "The total age must not exceed 24 months."
+msgstr "L'âge total ne doit pas dépasser 24 mois."
+
+msgid "Please select the testing platform"
+msgstr "Sélectionnez la plateforme de test"
+
+msgid "Please select the test type"
+msgstr "Sélectionnez le type de test"
+
+msgid "Please choose VL Testing Platform"
+msgstr "Sélectionnez la plateforme de test CV"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
