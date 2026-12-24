@@ -125,7 +125,61 @@ const send = (page, values) => page.evaluate(fields => {
     return [passes, message + shown.map(e => e.textContent).join(', ')];
 }, values);
 
+const RESULTS = ['Target Not Detected', 'Not Detected', 'Detected below limit', 'Detected', 'Anti-C', 'Anti-c', '< 20', '< 40', '400', 'HPV 16', 'HPV 18', 'Invalid', 'Invalid result'];
+
+// Puts a result field and a list in the pop-up, and opens it.
+const openResultPopUp = async page => {
+    await page.addStyleTag({ content: read('css/theme.css') + read('css/mentat.css') });
+    await page.addScriptTag({ content: read('js/mentat.min.js') });
+    await page.evaluate(results => {
+        const body = document.querySelector('#one .modal-body');
+        body.style.paddingBottom = '400px';  // so the lists lie over the pop-up
+        body.insertAdjacentHTML('beforeend', '<input id="result" list="results"><datalist id="results"></datalist>'
+            + '<select id="reason"><option value="">Choose</option><option>Clotted</option><option>Leaked</option></select>');
+        document.getElementById('results').append(...results.map(text => new Option(text, text)));
+        $('#result, #reason').mentat({ width: '200px' });
+        window.sent = [];
+        document.getElementById('result').addEventListener('change', e => window.sent.push(e.target.value));
+        $('#one').modal('show');
+    }, RESULTS);
+    await wait(500);
+};
+
+// Whether the middle of the element is what the user sees there.
+const isOnTop = (page, selector) => page.$eval(selector, e => {
+    const at = e.getBoundingClientRect();
+    return e.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2));
+});
+
 const checks = {
+    async 'Enter keeps a typed result, unless the text names one preset'(page) {
+        await openResultPopUp(page);
+        const kept = ['40', '20', '1250', '< 4', '<40', '>40', '.5', ',5', 'ected', 'hpv 1', 'inv', 'ANTI-C', 'Broken'];
+        const cases = [...kept, ...RESULTS].map(text => [text, text]).concat([
+            ['tar', 'Target Not Detected'], ['detected', 'Detected'], ['not det', 'Not Detected'],
+            ['hpv 16', 'HPV 16'], ['invalid', 'Invalid'],
+        ]);
+        for (const [typed, expected] of cases) {
+            await page.$eval('#result', e => { e.value = ''; e.focus(); });
+            await page.keyboard.type(typed);
+            await page.keyboard.press('Enter');
+            assert.equal(await fieldValue(page, 'result'), expected, `typed ${typed}`);
+            assert.deepEqual(await page.evaluate(() => window.sent.splice(0)), [expected], `sent for ${typed}`);
+        }
+        await page.$eval('#result', e => { e.value = ''; });
+        await page.keyboard.press('Enter');
+        assert.equal(await fieldValue(page, 'result'), '');
+    },
+    async 'a list opens above its pop-up'(page) {
+        await openResultPopUp(page);
+        await page.evaluate(() => $('#reason').mentat('open'));
+        await wait(100);
+        assert.ok(await isOnTop(page, '.select2-results__option:last-child'), 'dropdown');
+        await page.evaluate(() => $('#reason').mentat('close'));
+        await page.focus('#result');
+        await page.keyboard.type('tar');
+        assert.ok(await isOnTop(page, '.mentat-row:last-child'), 'editable box');
+    },
     async 'a form stops at a blank required field with its own message'(page) {
         assert.deepEqual(await send(page, { sample: '' }), [false, 'Enter the sample']);
         assert.deepEqual(await send(page, { sample: '   ' }), [false, 'Enter the sample']);

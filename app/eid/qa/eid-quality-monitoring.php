@@ -120,7 +120,6 @@ $card = static function (string $node, string $class = '', array $parts = []) us
 $currentUser = trim((string) ($_SESSION['userName'] ?? ''));
 $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? ''));
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <style>
     #qaModule .qa-preview {
         border-left: 4px solid #f0ad4e;
@@ -147,31 +146,6 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     /* Select2 sizes itself off the original control, which is display:none here. */
     #qaModule .qa-filters .select2-container {
         width: 100% !important;
-    }
-
-    /* Tom Select copies the `.form-control` class onto its wrapper, which then
-       draws a second box around the real control. Neutralise the outer box.
-       Same fix as reports/sample-referral-network.php. */
-    #qaNoteModal .ts-wrapper.form-control,
-    #qaNoteModal .ts-wrapper.form-select {
-        padding: 0;
-        height: auto;
-        border: 0;
-        box-shadow: none;
-    }
-
-    /* What is left is Tom Select's own control, lined up with the Bootstrap
-       fields above and below it in the form. */
-    #qaNoteModal .ts-wrapper .ts-control {
-        border: 1px solid #d2d6de;
-        border-radius: 0;
-        min-height: 34px;
-        padding: 6px 12px;
-    }
-
-    #qaNoteModal .ts-wrapper.focus .ts-control {
-        border-color: #3c8dbc;
-        box-shadow: none;
     }
 
     #qaModule .qa-filter-actions {
@@ -1102,7 +1076,6 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 </div>
 
 <?php $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT; ?>
-<script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
     var QA_URL = '/eid/qa/get-qa-monitoring-data.php';
     var QA_COLUMNS = <?= json_encode($columns, $jsonFlags); ?>;
@@ -1666,29 +1639,6 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         qaShowNoteModal(qaSelection.slice());
     }
 
-    // TomSelect and not the Select2 the filter bar uses. Select2 hangs its
-    // dropdown off an ancestor it has to be told about and measures the control
-    // it replaces, neither of which survives a Bootstrap modal that has not
-    // opened yet; TomSelect renders in place, so a searchable list of twenty
-    // grouped reasons works inside the modal without any of that.
-    function qaDestroyReasonSelect() {
-        var el = document.getElementById('qaNoteReason');
-        if (el && el.tomselect) {
-            el.tomselect.destroy();
-        }
-    }
-
-    // The list differs between the two sides, so the widget is rebuilt each
-    // time the form is opened rather than kept and re-filled.
-    function qaBuildReasonSelect() {
-        qaDestroyReasonSelect();
-        new TomSelect('#qaNoteReason', {
-            create: false,
-            allowEmptyOption: true,
-            placeholder: QA_LABELS.chooseReason
-        });
-    }
-
     // The question depends on where the samples are. Selected rows that are
     // all asked the same thing get that question; a mix gets a general one.
     function qaNotePromptFor(ids) {
@@ -1724,9 +1674,11 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
             });
             options += '</optgroup>';
         });
-        qaDestroyReasonSelect();
-        $('#qaNoteReason').html(options).val('');
-        qaBuildReasonSelect();
+        // The list differs between the two sides, so it is drawn again at each opening.
+        $('#qaNoteReason').html(options).val('').mentat({
+            placeholder: QA_LABELS.chooseReason,
+            width: '100%'
+        });
 
         $('#qaNoteText').val('');
         $('#qaNoteExpected').val('');
@@ -1985,8 +1937,6 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         $('#dateRange').on('cancel.daterangepicker', function () {
             $(this).val('');
         });
-
-        $('#qaNoteModal').on('hidden.bs.modal', qaDestroyReasonSelect);
 
         $('#provinceId, #partnerId, #bucket, #instrument').mentat();
         $('#districtId').mentat();

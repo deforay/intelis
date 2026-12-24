@@ -181,10 +181,6 @@ return [
     '/assets/js/dataTables.buttons.min.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/datalist-css.min.js' => [
-        '/tb/requests/forms/add-rwanda.php',
-        '/tb/requests/forms/edit-rwanda.php',
-    ],
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
     ],
@@ -411,15 +407,6 @@ return [
     ],
     '/assets/js/toasts.js' => [
         '/assets/js/main.js.php',
-    ],
-    '/assets/js/tom-select.complete.min.js' => [
-        '/admin/monitoring/audit-trail.php',
-        '/eid/qa/eid-quality-monitoring.php',
-        '/reports/sample-referral-network.php',
-        '/tb/requests/forms/add-rwanda.php',
-        '/tb/requests/forms/edit-rwanda.php',
-        '/tb/results/forms/update-rwanda.php',
-        '/vl/requests/_reject-sample-modal.php',
     ],
     '/assets/js/tooltipster.bundle.min.js' => [
         '/cd4/requests/cd4-requests.php',

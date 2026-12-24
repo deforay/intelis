@@ -35,7 +35,6 @@ foreach ($rejectionReasons as $reason) {
 // Only this lab's users: reject-sample.php refuses any other approver
 $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiveLabScopedUsers(), null, _translate("Choose who approved"));
 ?>
-<link rel="stylesheet" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <style>
 	#rejectSampleModal .modal-title {
 		font-weight: 600;
@@ -56,36 +55,6 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 		font-weight: 600;
 	}
 
-	/* TomSelect copies .form-control onto its wrapper, which would draw a second box */
-	#rejectSampleModal .ts-wrapper.form-control {
-		padding: 0;
-		height: auto;
-		border: 0;
-		box-shadow: none;
-	}
-
-	/* Same height, padding and corners as the date inputs beside it */
-	#rejectSampleModal .ts-control {
-		min-height: 34px;
-		padding: 6px 12px;
-		border-color: #d2d6de;
-		border-radius: 0;
-		font-size: 14px;
-	}
-
-	#rejectSampleModal .ts-dropdown {
-		border-radius: 0;
-	}
-
-	#rejectSampleModal .ts-dropdown .optgroup-header {
-		font-weight: 600;
-		color: #777;
-	}
-
-	/* The date pickers open above the dialog, not behind it */
-	.ui-datepicker {
-		z-index: 1060 !important;
-	}
 </style>
 <div class="modal fade" id="rejectSampleModal" tabindex="-1" role="dialog" aria-labelledby="rejectSampleModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog modal-lg" role="document">
@@ -144,16 +113,18 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 		</div>
 	</div>
 </div>
-<script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
 	(function () {
-		// The list stays inside the dialog: Bootstrap's focus trap closes one rendered on body
-		var tsOptions = {
-			maxOptions: null,
-			allowEmptyOption: false
-		};
-		var tsReason = new TomSelect('#rejectRejectionReason', tsOptions);
-		var tsApprover = new TomSelect('#rejectApprovedBy', tsOptions);
+		var $lists = $('#rejectRejectionReason, #rejectApprovedBy');
+		// The footer loads the dropdown script after this pop-up.
+		$(function () {
+			$lists.each(function () {
+				$(this).mentat({
+					placeholder: $(this).find('option[value=""]').text(),
+					width: '100%'
+				});
+			});
+		});
 
 		function showError(message) {
 			$('#rejectSampleError').text(message).show();
@@ -165,17 +136,15 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 			$('#rejectSampleId').val($(this).data('id'));
 			$('#rejectSampleCode').text($(this).data('code'));
 			// Every field is entered by hand: the dates and approver are part of the record
-			tsReason.clear(true);
-			tsApprover.clear(true);
+			$lists.val('').trigger('change.select2');
 			$('#rejectRejectionDate, #rejectApprovedOn').val('');
 			$('#rejectSampleModal').modal('show');
 		});
 
 		$('#rejectSampleModal').on('shown.bs.modal', function () {
-			tsReason.focus();
+			$('#rejectRejectionReason').mentat('open');
 		}).on('hide.bs.modal', function () {
-			tsReason.close();
-			tsApprover.close();
+			$lists.mentat('close');
 		});
 
 		$('#rejectSampleForm').on('submit', function (e) {

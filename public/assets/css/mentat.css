@@ -1,5 +1,5 @@
 /*!
- * Mentat 1.2.0 | MIT License | https://github.com/deforay/mentatjs
+ * Mentat 1.2.1 | MIT License | https://github.com/deforay/mentatjs
  * Includes Select2 4.2.0 | MIT License | https://github.com/select2/select2
  * Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors
  */
@@ -711,10 +711,9 @@
   display: block;
 }
 
-/* The list opens above a pop-up. */
-dialog .select2-container--open,
-.modal .select2-container--open {
-  z-index: 1060;
+/* The list hangs in the pop-up, beside its content. A page can give that content a layer of its own. */
+:is(dialog, [role="dialog"], .modal) :is(.select2-container--open, .mentat-list) {
+  z-index: 100000;
 }
 
 /* The box */
