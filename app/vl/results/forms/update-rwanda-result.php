@@ -664,9 +664,7 @@ $disable = "disabled = 'disabled'";
 													<label class="col-lg-5 control-label" for="vlResult">
 														Viral Load Result<span class="mandatory">*</span> (copies/mL) </label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
-														<datalist id="possibleVlResults">
-														</datalist>
+														<input data-editable autocomplete="off" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 													</div>
 												</div>
 												<div class="col-md-4 vlResult" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'none' : 'block'; ?>;">
@@ -814,7 +812,7 @@ $disable = "disabled = 'disabled'";
                 instrumentId: $('#testingPlatform').val().split("##")[3],
             },
             function(data) {
-                $("#possibleVlResults").html(data);
+                $("#vlResult").mentat('presets', data);
             });
     }
 
@@ -963,14 +961,14 @@ $disable = "disabled = 'disabled'";
 		$("#isSampleRejected").val("");
 		//Get VL results by platform id
 		var platformId = str1[3];
-		$("#possibleVlResults").html('');
+		$("#vlResult").mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {
 				$("#vlResult").attr("disabled", false);
 				if (data != "") {
-					$("#possibleVlResults").html(data);
+					$("#vlResult").mentat('presets', data);
 				}
 			});
 

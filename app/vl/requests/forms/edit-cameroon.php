@@ -635,10 +635,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6 vlResult">
                                                                            <label class="col-lg-5 control-label" for="vlResult"><?= _translate('Viral Load Result (copies/mL)'); ?> </label>
                                                                            <div class="col-lg-7 resultInputContainer">
-                                                                                <input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate('Viral Load Result'); ?>" title="<?= _htmlTranslate('Enter viral load result'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
-                                                                                <datalist id="possibleVlResults">
-
-                                                                                </datalist>
+                                                                                <input data-editable autocomplete="off" class="form-control" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate('Viral Load Result'); ?>" title="<?= _htmlTranslate('Enter viral load result'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
                                                                                 <!--   <input type="checkbox" class="labSection specialResults" name="lt20" value="yes" title="Select <20">
                                                                            &lt; 20<br>
                                                                            <input type="checkbox" class="labSection specialResults" name="lt40" value="yes" title="Select <40">
@@ -894,7 +891,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                     instrumentId: text.split("##")[3],
                },
                function(data) {
-                    $("#possibleVlResults").html(data);
+                    $("#vlResult").mentat('presets', data);
                });
      }
 
@@ -920,7 +917,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           $("#isSampleRejected").val("");
           //Get VL results by platform id
           var platformId = str1[3];
-          $("#possibleVlResults").html('');
+          $("#vlResult").mentat('presets', '');
           $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
@@ -928,7 +925,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                     // alert(data);
                     $("#vlResult").attr("disabled", false);
                     if (data != "") {
-                         $("#possibleVlResults").html(data);
+                         $("#vlResult").mentat('presets', data);
                     }
                });
 

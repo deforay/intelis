@@ -442,7 +442,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 											</td>
 											<td class="labels"><label for="testingPlatform">Testing Platform</label></td>
 											<td>
-												<select name="testingPlatform" id="testingPlatform" class="form-control" title="<?= _htmlTranslate("Select VL Testing Platform"); ?>" style="width: 100%" onchange="getVlResults('testingPlatform','possibleVlResults', 'cphlVlResult');getVlResults('testingPlatform','finalPossibleVlResults', 'finalViralLoadResult');getFailedVlResults();">
+												<select name="testingPlatform" id="testingPlatform" class="form-control" title="<?= _htmlTranslate("Select VL Testing Platform"); ?>" style="width: 100%" onchange="getVlResults('testingPlatform', 'cphlVlResult');getVlResults('testingPlatform', 'finalViralLoadResult');getFailedVlResults();">
 													<option value="">-- Select --</option>
 													<?php foreach ($importResult as $mName) { ?>
 														<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>">
@@ -455,10 +455,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 										<tr>
 											<td class="vlResult labels"><label for="vlResult">VL result</label></td>
 											<td class="vlResult resultInputContainer">
-												<input list="possibleVlResults" disabled="disabled" type="text" class="form-control" name="cphlVlResult" id="cphlVlResult" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;">
-												<datalist id="possibleVlResults">
-
-												</datalist>
+												<input data-editable disabled="disabled" type="text" class="form-control" name="cphlVlResult" id="cphlVlResult" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;">
 											</td>
 											<td class="labels"><label for="batchQuality">Batch quality</label></td>
 											<td>
@@ -512,10 +509,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 											</td>
 											<td class="labels"><label for="failedvlResult">VL result</label></td>
 											<td class="resultInputContainer">
-												<input list="failedPossibleVlResults" disabled="disabled" type="text" class="form-control" name="failedvlResult" id="failedvlResult" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;">
-												<datalist id="failedPossibleVlResults">
-
-												</datalist>
+												<input data-editable disabled="disabled" type="text" class="form-control" name="failedvlResult" id="failedvlResult" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;">
 											</td>
 										</tr>
 										<tr>
@@ -556,10 +550,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 											<td class="labels"><label for="finalViralLoadResult">Final Viral Load
 													Result(copies/mL)</label></td>
 											<td class="resultInputContainer">
-												<input list="finalPossibleVlResults" disabled="disabled" type="text" class="form-control" name="finalViralLoadResult" id="finalViralLoadResult" placeholder="<?= _htmlTranslate("Viral Load Result"); ?>" title="Enter VL Result" style="width:100%;">
-												<datalist id="finalPossibleVlResults">
-
-												</datalist>
+												<input data-editable disabled="disabled" type="text" class="form-control" name="finalViralLoadResult" id="finalViralLoadResult" placeholder="<?= _htmlTranslate("Viral Load Result"); ?>" title="Enter VL Result" style="width:100%;">
 											</td>
 											<td class="labels"><label for="testQuality">QC Tech Name</label></td>
 											<td>
@@ -790,7 +781,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		}
 	}
 
-	function getVlResults(testingPlatformId, datalistId, vlResultId) {
+	function getVlResults(testingPlatformId, vlResultId) {
 		const testingVal = $('#' + testingPlatformId).val();
 		if (!testingVal) {
 			// A disabled input is not submitted, so a box holding a result stays editable
@@ -799,13 +790,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		}
 		const platformId = testingVal.split("##")[3];
 		$("#" + vlResultId).attr("disabled", false);
-		$("#" + datalistId).html('');
+		$("#" + vlResultId).mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {
 				if (data != "") {
-					$("#" + datalistId).html(data);
+					$("#" + vlResultId).mentat('presets', data);
 				}
 			});
 	}
@@ -814,7 +805,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 	// platform, or from the main one until a repeat platform is chosen
 	function getFailedVlResults() {
 		const platformField = $('#failedTestingTech').val() ? 'failedTestingTech' : 'testingPlatform';
-		getVlResults(platformField, 'failedPossibleVlResults', 'failedvlResult');
+		getVlResults(platformField, 'failedvlResult');
 	}
 
 	function validateSaveNow() {

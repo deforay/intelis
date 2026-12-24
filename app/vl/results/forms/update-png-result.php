@@ -500,7 +500,7 @@ $disable = "disabled = 'disabled'";
 										</td>
 										<td class="labels"><label for="testingPlatform">Testing Platform <span class="mandatory">*</span></label></td>
 										<td>
-											<select name="testingPlatform" id="testingPlatform" onchange="getVlResults('testingPlatform','possibleVlResults', 'cphlvlResult');getVlResults('testingPlatform','finalPossibleVlResults', 'finalViralLoadResult');getFailedVlResults();" class="testingPlatformSelect form-control isRequired" title="<?= _htmlTranslate("Select VL Testing Platform"); ?>" style="width:100%;">
+											<select name="testingPlatform" id="testingPlatform" onchange="getVlResults('testingPlatform', 'cphlvlResult');getVlResults('testingPlatform', 'finalViralLoadResult');getFailedVlResults();" class="testingPlatformSelect form-control isRequired" title="<?= _htmlTranslate("Select VL Testing Platform"); ?>" style="width:100%;">
 												<option value="">-- Select --</option>
 												<?php foreach ($importResult as $mName) { ?>
 													<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>" <?php echo ($vlQueryInfo['vl_test_platform'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] === $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit']) ? "selected='selected'" : "" ?>><?php echo $mName['machine_name']; ?></option>
@@ -511,8 +511,7 @@ $disable = "disabled = 'disabled'";
 										</td>
 										<td class="vlResult labels" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "none" : ""; ?>"><label for="cphlVlResult">VL result <span class="mandatory">*</span></label></td>
 										<td class="vlResult resultInputContainer" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "none" : ""; ?>">
-											<input list="possibleVlResults" disabled="disabled" type="text" class="form-control" name="cphlVlResult" id="cphlvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['cphl_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['cphl_vl_result']); ?>">
-											<datalist id="possibleVlResults"></datalist>
+											<input data-editable disabled="disabled" type="text" class="form-control" name="cphlVlResult" id="cphlvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['cphl_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['cphl_vl_result']); ?>">
 										</td>
 										<td class="vlresultequ" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "" : "none"; ?>"></td>
 										<td class="vlresultequ" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "" : "none"; ?>"></td>
@@ -569,8 +568,7 @@ $disable = "disabled = 'disabled'";
 										</td>
 										<td class="labels"><label for="vlResult">VL result</label></td>
 										<td class="resultInputContainer">
-											<input list="failedPossibleVlResults" disabled="disabled" type="text" class="form-control" name="failedvlResult" id="failedvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['failed_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['failed_vl_result']); ?>">
-											<datalist id="failedPossibleVlResults"></datalist>
+											<input data-editable disabled="disabled" type="text" class="form-control" name="failedvlResult" id="failedvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['failed_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['failed_vl_result']); ?>">
 										</td>
 									</tr>
 									<tr>
@@ -607,8 +605,7 @@ $disable = "disabled = 'disabled'";
 									<tr>
 										<td class="labels"><label for="finalViralLoadResult">Final Viral Load Result (copies/mL)</label></td>
 										<td class="resultInputContainer">
-											<input list="finalPossibleVlResults" disabled="disabled" type="text" class="form-control" name="finalViralLoadResult" id="finalViralLoadResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("Final VL result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>">
-											<datalist id="finalPossibleVlResults"></datalist>
+											<input data-editable disabled="disabled" type="text" class="form-control" name="finalViralLoadResult" id="finalViralLoadResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("Final VL result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>">
 										</td>
 										<td class="labels"><label for="testQuality">QC Tech Name</label></td>
 										<td>
@@ -683,7 +680,7 @@ $disable = "disabled = 'disabled'";
 	provinceName = true;
 	facilityName = true;
 
-	function getVlResults(testingPlatformId, datalistId, vlResultId) {
+	function getVlResults(testingPlatformId, vlResultId) {
 		const testingVal = $('#' + testingPlatformId).val();
 		if (!testingVal) {
             // A disabled input is not submitted. Disable a result box only while it is empty and
@@ -695,13 +692,13 @@ $disable = "disabled = 'disabled'";
 		}
 		const platformId = testingVal.split("##")[3];
 		$("#" + vlResultId).attr("disabled", false);
-		$("#" + datalistId).html('');
+		$("#" + vlResultId).mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {
 				if (data != "") {
-					$("#" + datalistId).html(data);
+					$("#" + vlResultId).mentat('presets', data);
 				}
 			});
 	}
@@ -710,13 +707,13 @@ $disable = "disabled = 'disabled'";
 	// platform, or from the main one until a repeat platform is chosen
 	function getFailedVlResults() {
 		const platformField = $('#failedTestingTech').val() ? 'failedTestingTech' : 'testingPlatform';
-		getVlResults(platformField, 'failedPossibleVlResults', 'failedvlResult');
+		getVlResults(platformField, 'failedvlResult');
 	}
 
 	$(document).ready(function() {
-		getVlResults('testingPlatform', 'possibleVlResults', 'cphlvlResult');
+		getVlResults('testingPlatform', 'cphlvlResult');
 		getFailedVlResults();
-		getVlResults('testingPlatform', 'finalPossibleVlResults', 'finalViralLoadResult');
+		getVlResults('testingPlatform', 'finalViralLoadResult');
 		$('.date').datepicker({
 			changeMonth: true,
 			changeYear: true,

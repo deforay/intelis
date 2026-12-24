@@ -610,10 +610,7 @@ $disable = "disabled = 'disabled'";
                                                                  <div class="col-md-6 vlResult">
                                                                       <label class="col-lg-5 control-label  labels" for="vlResult"><?= _translate("Viral Load Result (copies/mL)"); ?> </label>
                                                                       <div class="col-lg-7 resultInputContainer">
-                                                                           <input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)" <?= (empty($vlQueryInfo['vl_test_platform']) && trim((string) $vlQueryInfo['result']) === '') ? 'disabled' : ''; ?>>
-                                                                           <datalist id="possibleVlResults">
-
-                                                                           </datalist>
+                                                                           <input data-editable autocomplete="off" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)" <?= (empty($vlQueryInfo['vl_test_platform']) && trim((string) $vlQueryInfo['result']) === '') ? 'disabled' : ''; ?>>
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -1280,7 +1277,7 @@ $disable = "disabled = 'disabled'";
                     instrumentId: text.split("##")[3],
                },
                function(data) {
-                    $("#possibleVlResults").html(data);
+                    $("#vlResult").mentat('presets', data);
                });
      }
 
@@ -1313,7 +1310,7 @@ $disable = "disabled = 'disabled'";
 
           //Get VL results by platform id
           var platformId = str1[3];
-          $("#possibleVlResults").html('');
+          $("#vlResult").mentat('presets', '');
           $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
@@ -1321,7 +1318,7 @@ $disable = "disabled = 'disabled'";
                     // alert(data);
                     $("#vlResult").attr("disabled", false);
                     if (data != "") {
-                         $("#possibleVlResults").html(data);
+                         $("#vlResult").mentat('presets', data);
                     }
                });
 

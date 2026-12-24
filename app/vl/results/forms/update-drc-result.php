@@ -532,10 +532,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr class="vlResult" style="<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'display: none;' : ''; ?>">
 										<td class="vlResult"><label for="vlResult">Résultat <span class="mandatory test-date-mandatory">*</span></label></td>
 										<td class="vlResult resultInputContainer">
-											<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>" value="<?= htmlspecialchars((string) $vlQueryInfo['result']); ?>" oninput="calculateLogValue(this)">
-											<datalist id="possibleVlResults">
-
-											</datalist>
+											<input data-editable class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>" value="<?= htmlspecialchars((string) $vlQueryInfo['result']); ?>" oninput="calculateLogValue(this)">
 										</td>
 										<td class="vlLog"><label for="vlLog">Log </label>
 										</td>
@@ -795,13 +792,13 @@ $storageInfo = $storageService->getLabStorage();
 		var str1 = platformInfo.split("##");
 		//Get VL results by platform id
 		var platformId = str1[3];
-		$("#possibleVlResults").html('');
+		$("#vlResult").mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {
 				if (data != "") {
-					$("#possibleVlResults").html(data);
+					$("#vlResult").mentat('presets', data);
 				}
 			});
 	}

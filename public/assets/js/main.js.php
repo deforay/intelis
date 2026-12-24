@@ -135,13 +135,16 @@ $remoteURL = $general->getRemoteURL();
         orSelect: "<?= _jsTranslate('Or select'); ?>"
     });
 
-    // A text field with a datalist takes a typed value or a preset, such as a result.
+    // A field with data-editable takes a typed value or a preset, such as a result.
+    // A select holds its presets. A text field gets them later, with .mentat('presets', list).
     // Some fields arrive later, with the answer of a request.
     function drawEditableBoxes() {
-        $('input[list]').each(function() {
-            $(this).mentat(this.hasAttribute('data-keep-placeholder') ? {} : {
-                placeholder: "<?= _jsTranslate('Type or select'); ?>"
-            });
+        const hint = "<?= _jsTranslate('Type or select'); ?>";
+        $('input[data-editable]:not(.mentat-editable)').mentat({ presets: [], placeholder: hint });
+        $('select[data-editable]').each(function() {
+            // The blank option can hold a hint of its own.
+            const ownHint = this.querySelector('option[value=""]')?.text.trim();
+            $(this).mentat({ editable: true, placeholder: ownHint || hint });
         });
     }
     $(drawEditableBoxes);

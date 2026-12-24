@@ -552,13 +552,7 @@ $storageInfo = $storageService->getLabStorage();
 										<tr class="vlResult" style="<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'display: none;' : ''; ?>">
 											<td class="vlResult"><label for="vlResult">Résultat <span class="mandatory test-date-mandatory" style="display:none;">*</span></label></td>
 											<td class="vlResult resultInputContainer">
-												<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
-												<datalist id="possibleVlResults">
-													<!--<option value="< 20" < ?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == '< 20') ? "selected='selected'" : ""; ?>> &lt; 20 </option>
-													<option value="< 40" < ?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == '< 40') ? "selected='selected'" : ""; ?>> &lt; 40 </option>
-													<option value="< 400" < ?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == '< 400') ? "selected='selected'" : ""; ?>> &lt; 400 </option>
-													<option value="Target Not Detected" < ?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == 'Target Not Detected') ? "selected='selected'" : ""; ?>> Target Not Detected </option>-->
-												</datalist>
+												<input data-editable class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 											</td>
 											<td class="vlLog" style="text-align:center;"><label for="vlLog">Log </label>
 											</td>
@@ -1101,13 +1095,13 @@ $storageInfo = $storageService->getLabStorage();
 		//Get VL results by platform id
 		var platformId = str1[3];
 		$("#vlResult").attr("disabled", false);
-		$("#possibleVlResults").html('');
+		$("#vlResult").mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {
 				if (data != "") {
-					$("#possibleVlResults").html(data);
+					$("#vlResult").mentat('presets', data);
 				}
 			});
 	}

@@ -610,10 +610,7 @@ $sFormat = '';
                                                             <div class="col-md-6 vlResult">
                                                                  <label class="col-lg-5 control-label" for="vlResult">Viral Load Result (copies/mL) </label>
                                                                  <div class="col-lg-7 resultInputContainer">
-                                                                      <input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Viral Load Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
-                                                                      <datalist id="possibleVlResults">
-
-                                                                      </datalist>
+                                                                      <input data-editable autocomplete="off" class="form-control" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Viral Load Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6 rejectionReason" style="display:none;">
@@ -804,14 +801,14 @@ $sFormat = '';
           $("#isSampleRejected").val("");
           //Get VL results by platform id
           var platformId = str1[3];
-          $("#possibleVlResults").html('');
+          $("#vlResult").mentat('presets', '');
           $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
                function(data) {
                     $("#vlResult").attr("disabled", false);
                     if (data != "") {
-                         $("#possibleVlResults").html(data);
+                         $("#vlResult").mentat('presets', data);
                     }
                });
 

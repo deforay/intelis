@@ -597,10 +597,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 												<div class="col-md-4">
 													<label for="rmTestingVlValue" class="col-lg-3 control-label">Previous VL Result</label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="rmTestingPossibleVlResults" class="form-control" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_routine']); ?>">
-														<datalist id="rmTestingPossibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-														</datalist>
+														<input data-editable class="form-control" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_routine']); ?>">
 													</div>
 												</div>
 												<div class="col-md-4">
@@ -648,10 +645,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 												<div class="col-md-4">
 													<label for="repeatTestingVlValue" class="col-lg-3 control-label">VL Result</label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="repeatTestingPossibleVlResults" class="form-control" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure_ac']); ?>">
-														<datalist id="repeatTestingPossibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-														</datalist>
+														<input data-editable class="form-control" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure_ac']); ?>">
 													</div>
 												</div>
 												<div class="col-md-4">
@@ -699,10 +693,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 												<div class="col-md-4">
 													<label for="suspendTreatmentVlValue" class="col-lg-3 control-label">VL Result</label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="suspendTreatmentPossibleVlResults" class="form-control" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure']); ?>">
-														<datalist id="suspendTreatmentPossibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-														</datalist>
+														<input data-editable class="form-control" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure']); ?>">
 													</div>
 												</div>
 												<div class="col-md-4">
@@ -887,10 +878,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 										<div class="col-md-4 vlResult" style="margin-top: 10px;display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'none' : 'block'; ?>;">
 											<label class="col-lg-5 control-label" for="vlResult">Viral Load Result (copies/mL) </label>
 											<div class="col-lg-7 resultInputContainer">
-												<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
-												<datalist id="possibleVlResults" title="<?= _htmlTranslate("Enter viral load result"); ?>">
-
-												</datalist>
+												<input data-editable class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 											</div>
 										</div>
 										<div class="col-md-4 vlLog" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'none' : 'block'; ?>;">
@@ -1272,7 +1260,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		$(".viralTestData").val('');
 		$(".hideTestData").hide();
 		$("." + chosenClass).show();
-		getVlResults(null, chosenClass + 'PossibleVlResults', chosenClass + 'VlValue');
+		getVlResults(null, chosenClass + 'VlValue');
 	}
 
 	function getProvinceDistricts(obj) {
@@ -1519,7 +1507,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 
 		//Get VL results by platform id
 		var platformId = str1[3];
-		$("#possibleVlResults").html('');
+		$("#vlResult").mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
@@ -1527,7 +1515,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				// alert(data);
 				$("#vlResult").attr("disabled", false);
 				if (data != "") {
-					$("#possibleVlResults").html(data);
+					$("#vlResult").mentat('presets', data);
 				}
 			});
 	}
@@ -1577,7 +1565,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		// }
 	}
 
-	function getVlResults(testingPlatformId, datalistId, vlResultId) {
+	function getVlResults(testingPlatformId, vlResultId) {
 
 		let platformId = null;
 		if (testingPlatformId) {
@@ -1590,14 +1578,14 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		if (platformId) {
 			$("#" + vlResultId).attr("disabled", false);
 		}
-		$("#" + datalistId).html('');
+		$("#" + vlResultId).mentat('presets', '');
 		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {
 				// alert(data);
 				if (data != "") {
-					$("#" + datalistId).html(data);
+					$("#" + vlResultId).mentat('presets', data);
 				}
 			});
 	}

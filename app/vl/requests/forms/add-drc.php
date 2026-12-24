@@ -711,12 +711,10 @@ $sFormat = '';
 											<td class="vlResult" style="width: 25%;"><label for="vlResult">Résultat <span class="mandatory test-date-mandatory" style="display:none;">*</span></label>
 											</td>
 											<td class="resultInputContainer">
-												<input list="possibleVlResults" autocomplete="off"
+												<input data-editable autocomplete="off"
 													class="form-control labSection" id="vlResult" name="vlResult"
 													placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>"
 													<?php echo $labFieldDisabled; ?> onchange="calculateLogValue(this);">
-												<datalist id="possibleVlResults">
-												</datalist>
 											</td>
 											<td style="text-align:center;"><label for="vlLog">Log </label></td>
 											<td>
@@ -1307,13 +1305,13 @@ $sFormat = '';
 			var str1 = platformInfo.split("##");
 			//Get VL results by platform id
 			var platformId = str1[3];
-			$("#possibleVlResults").html('');
+			$("#vlResult").mentat('presets', '');
 			$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 				function (data) {
 					if (data != "") {
-						$("#possibleVlResults").html(data);
+						$("#vlResult").mentat('presets', data);
 					}
 				});
 		}
