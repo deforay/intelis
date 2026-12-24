@@ -20,12 +20,16 @@ session_write_close();
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+
 try {
     $testType = $_POST['testType'] ?? 'vl';
     $table = TestsService::getTestTableName($testType);
     $primaryColumn = TestsService::getPrimaryColumn($testType);
 
-    $sWhere = [];
+    // A lab sees its own samples, and those that no lab has yet.
+    $sWhere = array_filter([$general->labScopeWhere('t')]);
 
     // Date range filter
     if (isset($_POST['dateRange']) && trim((string) $_POST['dateRange']) !== '') {

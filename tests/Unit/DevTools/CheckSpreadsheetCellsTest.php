@@ -14,8 +14,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class CheckSpreadsheetCellsTest extends TestCase
 {
-    private const string LOADER = '\\App\\Utilities\\SpreadsheetUtility::buttonsWithCsvGuard';
-
     private const string SCRIPT = __DIR__ . '/../../../bin/build/check-spreadsheet-cells.php';
 
     private string $dir = '';
@@ -213,81 +211,7 @@ final class CheckSpreadsheetCellsTest extends TestCase
     /** @return array<string, array{string, string}> */
     public static function browserCsvWithoutTheRule(): array
     {
-        $buttons = '<script src="<?= _asset(\'/assets/js/buttons.html5.min.js\') ?>"></script>';
-        $loader = "<?= " . self::LOADER . "(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>";
         return [
-            'the Buttons HTML5 script in a page' => ['app/page.php', $buttons],
-            'with csv-cell.js after it' => [
-                'app/page.php',
-                $buttons . "\n" . '<script src="/assets/js/csv-cell.js"></script>',
-            ],
-            'in a comment' => ['app/page.php', '<!-- <script src="/assets/js/buttons.html5.min.js"></script> -->'],
-            'from PHP' => ['app/page.php', "<?php echo _asset('/assets/js/Buttons.HTML5.min.js');"],
-            'from a script file' => ['app/module.js', "$.getScript('/assets/js/buttons.html5.min.js');"],
-            'the loader, then the script again' => ['app/page.php', $loader . "\n" . $buttons],
-            'the loader with the unminified script' => [
-                'app/page.php',
-                "<?= " . self::LOADER . "(_asset('/assets/js/buttons.html5.js'), \$g, \$m) ?>",
-            ],
-            'the loader in a PHP comment' => [
-                'app/page.php',
-                "<?php // " . self::LOADER . "(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m)",
-            ],
-            'the loader as text in markup' => [
-                'app/page.php',
-                "<script>buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'));</script>",
-            ],
-            'the loader name on another class' => [
-                'app/page.php',
-                "<?= PageUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
-            ],
-            'the loader name as a function' => [
-                'app/page.php',
-                "<?= buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
-            ],
-            'the loader name on an object' => [
-                'app/page.php',
-                "<?= SpreadsheetUtility->buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
-            ],
-            'the loader without _asset()' => [
-                'app/page.php',
-                "<?= " . self::LOADER . "(url('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
-            ],
-            'the loader with more after the path' => [
-                'app/page.php',
-                "<?= " . self::LOADER . "(_asset('/assets/js/buttons.html5.min.js' . \$v), \$g) ?>",
-            ],
-            'the loader, double quotes' => [
-                'app/page.php',
-                '<?= ' . self::LOADER . '( _asset( "/assets/js/buttons.html5.min.js" ), $g, $m) ?>',
-            ],
-            'the loader with text after _asset()' => [
-                'app/page.php',
-                "<?= " . self::LOADER . "("
-                    . "_asset('/assets/js/buttons.html5.min.js') . '.bak', \$g) ?>",
-            ],
-            'the loader on another SpreadsheetUtility' => [
-                'app/page.php',
-                "<?= \\Other\\SpreadsheetUtility::buttonsWithCsvGuard("
-                    . "_asset('/assets/js/buttons.html5.min.js'), \$g) ?>",
-            ],
-            'the loader without the namespace' => [
-                'app/page.php',
-                "<?= SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
-            ],
-            'the loader as PHP text in a script file' => [
-                'app/module.js',
-                "s = \"<?= " . self::LOADER . "("
-                    . "_asset('/assets/js/buttons.html5.min.js'), \$g) ?>\";",
-            ],
-            'the loader with the path in other case' => [
-                'app/page.php',
-                "<?= " . self::LOADER . "(_asset('/assets/js/BUTTONS.HTML5.min.js'), \$g) ?>",
-            ],
-            'the loader in a script file' => [
-                'app/module.js',
-                "SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'))",
-            ],
             'a CSV download built in a page' => [
                 'app/page.php',
                 "<script>new Blob([a.join(',')], {type: 'text/csv;charset=utf-8;'});</script>",
@@ -322,18 +246,9 @@ final class CheckSpreadsheetCellsTest extends TestCase
     public static function browserCsvWithTheRule(): array
     {
         return [
-            'the loader' => [
-                'app/page.php',
-                "<?= " . self::LOADER . "(\n"
-                    . "    _asset('/assets/js/buttons.html5.min.js'),\n    \$guard,\n    \$message\n) ?>",
-            ],
-            'the page map' => [
-                'app/system/page-callers.php',
-                "<?php return ['/assets/js/buttons.html5.min.js' => ['/a.php']];",
-            ],
             'a download through csvDownload' => ['app/page.php', "<script>csvDownload('a.csv', rows);</script>"],
             'a server download' => ['app/page.php', "<?php header('Content-Type: text/csv');"],
-            'a minified library' => ['app/buttons.html5.min.js', "Blob([a],{type:'text/csv'})"],
+            'a minified library' => ['app/library.min.js', "Blob([a],{type:'text/csv'})"],
             'the helper itself' => ['public/assets/js/csv-cell.js', "new Blob([t], {type: 'text/csv'});\n"],
         ];
     }

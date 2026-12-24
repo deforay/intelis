@@ -48736,6 +48736,9 @@ msgstr "La liste des choix est endommagée. Ouvrez de nouveau la page et enregis
 msgid "This takes longer than usual. The work continues."
 msgstr "Cette opération prend plus de temps que d'habitude. Le travail continue."
 
+msgid "Low Priority"
+msgstr "Priorité faible"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

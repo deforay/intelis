@@ -124,7 +124,6 @@ try {
     }
     $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
 ?>
-    <link href="<?= _asset('/assets/css/buttons.dataTables.min.css') ?>" rel="stylesheet" />
     <style>
         .audit-old {
             text-decoration: line-through;
@@ -439,6 +438,7 @@ try {
                                 </div>
 
                                 <div role="tabpanel" class="tab-pane" id="tabTable">
+                                    <p><button type="button" class="btn btn-default btn-sm" id="exportTable"><?= _htmlTranslate("Export To CSV"); ?></button></p>
                                     <table id="auditTable" class="table table-bordered table-striped table-hover" style="width:100%;" aria-label="<?= _htmlTranslate("Audit Trail"); ?>">
                                         <thead>
                                             <tr>
@@ -628,19 +628,32 @@ try {
             }
 
             const table = $('#auditTable').DataTable({
-                dom: 'Bt',
-                buttons: [{
-                    extend: 'csvHtml5',
-                    exportOptions: {
-                        columns: ':visible'
-                    },
-                    text: '<?= _jsTranslate("Export To CSV"); ?>',
-                    title: <?= _jsEscape('AuditTrailSample-' . $sampleCode); ?>,
-                    extension: '.csv'
-                }],
+                dom: 't',
                 scrollX: true,
                 paging: false,
                 ordering: false
+            });
+
+            function saveCsv(filename, lines) {
+                if (typeof window.csvDownload !== 'function') {
+                    alert(<?= json_encode(_translate('CSV export is not available on this page. Reload the page and try again.'), $jsonFlags); ?>);
+                    return;
+                }
+                window.csvDownload(filename, lines);
+            }
+
+            // The columns on show, each with its value in that revision and not the value before it.
+            $('#exportTable').on('click', function() {
+                const columns = table.columns(':visible').indexes().toArray();
+                const cellText = function(cell) {
+                    const copy = $(cell).clone();
+                    copy.find('.audit-old, .audit-emptied, .text-muted').remove();
+                    return copy.text().trim();
+                };
+                saveCsv(<?= _jsEscape('AuditTrailSample-' . $sampleCode . '.csv'); ?>, [
+                    columns.map(index => $(table.column(index).header()).text().trim()),
+                    ...table.rows().indexes().toArray().map(row => columns.map(index => cellText(table.cell(row, index).node())))
+                ]);
             });
 
             function showTableColumns(shown) {
@@ -796,13 +809,8 @@ try {
                 const revision = $(this).attr('data-revision');
                 const snapshot = auditRows.find(row => String(row.revision) === revision);
 
-                if (typeof window.csvDownload !== 'function') {
-                    alert(<?= json_encode(_translate('CSV export is not available on this page. Reload the page and try again.'), $jsonFlags); ?>);
-                    return;
-                }
-
                 const columns = revisionColumns.concat(auditColumns);
-                window.csvDownload(
+                saveCsv(
                     'Snapshot_Rev' + revision + '_' + <?= _jsEscape($sampleCode); ?> + '.csv',
                     [columns, columns.map(column => plainText(snapshot[column]))]
                 );
@@ -834,5 +842,5 @@ try {
     );
 }
 
-$pageLibraries = ['table-buttons'];
+$pageLibraries = ['csv-download'];
 require_once APPLICATION_PATH . '/footer.php';

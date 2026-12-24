@@ -8,6 +8,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
+use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -21,12 +22,16 @@ session_write_close();
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+
 try {
     $testType = $_POST['testType'] ?? 'vl';
     $table = TestsService::getTestTableName($testType);
     $primaryColumn = TestsService::getPrimaryColumn($testType);
 
-    $sWhere = [];
+    // A lab sees its own samples, and those that no lab has yet.
+    $sWhere = array_filter([$general->labScopeWhere('t1')]);
 
     // These five filters appear, verbatim, in a dozen admin endpoints, each with
     // its own alias. AdminFilterClauseBuilder is the one copy of them.

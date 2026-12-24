@@ -7,19 +7,9 @@
  * leading apostrophe, which marks typed text as text. A plain number such as
  * -2, +1.5 or -3e4 stays as it is.
  *
- * SpreadsheetUtility::buttonsWithCsvGuard() prints this script inline on every
- * page (main.js.php), after the DataTables Buttons HTML5 script and a hold that
- * makes CSV buttons refuse to export. Running it does two things:
- *
- * - Every DataTables CSV button (csvHtml5, and 'csv', which resolves to it)
- *   exports again, its data run through csvSafeData() after any customizeData
- *   the page gives. A page needs no option for this. If this script does not
- *   run, the hold stays and CSV buttons refuse to export.
- * - csvDownload(filename, rows) is the one way a page saves a CSV file it
- *   builds itself.
- *
- * check-spreadsheet-cells refuses the Buttons HTML5 script loaded any other
- * way, and any other script that names text/csv.
+ * csvDownload(filename, rows) is the one way a page saves a CSV file it builds.
+ * check-spreadsheet-cells refuses any other script that names text/csv.
+ * A page loads this script with $pageLibraries = ['csv-download'].
  */
 (function (window) {
     'use strict';
@@ -36,20 +26,6 @@
             return value;
         }
         return "'" + value;
-    }
-
-    /** A Buttons export's header, body and footer, changed in place. */
-    function csvSafeData(data) {
-        ['header', 'footer'].forEach(function (part) {
-            if (Array.isArray(data[part])) {
-                data[part] = data[part].map(csvSafeCell);
-            }
-        });
-        if (Array.isArray(data.body)) {
-            data.body = data.body.map(function (row) {
-                return row.map(csvSafeCell);
-            });
-        }
     }
 
     /**
@@ -81,36 +57,7 @@
         }, 1000);
     }
 
-    /**
-     * Puts csvSafeData() after the customizeData of every CSV button. Loading
-     * the script twice wraps the button twice, which changes nothing: a value
-     * that starts with an apostrophe is left as it is.
-     */
-    function guardCsvButtons($) {
-        var buttons = $ && $.fn && $.fn.dataTable && $.fn.dataTable.ext && $.fn.dataTable.ext.buttons;
-        var csv = buttons && buttons.csvHtml5;
-        if (!csv) {
-            return;
-        }
-        // The hold printed before this script keeps the real action aside.
-        var action = typeof csv.unguardedAction === 'function' ? csv.unguardedAction : csv.action;
-        delete csv.unguardedAction;
-        csv.action = function (e, dt, button, config) {
-            var options = $.extend({}, config.exportOptions);
-            var own = options.customizeData;
-            options.customizeData = function (data) {
-                if (typeof own === 'function') {
-                    own(data);
-                }
-                csvSafeData(data);
-            };
-            return action.call(this, e, dt, button, $.extend({}, config, { exportOptions: options }));
-        };
-    }
-
     window.csvSafeCell = csvSafeCell;
-    window.csvSafeData = csvSafeData;
     window.csvLine = csvLine;
     window.csvDownload = csvDownload;
-    guardCsvButtons(window.jQuery);
 })(window);

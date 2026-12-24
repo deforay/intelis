@@ -13,10 +13,18 @@ return [
     ],
     '/admin/api-dashboard/api-dashboard.php' => [
         '/admin/api-dashboard/duplicates-detail.php',
+        '/admin/api-dashboard/export-duplicates.php',
+        '/admin/api-dashboard/export-missing-samples.php',
         '/admin/api-dashboard/missing-samples-detail.php',
     ],
     '/admin/api-dashboard/duplicates-detail.php' => [
         '/admin/api-dashboard/api-dashboard.php',
+    ],
+    '/admin/api-dashboard/export-duplicates.php' => [
+        '/admin/api-dashboard/duplicates-detail.php',
+    ],
+    '/admin/api-dashboard/export-missing-samples.php' => [
+        '/admin/api-dashboard/missing-samples-detail.php',
     ],
     '/admin/api-dashboard/get-api-dashboard-alerts.php' => [
         '/admin/api-dashboard/api-dashboard.php',
@@ -160,9 +168,6 @@ return [
         '/system-admin/login/login.php',
         '/system-admin/setup/index.php',
     ],
-    '/assets/js/buttons.html5.min.js' => [
-        '/assets/js/main.js.php',
-    ],
     '/assets/js/clinic-reports.js' => [
         '/cd4/management/cd4-clinic-report.php',
         '/covid-19/management/covid-19-clinic-report.php',
@@ -183,9 +188,6 @@ return [
         '/hepatitis/management/hepatitis-clinic-report.php',
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
-    ],
-    '/assets/js/dataTables.buttons.min.js' => [
-        '/assets/js/main.js.php',
     ],
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
@@ -272,9 +274,6 @@ return [
         '/system-admin/setup/index.php',
         '/tb/requests/patient-modal.php',
         '/vl/requests/patient-modal.php',
-    ],
-    '/assets/js/jszip.min.js' => [
-        '/assets/js/main.js.php',
     ],
     '/assets/js/list-chips.js' => [
         '/roles/roles.php',

@@ -91,7 +91,6 @@ $apiTrackResultCount = (int) $db->rawQueryOne(
     white-space: nowrap;
   }
 </style>
-<link href="<?= _asset('/assets/css/buttons.dataTables.min.css') ?>" rel="stylesheet" />
 
 
 <!-- Content Wrapper. Contains page content -->

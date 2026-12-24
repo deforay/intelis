@@ -21,12 +21,16 @@ session_write_close();
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+
 try {
     $testType = $_POST['testType'] ?? 'vl';
     $table = TestsService::getTestTableName($testType);
     $primaryColumn = TestsService::getPrimaryColumn($testType);
 
-    $sWhere = [];
+    // A lab sees its own samples, and those that no lab has yet.
+    $sWhere = array_filter([$general->labScopeWhere('t')]);
 
     // These five filters appear, verbatim, in a dozen admin endpoints, each with
     // its own alias. AdminFilterClauseBuilder is the one copy of them.
@@ -91,7 +95,8 @@ SUM(CASE WHEN t.result_pulled_via_api_datetime IS NOT NULL AND (t.source_of_requ
         : 0;
 
     // DUPLICATE DETECTION LOGIC - Simplified approach
-    $duplicatesWhere = [];
+    // A lab sees its own samples, and those that no lab has yet.
+    $duplicatesWhere = array_filter([$general->labScopeWhere('t1')]);
 
     // Same five filters again, against the duplicate-detection aliases. State and
     // district stay inside the join conditional: without the join there is no f1 to
