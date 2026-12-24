@@ -20,7 +20,6 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
         info: "<?= _jsTranslate('Info'); ?>"
     };
 </script>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <script type="text/javascript">
@@ -40,6 +39,7 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <?php require_once APPLICATION_PATH . '/includes/_form-checks.php'; ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/date-picker.js') ?>"></script>
 <script type="text/javascript">
     // Date fields take numbers only (06112026 1430); see date-entry.js.
     IntelisDateEntry.configure({
@@ -52,10 +52,9 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
             tooLate: intelisSettings.dates.messages.tooLate
         }
     });
-    // Hour and minute as dropdowns on one line, not sliders.
-    $.timepicker.setDefaults({
-        controlType: 'select',
-        oneLine: true
+    IntelisDatePicker.configure({
+        displayFormat: intelisSettings.dates.dayjsFormat,
+        labels: intelisSettings.dates.messages.calendar
     });
 </script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>

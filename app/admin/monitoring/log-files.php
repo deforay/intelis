@@ -312,10 +312,6 @@ require_once APPLICATION_PATH . '/header.php';
 		width: 80px;
 	}
 
-	.ui-datepicker {
-		z-index: 2000 !important;
-	}
-
 	.log-header {
 		background-color: #dc3545;
 		color: white;

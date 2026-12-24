@@ -391,7 +391,7 @@
         .on('focusin', function (event) {
             const top = popUps[popUps.length - 1];
             if (top && !top.element.contains(event.target)
-                && !$(event.target).closest('.select2-container, .ts-dropdown, .ui-datepicker, .daterangepicker').length) {
+                && !$(event.target).closest('.select2-container, .ts-dropdown, .date-picker, .daterangepicker').length) {
                 top.element.focus();
             }
         });

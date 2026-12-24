@@ -39,6 +39,14 @@ $intelisSettings = [
             // %s is the first or last day the field's calendar allows.
             'tooEarly' => _translate('The date cannot be earlier than %s.'),
             'tooLate' => _translate('The date cannot be later than %s.'),
+            // The calendar of a date field (date-picker.js)
+            'calendar' => [
+                'now' => _translate('Now'),
+                'done' => _translate('Done'),
+                'time' => _translate('Time'),
+                'previous' => _translate('Previous month'),
+                'next' => _translate('Next month'),
+            ],
             // Date range filters: their buttons, presets and typed-range message
             // (initDateRangeFilter in dates.js).
             'apply' => _translate('Apply'),

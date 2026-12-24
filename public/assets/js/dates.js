@@ -686,18 +686,9 @@ function clearDatesBefore(selectedDate, laterSelectors) {
     });
 }
 
-// Change a calendar's minDate or maxDate without changing what the field
-// shows. jQuery UI writes its own reading of the field back when an option
-// changes, and the timepicker cannot read a time with seconds. So a saved
-// 14:30:15 became 00:00 when the page loaded or another date changed, and the
-// next save wrote 00:00.
+// Change a calendar's minDate or maxDate.
 function setPickerOption($fields, name, value) {
-    $fields.each(function () {
-        var $field = $(this);
-        var shown = $field.val();
-        $field.datepicker('option', name, value);
-        $field.val(shown);
-    });
+    $fields.datepicker('option', name, value);
 }
 
 function initDatePicker() {

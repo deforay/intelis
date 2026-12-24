@@ -3,7 +3,7 @@
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
  * public/assets/js/ui-controls.js, in the text box of text-box.js, in the messages of
- * toasts.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
+ * toasts.js, in the calendar of date-picker.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
  * database.
  *
  *   node controls.cjs                    check ui-controls.js
@@ -28,7 +28,7 @@ const PAGE = `
 <button id="opener" data-toggle="modal" data-target="#one">Open</button> <a id="far" href="#" style="margin-left:400px">x</a>
 <div class="modal fade" id="one" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
   <div class="modal-body"><input id="field"><button id="second">Second</button>
-  <button id="close" data-dismiss="modal">Close</button></div></div></div></div>
+  <button id="close" data-dismiss="modal">Close</button> <input id="popUpDay"></div></div></div></div>
 <div class="modal fade" id="two" tabindex="-1" data-backdrop="static" data-keyboard="false">
   <div class="modal-dialog"><div class="modal-content"><div class="modal-body"><button data-dismiss="modal">Close</button>
   </div></div></div></div>
@@ -46,6 +46,7 @@ const PAGE = `
 <div class="alert alert-info" id="alert">Text <button id="dismiss" data-dismiss="alert">x</button></div>
 <div style="padding:60px 300px"><span id="tip" title="A <b>note</b>" data-placement="bottom">Hover</span>
   <input id="tipField" title="A field"></div>
+<div><input id="day"> <input id="moment"> <input id="clock"></div>
 <div><span id="narrow" title="A note">Narrow</span></div>
 <div class="text-box" hidden><button data-command="bold">B</button><button data-command="subscript">S</button>
   <div class="text-box-text" id="noteBox" contenteditable="true"></div></div>
@@ -59,6 +60,34 @@ const PAGE = `
 const FORM_CHECKS = fs.readFileSync(path.resolve(__dirname, '../../app/includes/_form-checks.php'), 'utf8')
     .match(/<script type="text\/javascript">([\s\S]*)<\/script>/)[1]
     .replace(/<\?= _jsTranslate\('(.*?)'\); \?>/g, '$1');
+
+// Sets up a field with a calendar from 5 November to 9 December 2026, and opens it.
+const openCalendar = (page, id, kind, value = '') => page.evaluate(([id, kind, value]) => {
+    const field = document.getElementById(id);
+    field.value = value;
+    window.sent = 0;
+    $(field)[kind]({ minDate: new Date(2026, 10, 5, 14, 30), maxDate: '09-Dec-2026', yearRange: '1926:2026' })
+        .on('change', () => window.sent++);
+    IntelisDateEntry.attach($(field), kind === 'datetimepicker');
+    field.focus();
+}, [id, kind, value]);
+
+const pickDay = (page, day) => page.evaluate(text => {
+    [...document.querySelectorAll('.date-picker-day')].find(e => e.textContent === text).click();
+}, String(day));
+
+const calendar = page => page.evaluate(() => {
+    const box = document.querySelector('.date-picker');
+    if (!box || !box.checkVisibility()) {
+        return 'closed';
+    }
+    const [month, year] = ['month', 'year'].map(name => box.querySelector(`.date-picker-${name}`));
+    const days = [...box.querySelectorAll('.date-picker-day:enabled')].map(e => e.textContent);
+    return `${days[0]}-${days[days.length - 1]} ${month.selectedOptions[0].text} ${year.value}`
+        + `, chosen ${box.querySelector('.chosen')?.textContent || 'none'}`;
+});
+
+const fieldValue = (page, id) => page.$eval(`#${id}`, e => e.value);
 
 // Fills the form, then sends it. Returns the answer and the message, on the page or in an alert.
 const send = (page, values) => page.evaluate(fields => {
@@ -157,6 +186,114 @@ const checks = {
         await page.evaluate(() => document.querySelector('.toast.info .toast-close').click());
         await wait(1100);
         assert.deepEqual(await page.$$eval('.toast', all => all.map(e => e.className)), ['toast success in']);
+    },
+    async 'a calendar offers the days in its limits, and a picked day closes it'(page) {
+        await openCalendar(page, 'day', 'datepicker');
+        assert.equal(await calendar(page), '1-9 Dec 2026, chosen none');
+        await page.click('.date-picker-previous');
+        assert.equal(await calendar(page), '5-30 Nov 2026, chosen none');
+        assert.equal(await page.$eval('.date-picker-previous', e => e.disabled), true);
+        await pickDay(page, 6);
+        assert.deepEqual([await fieldValue(page, 'day'), await calendar(page)], ['06-Nov-2026', 'closed']);
+        assert.equal(await page.evaluate(() => window.sent), 1);
+        await page.click('#day');  // the field still has the focus
+        assert.equal(await calendar(page), '5-30 Nov 2026, chosen 6');
+        await page.click('#far');
+        assert.equal(await calendar(page), 'closed');
+    },
+    async 'a date-time calendar stays open for the hour and the minute'(page) {
+        await openCalendar(page, 'moment', 'datetimepicker');
+        await pickDay(page, 3);
+        assert.equal(await fieldValue(page, 'moment'), '03-Dec-2026 00:00');
+        await page.select('.date-picker-hour', '14');
+        await page.select('.date-picker-minute', '5');
+        assert.equal(await fieldValue(page, 'moment'), '03-Dec-2026 14:05');
+        await pickDay(page, 4);
+        assert.equal(await fieldValue(page, 'moment'), '04-Dec-2026 14:05');
+        assert.equal(await page.evaluate(() => window.sent), 4);
+        await page.click('.date-picker-buttons button:last-child');
+        assert.equal(await calendar(page), 'closed');
+        const read = await page.evaluate(() => $('#moment').datetimepicker('getDate').getTime());
+        assert.equal(read, await page.evaluate(() => new Date(2026, 11, 4, 14, 5).getTime()));
+    },
+    async 'another day keeps the hour and the minute of a time saved with seconds'(page) {
+        await openCalendar(page, 'moment', 'datetimepicker', '03-Dec-2026 09:20:15');
+        await pickDay(page, 4);
+        assert.equal(await fieldValue(page, 'moment'), '04-Dec-2026 09:20');
+        // With the minutes deleted, the day on the screen counts.
+        await page.focus('#moment');
+        await page.keyboard.press('End');
+        await page.keyboard.press('Backspace');
+        await page.keyboard.press('Backspace');
+        await page.select('.date-picker-minute', '45');
+        assert.equal(await fieldValue(page, 'moment'), '04-Dec-2026 09:45');
+    },
+    async 'the calendar follows typed numbers, and an hour keeps the typed day'(page) {
+        await openCalendar(page, 'moment', 'datetimepicker', '03-Dec-2026 08:00');
+        await page.$eval('#moment', e => e.select());
+        await page.keyboard.type('06112026');
+        assert.equal(await calendar(page), '5-30 Nov 2026, chosen 6');
+        await page.select('.date-picker-hour', '14');
+        assert.equal(await fieldValue(page, 'moment'), '06-Nov-2026 14:00');
+        await page.click('#moment');
+        await page.$eval('#moment', e => e.select());
+        await page.keyboard.type('07112026 0915');
+        await page.keyboard.press('Enter');
+        assert.deepEqual([await fieldValue(page, 'moment'), await calendar(page)], ['07-Nov-2026 09:15', 'closed']);
+    },
+    async 'the keyboard moves in the calendar, and Escape closes only the calendar'(page, state) {
+        await page.evaluate(() => $('#one').modal('show'));
+        await wait(450);
+        await openCalendar(page, 'popUpDay', 'datepicker', '08-Dec-2026');
+        for (const key of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'PageUp']) {
+            await page.keyboard.press(key);
+        }
+        // 8, 9, still 9 (the last day), 2, 2 November becomes 5 (the first day)
+        assert.equal(await calendar(page), '5-30 Nov 2026, chosen none');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), '5');
+        await page.keyboard.press('Enter');
+        assert.deepEqual([await fieldValue(page, 'popUpDay'), await calendar(page)], ['05-Nov-2026', 'closed']);
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Escape');
+        assert.equal(await calendar(page), 'closed');
+        const now = await state();
+        assert.deepEqual([now.open, now.focus], [['one'], 'popUpDay']);
+    },
+    async 'calls from the page: limits keep the text, setDate stays in them, a time alone'(page) {
+        const values = await page.evaluate(() => {
+            const field = $('#moment').val('06-Nov-2026 14:30:15').datetimepicker({ maxDate: 'Today' });
+            const seen = [];
+            const note = () => seen.push(field.val());
+            field.datetimepicker('option', 'minDate', new Date(2026, 10, 5, 9, 0));
+            note();
+            field.datetimepicker({ minDate: null }).datetimepicker('setDate', new Date(2026, 10, 1, 9, 0));
+            note();
+            field.datetimepicker('setDate', new Date(null));
+            note();
+            seen.push(field.datetimepicker('getDate'), $('#far').datepicker('getDate'));
+            const last = offset => IntelisDatePicker.limits($('#day').datepicker({}).datepicker('option', 'maxDate', offset)[0]).max;
+            const today = new Date();
+            const day = (y, m, d) => new Date(today.getFullYear() + y, today.getMonth() + m, today.getDate() + d).getTime();
+            seen.push(last('Today').getTime() === day(0, 0, 0), last('+7d').getTime() === day(0, 0, 7),
+                last(0).getTime() === day(0, 0, 0), last('-1y').getFullYear() === today.getFullYear() - 1, last(null));
+            $('#clock').timepicker().trigger('focus');
+            return seen;
+        });
+        assert.deepEqual(values, ['06-Nov-2026 14:30:15', '05-Nov-2026 09:00', '', null, null, true, true, true, true, null]);
+        await page.select('.date-picker-hour', '7');
+        assert.equal(await fieldValue(page, 'clock'), '07:00');
+        // Typed while the lists are open
+        await page.$eval('#clock', e => { e.value = '14:30'; });
+        await page.select('.date-picker-minute', '45');
+        assert.equal(await fieldValue(page, 'clock'), '14:45');
+        assert.equal((await page.$$('.date-picker-day')).length, 0);
+    },
+    async 'the calendar has the language of the page, the field has English months'(page) {
+        await page.evaluate(() => { document.documentElement.lang = 'fr_FR'; });
+        await openCalendar(page, 'day', 'datepicker');
+        assert.equal(await calendar(page), '1-9 d\u00e9c. 2026, chosen none');
+        await pickDay(page, 2);
+        assert.equal(await fieldValue(page, 'day'), '02-Dec-2026');
     },
     async 'a form stops at a typed date that cannot be read'(page) {
         await page.evaluate(() => {
@@ -418,6 +555,9 @@ const checks = {
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.setViewport({ width: 1100, height: 800 });
+            if (!FIREFOX) {  // the checks run side by side, and each page needs the focus
+                await (await page.createCDPSession()).send('Emulation.setFocusEmulationEnabled', { enabled: true });
+            }
             await page.setContent(`<!DOCTYPE html><html><body>${PAGE}</body></html>`);
             await page.addStyleTag({ content: read('css/bootstrap.min.css') });
             await page.addStyleTag({ content: read('css/text-box.css') });
@@ -428,6 +568,9 @@ const checks = {
             }
             await page.addScriptTag({ content: read('js/text-box.js') });
             await page.addScriptTag({ content: read('js/toasts.js') });
+            await page.addScriptTag({ content: read('js/dayjs.min.js') });
+            await page.addScriptTag({ content: read('js/date-entry.js') });
+            await page.addScriptTag({ content: read('js/date-picker.js') });
             await page.addScriptTag({ content: read('js/litmus.legacy.min.js') });
             await page.addScriptTag({ content: FORM_CHECKS });
             await page.evaluate(() => {
