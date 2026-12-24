@@ -125,7 +125,7 @@ const send = (page, values) => page.evaluate(fields => {
     return [passes, message + shown.map(e => e.textContent).join(', ')];
 }, values);
 
-const RESULTS = ['Target Not Detected', 'Not Detected', 'Detected below limit', 'Detected', 'Anti-C', 'Anti-c', '< 20', '< 40', '400', 'HPV 16', 'HPV 18', 'Invalid', 'Invalid result'];
+const RESULTS = ['Target Not Detected', 'Not Detected', 'Detected below limit', 'Detected', 'Anti-C', 'Anti-c', '< 20', '< 40', '< 0.5', '< 0,5', '.50', ',50', '400', 'HPV 16', 'HPV 18', 'Invalid', 'Invalid result'];
 
 // Puts a result field and a list in the pop-up, and opens it.
 const openResultPopUp = async page => {
