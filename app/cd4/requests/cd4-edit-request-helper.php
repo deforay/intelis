@@ -385,6 +385,13 @@ try {
                (string) $general->getGlobalConfig('key')
           );
      }
+     $vlData = $general->keepHiddenPatientDetails(
+          $vlData,
+          $tableName,
+          'cd4_id',
+          (int) $_POST['cd4SampleId'],
+          ['patient_art_no', 'patient_first_name', 'patient_middle_name', 'patient_last_name']
+     );
 
      // Drop every result column this form did not send.
      foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {

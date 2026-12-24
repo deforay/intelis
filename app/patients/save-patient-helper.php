@@ -44,6 +44,15 @@ try {
             (string) $general->getGlobalConfig('key')
         );
     }
+    if (isset($_POST['patientId'])) {
+        $patientData = $general->keepHiddenPatientDetails(
+            $patientData,
+            $tableName,
+            'system_patient_code',
+            $_POST['patientId'],
+            ['patient_code', 'patient_first_name', 'patient_middle_name', 'patient_last_name']
+        );
+    }
 
     //    echo '<pre>'; print_r($patientData); die;
 

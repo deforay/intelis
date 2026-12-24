@@ -319,6 +319,13 @@ try {
 				(string) $general->getGlobalConfig('key')
 			);
 		}
+		$hepatitisData = $general->keepHiddenPatientDetails(
+			$hepatitisData,
+			$tableName,
+			'hepatitis_id',
+			(int) $_POST['hepatitisSampleId'],
+			['patient_id', 'patient_name', 'patient_surname']
+		);
 
 
 

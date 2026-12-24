@@ -131,6 +131,7 @@ $condition = "status ='active' AND test_type='covid19'";
 $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_actions', $condition);
 
 if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes" && !empty($covid19Info['is_encrypted']) && $covid19Info['is_encrypted'] == 'yes') {
+    $hiddenPatientFields = $general->hiddenPatientFields($covid19Info);
     $key = (string) $general->getGlobalConfig('key');
     $covid19Info['patient_id'] = $general->crypto('decrypt', $covid19Info['patient_id'], $key);
     if ($covid19Info['patient_name'] != '') {

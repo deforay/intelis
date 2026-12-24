@@ -140,6 +140,18 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 	<?php
 	}
 	?>
+
+	<?php
+	// Set by the edit pages: these fields are blank because the saved text cannot be shown.
+	if (!empty($hiddenPatientFields)) {
+	?>
+		const hiddenFields = <?= json_encode($hiddenPatientFields, JSON_THROW_ON_ERROR); ?>;
+		$('input').filter(function () {
+			return hiddenFields.includes(this.name) && this.value.trim() === '';
+		}).val('').removeClass('isRequired').attr('placeholder', <?= json_encode(_translate('Hidden. Leave blank to keep the saved text.'), JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP); ?>);
+	<?php
+	}
+	?>
 </script>
 
 <?php // Uniform "reason for result/rejection change" capture across every single-result test form. ?>

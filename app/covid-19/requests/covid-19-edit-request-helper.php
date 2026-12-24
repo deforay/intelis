@@ -490,6 +490,13 @@ try {
 			(string) $general->getGlobalConfig('key')
 		);
 	}
+	$covid19Data = $general->keepHiddenPatientDetails(
+		$covid19Data,
+		$tableName,
+		'covid19_id',
+		(int) $_POST['covid19SampleId'],
+		['patient_id', 'patient_name', 'patient_surname']
+	);
 
 	$id = 0;
 	if (isset($_POST['covid19SampleId']) && $_POST['covid19SampleId'] != '') {

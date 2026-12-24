@@ -238,8 +238,8 @@ $rch = '';
                                              <div class="col-lg-5">
                                                   <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _htmlTranslate('Encrypt Patient Identifying Information'); ?>">
                                                        <option value=""><?= _translate('--Select--'); ?></option>
-                                                       <option value="no" selected='selected'><?= _translate('No'); ?></option>
-                                                       <option value="yes"><?= _translate('Yes'); ?></option>
+                                                       <option value="no" <?= ($cd4QueryInfo['is_encrypted'] ?? '') !== 'yes' ? "selected='selected'" : ''; ?>><?= _translate('No'); ?></option>
+                                                       <option value="yes" <?= ($cd4QueryInfo['is_encrypted'] ?? '') === 'yes' ? "selected='selected'" : ''; ?>><?= _translate('Yes'); ?></option>
                                                   </select>
                                              </div>
                                         </div>
