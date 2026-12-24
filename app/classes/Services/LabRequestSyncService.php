@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Throwable;
 use App\Utilities\DateUtility;
+use App\Utilities\HeldBackPatient;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\LoggerUtility;
@@ -1155,6 +1156,12 @@ final class LabRequestSyncService
             $updatePayload['form_attributes'] = $this->jsonSetOrNull($formAttributes);
             $updatePayload['is_result_mail_sent'] ??= 'no';
             $updatePayload = self::preserveLocallyOwnedFields($updatePayload, $localRecord);
+            $updatePayload = HeldBackPatient::keepLabCopy(
+                $updatePayload,
+                $localRecord,
+                $testType,
+                (int) $this->general->getGlobalConfig('vl_form')
+            );
             $updatePayload = self::keepRequestSource($updatePayload);
             $updatePayload = $this->takeSampleMovedHere(
                 $updatePayload,

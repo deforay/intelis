@@ -48735,6 +48735,9 @@ msgstr "Cette opération prend plus de temps que d'habitude. Le travail continue
 msgid "Low Priority"
 msgstr "Priorité faible"
 
+msgid "Withheld by the lab"
+msgstr "Non communiqué par le laboratoire"
+
 msgid "Hidden. Leave blank to keep the saved text."
 msgstr "Masqué. Laisser vide pour conserver le texte enregistré."
 

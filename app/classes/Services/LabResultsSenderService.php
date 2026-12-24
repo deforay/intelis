@@ -8,6 +8,7 @@ use Closure;
 use Throwable;
 use RuntimeException;
 use App\Utilities\DateUtility;
+use App\Utilities\HeldBackPatient;
 use App\Utilities\MiscUtility;
 use App\Utilities\LoggerUtility;
 use App\Utilities\ResultSyncBatch;
@@ -144,7 +145,7 @@ final class LabResultsSenderService
         // The constructor reads every matching ID: on a big table, the longest silent step.
         $reading = _translate('Reading the database');
         $resultBatch = $console->during($reading, fn(): ResultSyncBatch => new ResultSyncBatch(
-            $this->queryResults(...),
+            fn(string $sql, array $params): array => $this->queryResults($sql, $params, $testType),
             $query,
             "$alias.$primaryKey",
             keyByUniqueId: $module['keyByUniqueId'],
@@ -339,16 +340,18 @@ final class LabResultsSenderService
     }
 
     /** @return list<array<string, mixed>> */
-    private function queryResults(string $sql, array $params): array
+    private function queryResults(string $sql, array $params, string $testType): array
     {
         $this->db->reset();
         $rows = $this->db->rawQuery($sql, $params);
+        $form = (int) $this->general->getGlobalConfig('vl_form');
         // The in-flight marker is this lab's bookkeeping, not part of the result: send
         // the pending value it replaced, so no STS ever stores a 2.
         foreach ($rows as &$row) {
             if (isset($row['data_sync']) && (int) $row['data_sync'] === ResultSyncAcknowledgement::IN_FLIGHT) {
                 $row['data_sync'] = 0;
             }
+            $row = HeldBackPatient::withoutNameAndId($row, $testType, $form);
         }
         unset($row);
         return $rows;

@@ -325,7 +325,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 									$i = 0;
 									if (!empty($vlQueryInfo)) {
 										foreach ($vlQueryInfo as $vl) {
-											if (!empty($arr['display_encrypt_pii_option']) && $arr['display_encrypt_pii_option'] == "yes" && !empty($vl['is_encrypted']) && $vl['is_encrypted'] == 'yes') {
+											if (!empty($vl['is_encrypted']) && $vl['is_encrypted'] == 'yes') {
 												$key = (string) $general->getGlobalConfig('key');
 												$vl['patient_art_no'] = $general->crypto('decrypt', $vl['patient_art_no'], $key);
 											}

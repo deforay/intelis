@@ -103,7 +103,7 @@ foreach ($rResult as $aRow) {
     $edit = '<a href="edit-patient.php?id=' . base64_encode((string) $aRow['system_patient_code']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
 
     $row = [];
-    if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes' && !empty($key)) {
+    if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
         $aRow['patient_code'] = $general->crypto('decrypt', $aRow['patient_code'], $key);
         $aRow['patient_first_name'] = $general->crypto('decrypt', $aRow['patient_first_name'], $key);
         $aRow['patient_middle_name'] = $general->crypto('decrypt', $aRow['patient_middle_name'], $key);

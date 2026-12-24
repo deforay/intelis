@@ -548,6 +548,34 @@ final class VlResultStatusOnClearTest extends TestCase
         self::assertEquals($expected, $row);
     }
 
+    /** @return iterable<string, array{string, string}> the instance type, what it shows */
+    public static function instanceTypes(): iterable
+    {
+        yield 'a lab' => ['vluser', 'Example Name'];
+        yield 'a lab with no STS' => ['standalone', 'Example Name'];
+        yield 'the STS' => ['remoteuser', ''];
+    }
+
+    /** With no key, the text of a marked row is plain. The lab works with its own patients. */
+    #[DataProvider('instanceTypes')]
+    #[RunInSeparateProcess]
+    public function testOnlyTheLabShowsThePlainTextOfAMarkedRow(string $type, string $shown): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("DELETE FROM system_config WHERE name = 'sc_user_type'");
+        $db->insert('system_config', ['display_name' => 'Type', 'name' => 'sc_user_type', 'value' => $type]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $general = ContainerRegistry::get(CommonService::class);
+
+        self::assertSame($shown, CommonService::crypto('decrypt', 'Example Name', ''));
+        self::assertSame(
+            $shown === '' ? ['patientFirstName'] : [],
+            $general->hiddenPatientFields(['patient_first_name' => 'Example Name'])
+        );
+        $encrypted = CommonService::encrypt('Example Name', str_repeat('x', 32));
+        self::assertSame('', CommonService::crypto('decrypt', $encrypted, ''), 'encrypted text never shows');
+    }
+
     #[RunInSeparateProcess]
     public function testOnlyTheFieldsTheKeyDoesNotOpenAreHidden(): void
     {
@@ -593,6 +621,53 @@ final class VlResultStatusOnClearTest extends TestCase
         self::assertSame('New', CommonService::crypto('decrypt', $row['patient_first_name'], $key));
     }
 
+    /** @return iterable<string, array{string, string, array<string, ?string>}> instance, remote_sample, saved */
+    public static function editsOfAWithheldPatient(): iterable
+    {
+        $typed = ['patient_art_no' => 'TYPED', 'patient_first_name' => 'Typed', 'patient_last_name' => 'Name'];
+        $none = ['patient_art_no' => null, 'patient_first_name' => null, 'patient_last_name' => null];
+
+        yield 'on the STS, registered in the lab' => ['remoteuser', 'no', ['is_encrypted' => 'yes'] + $none];
+        yield 'on the STS, registered there' => ['remoteuser', 'yes', ['is_encrypted' => 'no'] + $typed];
+        yield 'in the lab' => ['vluser', 'no', ['is_encrypted' => 'no'] + $typed];
+    }
+
+    /**
+     * The STS never has the name and ID of these patients, so it takes none from its own edit form.
+     *
+     * @param array<string, ?string> $expected
+     */
+    #[DataProvider('editsOfAWithheldPatient')]
+    #[RunInSeparateProcess]
+    public function testAnEditOnTheStsStoresNoNameTheLabWithholds(
+        string $instance,
+        string $registeredOnSts,
+        array $expected
+    ): void {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => '4']);
+        $db->rawQuery("DELETE FROM system_config WHERE name = 'sc_user_type'");
+        $db->insert('system_config', ['display_name' => 'Type', 'name' => 'sc_user_type', 'value' => $instance]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        LegacyAppHarness::withSession(['accessType' => 'collection-site']);
+        $id = $this->seed([
+            'result_status' => RECEIVED_AT_TESTING_LAB, 'is_encrypted' => 'yes', 'patient_art_no' => null,
+            'remote_sample' => $registeredOnSts, 'remote_sample_code' => 'R-1', 'patient_gender' => 'male',
+        ]);
+
+        $this->drive(self::EDIT, self::editPost($id, [
+            'encryptPII' => 'no', 'artNo' => 'TYPED', 'patientFirstName' => 'Typed', 'patientLastName' => 'Name',
+            'gender' => 'female',
+        ]));
+
+        $row = $db->rawQueryOne(
+            "SELECT COALESCE(is_encrypted, 'no') AS is_encrypted, patient_art_no, patient_first_name,
+                patient_last_name, patient_gender FROM form_vl WHERE vl_sample_id = ?",
+            [$id]
+        );
+        self::assertEquals($expected + ['patient_gender' => 'female'], $row, 'the rest of the edit is saved');
+    }
+
     /** @return iterable<string, array{string}> */
     public static function editHelpers(): iterable
     {
@@ -620,7 +695,7 @@ final class VlResultStatusOnClearTest extends TestCase
             ? ROOT_PATH . '/app/patients/edit-patient.php'
             : str_replace('-helper.php', '.php', $file);
         self::assertMatchesRegularExpression(
-            '/hiddenPatientFields\(\$\w+\);\s*\$key = /',
+            '/hiddenPatientFields\(\$\w+\);.{0,500}?\$key = /s',
             (string) file_get_contents($page)
         );
         // The result goes into the row that the update then saves.

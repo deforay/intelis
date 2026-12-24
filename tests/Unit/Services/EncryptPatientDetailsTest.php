@@ -90,6 +90,23 @@ final class EncryptPatientDetailsTest extends TestCase
         self::assertSame('', CommonService::crypto('decrypt', $cut, str_repeat('k', 32)));
     }
 
+    /** With no key a marked row holds plain text. A list that then skips crypto() shows it on the STS. */
+    public function testNoPageShowsAMarkedRowAsStoredWhenThereIsNoKey(): void
+    {
+        $files = new \RegexIterator(
+            new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(ROOT_PATH . '/app')),
+            '/\.php$/'
+        );
+        $found = [];
+        foreach ($files as $file) {
+            if (preg_match('/is_encrypted[^\n]*!empty\(\$key\)/', (string) file_get_contents((string) $file)) === 1) {
+                $found[] = (string) $file;
+            }
+        }
+
+        self::assertSame([], $found);
+    }
+
     /** Every page saves through encryptPatientDetails(), so none can mark a plain row. */
     public function testNoPageMarksARowEncryptedByItself(): void
     {

@@ -148,7 +148,8 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 		const hiddenFields = <?= json_encode($hiddenPatientFields, JSON_THROW_ON_ERROR); ?>;
 		$('input').filter(function () {
 			return hiddenFields.includes(this.name) && this.value.trim() === '';
-		}).val('').removeClass('isRequired').attr('placeholder', <?= json_encode(_translate('Hidden. Leave blank to keep the saved text.'), JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP); ?>);
+		}).val('').removeClass('isRequired').prop('readonly', <?= empty($isWithheldByLab) ? 'false' : 'true'; ?>)
+			.attr('placeholder', <?= json_encode(empty($isWithheldByLab) ? _translate('Hidden. Leave blank to keep the saved text.') : _translate('Withheld by the lab'), JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP); ?>);
 	<?php
 	}
 	?>

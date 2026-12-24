@@ -3,6 +3,7 @@
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
+use App\Utilities\HeldBackPatient;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\PostedFieldUtility;
@@ -525,6 +526,16 @@ try {
           (int) $_POST['vlSampleId'],
           ['patient_art_no', 'patient_first_name', 'patient_middle_name', 'patient_last_name']
      );
+
+     if ($general->isSTSInstance()) {
+          $savedPatient = $db->rawQueryOne(
+               'SELECT is_encrypted, remote_sample FROM form_vl WHERE vl_sample_id = ?',
+               [(int) $_POST['vlSampleId']]
+          ) ?: [];
+          if (HeldBackPatient::isWithheldFromSts($savedPatient, 'vl', (int) $formId)) {
+               $vlData = HeldBackPatient::withoutStsEntry($vlData);
+          }
+     }
 
      $vlData = SampleStatusUtility::withoutStaleRejection($vlData, $_POST);
      // A form without the rejection question (a collection site's edit, say) must

@@ -8,6 +8,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\LabRequestSyncService;
 use App\Services\SampleWithdrawalService;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -215,6 +216,48 @@ final class LabRequestSyncTest extends TestCase
         self::assertSame('40', $row['result']);
         self::assertSame('7', (string) $row['result_status']);
         self::assertSame('2026-09-03 10:00:00', $row['sample_tested_datetime']);
+    }
+
+    /** @return iterable<string, array{string, string, array<string, ?string>, array<string, ?string>}> */
+    public static function answersOfTheSts(): iterable
+    {
+        $saved = ['patient_art_no' => 'ART-1', 'patient_first_name' => 'Ada', 'is_encrypted' => 'yes'];
+        $blank = ['patient_art_no' => null, 'patient_first_name' => null, 'is_encrypted' => 'no'];
+        $typed = ['patient_art_no' => 'X', 'patient_first_name' => 'Adah', 'is_encrypted' => 'no'];
+
+        yield 'registered in the lab, blank' => ['4', 'no', $blank, $saved];
+        yield 'registered in the lab, another name typed on the STS' => ['4', 'no', $typed, $saved];
+        yield 'registered on the STS, blank' => ['4', 'yes', $blank, $saved];
+        yield 'registered on the STS, corrected there' => ['4', 'yes', $typed, ['is_encrypted' => 'yes'] + $typed];
+        yield 'another form' => ['1', 'no', $typed, $typed];
+    }
+
+    /**
+     * The lab does not send the name and ID of these patients, so the STS has none to give.
+     *
+     * @param array<string, ?string> $fromSts
+     * @param array<string, ?string> $expected
+     */
+    #[DataProvider('answersOfTheSts')]
+    #[RunInSeparateProcess]
+    public function testAPullKeepsTheNameOfADefencePatient(
+        string $form,
+        string $registeredOnSts,
+        array $fromSts,
+        array $expected
+    ): void {
+        $db = $this->boot();
+        $db->insert('global_config', ['display_name' => 'Form', 'name' => 'vl_form', 'value' => $form]);
+        $request = self::vlRequest($db, 'u-1', [
+            'patient_art_no' => 'ART-1', 'is_encrypted' => 'yes', 'remote_sample' => $registeredOnSts,
+        ]);
+        self::sync()->saveModule('vl', [$request], 'tx-1');
+
+        self::sync()->saveModule('vl', [$fromSts + ['patient_gender' => 'female'] + $request], 'tx-2');
+
+        $row = $this->committed('form_vl')['u-1'];
+        self::assertEquals($expected, array_intersect_key($row, $expected));
+        self::assertSame('female', $row['patient_gender'], 'the rest of the request is updated');
     }
 
     #[RunInSeparateProcess]
