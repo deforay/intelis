@@ -477,19 +477,19 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 			getByProvince($("#state").val());
 		<?php } ?>
 
-		$("#state").select2({
+		$("#state").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
-		$("#district").select2({
+		$("#district").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$(".freezerSelect").select2({
+		$(".freezerSelect").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Freezer"); ?>"
 		});
-		$("#labId").select2({
+		$("#labId").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Lab"); ?>"
 		});
 

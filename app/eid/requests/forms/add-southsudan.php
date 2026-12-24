@@ -707,7 +707,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -855,38 +855,38 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             }
         });
 
-        $('.select2').select2();
-        $('#labId').select2({
+        $('.select2').mentat();
+        $('#labId').mentat({
             width: '100%',
             placeholder: "Select Testing Lab"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "Select Reviewed By"
         });
-        $('#testedBy').select2({
+        $('#testedBy').mentat({
             width: '100%',
             placeholder: "Select Tested By"
         });
 
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             width: '100%',
             placeholder: "Select Approved By"
         });
 
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        // $('#district').select2({
+        // $('#district').mentat({
         //     placeholder: "District"
         // });
-        // $('#province').select2({
+        // $('#province').mentat({
         //     placeholder: "Province"
         // });
         $("#motherViralLoadCopiesPerMl").on("change keyup paste", function () {

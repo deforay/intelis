@@ -708,7 +708,7 @@ $storageInfo = $storageService->getLabStorage();
 			facilityName = true;
 			$("#province").html("<?php echo _jsStringEscape($province); ?>");
 			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-			$("#facilityId").select2("val", "");
+			$("#facilityId").mentat("val", "");
 			$("#district").html("<option value=''> -- Sélectionner -- </option>");
 		}
 		$.unblockUI();
@@ -805,7 +805,7 @@ $storageInfo = $storageService->getLabStorage();
 	}
 
 	function storageEditableSelect(id, _fieldName, fieldId, table, _placeholder) {
-		$("#" + id).select2({
+		$("#" + id).mentat({
 			placeholder: _placeholder,
 			minimumInputLength: 0,
 			width: '100%',
@@ -849,22 +849,22 @@ $storageInfo = $storageService->getLabStorage();
 		checkCollectionDate('<?php echo _jsStringEscape($eidInfo['sample_collection_date']); ?>');
 
 
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			placeholder: "Select Clinic/Health Center"
 		});
-		$('#district').select2({
+		$('#district').mentat({
 			placeholder: "District"
 		});
-		$('#province').select2({
+		$('#province').mentat({
 			placeholder: "Province"
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Nom du laboratoire"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Revu par"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			placeholder: "Select Approuvé par"
 		});
 		getfacilityProvinceDetails($("#facilityId").val());

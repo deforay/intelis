@@ -747,7 +747,7 @@ require_once APPLICATION_PATH . '/footer.php';
 			selectDateFormat(format, rowIndex);
 		});
 
-		$(".select2").select2({
+		$(".select2").mentat({
 			width: '100%',
 			placeholder: '<?php echo _jsTranslate("-- Select --"); ?>'
 		});
@@ -1108,7 +1108,7 @@ require_once APPLICATION_PATH . '/footer.php';
 		f.innerHTML = `<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>`;
 
 		$(a).fadeIn(800);
-		$(`#fileName${tableRowId}`).select2({
+		$(`#fileName${tableRowId}`).mentat({
 			width: '100%'
 		});
 

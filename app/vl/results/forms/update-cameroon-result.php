@@ -746,24 +746,24 @@ foreach ($testReasonsResultDetails as $row) {
 	$(document).ready(function() {
 
 		autoFillFocalDetails();
-		$('#labId').select2({
+		$('#labId').mentat({
 			width: '100%',
 			placeholder: "Select Testing Lab"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			width: '100%',
 			placeholder: "Select Reviewed By"
 		});
-		$('#testedBy').select2({
+		$('#testedBy').mentat({
 			width: '100%',
 			placeholder: "Select Tested By"
 		});
 
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			width: '100%',
 			placeholder: "Select Approved By"
 		});
-		$('#testingPlatform').select2({
+		$('#testingPlatform').mentat({
 			placeholder: "Select Testing Platform"
 		});
 		$('#sampleReceivedDate,#sampleTestingDateAtLab,#resultDispatchedOn').datetimepicker({

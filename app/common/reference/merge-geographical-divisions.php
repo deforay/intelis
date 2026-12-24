@@ -210,7 +210,7 @@ $districtOptions = $db->rawQuery(
     }
 
     $(document).ready(function () {
-        $('.select2-element').select2({
+        $('.select2-element').mentat({
             width: '100%',
             placeholder: function () {
                 return $(this).data('placeholder');

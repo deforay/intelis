@@ -92,10 +92,10 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
   $(function() {
-    $("#clinicName").select2({
+    $("#clinicName").mentat({
       placeholder: "<?php echo _jsTranslate("Select Clinics"); ?>"
     });
-    $("#labName").select2({
+    $("#labName").mentat({
       placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
     });
 

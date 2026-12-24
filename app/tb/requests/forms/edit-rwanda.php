@@ -1404,7 +1404,7 @@ if ($isLisInstance) {
         $section.find('.select2').each(function () {
             const $this = $(this);
             $this.removeClass('select2-hidden-accessible');
-            $this.select2({
+            $this.mentat({
                 placeholder: "Select option",
                 width: '100%'
             });
@@ -1790,28 +1790,28 @@ if ($isLisInstance) {
         }
         //TS.clear();
         // Initialize Select2 for main form elements
-        $("#facilityId, #province, #district").select2({
+        $("#facilityId, #province, #district").mentat({
             placeholder: "<?php echo _jsTranslate('Select option'); ?>",
             width: '100%'
         });
 
-        $('#typeOfPatient').select2({
+        $('#typeOfPatient').mentat({
             placeholder: "<?php echo _jsTranslate('Select case type'); ?>",
             width: '100%'
         });
 
-        $('#riskFactors').select2({
+        $('#riskFactors').mentat({
             placeholder: "<?php echo _jsTranslate('Select risk factor'); ?>",
             width: '100%'
         });
 
 
-        $('#specimenType').select2({
+        $('#specimenType').mentat({
             placeholder: "<?php echo _jsTranslate('Select specimen type'); ?>",
             width: '100%'
         });
 
-        $('#affiliatedLabId').select2({
+        $('#affiliatedLabId').mentat({
             placeholder: "<?php echo _jsTranslate('Select affiliated TB testing site'); ?>",
             width: '100%'
         });
@@ -1819,7 +1819,7 @@ if ($isLisInstance) {
         $("#riskFactors").trigger('change');
 
         <?php if ($_SESSION['accessType'] == 'collection-site') { ?>
-            $('#labId').select2({
+            $('#labId').mentat({
                 placeholder: "<?php echo _jsTranslate('Select testing lab'); ?>"
             });
         <?php } ?>
@@ -1843,13 +1843,13 @@ if ($isLisInstance) {
         updateRemoveButtonVisibility();
 
         // Initialize Purpose of TB Test Select2
-        $('#purposeOfTbTest').select2({
+        $('#purposeOfTbTest').mentat({
             placeholder: "Select purpose of test",
             width: '100%'
         });
 
         // Initialize TB Tests Requested Select2
-        $('#tbTestsRequested').select2({
+        $('#tbTestsRequested').mentat({
             placeholder: "Select TB test(s) requested",
             width: '100%'
         });

@@ -207,12 +207,12 @@ if ($general->treatAsLIS()) {
 <script type="text/javascript">
     $(document).ready(function() {
          <?php if (empty($fromLabId)) { ?>
-            $("#referralLabId").select2({
+            $("#referralLabId").mentat({
                 width: '100%',
                 placeholder: "<?php echo _jsTranslate("Select Referral Lab"); ?>"
             });
         <?php } ?>
-        $("#referralToLabId").select2({
+        $("#referralToLabId").mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate("Select Receiving Lab"); ?>"
         });

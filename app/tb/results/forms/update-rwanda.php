@@ -1232,7 +1232,7 @@ if ($isLisInstance) {
         $section.find('.select2').each(function () {
             const $this = $(this);
             $this.removeClass('select2-hidden-accessible');
-            $this.select2({
+            $this.mentat({
                 placeholder: "Select option",
                 width: '100%'
             });
@@ -1472,7 +1472,7 @@ if ($isLisInstance) {
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -1671,22 +1671,22 @@ if ($isLisInstance) {
             window.finalResultTS.setValue("<?php echo _jsStringEscape($tbInfo['result']); ?>");
         }
         // Initialize Select2 for main form elements
-        $("#facilityId").select2({
+        $("#facilityId").mentat({
             placeholder: "<?php echo _jsTranslate('Select option'); ?>",
             width: '100%'
         });
 
-        $('#typeOfPatient').select2({
+        $('#typeOfPatient').mentat({
             placeholder: "<?php echo _jsTranslate('Select case type'); ?>",
             width: '100%'
         });
 
-        $('#specimenType').select2({
+        $('#specimenType').mentat({
             placeholder: "<?php echo _jsTranslate('Select specimen type'); ?>",
             width: '100%'
         });
 
-        $('#riskFactors').select2({
+        $('#riskFactors').mentat({
             placeholder: "<?php echo _jsTranslate('Select risk factor'); ?>",
             width: '100%'
         });
@@ -1694,17 +1694,17 @@ if ($isLisInstance) {
         $("#riskFactors").trigger('change');
 
         // Initialize Purpose of TB Test Select2
-        $('#purposeOfTbTest').select2({
+        $('#purposeOfTbTest').mentat({
             placeholder: "Select purpose of test",
             width: '100%'
         });
 
         // Initialize TB Tests Requested Select2
-        $('#tbTestsRequested').select2({
+        $('#tbTestsRequested').mentat({
             placeholder: "Select TB test(s) requested",
             width: '100%'
         });
-        $('.select2').select2({
+        $('.select2').mentat({
             placeholder: "Select the option",
             width: '100%'
         });
@@ -1713,7 +1713,7 @@ if ($isLisInstance) {
         updateRemoveButtonVisibility();
 
         <?php if ($_SESSION['accessType'] == 'collection-site') { ?>
-            $('#labId').select2({
+            $('#labId').mentat({
                 placeholder: "<?php echo _jsTranslate('Select testing lab'); ?>"
             });
         <?php } ?>

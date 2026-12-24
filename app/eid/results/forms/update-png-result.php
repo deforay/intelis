@@ -672,20 +672,20 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
 
 
         $('.disabledForm input, .disabledForm select , .disabledForm textarea ').attr('disabled', true);
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "Select Reviewed By"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             width: '100%',
             placeholder: "Select Approved By"
         });

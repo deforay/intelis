@@ -909,13 +909,13 @@ if ($formId == COUNTRY\CAMEROON) {
 
 		Suggestions.batchCodes('#batchCode', 'vl');
 
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$("#vlLab").select2({
+		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
-		$("#status").select2({
+		$("#status").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});

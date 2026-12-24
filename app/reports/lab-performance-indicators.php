@@ -1313,9 +1313,9 @@ $testingLabs = $facilitiesService->getTestingLabs();
             ranges: lpiDateRanges()
         });
 
-        $('#testType').select2();
+        $('#testType').mentat();
         if ($('#labId').length) {
-            $('#labId').select2({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
+            $('#labId').mentat({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
         }
 
         $('#lpiTabs a[data-toggle="tab"]').on('shown.bs.tab', function (e) {

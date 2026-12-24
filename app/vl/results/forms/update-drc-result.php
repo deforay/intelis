@@ -632,8 +632,8 @@ $storageInfo = $storageService->getLabStorage();
 <script type="text/javascript" src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function() {
-		$(".select2").select2();
-		$(".select2").select2({
+		$(".select2").mentat();
+		$(".select2").mentat({
 			tags: true
 		});
 
@@ -646,16 +646,16 @@ $storageInfo = $storageService->getLabStorage();
 		checkRejectionReason();
 
 		checkreasonForVLTesting();
-		/*$('#labId').select2({
+		/*$('#labId').mentat({
 			placeholder: "Select Nom du laboratoire"
 		});*/
-		$('#testingPlatform').select2({
+		$('#testingPlatform').mentat({
 			placeholder: "Select Technique utilisée"
 		});
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Revu par"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			placeholder: "Select Approuvé par"
 		});
 	});
@@ -808,7 +808,7 @@ $storageInfo = $storageService->getLabStorage();
 	}
 
 	function storageEditableSelect(id, _fieldName, fieldId, table, _placeholder) {
-		$("#" + id).select2({
+		$("#" + id).mentat({
 			placeholder: _placeholder,
 			minimumInputLength: 0,
 			width: '100%',

@@ -575,7 +575,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
         $.unblockUI();
@@ -665,29 +665,29 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         });
 
         $('.disabledForm input, .disabledForm select , .disabledForm textarea ').attr('disabled', true);
-        $('#labId').select2({
+        $('#labId').mentat({
             width: '100%',
             placeholder: "Select Testing Lab"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "Select Reviewed By"
         });
-        $('#testedBy').select2({
+        $('#testedBy').mentat({
             width: '100%',
             placeholder: "Select Tested By"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             width: '100%',
             placeholder: "Select Approved By"
         });
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "District"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "Province"
         });
         getfacilityProvinceDetails($("#facilityId").val());

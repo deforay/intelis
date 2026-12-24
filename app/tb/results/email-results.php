@@ -350,13 +350,13 @@ $batchResult = $db->rawQuery($batchQuery);
 	let samplesData = null;
 	$(document).ready(function() {
 		document.getElementById('message').value = "<?php echo _jsStringEscape(_translate("Hello") . ","); ?> \n<?php echo _jsTranslate("Please find the test results attached with this email"); ?>. \n\n<?php echo _jsTranslate("Thanks"); ?>";
-		$('#facility').select2({
+		$('#facility').mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facility"); ?>"
 		});
-		$('#facilityName').select2({
+		$('#facilityName').mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$('#batch').select2({
+		$('#batch').mentat({
 			placeholder: "<?php echo _jsTranslate("Select Batches"); ?>"
 		});
 		initDateRangeFilter('#sampleCollectionDate', {

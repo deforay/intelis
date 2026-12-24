@@ -268,12 +268,12 @@ require_once WEB_ROOT . "/assets/js/test-specific/eid.js.php";
 	}
 
 	$(document).ready(function() {
-		$('#testedBy').select2({
+		$('#testedBy').mentat({
 			width: '100%',
 			placeholder: "Select Tested By"
 		});
 
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			width: '100%',
 			placeholder: "Select Approved By"
 		});

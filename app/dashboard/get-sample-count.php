@@ -259,7 +259,7 @@ $tableResult = $db->rawQuery($sQuery);
         $.unblockUI();
     }
     $(document).ready(function () {
-        $('#facilityId<?php echo _jsStringEscape($testType); ?>').select2({
+        $('#facilityId<?php echo _jsStringEscape($testType); ?>').mentat({
             width: '100%',
             placeholder: "<?= _jsTranslate("Select Collection Point(s)"); ?>"
         });

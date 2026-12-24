@@ -358,7 +358,7 @@ if (!$isProvince) {
 
 <script type="text/javascript">
     $(document).ready(function () {
-        $('#geoParent').select2({
+        $('#geoParent').mentat({
             width: '100%',
             allowClear: true,
             placeholder: "<?php echo _jsTranslate('-- Select --'); ?>"
@@ -431,8 +431,8 @@ if (!$isProvince) {
     }
 
     $(document).ready(function () {
-        if ($('.select2-element').length > 0 && $.isFunction($.fn.select2)) {
-            $('.select2-element').select2({
+        if ($('.select2-element').length > 0 && $.isFunction($.fn.mentat)) {
+            $('.select2-element').mentat({
                 width: '100%',
                 placeholder: selectPlaceholderText,
                 allowClear: true

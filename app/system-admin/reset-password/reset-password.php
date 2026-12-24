@@ -68,7 +68,7 @@ $sResult = $usersService->getAllUsers();
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
 	$(document).ready(function() {
-		$(".select2").select2();
+		$(".select2").mentat();
 	});
 
 	function viewUser() {

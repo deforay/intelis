@@ -250,11 +250,11 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
 
 <script type="text/javascript">
     $(document).ready(function() {
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
 
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "<?= _jsTranslate('Select Distrct'); ?>"
         });
         $("input:radio[name=gender]").click(function() {

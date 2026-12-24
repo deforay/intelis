@@ -317,24 +317,24 @@ require_once APPLICATION_PATH . '/header.php';
 		$provinceFilter = $('#provinceFilter');
 		$districtFilter = $('#districtFilter');
 		$duplicateToggle = $('#duplicateFilter');
-		$('#levelFilter').select2({
+		$('#levelFilter').mentat({
 			width: '100%',
 			minimumResultsForSearch: 0
 		});
 		$orphanToggle = $('#orphanFilter');
 
-		$('#statusFilter').select2({
+		$('#statusFilter').mentat({
 			width: '100%',
 			minimumResultsForSearch: 0
 		});
 
-		$provinceFilter.select2({
+		$provinceFilter.mentat({
 			width: '100%',
 			allowClear: true,
 			minimumResultsForSearch: 0
 		});
 
-		$districtFilter.select2({
+		$districtFilter.mentat({
 			width: '100%',
 			allowClear: true,
 			minimumResultsForSearch: 0

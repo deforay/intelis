@@ -171,13 +171,13 @@ $state = $geolocationService->getProvinces("yes");
 	var endDate = "";
 	var oTable = null;
 	$(document).ready(function() {
-		$("#state").select2({
+		$("#state").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
-		$("#district").select2({
+		$("#district").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facility"); ?>"
 		});
 		initDateRangeFilter('#sampleCollectionDate', {

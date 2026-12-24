@@ -858,24 +858,24 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
     }
 
     $(document).ready(function () {
-        $('.select2').select2();
-        $('#labId').select2({
+        $('.select2').mentat();
+        $('#labId').mentat({
             width: '100%',
             placeholder: "Select Testing Lab"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             width: '100%',
             placeholder: "Select Reviewed By"
         });
-        $('#testedBy').select2({
+        $('#testedBy').mentat({
             width: '100%',
             placeholder: "Select Tested By"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             width: '100%',
             placeholder: "Select Approved By"
         });
-        $('#patientNationality').select2({
+        $('#patientNationality').mentat({
             placeholder: "Select Nationality"
         });
 
@@ -897,11 +897,11 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             });
         <?php } ?>
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
 
-        $('#labTechnician').select2({
+        $('#labTechnician').mentat({
             placeholder: "Select Lab Technician"
         });
         getfacilityProvinceDetails($("#facilityId").val());

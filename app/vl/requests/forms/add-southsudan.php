@@ -866,41 +866,41 @@ $sFormat = '';
                }
           });
 
-          $('#labId').select2({
+          $('#labId').mentat({
                width: '100%',
                placeholder: "<?= _jsTranslate("Select Testing Lab"); ?>"
           });
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                width: '100%',
                placeholder: "<?= _jsTranslate("Select Clinic/Health Center"); ?>"
           });
-          $('#reviewedBy').select2({
+          $('#reviewedBy').mentat({
                width: '100%',
                placeholder: "<?= _jsTranslate("Select Reviewed By"); ?>"
           });
-          $('#testedBy').select2({
+          $('#testedBy').mentat({
                width: '100%',
                placeholder: "<?= _jsTranslate("Select Tested By"); ?>"
           });
 
-          $('#approvedBy').select2({
+          $('#approvedBy').mentat({
                width: '100%',
                placeholder: "<?= _jsTranslate("Select Approved By"); ?>"
           });
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                placeholder: "<?= _jsTranslate("Select Clinic/Health Center"); ?>"
           });
-          $('#district').select2({
+          $('#district').mentat({
                placeholder: "<?= _jsTranslate("District"); ?>"
           });
-          $('#province').select2({
+          $('#province').mentat({
                placeholder: "<?= _jsTranslate("Province"); ?>"
           });
-          $('#artRegimen').select2({
+          $('#artRegimen').mentat({
                placeholder: "<?= _jsTranslate("Select ART Regimen"); ?>"
           });
 
-          $("#reqClinician").select2({
+          $("#reqClinician").mentat({
                placeholder: "<?= _jsTranslate("Enter Requesting Clinician Name"); ?>",
                minimumInputLength: 0,
                width: '100%',
@@ -957,7 +957,7 @@ $sFormat = '';
                $.unblockUI();
           });
 
-          $("#vlFocalPerson").select2({
+          $("#vlFocalPerson").mentat({
                placeholder: "<?= _jsTranslate("Enter Request Focal name"); ?>",
                minimumInputLength: 0,
                width: '100%',

@@ -243,27 +243,27 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
 </div>
 
 <script type="text/javascript">
-    $('#labName').select2({
+    $('#labName').mentat({
         width: '100%',
         placeholder: "Select testing lab name"
     });
 
-    $('#testerName').select2({
+    $('#testerName').mentat({
         width: '100%',
         placeholder: "Select Tester name"
     });
 
-    $('#testKit').select2({
+    $('#testKit').mentat({
         width: '100%',
         placeholder: "Select Test Kit name"
     });
 
-    $('#province').select2({
+    $('#province').mentat({
         width: '100%',
         placeholder: "Select province name"
     });
 
-    $('#district').select2({
+    $('#district').mentat({
         width: '100%',
         placeholder: "Select district name"
     });
@@ -355,7 +355,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         } else if (pName == '') {
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#labName").html("<?= _jsStringEscape($general->generateSelectOptions($testingLabs, null, "--Select--")); ?>");
-            $("#labName").select2("val", "");
+            $("#labName").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();

@@ -266,16 +266,16 @@ $sResult = $db->rawQuery($sQuery);
         $("#status").selectize({
             plugins: ["restore_on_backspace", "remove_button", "clear_button"],
         });
-        $("#state").select2({
+        $("#state").mentat({
             placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
         });
-        $("#district").select2({
+        $("#district").mentat({
             placeholder: "<?php echo _jsTranslate("Select District"); ?>"
         });
-        $("#vlLab").select2({
+        $("#vlLab").mentat({
             placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
         });
-        $("#facilityName").select2({
+        $("#facilityName").mentat({
             placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
         });
         loadVlRequestData();

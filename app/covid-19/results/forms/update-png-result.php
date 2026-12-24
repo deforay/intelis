@@ -741,7 +741,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -818,16 +818,16 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
 
     $(document).ready(function() {
 
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "POINT DE COLLECT"
         });
-        /* $('#investigatorName').select2({
+        /* $('#investigatorName').mentat({
             placeholder: "Investigator"
         });
-        $('#clinicianName').select2({
+        $('#clinicianName').mentat({
             placeholder: "Clinician"
         }); */
-        // $('#province').select2({
+        // $('#province').mentat({
         //     placeholder: "Province"
         // });
         $('.diarrhée').change(function(e) {

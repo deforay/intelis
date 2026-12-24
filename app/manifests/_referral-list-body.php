@@ -139,7 +139,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
         $.blockUI();
 
         // Initialize select2
-        $("#bulkReferralLabId").select2({
+        $("#bulkReferralLabId").mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate("Select Referral Lab"); ?>"
         });

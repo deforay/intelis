@@ -213,7 +213,7 @@ $statusLabels = [
         let destinations = null;
 
         $(document).ready(function() {
-            $('#testingLab, #assignLab').select2({
+            $('#testingLab, #assignLab').mentat({
                 width: '100%',
                 placeholder: "<?= _translate('-- Select --', true); ?>"
             });

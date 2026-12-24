@@ -468,7 +468,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			$("#search_rightSelected").trigger('click');
 		}, 10);
 
-		$("#userId").select2({
+		$("#userId").mentat({
 			placeholder: "<?= _translate('Select User', true); ?>"
 		});
 

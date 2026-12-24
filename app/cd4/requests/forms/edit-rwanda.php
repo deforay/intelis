@@ -913,19 +913,19 @@ $rch = '';
                }
           });
 
-          $('#facilityId').select2({
+          $('#facilityId').mentat({
                placeholder: "Select Clinic/Health Center"
           });
-          $('#labId').select2({
+          $('#labId').mentat({
                placeholder: "Select Lab Name"
           });
-          $('#reviewedBy').select2({
+          $('#reviewedBy').mentat({
                placeholder: "Select Reviewed By"
           });
-          $('#approvedBy').select2({
+          $('#approvedBy').mentat({
                placeholder: "Select Approved By"
           });
-          $('#artRegimen').select2({
+          $('#artRegimen').mentat({
                placeholder: "Select ART Regimen"
           });
      });
@@ -1013,7 +1013,7 @@ $rch = '';
                $("#province").html("<?php echo _jsStringEscape($province); ?>");
                $("#district").html("<option value=''> -- Select -- </option>");
                $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-               $("#facilityId").select2("val", "");
+               $("#facilityId").mentat("val", "");
           }
           $.unblockUI();
      }

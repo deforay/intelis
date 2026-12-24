@@ -133,8 +133,8 @@ $rsnInfo = $db->query($rsnQuery);
 
 <script type="text/javascript">
 	$(document).ready(function () {
-		$(".select2").select2();
-		$(".select2").select2({
+		$(".select2").mentat();
+		$(".select2").mentat({
 			tags: true
 		});
 		editableSelect('rejectionType', 'rejection_type', 'r_generic_sample_rejection_reasons', 'Rejection type');

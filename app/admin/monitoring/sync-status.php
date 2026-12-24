@@ -778,20 +778,20 @@ $stateNameList = $geolocationService->getProvinces("yes");
 
     $(document).ready(function () {
         // Initialize select2 with better performance
-        $('#labName').select2({
+        $('#labName').mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate('Select Testing Lab'); ?>",
             allowClear: true,
             minimumInputLength: 0
         });
 
-        $('#province').select2({
+        $('#province').mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate('Select Province'); ?>",
             allowClear: true
         });
 
-        $('#district').select2({
+        $('#district').mentat({
             width: '100%',
             placeholder: "<?php echo _jsTranslate('Select District'); ?>",
             allowClear: true
@@ -1202,7 +1202,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 try {
                     const obj = $.parseJSON(data);
                     $("#district").html(obj['districts']).prop('disabled', false);
-                    $('#district').select2('val', ''); // Clear selection
+                    $('#district').mentat('val', ''); // Clear selection
                 } catch (e) {
                     console.error('Failed to parse district data:', e);
                     $("#district").html('<option value=""><?= _jsTranslate("Error loading districts"); ?></option>');

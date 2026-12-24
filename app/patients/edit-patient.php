@@ -268,11 +268,11 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
 <script type="text/javascript">
     $(document).ready(function() {
         getByProvince(<?php echo $patientQueryInfo['patient_province']; ?>);
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
 
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "<?= _jsTranslate('Select Distrct'); ?>"
         });
         $("input:radio[name=gender]").click(function() {

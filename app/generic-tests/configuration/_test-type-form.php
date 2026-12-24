@@ -1046,17 +1046,17 @@ $i = 1;
 			}
 		});
 		checkResultType();
-		$("#sampleType").select2({
+		$("#sampleType").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Sample Type"); ?>"
 		});
-		$("#testingReason").select2({
+		$("#testingReason").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Reason"); ?>"
 		});
-		$("#testFailureReason").select2({
+		$("#testFailureReason").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Test Failure Reason"); ?>"
 		});
-		$("#rejectionReason").select2({
+		$("#rejectionReason").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Rejection Reason"); ?>"
 		});
 		$("#symptoms").selectize({
@@ -1085,7 +1085,7 @@ $i = 1;
 		let _as = ["test_method_status", "test_category_status", "test_reason_status", "test_failure_reason_status", "rejection_reason_status"];
 
 		$(ajaxSelect).each(function (index, item) {
-			$("#" + item).select2({
+			$("#" + item).mentat({
 				placeholder: "Select " + _p[index],
 				minimumInputLength: 0,
 				width: '100%',

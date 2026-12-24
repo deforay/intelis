@@ -123,10 +123,10 @@ $state = $geolocationService->getProvinces("yes");
 <script type="text/javascript">
 	let searchExecuted = false;
 	$(document).ready(function() {
-		$("#stState").select2({
+		$("#stState").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
-		$("#stDistrict").select2({
+		$("#stDistrict").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
 		$("#stfacilityName").selectize({

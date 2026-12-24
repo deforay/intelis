@@ -443,13 +443,13 @@ if ($general->isSTSInstance()) {
                }
           });
 
-          $("#role").select2({
+          $("#role").mentat({
                placeholder: '<?php echo _translate("Select Role", true); ?>',
                allowClear: true,
                width: '100%'
           });
 
-          $("#testingLabId").select2({
+          $("#testingLabId").mentat({
                placeholder: '<?php echo _translate("Select Testing Lab", true); ?>',
                allowClear: true,
                width: '100%'

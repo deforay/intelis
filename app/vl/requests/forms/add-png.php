@@ -731,35 +731,35 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 			$('.ui-datepicker-calendar').hide();
 		});
 
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Laboratory Name"
 		});
 
-		$('#artRegimen').select2({
+		$('#artRegimen').mentat({
 			placeholder: "Select ART Regimen"
 		});
 
-		$('.batchSelect2').select2({
+		$('.batchSelect2').mentat({
 			placeholder: "Select Batch"
 		});
 
 
-		$('#reviewedBy').select2({
+		$('#reviewedBy').mentat({
 			placeholder: "Select Reviewed By"
 		});
-		$('#approvedBy').select2({
+		$('#approvedBy').mentat({
 			placeholder: "Select Approved By"
 		});
-		$('#labId').select2({
+		$('#labId').mentat({
 			placeholder: "Select Testing Lab Name"
 		});
-		$('#facilityId').select2({
+		$('#facilityId').mentat({
 			placeholder: "Select Clinic/Health Center"
 		});
-		$('#district').select2({
+		$('#district').mentat({
 			placeholder: "District"
 		});
-		$('#province').select2({
+		$('#province').mentat({
 			placeholder: "Province"
 		});
 

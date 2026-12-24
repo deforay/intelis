@@ -155,7 +155,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
         $btn.find('.text').text('<?= _jsTranslate("Advanced Search") ?>');
       });
 
-    $("#role").select2({
+    $("#role").mentat({
       placeholder: "<?php echo _jsTranslate("Select Role"); ?>"
     });
 

@@ -647,7 +647,7 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
     }
 
     $(function () {
-        $("#labName, #provinceId, #facilityName, #testType, #finalized").select2({
+        $("#labName, #provinceId, #facilityName, #testType, #finalized").mentat({
             placeholder: "<?= _jsTranslate('Select'); ?>"
         });
         initDateRangeFilter('#sampleCollectionDate', {

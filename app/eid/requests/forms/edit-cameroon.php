@@ -1047,7 +1047,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
             facilityName = true;
             $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
-            $("#facilityId").select2("val", "");
+            $("#facilityId").mentat("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -1239,22 +1239,22 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         editableSelectClinician('clinicianName', 'clinician_name', 'form_eid', 'Requesting Clinician');
 
         setRelatedField($('#pcrTestPerformedBefore').val());
-        $('#facilityId').select2({
+        $('#facilityId').mentat({
             placeholder: "Select Clinic/Health Center"
         });
-        $('#province').select2({
+        $('#province').mentat({
             placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
-        $('#district').select2({
+        $('#district').mentat({
             placeholder: "<?= _jsTranslate('Select District'); ?>"
         });
-        $('#labId').select2({
+        $('#labId').mentat({
             placeholder: "Select Lab Name"
         });
-        $('#reviewedBy').select2({
+        $('#reviewedBy').mentat({
             placeholder: "Select Reviewed By"
         });
-        $('#approvedBy').select2({
+        $('#approvedBy').mentat({
             placeholder: "Select Approved By"
         });
         getfacilityProvinceDetails($("#facilityId").val());
@@ -1300,7 +1300,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
     });
 
     function editableSelectClinician(id, _fieldName, table, _placeholder) {
-        $("#" + id).select2({
+        $("#" + id).mentat({
             placeholder: _placeholder,
             minimumInputLength: 0,
             width: '100%',

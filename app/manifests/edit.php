@@ -420,8 +420,8 @@ if ($module == 'generic-tests') {
 		$("#daterange").val("");
 		getSamplesForManifest();
 
-		$(".select2").select2();
-		$(".select2").select2({
+		$(".select2").mentat();
+		$(".select2").mentat({
 			tags: true
 		});
 

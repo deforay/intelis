@@ -85,9 +85,8 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/layout.css') ?>">
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
-  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.min.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/mentat.css') ?>" />
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/theme.css') ?>">
-  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.live.min.css') ?>" />
   <link rel="stylesheet" media="all" type="text/css"
     href="<?= _asset('/assets/css/style.css') ?>" />
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
@@ -520,7 +519,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
 
 
     <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
-    <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
     <script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 
     <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
@@ -732,7 +730,7 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
       function showLabPicker() {
         $('#setupKey').closest('.input-group').hide();
         $('.lis-picker').show();
-        $("#testingLab").select2();
+        $("#testingLab").mentat();
         getTestingLabs();
       }
 
@@ -861,11 +859,11 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
         }
         ?>
 
-        $('#vl_form').select2({
+        $('#vl_form').mentat({
           placeholder: "<?= _translate("-- Choose Country of Installation --", true); ?>",
           width: '100%',
         });
-        $('#default_time_zone').select2({
+        $('#default_time_zone').mentat({
           placeholder: "<?= _translate("-- Select Timezone --", true); ?>",
           width: '100%',
         });

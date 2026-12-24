@@ -418,11 +418,11 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 
 
 	$(document).ready(function() {
-		$("#batchCode").select2({
+		$("#batchCode").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>",
 			allowClear: true
 		});
-		$("#sampleType").select2({
+		$("#sampleType").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Sample Type"); ?>",
 			allowClear: true
 		});
@@ -430,17 +430,17 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
 
-		$("#bulkRejectionReason").select2({
+		$("#bulkRejectionReason").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Rejection Reason"); ?>",
 			width: '100%'
 		});
-		$("#approver").select2({
+		$("#approver").mentat({
 			placeholder: "<?php echo _jsTranslate("Select approver"); ?>"
 		});
-		$("#tester").select2({
+		$("#tester").mentat({
 			placeholder: "<?php echo _jsTranslate("Select tester"); ?>"
 		});
-		$("#reviewer").select2({
+		$("#reviewer").mentat({
 			placeholder: "<?php echo _jsTranslate("Select reviewer"); ?>"
 		});
 		$('#sampleTestDate').daterangepicker({

@@ -31,7 +31,7 @@ $skin = "skin-blue";
 
 	<link href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" rel="stylesheet" />
 
-	<link href="<?= _asset('/assets/css/select2.min.css') ?>" rel="stylesheet" />
+	<link href="<?= _asset('/assets/css/mentat.css') ?>" rel="stylesheet" />
 	<link href="<?= _asset('/assets/css/style.css') ?>" rel="stylesheet" />
 
 

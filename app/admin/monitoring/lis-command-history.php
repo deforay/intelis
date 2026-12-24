@@ -192,7 +192,7 @@ const canReplay = <?= $canReplay ? 'true' : 'false'; ?>;
 let dateFrom = '', dateTo = '';
 
 $(function () {
-    $('#filterLab').select2({ width: '100%', allowClear: true, placeholder: '<?= _jsTranslate("All labs"); ?>' });
+    $('#filterLab').mentat({ width: '100%', allowClear: true, placeholder: '<?= _jsTranslate("All labs"); ?>' });
 
     $('#filterDateRange').daterangepicker({
         autoUpdateInput: false,

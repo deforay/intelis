@@ -1988,10 +1988,10 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 
         $('#qaNoteModal').on('hidden.bs.modal', qaDestroyReasonSelect);
 
-        $('#provinceId, #partnerId, #bucket, #instrument').select2();
-        $('#districtId').select2();
-        $('#facilityId').select2({ placeholder: "<?= _jsTranslate('-- All Facilities --'); ?>" });
-        $('#labId').select2({ placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
+        $('#provinceId, #partnerId, #bucket, #instrument').mentat();
+        $('#districtId').mentat();
+        $('#facilityId').mentat({ placeholder: "<?= _jsTranslate('-- All Facilities --'); ?>" });
+        $('#labId').mentat({ placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
 
         // A resolution date is a promise about the future, so this picker is the
         // one date field on the page that looks forward rather than back.

@@ -263,16 +263,16 @@ $state = $geolocationService->getProvinces("yes");
         $("#status").selectize({
             plugins: ["restore_on_backspace", "remove_button", "clear_button"],
         });
-        $("#state").select2({
+        $("#state").mentat({
             placeholder: "<?php echo _jsTranslate("Select Province"); ?>",
             width: "100%"
         });
-        $("#district").select2({
+        $("#district").mentat({
             placeholder: "<?php echo _jsTranslate("Select District"); ?>",
             width: "100%"
 
         });
-        $("#vlLab").select2({
+        $("#vlLab").mentat({
             placeholder: "<?php echo _jsTranslate("Select Labs"); ?>",
             width: "100%"
 

@@ -121,7 +121,7 @@ $sampleTypeDetails = $genericService->getGenericSampleTypes();
 		$("#clinicName").selectize({
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
-		$("#labName").select2({
+		$("#labName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
 		});
 		$('#sampleCollectionDate').daterangepicker({

@@ -584,15 +584,15 @@ $state = $geolocationService->getProvinces("yes");
 			}
 		});
 
-		$("#sampleType, #printSampleType").select2({
+		$("#sampleType, #printSampleType").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Sample Type"); ?>",
 			width: '100%'
 		});
-		$("#state, #printState, #printSampleType").select2({
+		$("#state, #printState, #printSampleType").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>",
 			width: '100%'
 		});
-		$("#district, #printDistrict").select2({
+		$("#district, #printDistrict").mentat({
 			placeholder: "<?php echo _jsTranslate("Select District"); ?>",
 			width: '100%'
 		});

@@ -316,22 +316,22 @@ $sampleStatusData = $general->getSampleStatus();
 	var selectedTestsId = [];
 	var oTable = null;
 	$(document).ready(function () {
-		$("#testType").select2({
+		$("#testType").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
 		});
-		$("#statusFilter").select2({
+		$("#statusFilter").mentat({
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
-		$("#facilityName").select2({
+		$("#facilityName").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$("#vlLab").select2({
+		$("#vlLab").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
-		$("#batchCode").select2({
+		$("#batchCode").mentat({
 			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 		loadRequestData();
