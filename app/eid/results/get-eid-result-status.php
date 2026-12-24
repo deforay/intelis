@@ -146,8 +146,10 @@ if ($labScope = $general->labScopeWhere('vl')) {
 if (!$cancellableFilter) {
     $sWhere[] =  ' vl.result not like "" AND vl.result is not null ';
 }
-// The list joins these. The code lookup must leave out a sample without them too.
-$sWhere[] = ' vl.facility_id IS NOT NULL';
+// The list joins the clinic and the status. The code lookup must leave out a sample
+// when one of them does not exist too: an empty one can be stored as 0.
+$sWhere[] = ' f.facility_id IS NOT NULL';
+$sWhere[] = ' vl.result_status IN (SELECT status_id FROM r_sample_status)';
 $sWhere = ContainerRegistry::get(SampleCodeSearch::class)
     ->apply($sWhere, $_POST['sSearch'] ?? null, $aColumns, 'form_eid');
 $sWhere = $sWhere === [] ? [] : ' where ' . implode(' AND ', $sWhere);

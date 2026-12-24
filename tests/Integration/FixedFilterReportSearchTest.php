@@ -26,6 +26,11 @@ final class FixedFilterReportSearchTest extends TestCase
     private const string VL_TAT = '/vl/program-management/get-vl-sample-tat-details.php';
     private const string VL_TAT_EXPORT = '/vl/program-management/vl-sample-tat-details-export-in-excel.php';
 
+    /** The lists whose first column is a check box. */
+    private const array CHECK_BOX_FIRST = [
+        '/covid-19/results/get-results-for-print.php', '/eid/results/get-eid-result-status.php',
+    ];
+
     private const int LAB = 801;
     private const int CLINIC = 802;
 
@@ -57,6 +62,8 @@ final class FixedFilterReportSearchTest extends TestCase
         $badClinic = ['facility_id' => 0];
         $badStatus = ['result_status' => 0];
         $waiting = ['result_status' => RECEIVED_AT_TESTING_LAB];
+        $rejected = ['is_sample_rejected' => 'yes'];
+        $printed = ['result' => 'positive', 'result_printed_datetime' => '2026-03-06 09:00:00'];
         $reports = [
             '/cd4/management/get-cd4-below-200-results.php' =>
                 ['form_cd4', ['cd4_result' => '150'], [['cd4_result' => '600'], $waiting]],
@@ -64,8 +71,14 @@ final class FixedFilterReportSearchTest extends TestCase
                 ['form_cd4', $waiting, [['cd4_result' => '150'], $badStatus]],
             '/covid-19/management/get-positive-covid-19-result-details.php' =>
                 ['form_covid19', ['result' => 'positive'], [$waiting]],
+            '/covid-19/results/get-results-for-print.php' =>
+                ['form_covid19', $printed, [$noLab, $noClinic, $badLab, $badClinic, $badStatus]],
             '/covid-19/management/get-result-not-available.php' =>
                 ['form_covid19', $waiting, [['result' => 'positive'], $badStatus]],
+            '/eid/management/get-data-export.php' =>
+                ['form_eid', ['result' => 'positive'], [$noLab, $noClinic, $badLab, $badClinic, $waiting]],
+            '/eid/management/get-sample-rejection-report.php' =>
+                ['form_eid', $rejected, [['is_sample_rejected' => 'no'], $noLab, $badLab]],
             '/eid/management/get-positive-eid-result-details.php' =>
                 ['form_eid', ['result' => 'positive'], [
                     ['result' => 'negative'], $noLab, $noClinic, $badLab, $badClinic,
@@ -76,12 +89,20 @@ final class FixedFilterReportSearchTest extends TestCase
                 ]],
             '/eid/management/get-result-not-available.php' =>
                 ['form_eid', $waiting, [['result' => 'positive'], $noLab, $badLab, $badStatus]],
+            '/eid/results/get-eid-result-status.php' =>
+                ['form_eid', ['result' => 'positive'], [['result' => ''], $noClinic, $badClinic, $badStatus]],
             '/hepatitis/management/get-positive-hepatitis-result-details.php' =>
                 ['form_hepatitis', ['hbv_vl_count' => 'positive'], [['hbv_vl_count' => 'negative'], $waiting]],
             '/hepatitis/management/get-result-not-available.php' =>
                 ['form_hepatitis', $waiting, [['hcv_vl_count' => 'positive'], $badStatus]],
             '/tb/management/get-result-not-available.php' =>
                 ['form_tb', $waiting, [['result' => 'positive'], $badStatus]],
+            '/vl/program-management/get-data-export.php' =>
+                ['form_vl', ['result' => '5000'], [['reason_for_vl_testing' => 9999], $noLab, $badLab, $waiting]],
+            '/vl/program-management/get-sample-rejection-report.php' =>
+                ['form_vl', $rejected, [
+                    ['is_sample_rejected' => 'no'], ['reason_for_vl_testing' => 9999], $noLab, $badLab,
+                ]],
             '/vl/program-management/get-high-vl-result-details.php' =>
                 ['form_vl', ['result' => '5000', 'vl_result_category' => 'not suppressed'], [
                     ['vl_result_category' => 'suppressed'], ['reason_for_vl_testing' => 9999], $noLab, $noClinic,
@@ -242,6 +263,6 @@ final class FixedFilterReportSearchTest extends TestCase
             ['sSearch' => $text] + $filters + ListingSortProbe::FIRST_COLUMN_SORT
         );
         self::assertIsArray($json, "Page did not return JSON: $body");
-        return array_column($json['aaData'], 0);
+        return array_column($json['aaData'], in_array($page, self::CHECK_BOX_FIRST, true) ? 1 : 0);
     }
 }
