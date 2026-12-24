@@ -13,6 +13,7 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Response;
+use App\Services\ResultQrCodeService;
 
 class AppAuthMiddleware implements MiddlewareInterface
 {
@@ -147,6 +148,11 @@ class AppAuthMiddleware implements MiddlewareInterface
 
         if ($this->isM2M($path)) {
             // TODO: enforce token validation once the endpoints switch to auth tokens.
+            return $handler->handle($request);
+        }
+
+        // The report that a printed QR code opens. The code itself is the key to it.
+        if (ResultQrCodeService::opens($request)) {
             return $handler->handle($request);
         }
 

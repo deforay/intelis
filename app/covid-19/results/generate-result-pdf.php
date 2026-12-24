@@ -10,6 +10,7 @@ use App\Services\CommonService;
 use App\Services\Covid19Service;
 use App\Services\DatabaseService;
 use App\Services\ResultPrintRecorder;
+use App\Services\ResultQrCodeService;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -108,19 +109,11 @@ if ($ids !== '') {
     }
     // One page per sample, in the order they were picked. MySQL keeps no order by itself.
     $searchQuery .= " ORDER BY FIELD(vl.covid19_id, " . $db->inIntList($ids) . ")";
-    $requestResult = $db->rawQuery($searchQuery) ?: [];
+    $requestResult = ContainerRegistry::get(ResultQrCodeService::class)->forReader($db->rawQuery($searchQuery) ?: []);
 }
 
 $currentDateTime = DateUtility::getCurrentDateTime();
 
-/* Test Results */
-if ($requestResult !== [] && ($_POST['type'] ?? '') === 'qr') {
-    try {
-        $general->trackQRPageViews('covid19', $requestResult[0]['covid19_id'], $requestResult[0]['sample_code']);
-    } catch (Exception $exc) {
-        error_log($exc->getMessage());
-    }
-}
 
 $countryFormId = (int) $general->getGlobalConfig('vl_form');
 // A country with a form of its own. Every other country prints the default.

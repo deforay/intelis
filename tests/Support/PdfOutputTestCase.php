@@ -61,7 +61,7 @@ abstract class PdfOutputTestCase extends TestCase
     private const COVID19_NOT_PRINTED = 3;
 
     private const TABLES = [
-        's_vlsm_instance', 'system_config', 'global_config', 'activity_log',
+        's_vlsm_instance', 'system_config', 'global_config', 'activity_log', 'track_qr_code_page',
         'roles', 'user_details', 'facility_details', 'geographical_divisions', 'instruments',
         'batch_details', 'r_sample_status', 'r_funding_sources', 'r_implementation_partners',
         'form_vl', 'r_vl_sample_rejection_reasons', 'r_vl_sample_type', 'r_vl_test_reasons',

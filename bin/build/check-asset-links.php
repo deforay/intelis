@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Static check: every page loads its /assets/ scripts and stylesheets through _asset().
+ * Static check: every page loads its /assets/ scripts and stylesheets through _asset(),
+ * and none from another website.
  *
  * _asset() adds ?v= and the file's modification time to an asset path, so the
  * browser downloads the file again when it changes. A link without ?v= can stay
@@ -17,6 +18,14 @@
  * The attribute name can be in any case, and whitespace, line breaks included,
  * can stand around the =, as browsers allow. The quotes can be left out.
  * data-src and data-href do not count.
+ *
+ * Labs work without internet, and the Content-Security-Policy header in
+ * public/index.php refuses scripts and stylesheets from other websites. So a
+ * quoted address of a .js, .mjs or .css file on another website fails too,
+ * wherever it stands in the page. So does one with no quotes in a src or href,
+ * and any address of another website in a script or link element:
+ *
+ *     <script src="https://cdn.example.org/example.js"></script>       fails
  *
  * It prints the file and line of each link it finds and exits 1. No file is
  * allowed to keep such a link.
@@ -66,6 +75,14 @@ const PATTERN = '#(?<![\\w-])(?:src|href)\\s*=\\s*(?:'
     . "|'\\s*/assets/[^'?\\#]+\\.(?:js|css)\\s*(?:\\#[^']*+)?'"
     . '|/assets/[^?\\#\\s>]+\\.(?:js|css)(?:\\#[^\\s>]*+)?(?=[\\s>]|$))#i';
 
+// A quoted http://, https:// or // address of a script or stylesheet. An
+// address with PHP in it holds a space and does not match.
+const OUTSIDE = '#(["\'`])\\s*(?:https?:)?//[^"\'`\\s]+\\.(?:m?js|css)(?:[?\\#][^"\'`\\s]*+)?\\s*\\1'
+    // The same with no quotes, in a src or an href.
+    . '|(?<![\\w-])(?:src|href)\\s*=\\s*(?:https?:)?//[^"\'`\\s>?\\#]+\\.(?:m?js|css)(?:[?\\#][^\\s>]*+)?(?=[\\s>]|$)'
+    // Any address in a script or link element, such as https://fonts.example.org/css2?family=Roboto.
+    . '|<(?:script\\b[^>]*?\\ssrc|link\\b[^>]*?\\shref)\\s*=\\s*["\']?\\s*(?:https?:)?//#i';
+
 $problems = [];
 $dirs = $dirs ?: ['app', 'public'];
 foreach ($dirs as $dir) {
@@ -85,7 +102,23 @@ foreach ($dirs as $dir) {
             exit(2);
         }
         foreach ($matches[0] as [, $offset]) {
-            $problems[] = sprintf('%s:%d', $path, substr_count($source, "\n", 0, $offset) + 1);
+            $problems[] = sprintf(
+                "%s:%d: an /assets/ link does not use _asset(). Write it as <?= _asset('/assets/...') ?>.",
+                $path,
+                substr_count($source, "\n", 0, $offset) + 1
+            );
+        }
+        if (preg_match_all(OUTSIDE, $source, $matches, PREG_OFFSET_CAPTURE) === false) {
+            fwrite(STDERR, "check-asset-links: {$path} could not be read: " . preg_last_error_msg() . ".\n");
+            exit(2);
+        }
+        foreach ($matches[0] as [, $offset]) {
+            $problems[] = sprintf(
+                '%s:%d: a script or stylesheet comes from another website. Labs work without internet: '
+                    . 'keep a copy in public/assets/.',
+                $path,
+                substr_count($source, "\n", 0, $offset) + 1
+            );
         }
     }
 }
@@ -93,10 +126,9 @@ sort($problems, SORT_NATURAL);
 
 if ($problems !== []) {
     foreach ($problems as $problem) {
-        fwrite(STDERR, "check-asset-links: {$problem}: an /assets/ link does not use _asset(). "
-            . "Write it as <?= _asset('/assets/...') ?>.\n");
+        fwrite(STDERR, "check-asset-links: {$problem}\n");
     }
     exit(1);
 }
 
-echo "check-asset-links: every /assets/ script and stylesheet link uses _asset().\n";
+echo "check-asset-links: every /assets/ script and stylesheet link uses _asset(), and none comes from another website.\n";

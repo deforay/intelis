@@ -8,6 +8,7 @@ use RuntimeException;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\PageAccessRule;
+use App\Services\ResultQrCodeService;
 use App\Services\UsersService;
 use App\Utilities\LoggerUtility;
 use App\Utilities\AclObservationLog;
@@ -98,6 +99,11 @@ class AclMiddleware implements MiddlewareInterface
 
     private function isAccessAllowed(ServerRequestInterface $request, string $currentURI, ?string $user): bool
     {
+        // The report that a printed QR code opens needs no sign-in, so no privilege either
+        if (ResultQrCodeService::opens($request)) {
+            return true;
+        }
+
         if ($this->shouldExcludeFromAclCheck($request)) {
             if (!$this->isCli() && !$this->isExcludedUri($request) && CommonService::isAjaxRequest($request)) {
                 $this->observeBypass($request, $currentURI, 'ajax');

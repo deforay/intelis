@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Exceptions\SystemException;
+use App\Registries\AppRegistry;
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
+use App\Services\ResultPrintRecorder;
+use App\Services\ResultQrCodeService;
 use App\Utilities\DownloadTokenUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -122,6 +127,58 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
             self::saved($module, 2)
         );
         self::assertSame(2, self::events());
+    }
+
+    /** Someone who scans the QR code on a report looks at it. Nothing was printed. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAReportOpenedFromItsQrCodeIsNotPrinted(string $module): void
+    {
+        $this->ready($module, 'vluser');
+        $before = self::saved($module, 1);
+        $path = "/$module/results/generate-result-pdf.php";
+        $request = LegacyAppHarness::withPost(['id' => '1', 'source' => 'print'], $path);
+        $token = trim($this->body(ResultQrCodeService::asView($request)));
+
+        self::assertNotNull(DownloadTokenUtility::resolve($token, $reason), (string) $reason);
+        self::assertSame($before, self::saved($module, 1));
+        self::assertSame(0, self::events());
+    }
+
+    /** Only the page a code opens marks a view. A browser cannot keep its print out of the history. */
+    #[RunInSeparateProcess]
+    public function testAPrintThatSaysItIsAViewStillCounts(): void
+    {
+        $this->ready('vl', 'vluser');
+        $this->resultPrint('vl', ids: '1', post: ['type' => 'qr', 'resultQrView' => '1']);
+
+        self::assertSame(self::NOW, self::saved('vl', 1)['printed']);
+        self::assertSame(1, self::events());
+    }
+
+    /** The report shows which print it is. A look at it is not one more. */
+    #[RunInSeparateProcess]
+    public function testAReportOpenedFromItsQrCodeShowsTheNumberOfTheLastPrint(): void
+    {
+        $this->ready('eid', 'vluser');
+        $number = static function (int $count, bool $view): int {
+            $request = LegacyAppHarness::withPost([]);
+            AppRegistry::set('request', $view ? ResultQrCodeService::asView($request) : $request);
+            $recorder = new ResultPrintRecorder(
+                LegacyAppHarness::db(),
+                ContainerRegistry::get(CommonService::class),
+                'form_eid',
+                'eid_id',
+                ['result'],
+                true
+            );
+            return $recorder->printNumber([
+                'result_printed_on_lis_datetime' => self::BEFORE,
+                'form_attributes' => json_encode(['result_printed_lis_count' => $count]),
+            ]);
+        };
+
+        self::assertSame([3, 2, 1], [$number(2, false), $number(2, true), $number(0, true)]);
     }
 
     /** The first sample's save goes through and the second one's fails. */

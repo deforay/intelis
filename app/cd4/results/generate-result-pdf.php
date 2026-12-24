@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ResultQrCodeService;
 use App\Utilities\ListingFilterClauseBuilder;
 
 use Psr\Http\Message\ServerRequestInterface;
@@ -116,7 +117,7 @@ if ((!empty($_POST['id'])) || !empty($_POST['sampleCodes'])) {
 	$searchQuery .= !empty($_POST['id'])
 		? " ORDER BY FIELD(vl.cd4_id, " . $db->inIntList($_POST['id']) . ")"
 		: " ORDER BY FIELD(vl.sample_code, " . ListingFilterClauseBuilder::quotedTextList($db, (string) $_POST['sampleCodes']) . ")";
-	$requestResult = $db->query($searchQuery);
+	$requestResult = ContainerRegistry::get(ResultQrCodeService::class)->forReader($db->query($searchQuery));
 }
 
 if (empty($requestResult) || !$requestResult) {
