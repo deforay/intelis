@@ -881,6 +881,25 @@ const checks = {
         });
         assert.deepEqual(seen, { steps: ['S01', 'S11', 'S25', 'S07', 1], left: 0 });
     },
+    'the heading of a sideways list fits its rows once the menu has slid away': async page => {
+        await page.addScriptTag({ content: read('plugins/datatables/jquery.dataTables.min.js') });
+        await page.evaluate(() => {
+            $('body').append('<div class="content-wrapper" style="width:700px;margin:0;transition:width .15s linear"><table id="wide" style="width:100%">'
+                + '<thead><tr><th>Code</th><th>Lab</th></tr></thead></table></div>');
+        });
+        await page.addScriptTag({ content: read('js/page-frame.js') });
+        const widths = await page.evaluate(async () => {
+            const list = $('#wide').DataTable({ data: [['S01', 'North']], scrollX: true });
+            const both = () => ['Head', 'Body'].map(part => $(`.dataTables_scroll${part} table`).outerWidth());
+            const steps = [both()];
+            $('.content-wrapper').css('width', '900px');
+            await new Promise(resolve => setTimeout(resolve, 500));
+            steps.push(both());
+            list.destroy();
+            return steps;
+        });
+        assert.deepEqual(widths, [[700, 700], [900, 900]]);
+    },
     'the page a QR code opens draws every page of the report': async page => {
         const source = fs.readFileSync(path.resolve(__dirname, '../../app/includes/_view-result-by-qr.php'), 'utf8');
         const html = source.slice(source.indexOf('<style>'))

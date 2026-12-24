@@ -90,6 +90,20 @@
         })
         .on('expanded.tree collapsed.tree', '.sidebar-menu', fitHeight);
 
+    // The heading of a table that scrolls sideways is a table of its own. Fit it to the rows
+    // again once the menu gave the page more or less room.
+    function fitTableHeadings(event) {
+        if (event.target !== this || !$.fn.dataTable) {
+            return;
+        }
+        $.fn.dataTable.tables().forEach(function (table) {
+            if ($(table).closest('.dataTables_scrollBody').length) {
+                $(table).DataTable().columns.adjust();
+            }
+        });
+    }
+    $('.content-wrapper').on('transitionend', fitTableHeadings);
+
     $(window).on('load', function () {
         $('.sidebar-menu').addClass('tree').find('.treeview.active').addClass('menu-open');
         $body.removeClass('hold-transition');
