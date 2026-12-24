@@ -51,6 +51,13 @@ $vlService = ContainerRegistry::get(VlService::class);
 /** @var TestRequestsService $testRequestsService */
 $testRequestsService = ContainerRegistry::get(TestRequestsService::class);
 
+// Read after the try block, also when a refused request stops it early.
+$transactionId = null;
+$user = null;
+$authToken = null;
+$dataCounter = 0;
+$updatedLabs = [];
+
 try {
 
     $db->beginTransaction();
@@ -66,8 +73,6 @@ try {
     if (JsonUtility::isJSON($origJson) === false) {
         throw new SystemException("Invalid JSON Payload", 400);
     }
-
-    $updatedLabs = [];
 
     // Attempt to extract appVersion
     try {
@@ -177,7 +182,6 @@ try {
         'result_sent_to_source',
     ];
 
-    $dataCounter = 0;
     foreach ($dataItems as $rootKey => $data) {
         $dataCounter++;
 
@@ -860,7 +864,7 @@ try {
 
 $payload = JsonUtility::encodeUtf8Json($payload);
 
-$general->addApiTracking($transactionId, $user['user_id'], $dataCounter, 'save-request', 'vl', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+$general->addApiTracking($transactionId, $user['user_id'] ?? null, $dataCounter, 'save-request', 'vl', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
 
 $general->updateResultSyncDateTime('vl', null, $updatedLabs);
 
