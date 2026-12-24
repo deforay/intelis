@@ -80,7 +80,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
 
 
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
-  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
@@ -94,7 +93,6 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
   <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
   <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
-  <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
   <script type="text/javascript"
     src="<?= _asset('/assets/js/utils.js') ?>"></script>
 

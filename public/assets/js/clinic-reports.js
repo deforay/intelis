@@ -277,11 +277,8 @@
 
     /* An age range is easier to sweep than to type, and easier to type than to
        drag when you want exactly 15 to 24, so the slider and the two boxes are
-       the same filter seen twice. jQuery UI is already on every page. */
+       the same filter seen twice. */
     function initRangeSliders() {
-        if (!$.fn.slider) {
-            return;
-        }
         $('.range-slider').each(function () {
             var slider = $(this);
             var min = $(slider.data('range-min'));
@@ -300,27 +297,46 @@
                 return Math.min(ceiling, Math.max(floor, n));
             }
 
-            /* Setting the handles programmatically fires the widget's own
-               change event, so the two directions have to be kept apart. */
+            var low = $('<input type="range">').attr({ 'aria-label': min.attr('aria-label') });
+            var high = $('<input type="range">').attr({ 'aria-label': max.attr('aria-label') });
+            var track = $('<span class="range-slider-chosen">');
+            slider.append(track, low, high);
+            low.add(high).attr({ min: floor, max: ceiling, step: 1 });
+
+            function draw() {
+                var lo = Number(low.val());
+                var hi = Number(high.val());
+                var part = 100 / (ceiling - floor);
+                track.css({ left: (lo - floor) * part + '%', right: (ceiling - hi) * part + '%' });
+                // Where the handles meet, the one on top must have room to move.
+                low.css('z-index', lo >= ceiling ? 2 : 0);
+                high.css('z-index', 1);
+            }
+
+            function setHandles(lo, hi) {
+                low.val(lo);
+                high.val(hi);
+                draw();
+            }
+            setHandles(clamp(min.val(), floor), clamp(max.val(), ceiling));
+
+            /* The boxes tell the page about the change, and the handles follow
+               the boxes, so the two directions have to be kept apart. */
             var syncing = false;
 
-            slider.slider({
-                range: true,
-                min: floor,
-                max: ceiling,
-                values: [clamp(min.val(), floor), clamp(max.val(), ceiling)],
-                slide: function (event, ui) {
-                    syncing = true;
-                    min.val(ui.values[0]);
-                    max.val(ui.values[1]);
-                    syncing = false;
-                },
-                change: function () {
-                    if (!syncing) {
-                        min.trigger('change');
-                        max.trigger('change');
-                    }
+            low.add(high).on('input', function () {
+                if (Number(low.val()) > Number(high.val())) {
+                    $(this).val($(this).is(low) ? high.val() : low.val());
                 }
+                min.val(low.val());
+                max.val(high.val());
+                draw();
+            }).on('change', function (event) {
+                event.stopPropagation();
+                syncing = true;
+                min.trigger('change');
+                max.trigger('change');
+                syncing = false;
             });
             slider.data('cr-slider', true);
 
@@ -333,9 +349,7 @@
                 if (lo > hi) {
                     lo = hi;
                 }
-                syncing = true;
-                slider.slider('values', [lo, hi]);
-                syncing = false;
+                setHandles(lo, hi);
             });
         });
     }

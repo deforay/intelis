@@ -401,6 +401,56 @@ final class BatchLabScopeTest extends SampleLabScopeTestCase
         self::assertStringNotContainsString($codes[$mixedBatch], $listed, 'the mixed batch is left out');
     }
 
+    /** The newest 50 of the operator's own, whatever other labs added since. A % is searched as text. */
+    #[RunInSeparateProcess]
+    #[DataProvider('batchSearches')]
+    public function testTheBatchFilterOffersTheOperatorsOwnBatches(string $search, bool $found): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([self::LAB, self::OTHER_LAB] as $lab) {
+            for ($i = 0; $i < 51; $i++) {
+                $ids[$lab][] = self::batch('vl', self::seed('vl', $lab));
+            }
+        }
+        $batches = $db->rawQuery('SELECT batch_id, batch_code FROM batch_details');
+        $codes = array_column($batches, 'batch_code', 'batch_id');
+        $newest = array_slice(array_reverse($ids[self::LAB]), 0, 50);
+        $own = array_map(static fn(int $id): string => $codes[$id], $newest);
+        self::signIn();
+        $request = LegacyAppHarness::withPost(
+            ['type' => 'vl', 'search' => $search],
+            '/batch/get-batch-code-helper.php'
+        );
+        $handler = new LegacyRequestHandler($db, ContainerRegistry::get(CommonService::class));
+
+        $offered = json_decode((string) $handler->handle($request)->getBody(), true);
+
+        self::assertSame($found ? $own : [], $offered);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheBatchFilterOffersTheUsersFacilitiesOnly(): void
+    {
+        $db = LegacyAppHarness::db();
+        $ownBatch = self::batch('vl', self::seed('vl', self::LAB));
+        for ($i = 0; $i < 51; $i++) {
+            self::batch('vl', self::seed('vl', self::LAB, ['facility_id' => self::CLINIC + 900]));
+        }
+        $own = $db->rawQueryOne('SELECT batch_code FROM batch_details WHERE batch_id = ?', [$ownBatch])['batch_code'];
+        self::signIn();
+        $_SESSION['facilityMap'] = (string) self::CLINIC;
+        $request = LegacyAppHarness::withPost(['type' => 'vl', 'search' => 'B-'], '/batch/get-batch-code-helper.php');
+        $handler = new LegacyRequestHandler($db, ContainerRegistry::get(CommonService::class));
+
+        self::assertSame([$own], json_decode((string) $handler->handle($request)->getBody(), true));
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function batchSearches(): array
+    {
+        return ['part of the code' => ['B-', true], 'a percent sign' => ['%', false]];
+    }
+
     /** A posted sort order naming a sample outside the batch is not saved: the worksheet would print it. */
     #[RunInSeparateProcess]
     public function testAPositionSaveKeepsOnlyTheBatchsOwnSamples(): void

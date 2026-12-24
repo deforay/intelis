@@ -425,24 +425,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
     var oTable = null;
     $(document).ready(function() {
 
-        $("#batchCode").autocomplete({
-            source: function(request, response) {
-                // Fetch data
-                $.ajax({
-                    url: "/batch/get-batch-code-helper.php",
-                    type: 'post',
-                    dataType: "json",
-                    data: {
-                        search: request.term,
-                        type: 'tb'
-                    },
-                    success: function(data) {
-                        response(data);
-                    }
-
-                });
-            }
-        });
+        Suggestions.batchCodes('#batchCode', 'tb');
 
 
         $("#facilityName").select2({

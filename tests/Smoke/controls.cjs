@@ -51,6 +51,10 @@ const PAGE = `
 <div class="text-box" hidden><button data-command="bold">B</button><button data-command="subscript">S</button>
   <div class="text-box-text" id="noteBox" contenteditable="true"></div></div>
 <textarea id="note"><p>Old <i>text</i></p><ul><li>One</li></ul></textarea>
+<div><input id="code"></div>
+<div><ul id="steps" style="width:200px;margin:0;padding:0;list-style:none"><li id="step-one">One</li><li id="step-two">Two</li><li id="step-three">Three</li></ul></div>
+<div class="filter-panel" style="width:260px"><input id="youngest" aria-label="From"><input id="oldest" aria-label="To">
+  <div class="range-slider" data-range-min="#youngest" data-range-max="#oldest" data-floor="0" data-ceiling="100"></div></div>
 <form id="request"><input id="sample" class="isRequired" title="Enter the sample"><input id="phone" class="isMobile">
   <input id="collected"><div id="closedPart"><input id="platform" title="Choose a platform"></div>
   <input type="password" name="password" id="pass"><input type="password" name="password" class="confirmPassword"
@@ -88,6 +92,26 @@ const calendar = page => page.evaluate(() => {
 });
 
 const fieldValue = (page, id) => page.$eval(`#${id}`, e => e.value);
+
+// The suggestions on the page, with the marked one in brackets.
+const suggestions = page => page.$$eval('.suggestions li', all => all.filter(e => e.checkVisibility())
+    .map(e => e.getAttribute('aria-selected') ? `[${e.textContent}]` : e.textContent).join(' '));
+
+const suggestCodes = page => page.evaluate(() => {
+    window.asked = [];
+    window.sent = [];
+    window.answer = text => ['B-1', 'B-<b>2</b>', 'C-3'].filter(code => code.includes(text));
+    Suggestions.attach('#code', text => { window.asked.push(text); return window.answer(text); });
+    document.getElementById('code').addEventListener('change', e => window.sent.push(e.target.value));
+});
+
+const order = page => page.$$eval('#steps li', all => all.map(e => e.id).join(' '));
+
+const middle = (page, selector) => page.$eval(selector, e => {
+    e.scrollIntoView({ block: 'center' });
+    const at = e.getBoundingClientRect();
+    return [at.left + at.width / 2, at.top + at.height / 2];
+});
 
 // Fills the form, then sends it. Returns the answer and the message, on the page or in an alert.
 const send = (page, values) => page.evaluate(fields => {
@@ -520,6 +544,146 @@ const checks = {
         });
         assert.equal(await saved(), '');
     },
+    async 'suggestions come once the typing stops, and a click takes one'(page) {
+        await suggestCodes(page);
+        await page.type('#code', 'B-');
+        assert.equal(await suggestions(page), '');
+        await wait(450);
+        assert.equal(await suggestions(page), 'B-1 B-<b>2</b>');
+        assert.deepEqual(await page.evaluate(() => window.asked), ['B-']);
+        const gap = () => page.evaluate(() => Math.round(document.querySelector('.suggestions').getBoundingClientRect().top
+            - document.getElementById('code').getBoundingClientRect().bottom));
+        await page.evaluate(() => window.scrollBy(0, 40));
+        await wait(100);
+        assert.equal(await gap(), 0);
+        await page.click('.suggestions li:nth-child(2)');
+        assert.equal(await fieldValue(page, 'code'), 'B-<b>2</b>');
+        assert.equal(await suggestions(page), '');
+        assert.deepEqual(await page.evaluate(() => [window.sent, document.activeElement.id]), [['B-<b>2</b>'], 'code']);
+    },
+    async 'the keyboard goes through the suggestions'(page) {
+        await suggestCodes(page);
+        await page.type('#code', '-');
+        await page.keyboard.press('ArrowDown');
+        await wait(50);
+        await page.keyboard.press('ArrowDown');
+        await wait(450);
+        assert.equal(await suggestions(page), '[B-1] B-<b>2</b> C-3');
+        assert.deepEqual(await page.evaluate(() => window.asked), ['-']);
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await suggestions(page), 'B-1 [B-<b>2</b>] C-3');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowUp');
+        assert.equal(await suggestions(page), 'B-1 B-<b>2</b> [C-3]');
+        await page.keyboard.type('9');
+        await page.keyboard.press('Tab');
+        assert.equal(await fieldValue(page, 'code'), '-9');
+        await page.$eval('#code', e => { e.value = 'C'; e.focus(); });
+        await page.keyboard.press('ArrowDown');
+        await wait(50);
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        assert.equal(await fieldValue(page, 'code'), 'C-3');
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await suggestions(page), 'C-3');
+        await page.keyboard.press('Escape');
+        assert.deepEqual([await suggestions(page), await fieldValue(page, 'code')], ['', 'C-3']);
+    },
+    async 'a late or failed answer opens no suggestions'(page) {
+        await suggestCodes(page);
+        await page.evaluate(() => {
+            window.answer = text => new Promise((done, fail) => {
+                setTimeout(() => (text === 'x' ? fail() : done([`for ${text}`])), text === 'a' ? 600 : 50);
+            });
+        });
+        await page.type('#code', 'a');
+        await wait(400);
+        await page.type('#code', 'b');
+        await wait(750);
+        assert.equal(await suggestions(page), 'for ab');
+        await page.$eval('#code', e => { e.value = ''; });
+        await page.type('#code', 'x');
+        await wait(450);
+        assert.equal(await suggestions(page), '');
+        await page.type('#code', 'y');
+        await wait(310);
+        await page.focus('#sample');
+        await wait(150);
+        assert.equal(await suggestions(page), '');
+    },
+    async 'items are dragged into another order'(page) {
+        await page.evaluate(() => {
+            window.orders = [];
+            dragOrder(document.getElementById('steps'), ids => window.orders.push(ids.join(' ')));
+            document.addEventListener('dragstart', e => { window.carried = e.dataTransfer.getData('text/plain'); });
+        });
+        const [x, y] = await middle(page, '#step-one');
+        const height = await page.$eval('#step-one', e => e.offsetHeight);
+        if (!FIREFOX) {  // a scripted drag in Firefox does not send drag events
+            await page.mouse.move(x, y);
+            await page.mouse.down();
+            await page.mouse.move(x, y + height, { steps: 4 });
+            await page.mouse.move(x, y + 2 * height + 4, { steps: 4 });
+            await page.mouse.up();
+            await wait(100);
+            assert.equal(await order(page), 'step-two step-three step-one');
+            assert.equal(await page.evaluate(() => window.carried), '-');
+            assert.deepEqual(await page.evaluate(() => window.orders), ['step-two step-three step-one']);
+            await page.evaluate(() => { document.getElementById('steps').prepend(document.getElementById('step-one')); window.orders = []; });
+        }
+        await page.focus('#step-one');
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await order(page), 'step-one step-two step-three');
+        await page.keyboard.down('Alt');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.up('Alt');
+        assert.equal(await order(page), 'step-two step-one step-three');
+        assert.deepEqual(await page.evaluate(() => [window.orders.length, document.activeElement.id]), [3, 'step-one']);
+    },
+    async 'the age slider and its two boxes stay in step'(page) {
+        await page.evaluate(() => {
+            window.sent = 0;
+            $('#youngest').val('20');
+        });
+        await page.addStyleTag({ content: read('css/clinic-reports.css') });
+        await page.evaluate(slider => {
+            (0, eval)(`(function ($) { ${slider} window.startSlider = initRangeSliders; })(jQuery)`);
+            window.startSlider();
+            window.startSlider();
+            $('#youngest, #oldest').on('change', () => window.sent++);
+        }, read('js/clinic-reports.js').match(/ {4}function initRangeSliders[\s\S]*?\n {4}\}\n/)[0]);
+        const values = () => page.$$eval('#youngest, #oldest, .range-slider input', all => all.map(e => e.value).join(' '));
+        assert.equal(await values(), '20  20 100');
+        const [x, y] = await middle(page, '.range-slider');
+        const width = await page.$eval('.range-slider', e => e.offsetWidth);
+        await page.mouse.move(x + width / 2, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y, { steps: 3 });
+        await page.mouse.up();
+        const [from, to] = [await fieldValue(page, 'youngest'), Number(await fieldValue(page, 'oldest'))];
+        assert.ok(from === '20' && Math.abs(to - 50) <= 2, `${from} to ${to}`);
+        assert.equal(await page.evaluate(() => window.sent), 2);
+        await page.$eval('#youngest', e => { e.value = '70'; $(e).trigger('change'); });
+        assert.equal(await page.$eval('.range-slider input', e => e.value), String(to));
+        await page.$eval('#oldest', e => { e.value = '90'; $(e).trigger('change'); });
+        assert.equal((await values()).split(' ').slice(2).join(' '), '70 90');
+        assert.deepEqual(await page.$$eval('.range-slider input', all => all.map(e => e.ariaLabel)), ['From', 'To']);
+        // Both handles at one end: the one that can move is on top.
+        for (const [both, free] of [['0', 'To'], ['100', 'From']]) {
+            await page.evaluate(value => $('#youngest, #oldest').val(value).trigger('change'), both);
+            const top = await page.$eval('.range-slider', (slider, end) => {
+                const at = slider.getBoundingClientRect();
+                return document.elementFromPoint(end === '0' ? at.left : at.right, at.top + 3).ariaLabel;
+            }, both);
+            assert.equal(top, free);
+        }
+    },
     async 'tooltips'(page, state) {
         await page.evaluate(() => $('#tip, #tipField').tooltip());
         await page.hover('#tip');
@@ -563,7 +727,7 @@ const checks = {
             await page.addStyleTag({ content: read('css/text-box.css') });
             await page.addStyleTag({ content: read('css/theme.css') });
             await page.addStyleTag({ content: read('css/style.css') });
-            for (const content of [read('js/jquery.min.js'), read('js/jquery-ui.min.js'), fs.readFileSync(SCRIPT, 'utf8')]) {
+            for (const content of [read('js/jquery.min.js'), fs.readFileSync(SCRIPT, 'utf8')]) {
                 await page.addScriptTag({ content });
             }
             await page.addScriptTag({ content: read('js/text-box.js') });
@@ -571,6 +735,8 @@ const checks = {
             await page.addScriptTag({ content: read('js/dayjs.min.js') });
             await page.addScriptTag({ content: read('js/date-entry.js') });
             await page.addScriptTag({ content: read('js/date-picker.js') });
+            await page.addScriptTag({ content: read('js/suggestions.js') });
+            await page.addScriptTag({ content: read('js/drag-order.js') });
             await page.addScriptTag({ content: read('js/litmus.legacy.min.js') });
             await page.addScriptTag({ content: FORM_CHECKS });
             await page.evaluate(() => {

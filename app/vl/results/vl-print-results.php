@@ -931,23 +931,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			window.location.hash = e.target.hash;
 		});
 
-		$("#batchCode, #printBatchCode").autocomplete({
-			source: function (request, response) {
-				// Fetch data
-				$.ajax({
-					url: "/batch/get-batch-code-helper.php",
-					type: 'post',
-					dataType: "json",
-					data: {
-						search: request.term,
-						type: 'vl'
-					},
-					success: function (data) {
-						response(data);
-					}
-				});
-			}
-		});
+		Suggestions.batchCodes('#batchCode, #printBatchCode', 'vl');
 
 		$("#state, #printState").select2({
 			placeholder: "<?php echo _jsTranslate("Select Province"); ?>",

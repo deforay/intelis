@@ -10,7 +10,6 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
 <!-- Bootstrap 3.3.6 -->
 <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 <!-- Font Awesome -->
@@ -41,7 +40,6 @@ $_GET = _sanitizeInput($request->getQueryParams());
 	}
 </style>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->

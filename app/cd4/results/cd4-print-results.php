@@ -457,24 +457,7 @@ $state = $geolocationService->getProvinces("yes");
     var opTable = null;
     $(document).ready(function() {
 
-        $("#batchCode, #printBatchCode").autocomplete({
-            source: function(request, response) {
-                // Fetch data
-                $.ajax({
-                    url: "/batch/get-batch-code-helper.php",
-                    type: 'post',
-                    dataType: "json",
-                    data: {
-                        search: request.term,
-                        type: 'cd4'
-                    },
-                    success: function(data) {
-                        response(data);
-                    }
-
-                });
-            }
-        });
+        Suggestions.batchCodes('#batchCode, #printBatchCode', 'cd4');
 
 
         var i = '<?php echo _jsStringEscape($i); ?>';

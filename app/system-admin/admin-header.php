@@ -18,7 +18,6 @@ $skin = "skin-blue";
 	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
 
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
 
 	<!-- Bootstrap 3.3.6 -->
 	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
@@ -52,7 +51,6 @@ $skin = "skin-blue";
 
 	<!-- Latest compiled and minified JavaScript -->
 
-	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
 	<script type="text/javascript" src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<style>
 		.dataTables_wrapper {

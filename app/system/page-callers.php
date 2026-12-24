@@ -230,6 +230,10 @@ return [
     '/assets/js/dom-to-image-more.min.js' => [
         '/reports/sample-referral-network.php',
     ],
+    '/assets/js/drag-order.js' => [
+        '/batch/add-batch-position.php',
+        '/batch/edit-batch-position.php',
+    ],
     '/assets/js/error-logger.js' => [
         '/header.php',
     ],
@@ -264,12 +268,6 @@ return [
         '/global-config/edit-global-config.php',
         '/users/add-user.php',
         '/users/edit-user.php',
-    ],
-    '/assets/js/jquery-ui.min.js' => [
-        '/header.php',
-        '/setup/index.php',
-        '/support/index.php',
-        '/system-admin/admin-header.php',
     ],
     '/assets/js/jquery.blockUI.js' => [
         '/assets/js/main.js.php',
@@ -397,6 +395,9 @@ return [
     '/assets/js/storage.js' => [
         '/assets/js/main.js.php',
     ],
+    '/assets/js/suggestions.js' => [
+        '/assets/js/main.js.php',
+    ],
     '/assets/js/test-specific/cd4.js.php' => [
         '/cd4/requests/cd4-add-request.php',
         '/cd4/requests/cd4-edit-request.php',
@@ -489,24 +490,7 @@ return [
         '/batch/get-batches.php',
     ],
     '/batch/get-batch-code-helper.php' => [
-        '/cd4/management/cd4-export-data.php',
-        '/cd4/requests/cd4-requests.php',
-        '/cd4/results/cd4-print-results.php',
-        '/covid-19/management/covid-19-export-data.php',
-        '/covid-19/requests/covid-19-requests.php',
-        '/covid-19/results/covid-19-print-results.php',
-        '/eid/management/eid-export-data.php',
-        '/eid/requests/eid-requests.php',
-        '/eid/results/eid-print-results.php',
-        '/hepatitis/management/hepatitis-export-data.php',
-        '/hepatitis/requests/hepatitis-requests.php',
-        '/hepatitis/results/hepatitis-print-results.php',
-        '/tb/management/tb-export-data.php',
-        '/tb/requests/tb-requests.php',
-        '/tb/results/tb-print-results.php',
-        '/vl/program-management/vl-export-data.php',
-        '/vl/requests/vl-requests.php',
-        '/vl/results/vl-print-results.php',
+        '/assets/js/suggestions.js',
     ],
     '/batch/get-batches.php' => [
         '/batch/batches.php',
@@ -3446,6 +3430,9 @@ return [
     ],
     '/manifests/generate-vl.php' => [
         '/manifests/view.php',
+    ],
+    '/manifests/get-manifest-code.php' => [
+        '/assets/js/suggestions.js',
     ],
     '/manifests/get-manifest-package-code.php' => [
         '/manifests/move.php',

@@ -107,7 +107,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<!-- First, so it also sees a stylesheet or script below that fails to load. -->
 	<script type="text/javascript" src="<?= _asset('/assets/js/error-logger.js') ?>"></script>
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
-	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
@@ -131,7 +130,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 			}, 0);
 		});
 	</script>
-	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
 	<script type="text/javascript"
 		src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<script type="text/javascript">

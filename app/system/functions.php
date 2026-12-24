@@ -858,22 +858,7 @@ function _manifestFilter(
     placeholder="{$phAttr}" style="background:#fff;" autocomplete="off" />
 <script>
 $(function () {
-    $("#" + {$jsId}).autocomplete({
-        minLength: 0,
-        source: function (request, response) {
-            $.ajax({
-                url: "/manifests/get-manifest-code.php",
-                type: 'post',
-                dataType: "json",
-                data: {
-                    search: request.term,
-                    module: {$jsModule},
-                    manifestType: {$jsManifestType}
-                },
-                success: function (data) { response(data); }
-            });
-        }
-    });
+    Suggestions.manifestCodes("#" + {$jsId}, {$jsModule}, {$jsManifestType});
 });
 </script>
 HTML;
