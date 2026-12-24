@@ -548,7 +548,7 @@
                 texts = [];
                 this.$selectGroups.each(function () {
                     var html = [],
-                        text = $.trim($(this).parent().text()),
+                        text = $(this).parent().text().trim(),
                         group = $(this).parent().data('group'),
                         $children = that.$drop.find(sprintf('[%s][data-group="%s"]', that.selectItemName, group)),
                         $selected = $children.filter(':checked');
@@ -634,7 +634,7 @@
 
         filter: function () {
             var that = this,
-                text = $.trim(this.$searchInput.val()).toLowerCase();
+                text = this.$searchInput.val().trim().toLowerCase();
 
             if (text.length === 0) {
                 this.$selectAll.parent().show();

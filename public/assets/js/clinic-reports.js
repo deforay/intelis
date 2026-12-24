@@ -140,7 +140,7 @@
     function labelledControls(paneId) {
         var map = {};
         pane(paneId).find('.filter-panel label.control-label').each(function () {
-            var key = $.trim($(this).text());
+            var key = String($(this).text() ?? '').trim();
             var el = $('#' + $(this).attr('for'));
             if (key && el.length) {
                 map[key] = el;
@@ -153,7 +153,7 @@
         if (value === null || value === '' || typeof value === 'undefined') {
             return true;
         }
-        var values = $.isArray(value) ? value : [value];
+        var values = Array.isArray(value) ? value : [value];
         var ok = true;
         $.each(values, function (i, v) {
             if (target.find('option[value="' + String(v).replace(/"/g, '\\"') + '"]').length === 0) {
@@ -253,8 +253,8 @@
         if (value === null || typeof value === 'undefined') {
             return [];
         }
-        return $.grep($.isArray(value) ? value : [value], function (v) {
-            return $.trim(String(v)) !== '';
+        return $.grep(Array.isArray(value) ? value : [value], function (v) {
+            return String(String(v) ?? '').trim() !== '';
         });
     }
 

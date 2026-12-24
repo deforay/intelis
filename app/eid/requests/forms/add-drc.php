@@ -891,7 +891,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 		if (pName != '' && provinceName && facilityName) {
 			facilityName = false;
 		}
-		if ($.trim(pName) != '') {
+		if (String(pName ?? '').trim() != '') {
 			if (provinceName) {
 				$.post("/internal/site-options", {
 						pName: pName,
@@ -1061,7 +1061,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 
 		$("#freezer").on('change', function() {
 			storage = $("#freezer option:selected").text().split('-');
-			$("#freezerCode").val($.trim(storage[0]));
+			$("#freezerCode").val(String(storage[0] ?? '').trim());
 		});
 
 		$("#motherViralLoadCopiesPerMl").on("change keyup paste", function() {

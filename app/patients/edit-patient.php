@@ -309,7 +309,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
 
         var pName = $("#province").val();
 
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'vl'
@@ -335,7 +335,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                 districts: '<?php echo _jsStringEscape($patientQueryInfo['patient_district']); ?>',
             },
             function(data) {
-                Obj = $.parseJSON(data);
+                Obj = JSON.parse(data);
                 $("#district").html(Obj['districts']);
             });
     }

@@ -1113,7 +1113,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 			resultValue = $("#vlResult").val();
 
 			$(".labSection").on("change", function() {
-				if ($.trim(resultValue) != '') {
+				if (String(resultValue ?? '').trim() != '') {
 					if ($(".labSection").serialize() === $(__clone).serialize()) {
 						$(".reasonForResultChanges").css("display", "none");
 						$("#reasonForResultChanges").removeClass("isRequired");
@@ -1166,7 +1166,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		$("#reqClinician").change(function() {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 						fieldName: 'request_clinician_name',
 						tableName: 'form_vl',
@@ -1221,7 +1221,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		$("#vlFocalPerson").change(function() {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 						fieldName: 'vl_focal_person',
 						tableName: 'form_vl',
@@ -1270,7 +1270,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		if (pName != '' && provinceName && facilityName) {
 			facilityName = false;
 		}
-		if ($.trim(pName) != '') {
+		if (String(pName ?? '').trim() != '') {
 			//if (provinceName) {
 			$.post("/internal/site-options", {
 					pName: pName,
@@ -1359,17 +1359,17 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		var femails = $('#facilityId').find(':selected').data('emails');
 		var fmobilenos = $('#facilityId').find(':selected').data('mobile-nos');
 		var fContactPerson = $('#facilityId').find(':selected').data('contact-person');
-		if ($.trim(femails) != '' || $.trim(fmobilenos) != '' || fContactPerson != '') {
+		if (String(femails ?? '').trim() != '' || String(fmobilenos ?? '').trim() != '' || fContactPerson != '') {
 			$(".facilityDetails").show();
 		} else {
 			$(".facilityDetails").hide();
 		}
-		($.trim(femails) != '') ? $(".femails").show(): $(".femails").hide();
-		($.trim(femails) != '') ? $(".facilityEmails").html(femails): $(".facilityEmails").html('');
-		($.trim(fmobilenos) != '') ? $(".fmobileNumbers").show(): $(".fmobileNumbers").hide();
-		($.trim(fmobilenos) != '') ? $(".facilityMobileNumbers").html(fmobilenos): $(".facilityMobileNumbers").html('');
-		($.trim(fContactPerson) != '') ? $(".fContactPerson").show(): $(".fContactPerson").hide();
-		($.trim(fContactPerson) != '') ? $(".facilityContactPerson").html(fContactPerson): $(".facilityContactPerson").html('');
+		(String(femails ?? '').trim() != '') ? $(".femails").show(): $(".femails").hide();
+		(String(femails ?? '').trim() != '') ? $(".facilityEmails").html(femails): $(".facilityEmails").html('');
+		(String(fmobilenos ?? '').trim() != '') ? $(".fmobileNumbers").show(): $(".fmobileNumbers").hide();
+		(String(fmobilenos ?? '').trim() != '') ? $(".facilityMobileNumbers").html(fmobilenos): $(".facilityMobileNumbers").html('');
+		(String(fContactPerson ?? '').trim() != '') ? $(".fContactPerson").show(): $(".fContactPerson").hide();
+		(String(fContactPerson ?? '').trim() != '') ? $(".facilityContactPerson").html(fContactPerson): $(".facilityContactPerson").html('');
 	}
 	$("input:radio[name=gender]").click(function() {
 		if ($(this).val() == 'male' || $(this).val() == 'unreported') {
@@ -1559,7 +1559,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 
 	function autoFillFocalDetails() {
 		// labId = $("#labId").val();
-		// if ($.trim(labId) != '') {
+		// if (String(labId ?? '').trim() != '') {
 		// 	$("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson')).trigger('change');
 		// 	$("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
 		// }

@@ -224,13 +224,13 @@ require_once($fileArray[$arr['vl_form']]);
 
     function showPatientList() {
         $("#showEmptyResult").hide();
-        if ($.trim($("#artPatientNo").val()) != '') {
+        if (String($("#artPatientNo").val() ?? '').trim() != '') {
             $.post("/covid-19/requests/search-patients.php", {
-                artPatientNo: $.trim($("#artPatientNo").val())
+                artPatientNo: String($("#artPatientNo").val() ?? '').trim()
             },
                 function (data) {
                     if (data >= '1') {
-                        showModal('patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
+                        showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }

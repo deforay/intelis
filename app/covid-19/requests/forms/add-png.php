@@ -690,7 +690,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,
@@ -1027,7 +1027,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
         $.blockUI();
         var pName = obj.value;
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'covid19'

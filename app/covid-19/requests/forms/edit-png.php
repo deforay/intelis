@@ -1013,7 +1013,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                 pName: pName,
@@ -1323,7 +1323,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
 
         $.blockUI();
         var pName = val;
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                 pName: pName,
                 requestType: 'patient',

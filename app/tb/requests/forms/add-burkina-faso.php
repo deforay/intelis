@@ -514,7 +514,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'tb'
@@ -542,7 +542,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 
         $.blockUI();
         var pName = obj.value;
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'tb'
@@ -743,7 +743,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
                     function(data) {
                         //console.log(data);
                         if (data != "" && data != false) {
-                            _data = jQuery.parseJSON(data);
+                            _data = JSON.parse(data);
                             $(".platform").hide();
                             $.each(_data, function(index, value) {
                                 $("." + value).show();

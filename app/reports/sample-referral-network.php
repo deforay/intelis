@@ -1316,7 +1316,7 @@ $activeTests = TestsService::getActiveTests();
             facilities: false,
             labs: true
         }, function(data) {
-            var obj = $.parseJSON(data);
+            var obj = JSON.parse(data);
             fillList('#district', obj['districts']);
             fillList('#labName', obj['labs']);
         });

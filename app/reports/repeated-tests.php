@@ -206,7 +206,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
         return {
             testType: $('#rtTestType').val(),
             dateRange: $('#rtDateRange').val(),
-            sampleCode: $.trim($('#rtSampleCode').val()),
+            sampleCode: String($('#rtSampleCode').val() ?? '').trim(),
             labId: $('#rtLabId').length ? ($('#rtLabId').val() || '') : ''
         };
     }

@@ -1707,7 +1707,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
             alert(QA_LABELS.reasonRequired);
             return;
         }
-        var text = $.trim($('#qaNoteText').val());
+        var text = String($('#qaNoteText').val() ?? '').trim();
         if (reasonKey === 'other' && text === '') {
             alert(QA_LABELS.detailsRequired);
             return;
@@ -1958,7 +1958,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
             if (!provinceId) { return; }
             $.post('/common/get-by-province-id.php', { provinceId: provinceId, districts: true },
                 function (data) {
-                    var parsed = typeof data === 'string' ? $.parseJSON(data) : data;
+                    var parsed = typeof data === 'string' ? JSON.parse(data) : data;
                     if (parsed && parsed.districts) {
                         $('#districtId').html(parsed.districts);
                     }

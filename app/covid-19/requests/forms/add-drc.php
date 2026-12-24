@@ -1118,7 +1118,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,
@@ -1287,7 +1287,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                     patientCodePrefix: "<?= _jsStringEscape($patientCodePrefix); ?>",
                 },
                 function(data) {
-                    data = ($.parseJSON(data));
+                    data = (JSON.parse(data));
                     $("#patientId").val(data.patientCode);
                     $("#patientCodeKey").val(data.patientCodeKey);
                     //$.unblockUI();
@@ -1376,7 +1376,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         $("#state").change(function() {
             $.blockUI();
             var pName = $(this).val();
-            if ($.trim(pName) != '') {
+            if (String(pName ?? '').trim() != '') {
                 $.post("/internal/site-options", {
                         pName: pName,
                     },
@@ -1425,7 +1425,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         $("#patientProvince").change(function() {
             $.blockUI();
             var pName = $(this).val();
-            if ($.trim(pName) != '') {
+            if (String(pName ?? '').trim() != '') {
                 $.post("/covid-19/requests/get-province-district-list.php", {
                         pName: pName,
                     },
@@ -1505,7 +1505,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         $("#patientZone").change(function() {
             $.blockUI();
             var zName = $(this).val();
-            if ($.trim(zName) != '') {
+            if (String(zName ?? '').trim() != '') {
                 $.post("/covid-19/requests/get-province-district-list.php", {
                         zName: zName,
                     },

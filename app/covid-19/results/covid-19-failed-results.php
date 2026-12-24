@@ -553,7 +553,7 @@ $sResult = $db->rawQuery($sQuery);
                 labs: true
             },
             function(data) {
-                Obj = $.parseJSON(data);
+                Obj = JSON.parse(data);
                 $("#district").html(Obj['districts']);
                 $("#facilityName").html(Obj['facilities']);
                 $("#vlLab").html(Obj['labs']);
@@ -569,7 +569,7 @@ $sResult = $db->rawQuery($sQuery);
                 labs: true
             },
             function(data) {
-                Obj = $.parseJSON(data);
+                Obj = JSON.parse(data);
                 $("#facilityName").html(Obj['facilities']);
                 $("#vlLab").html(Obj['labs']);
             });

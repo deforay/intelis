@@ -57,7 +57,7 @@
 
 
     function clearDOB(val) {
-        if ($.trim(val) != "") {
+        if (String(val ?? '').trim() != "") {
             $("#dob").val("");
         }
     }
@@ -65,13 +65,13 @@
 
     function showPatientList() {
         $("#showEmptyResult").hide();
-        if ($.trim($("#artPatientNo").val()) != '') {
+        if (String($("#artPatientNo").val() ?? '').trim() != '') {
             $.post("/vl/requests/search-patients.php", {
-                    artPatientNo: $.trim($("#artPatientNo").val())
+                    artPatientNo: String($("#artPatientNo").val() ?? '').trim()
                 },
                 function(data) {
                     if (data >= '1') {
-                        showModal('/vl/requests/patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
+                        showModal('/vl/requests/patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }
@@ -112,7 +112,7 @@
             // The log and the detection line make a result on their own once a result box is sent
             var entered = false;
             $boxes.add($form.find('[name="vlLog"], [name="hivDetection"]').filter(':enabled')).each(function() {
-                if ($.trim($(this).val() || '') !== '') {
+                if (String(($(this).val() || '') ?? '').trim() !== '') {
                     entered = true;
                 }
             });

@@ -776,7 +776,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
     // dates, so a card that did not say which one it used would be ambiguous
     // the moment the number left the screen.
     function lpiRenderBasisNote() {
-        var range = $.trim($('#dateRange').val() || '') || LPI_LABELS.allDates;
+        var range = String(($('#dateRange').val() || '') ?? '').trim() || LPI_LABELS.allDates;
         $('#lpiBasisNote').text(LPI_LABELS.pageNote);
 
         function caption(what) {

@@ -580,7 +580,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,
@@ -710,12 +710,12 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         Utilities.autoSelectSingleOption('specimenType');
         $("#patientId").on('input', function() {
             $.post("/common/patient-last-request-details.php", {
-                    patientId: $.trim($(this).val()),
+                    patientId: String($(this).val() ?? '').trim(),
                     testType: 'covid19'
                 },
                 function(data) {
                     if (data != "0") {
-                        obj = $.parseJSON(data);
+                        obj = JSON.parse(data);
                         $(".artNoGroup").html('<small style="color:red">No. of times Test Requested for this Patient : ' + obj.no_of_req_time +
                             '<br>Last Test Request Added On LIS/STS : ' + obj.request_created_datetime +
                             '<br>Sample Collection Date for Last Request : ' + obj.sample_collection_date +

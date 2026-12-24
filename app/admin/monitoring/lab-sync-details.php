@@ -394,7 +394,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
             districts: true,
         },
             function (data) {
-                Obj = $.parseJSON(data);
+                Obj = JSON.parse(data);
                 $("#district").html(Obj['districts']);
             });
     }

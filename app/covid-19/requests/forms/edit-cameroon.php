@@ -637,7 +637,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,
@@ -690,7 +690,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
 
         $.blockUI();
         var pName = val;
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                     pName: pName,
                     requestType: 'patient',

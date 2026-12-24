@@ -822,7 +822,7 @@ $state = $geolocationService->getProvinces("yes");
                 districts: true,
                 facilities: true
             }, function (data) {
-                const obj = $.parseJSON(data);
+                const obj = JSON.parse(data);
                 $("#district").append(obj['districts']).trigger('change');
                 $("#facilityId").append(obj['facilities']).trigger('change');
             });
@@ -838,7 +838,7 @@ $state = $geolocationService->getProvinces("yes");
                 districtId: district,
                 facilities: true
             }, function (data) {
-                const obj = $.parseJSON(data);
+                const obj = JSON.parse(data);
                 $("#facilityId").append(obj['facilities']).trigger('change');
             });
         }

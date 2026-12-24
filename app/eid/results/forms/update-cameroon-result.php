@@ -648,7 +648,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,

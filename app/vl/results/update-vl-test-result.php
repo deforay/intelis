@@ -393,7 +393,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
 		$("#vlFocalPerson").change(function () {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 					fieldName: 'vl_focal_person',
 					tableName: 'form_vl',

@@ -936,7 +936,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                 pName: pName,
@@ -1149,7 +1149,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         $("#childGender").val(patientArray['gender']);
 
 
-        if ($.trim(patientArray['is_encrypted']) != '') {
+        if (String(patientArray['is_encrypted'] ?? '').trim() != '') {
             if (patientArray['is_encrypted'] == 'yes') {
                 $("#encryptPII").val('yes');
             } else {
@@ -1157,11 +1157,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             }
         }
 
-        $("#caretakerAddress").val($.trim(patientArray['caretaker_address']));
+        $("#caretakerAddress").val(String(patientArray['caretaker_address'] ?? '').trim());
 
-        $("#caretakerPhoneNumber").val($.trim(patientArray['caretaker_no']));
+        $("#caretakerPhoneNumber").val(String(patientArray['caretaker_no'] ?? '').trim());
 
-        $("#mothersName").val($.trim(patientArray['mother_name']));
+        $("#mothersName").val(String(patientArray['mother_name'] ?? '').trim());
 
     }
 
@@ -1172,12 +1172,12 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         $("#sampleCollectionDate").trigger('change');
         $("#childId").on('input', function () {
             $.post("/common/patient-last-request-details.php", {
-                patientId: $.trim($(this).val()),
+                patientId: String($(this).val() ?? '').trim(),
                 testType: 'eid'
             },
                 function (data) {
                     if (data != "0") {
-                        obj = $.parseJSON(data);
+                        obj = JSON.parse(data);
                         $(".artNoGroup").html('<small style="color:red">No. of times Test Requested for this Patient : ' + obj.no_of_req_time +
                             '<br>Last Test Request Added On LIS/STS : ' + obj.request_created_datetime +
                             '<br>Sample Collection Date for Last Request : ' + obj.sample_collection_date +

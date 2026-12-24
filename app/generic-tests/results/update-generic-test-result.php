@@ -556,7 +556,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			resultValue = $("#vlResult").val();
 
 			$(".labSection").on("change", function() {
-				if ($.trim(resultValue) != '') {
+				if (String(resultValue ?? '').trim() != '') {
 					if ($(".labSection").serialize() === $(__clone).serialize()) {
 						$(".reasonForResultChanges").css("display", "none");
 						$("#reasonForResultChanges").removeClass("isRequired");
@@ -609,7 +609,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		$("#reqClinician").change(function() {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 						fieldName: 'request_clinician_name',
 						tableName: 'form_generic',
@@ -664,7 +664,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		$("#vlFocalPerson").change(function() {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 						fieldName: 'testing_lab_focal_person',
 						tableName: 'form_generic',
@@ -699,7 +699,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	});
 
 	function clearDOB(val) {
-		if ($.trim(val) != "") {
+		if (String(val ?? '').trim() != "") {
 			$("#dob").val("");
 		}
 	}
@@ -707,13 +707,13 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 	function showPatientList() {
 		$("#showEmptyResult").hide();
-		if ($.trim($("#artPatientNo").val()) != '') {
+		if (String($("#artPatientNo").val() ?? '').trim() != '') {
 			$.post("/generic-tests/requests/search-patients.php", {
-					artPatientNo: $.trim($("#artPatientNo").val())
+					artPatientNo: String($("#artPatientNo").val() ?? '').trim()
 				},
 				function(data) {
 					if (data >= '1') {
-						showModal('patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
+						showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
 					} else {
 						$("#showEmptyResult").show();
 					}
@@ -757,7 +757,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		// if (pName != '' && provinceName && facilityName) {
 		// 	facilityName = false;
 		// }
-		// if ($.trim(pName) != '') {
+		// if (String(pName ?? '').trim() != '') {
 		// 	//if (provinceName) {
 		// 	$.post("/internal/site-options", {
 		// 			pName: pName,
@@ -970,7 +970,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 	function autoFillFocalDetails() {
 		// labId = $("#labId").val();
-		// if ($.trim(labId) != '') {
+		// if (String(labId ?? '').trim() != '') {
 		//     $("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson')).trigger('change');
 		//     $("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
 		// }
@@ -1088,7 +1088,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 				//testMethodId: '< ?php echo $genericResultInfo['reason_for_testing']; ?>'
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				if (data != "") {
 					$("#specimenType").html(Obj['sampleTypes']);
 					$("#reasonForTesting").html(Obj['testReasons']);

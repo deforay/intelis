@@ -844,7 +844,7 @@ $disable = "disabled = 'disabled'";
 
 
 	$(".labSection").on("change", function() {
-		if ($.trim(result) != '') {
+		if (String(result ?? '').trim() != '') {
 			if ($(".labSection").serialize() == $(__clone).serialize()) {
 				$(".reasonForResultChanges").css("display", "none");
 				$("#reasonForResultChanges").removeClass("isRequired");

@@ -917,7 +917,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 		if (pName != '' && provinceName && facilityName) {
 			facilityName = false;
 		}
-		if ($.trim(pName) != '') {
+		if (String(pName ?? '').trim() != '') {
 			$.post("/internal/site-options", {
 				pName: pName,
 				testType: 'tb'
@@ -944,7 +944,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 
 		$.blockUI();
 		var pName = obj.value;
-		if ($.trim(pName) != '') {
+		if (String(pName ?? '').trim() != '') {
 			$.post("/internal/site-options", {
 				pName: pName,
 				testType: 'tb'
@@ -1109,7 +1109,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 					function (data) {
 						//console.log(data);
 						if (data != "" && data != false) {
-							_data = jQuery.parseJSON(data);
+							_data = JSON.parse(data);
 							$(".platform").hide();
 							$.each(_data, function (index, value) {
 								$("." + value).show();

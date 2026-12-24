@@ -993,7 +993,7 @@ foreach ($rejectionTypeResult as $type) {
 				facilities: true,
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#" + districtId).html(Obj['districts']);
 				$("#" + facilityId).html(Obj['facilities']);
 			});
@@ -1007,7 +1007,7 @@ foreach ($rejectionTypeResult as $type) {
 				facilities: true,
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#" + facilityId).html(Obj['facilities']);
 			});
 	}

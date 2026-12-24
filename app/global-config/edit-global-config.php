@@ -2774,7 +2774,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 				$heading.append($toggle);
 			}
 
-			const sectionTitle = $.trim($heading.find('.panel-title').text());
+			const sectionTitle = String($heading.find('.panel-title').text() ?? '').trim();
 			if (sectionTitle && !$section.attr('data-section-title')) {
 				$section.attr('data-section-title', sectionTitle);
 			}
@@ -2854,7 +2854,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 				sectionId = `configSection-${index + 1}`;
 				$section.attr('id', sectionId);
 			}
-			const label = $section.attr('data-section-title') || $.trim($section.find('.panel-title').text());
+			const label = $section.attr('data-section-title') || String($section.find('.panel-title').text() ?? '').trim();
 			if (label) {
 				$select.append(`<option value="${sectionId}">${label}</option>`);
 			}
@@ -2903,7 +2903,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 		}
 
 		function runSearch() {
-			const query = $.trim($searchInput.val()).toLowerCase();
+			const query = String($searchInput.val() ?? '').trim().toLowerCase();
 			let matchCount = 0;
 
 			if (!query) {

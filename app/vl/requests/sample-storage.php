@@ -578,7 +578,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 			districts: presetDistrict
 		},
 			function (data) {
-				const Obj = $.parseJSON(data);
+				const Obj = JSON.parse(data);
 				$("#district").html(Obj.districts);
 			}
 		);
@@ -594,7 +594,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 			labs: true
 		},
 			function (data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#facilityName").html(Obj['facilities']);
 			});
 	}

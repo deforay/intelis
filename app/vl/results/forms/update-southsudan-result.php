@@ -943,7 +943,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 			resultValue = $("#vlResult").val();
 
 			$(".labSection").on("change", function() {
-				if ($.trim(resultValue) != '') {
+				if (String(resultValue ?? '').trim() != '') {
 					if ($(".labSection").serialize() === $(__clone).serialize()) {
 						$(".reasonForResultChanges").css("display", "none");
 						$("#reasonForResultChanges").removeClass("isRequired");
@@ -994,7 +994,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 		$("#vlFocalPerson").change(function() {
 			$.blockUI();
 			var search = $(this).val();
-			if ($.trim(search) != '') {
+			if (String(search ?? '').trim() != '') {
 				$.get("/includes/get-data-list.php", {
 						fieldName: 'vl_focal_person',
 						tableName: 'form_vl',
@@ -1192,7 +1192,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 
 	function autoFillFocalDetails() {
 		var labId = $("#labId").val();
-		if ($.trim(labId) != '') {
+		if (String(labId ?? '').trim() != '') {
 			$("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson'));
 			$("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
 		}

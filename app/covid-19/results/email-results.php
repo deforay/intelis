@@ -428,7 +428,7 @@ $batchResult = $db->rawQuery($batchQuery);
 			var toEmailId = $(this).find(':selected').data('email');
 			var reportEmailId = $(this).find(':selected').data('report-email');
 			$('#facilityName').val($(this).find(':selected').data('id')).trigger("change");
-			if ($.trim(toEmailId) == '' || $.trim(toEmailId) == "NULL") {
+			if (String(toEmailId ?? '').trim() == '' || String(toEmailId ?? '').trim() == "NULL") {
 				$('.emailSection').html("<?php echo _jsTranslate("No valid Email id available. Please add valid email for this facility"); ?>..");
 				$("#requestSubmit").attr("disabled", true);
 				$("#requestSubmit").css("pointer-events", "none");
@@ -448,13 +448,13 @@ $batchResult = $db->rawQuery($batchQuery);
 
 	function getProvinceDistricts() {
 		var pName = $("#state").val();
-		if ($.trim(pName) != '') {
+		if (String(pName ?? '').trim() != '') {
 			$.post("/internal/site-options", {
 					pName: pName,
 					testType: 'covid19'
 				},
 				function(data) {
-					if ($.trim(data) != "") {
+					if (String(data ?? '').trim() != "") {
 						details = data.split("###");
 						$("#district").html(details[1]);
 					} else {
@@ -468,7 +468,7 @@ $batchResult = $db->rawQuery($batchQuery);
 
 	function validateNow() {
 		toEmailId = $('#toEmail').val();
-		if ($.trim(toEmailId) == '' || $.trim(toEmailId) == "NULL") {
+		if (String(toEmailId ?? '').trim() == '' || String(toEmailId ?? '').trim() == "NULL") {
 			alert("No valid Email id available. Please add valid email for Facility Name (To) ");
 			return false;
 		}

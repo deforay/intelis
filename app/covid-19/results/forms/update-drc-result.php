@@ -1325,7 +1325,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                 pName: pName,
@@ -1578,7 +1578,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         $("#patientProvince").change(function () {
             $.blockUI();
             var pName = $(this).val();
-            if ($.trim(pName) != '') {
+            if (String(pName ?? '').trim() != '') {
                 $.post("/covid-19/requests/get-province-district-list.php", {
                     pName: pName,
                 },
@@ -1658,7 +1658,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         $("#patientZone").change(function () {
             $.blockUI();
             var zName = $(this).val();
-            if ($.trim(zName) != '') {
+            if (String(zName ?? '').trim() != '') {
                 $.post("/covid-19/requests/get-province-district-list.php", {
                     zName: zName,
                 },

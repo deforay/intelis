@@ -733,7 +733,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                }
                $.blockUI();
                var pName = $(this).val();
-               if ($.trim(pName) != '') {
+               if (String(pName ?? '').trim() != '') {
                     $.post("/internal/site-options", {
                          pName: pName,
                     },

@@ -893,7 +893,7 @@ $state = $geolocationService->getProvinces("yes");
 				facilityCode: true
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#" + districtId).html(Obj['districts']);
 				$("#" + facilityId).html(Obj['facilities']);
 			});
@@ -908,7 +908,7 @@ $state = $geolocationService->getProvinces("yes");
 				facilityCode: true
 			},
 			function(data) {
-				Obj = $.parseJSON(data);
+				Obj = JSON.parse(data);
 				$("#" + facilityId).html(Obj['facilities']);
 			});
 	}

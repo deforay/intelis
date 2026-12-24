@@ -869,7 +869,7 @@ $patientProvince = $patientProvinceInfo[0];
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                 pName: pName,
@@ -922,7 +922,7 @@ $patientProvince = $patientProvinceInfo[0];
 
         $.blockUI();
         var pName = val;
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             $.post("/internal/site-options", {
                 pName: pName,
                 requestType: 'patient',

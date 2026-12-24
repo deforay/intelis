@@ -518,7 +518,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         if (pName != '' && provinceName && facilityName) {
             facilityName = false;
         }
-        if ($.trim(pName) != '') {
+        if (String(pName ?? '').trim() != '') {
             //if (provinceName) {
             $.post("/internal/site-options", {
                     pName: pName,

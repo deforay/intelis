@@ -1200,7 +1200,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
             },
             success: function (data) {
                 try {
-                    const obj = $.parseJSON(data);
+                    const obj = JSON.parse(data);
                     $("#district").html(obj['districts']).prop('disabled', false);
                     $('#district').mentat('val', ''); // Clear selection
                 } catch (e) {

@@ -767,7 +767,7 @@ $storageInfo = $storageService->getLabStorage();
 	function getfacilityDetails(obj) {
 		$.blockUI();
 		var pName = $("#province").val();
-		if ($.trim(pName) != '') {
+		if (String(pName ?? '').trim() != '') {
 			$.post("/internal/site-options", {
 					pName: pName,
 					testType: 'vl'
@@ -810,42 +810,42 @@ $storageInfo = $storageService->getLabStorage();
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
 		//console.log(patientArray);
-		if ($.trim(patientArray['dob']) != '') {
+		if (String(patientArray['dob'] ?? '').trim() != '') {
 			$("#dob").val(patientArray['dob']);
 			getAge();
-		} else if ($.trim(patientArray['age_in_years']) != '' && $.trim(patientArray['age_in_years']) != 0) {
+		} else if (String(patientArray['age_in_years'] ?? '').trim() != '' && String(patientArray['age_in_years'] ?? '').trim() != 0) {
 			$("#ageInYears").val(patientArray['age_in_years']);
-		} else if ($.trim(patientArray['age_in_months']) != '') {
+		} else if (String(patientArray['age_in_months'] ?? '').trim() != '') {
 			$("#ageInMonths").val(patientArray['age_in_months']);
 		}
-		if ($.trim(patientArray['gender']) != '') {
+		if (String(patientArray['gender'] ?? '').trim() != '') {
 			if (patientArray['gender'] == 'male') {
 				$("#genderMale").prop('checked', true);
 			} else if (patientArray['gender'] == 'female') {
 				$("#genderFemale").prop('checked', true);
 				$(".femaleSection").show();
-				if ($.trim(patientArray['is_breastfeeding']) != '') {
-					$("#breastfeeding").val($.trim(patientArray['is_breastfeeding']));
+				if (String(patientArray['is_breastfeeding'] ?? '').trim() != '') {
+					$("#breastfeeding").val(String(patientArray['is_breastfeeding'] ?? '').trim());
 				}
-				if ($.trim(patientArray['is_pregnant']) != '') {
-					$("#pregnant").val($.trim(patientArray['is_pregnant']));
+				if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
+					$("#pregnant").val(String(patientArray['is_pregnant'] ?? '').trim());
 					$('#pregnant').trigger('change');
-					if ($.trim(patientArray['is_pregnant']) == 'yes') {
-						if ($.trim(patientArray['trimester']) != '') {
-							$("#trimester").val($.trim(patientArray['trimester']));
+					if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
+						if (String(patientArray['trimester'] ?? '').trim() != '') {
+							$("#trimester").val(String(patientArray['trimester'] ?? '').trim());
 						}
 					}
 				}
 			}
 		}
-		if ($.trim(patientArray['patient_art_no']) != '') {
-			$("#artNo").val($.trim(patientArray['patient_art_no']));
+		if (String(patientArray['patient_art_no'] ?? '').trim() != '') {
+			$("#artNo").val(String(patientArray['patient_art_no'] ?? '').trim());
 		}
-		if ($.trim(patientArray['current_regimen']) != '') {
-			$("#artRegimen").val($.trim(patientArray['current_regimen']));
+		if (String(patientArray['current_regimen'] ?? '').trim() != '') {
+			$("#artRegimen").val(String(patientArray['current_regimen'] ?? '').trim());
 			$('#artRegimen').trigger('change');
 		}
-		if ($.trim(patientArray['is_patient_new']) != '') {
+		if (String(patientArray['is_patient_new'] ?? '').trim() != '') {
 			if (patientArray['is_patient_new'] == 'yes') {
 				$("#isPatientNewYes").prop('checked', true);
 			} else if (patientArray['is_patient_new'] == 'no') {
@@ -1028,7 +1028,7 @@ $storageInfo = $storageService->getLabStorage();
 	function checkLastVLTestDate() {
 		var artInitiationDate = $("#dateOfArtInitiation").val();
 		var dateOfLastVLTest = $("#lastViralLoadTestDate").val();
-		if ($.trim(artInitiationDate) != '' && $.trim(dateOfLastVLTest) != '') {
+		if (String(artInitiationDate ?? '').trim() != '' && String(dateOfLastVLTest ?? '').trim() != '') {
 			if (moment(artInitiationDate).isAfter(dateOfLastVLTest)) {
 				alert("Dernier test de charge virale Les données ne peuvent pas être antérieures à la date d'initiation de l'ARV!");
 				$("#lastViralLoadTestDate").val("");
