@@ -40,4 +40,21 @@ final class RemovedJqueryCallsTest extends TestCase
         self::assertGreaterThan(500, $read);
         self::assertSame([], $found, 'Use JSON.parse(), String(x ?? "").trim(), Array.isArray() or typeof.');
     }
+
+    /**
+     * DataTables measures the columns and then removes the measuring boxes. A column
+     * without a width has no box, and jQuery 4 stops at the empty entry, so the list
+     * never loads. DataTables 1.13.11 still has this. A newer copy needs the change too.
+     * tests/Smoke/controls.cjs opens a list in a browser.
+     */
+    public function testDataTablesRemovesOnlyTheBoxesItMade(): void
+    {
+        $folder = dirname(__DIR__, 3) . '/public/assets';
+        $jquery = (string) file_get_contents("$folder/js/jquery.min.js", length: 100);
+        self::assertStringContainsString('jQuery v4.', $jquery);
+
+        $script = (string) file_get_contents("$folder/plugins/datatables/jquery.dataTables.min.js");
+        self::assertStringContainsString('DataTables 1.13.8', $script);
+        self::assertStringContainsString('return n.forEach(function (t) { t && t.remove() }), a }', $script);
+    }
 }
