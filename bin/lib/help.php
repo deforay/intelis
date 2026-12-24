@@ -272,6 +272,7 @@ function bin_help_category_map(): array
         'build/check-repository-boundaries.php' => 'Build & release',
         'build/check-sample-links.php' => 'Build & release',
         'build/check-asset-links.php' => 'Build & release',
+        'build/minify-assets.php' => 'Build & release',
         'build/check-page-rethrows.php' => 'Build & release',
         'build/check-spreadsheet-cells.php' => 'Build & release',
         'build/check-invariants.php' => 'Build & release',

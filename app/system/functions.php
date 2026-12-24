@@ -776,16 +776,15 @@ function _jsAttributeEscape($value): string
  * Returns a public asset URL with a cache-busting version query based on the
  * file's modification time, so browsers refetch assets after an update.
  * Falls back to the plain path if the file cannot be found.
+ *
+ * Give the readable name, such as /assets/css/style.css. The page gets the small
+ * copy, style.min.css, when there is one (bin/build/minify-assets.php). A machine
+ * with APPLICATION_ENV=development gets the readable file, so an edit shows at once.
  */
 function _asset(string $path): string
 {
-    static $versions = [];
-    $path = '/' . ltrim($path, '/');
-    if (!isset($versions[$path])) {
-        $file = WEB_ROOT . $path;
-        $versions[$path] = is_file($file) ? (string) filemtime($file) : '';
-    }
-    return $versions[$path] !== '' ? "{$path}?v={$versions[$path]}" : $path;
+    static $urls = [];
+    return $urls[$path] ??= \App\Utilities\AssetUtility::url($path, WEB_ROOT, APPLICATION_ENV !== 'development');
 }
 
 function _getFromFileCache(string $key, callable $computeValueCallback, ?array $tags = [], int $expiration = 3600)

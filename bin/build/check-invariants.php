@@ -39,6 +39,7 @@ const CHECKS = [
     'check-query-builder',
     'check-sample-links',
     'check-asset-links',
+    'check-minified-assets',
     'check-page-rethrows',
     'check-spreadsheet-cells',
     'check-shell-loaders',

@@ -162,12 +162,6 @@ return [
     '/api/version.php' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/blockblock.min.js' => [
-        '/assets/js/main.js.php',
-        '/login/login.php',
-        '/system-admin/login/login.php',
-        '/system-admin/setup/index.php',
-    ],
     '/assets/js/clinic-reports.js' => [
         '/cd4/management/cd4-clinic-report.php',
         '/covid-19/management/covid-19-clinic-report.php',
@@ -201,24 +195,15 @@ return [
     '/assets/js/dayjs.customParseFormat.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/dayjs.min.js' => [
-        '/assets/js/main.js.php',
-    ],
     '/assets/js/dayjs.timezone.js' => [
         '/assets/js/main.js.php',
     ],
     '/assets/js/dayjs.utc.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/dom-to-image-more.min.js' => [
-        '/reports/sample-referral-network.php',
-    ],
     '/assets/js/drag-order.js' => [
         '/batch/add-batch-position.php',
         '/batch/edit-batch-position.php',
-    ],
-    '/assets/js/dualbox.min.js' => [
-        '/assets/js/main.js.php',
     ],
     '/assets/js/error-logger.js' => [
         '/header.php',
@@ -258,39 +243,14 @@ return [
     '/assets/js/jquery.maskedinput.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/jquery.min.js' => [
-        '/cd4/requests/patient-modal.php',
-        '/covid-19/requests/patient-modal.php',
-        '/eid/requests/patient-modal.php',
-        '/error/error.php',
-        '/generic-tests/requests/patient-modal.php',
-        '/header.php',
-        '/login/login.php',
-        '/setup/index.php',
-        '/support/index.php',
-        '/system-admin/admin-header.php',
-        '/system-admin/login/login.php',
-        '/system-admin/setup/index.php',
-        '/tb/requests/patient-modal.php',
-        '/vl/requests/patient-modal.php',
-    ],
     '/assets/js/list-chips.js' => [
         '/roles/roles.php',
         '/users/users.php',
-    ],
-    '/assets/js/litmus.legacy.min.js' => [
-        '/includes/_form-checks.php',
     ],
     '/assets/js/main.js.php' => [
         '/footer.php',
         '/setup/index.php',
         '/system-admin/admin-footer.php',
-    ],
-    '/assets/js/mentat.min.js' => [
-        '/assets/js/main.js.php',
-    ],
-    '/assets/js/moment.min.js' => [
-        '/assets/js/main.js.php',
     ],
     '/assets/js/outreach.js' => [
         '/includes/outreach-fields.php',
@@ -367,19 +327,6 @@ return [
     ],
     '/assets/js/toasts.js' => [
         '/assets/js/main.js.php',
-    ],
-    '/assets/js/tooltipster.bundle.min.js' => [
-        '/cd4/requests/cd4-requests.php',
-        '/covid-19/requests/covid-19-dhis2.php',
-        '/covid-19/requests/covid-19-requests.php',
-        '/eid/requests/eid-requests.php',
-        '/eid/results/eid-print-results.php',
-        '/generic-tests/requests/view-requests.php',
-        '/hepatitis/requests/hepatitis-dhis2.php',
-        '/hepatitis/requests/hepatitis-requests.php',
-        '/tb/requests/tb-requests.php',
-        '/vl/requests/vl-requests.php',
-        '/vl/results/vl-print-results.php',
     ],
     '/assets/js/ui-controls.js' => [
         '/assets/js/main.js.php',
