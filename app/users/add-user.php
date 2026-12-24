@@ -472,7 +472,7 @@ if ($general->isSTSInstance()) {
 
      function checkPasswordLength() {
           var pwd = $('#confirmPassword').val();
-          var regex = /^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+){8,}$/;
+          var regex = <?= \App\Services\UsersService::passwordRule(); ?>;
           if (regex.test(pwd) == false) {
                alert("<?= _jsTranslate("Password must be at least 8 characters long and must include AT LEAST one number, one alphabet and may have special characters.") ?>");
                $('.ppwd').focus();
