@@ -342,7 +342,6 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 
 		// Last line of defence: whatever a form did to the classes in between,
 		// re-apply the rule immediately before the form is validated.
-		// deforayValidator is a top-level `let`, so it is a bare global, not a window property.
 		if (typeof deforayValidator !== 'undefined' && typeof deforayValidator.validate === 'function') {
 			var originalValidate = deforayValidator.validate;
 			deforayValidator.validate = function () {

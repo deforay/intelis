@@ -380,7 +380,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 										<th scope="row" colspan=2>ARV donnés à la maman pendant la grossesse:<span
 												class="mandatory">*</span></th>
 										<td colspan=4>
-											<input type="checkbox" class="isRequired" name="motherTreatment[]"
+											<input type="checkbox" class="isRequired" title="<?= _htmlTranslate("Select the ART given to the mother"); ?>" name="motherTreatment[]"
 												value="Nothing" /> Rien
 											&nbsp;&nbsp;&nbsp;&nbsp;
 											<input type="checkbox" class="isRequired" name="motherTreatment[]"
@@ -461,7 +461,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 											<span class="mandatory">*</span>
 										</th>
 										<td>
-											<input type="checkbox" class="isRequired" name="childTreatment[]"
+											<input type="checkbox" class="isRequired" title="<?= _htmlTranslate("Select the ART given to the child"); ?>" name="childTreatment[]"
 												value="Nothing" />&nbsp;Rien
 											&nbsp; &nbsp;&nbsp;&nbsp;
 											<input type="checkbox" class="isRequired" name="childTreatment[]"

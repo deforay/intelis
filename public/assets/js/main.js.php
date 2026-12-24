@@ -32,7 +32,7 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <script type="text/javascript" src="<?= _asset('/assets/js/dayjs.timezone.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/intelis-date.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/page-frame.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
+<?php require_once WEB_ROOT . '/assets/js/form-checks.js.php'; ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
 <script type="text/javascript">
