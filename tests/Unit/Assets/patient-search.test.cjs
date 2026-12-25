@@ -61,7 +61,9 @@ function ticked(source, patient) {
             return $(selector);
         },
     });
-    const context = vm.createContext({ $, jQuery: $, getAge() {}, checkARTValue() {}, console });
+    const context = vm.createContext({
+        $, jQuery: $, getAge() {}, checkARTValue() {}, isAnotherPatient: () => true, console,
+    });
     vm.runInContext(source, context);
     context.setPatientDetails(JSON.stringify(patient));
     return [...boxes].filter((box) => /preg|breast/i.test(box)).map((box) => box.toLowerCase()).sort();
@@ -99,6 +101,11 @@ test('no result page offers a patient search', () => {
     assert.deepEqual(offering.map((file) => path.relative(root, file)), []);
 });
 
+const isAnotherPatient = sourceOf(
+    fs.readFileSync(path.join(root, 'public/assets/js/main.js.php'), 'utf8'),
+    'isAnotherPatient'
+);
+
 /** A page that keeps the value and the tick of each box, by id. Named groups stand for their ids. */
 function filledIn(file, saved, patient) {
     const groups = {
@@ -113,7 +120,16 @@ function filledIn(file, saved, patient) {
         const set = (value) => ids.forEach((id) => { state[id] = value; });
         const known = {
             val: (...value) => (value.length ? (set(value[0]), chain) : state[ids[0]]),
-            prop: (name, value) => (name === 'checked' && set(value), chain),
+            prop: (name, ...value) => {
+                if (value.length === 0) {
+                    return name === 'defaultValue' ? (saved[`${ids[0]} as loaded`] ?? saved[ids[0]]) : state[ids[0]];
+                }
+                if (name === 'checked') {
+                    set(value[0]);
+                }
+                return chain;
+            },
+            data: (name, ...value) => (value.length ? (state[`${ids[0]} ${name}`] = value[0]) : state[`${ids[0]} ${name}`]),
             is: () => state[ids[0]] === true,
         };
         // Any other call, such as show() or trigger(), does nothing here
@@ -122,8 +138,9 @@ function filledIn(file, saved, patient) {
     };
     const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, console });
     context.hideFemaleSection = () => { state.femaleSection = 'hidden'; };
+    vm.runInContext(isAnotherPatient, context);
     vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
-    context.setPatientDetails(JSON.stringify(patient));
+    [patient].flat().forEach((picked) => context.setPatientDetails(JSON.stringify(picked)));
     return state;
 }
 
@@ -239,6 +256,24 @@ for (const file of editForms) {
         } else {
             assert.deepEqual([state['#pregYes'], state['#breastfeedingYes']], [false, false]);
         }
+    });
+
+    test(`${file} clears the earlier patient when the new ID is typed before the pick`, () => {
+        const typed = { ...earlier, '#artNo': 'B-2', '#artNo as loaded': 'A-1' };
+        const state = filledIn(file, typed, { patient_art_no: 'B-2', name: 'New', age_in_months: 7 });
+        assert.equal(state['#artNo'], 'B-2');
+        assert.equal(state['#dob'], '');
+        assert.equal(state['#dateOfArtInitiation'] === 'd' && page.includes('id="dateOfArtInitiation"'), false);
+    });
+
+    test(`${file} clears the first pick when a second patient is picked`, () => {
+        const state = filledIn(file, earlier, [
+            { patient_art_no: 'B-2', name: 'First', dob: '02-Feb-1980' },
+            { patient_art_no: '', name: 'Second', age_in_years: 5 },
+        ]);
+        assert.equal(state['#artNo'], '');
+        assert.equal(state['#dob'], '');
+        assert.equal(String(state['#ageInYears']), '5');
     });
 
     test(`${file} keeps the age and sex when the same patient is picked`, () => {

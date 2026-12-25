@@ -1266,7 +1266,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           $("#selectedSample").val(pDetails);
 
           // Nothing of the earlier patient may stay behind when another patient is picked
-          if (valueOf('patient_art_no') !== String($("#artNo").val() ?? '').trim()) {
+          if (isAnotherPatient(patient['patient_art_no'])) {
                $("#artNo, #patientFirstName, #patientLastName, #patientPhoneNumber, #healthInsuranceCode").val('');
                $("#dob, #ageInYears, #ageInMonths, #dateOfArtInitiation").val('');
                $("#artRegimen").val('').trigger('change');

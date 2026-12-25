@@ -1651,6 +1651,19 @@ $remoteURL = $general->getRemoteURL();
     }
 
     /*
+     * For an edit form with a patient search: whether the picked patient is another one than
+     * the patient whose details the form holds. The ID box alone cannot tell: the user can
+     * type the new ID first, and then pick that patient in the pop-up.
+     */
+    function isAnotherPatient(pickedId) {
+        const box = $('#artNo');
+        const picked = String(pickedId ?? '').trim();
+        const held = String(box.data('heldPatient') ?? box.prop('defaultValue') ?? '').trim();
+        box.data('heldPatient', picked);
+        return picked !== held;
+    }
+
+    /*
      * Collapsible filter panel. Any page opts in with classes alone:
      *
      *   <div class="filter-panel">                 folds, gets a "Filters" header
