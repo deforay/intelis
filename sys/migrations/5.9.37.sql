@@ -41,3 +41,15 @@ UPDATE `patients` SET `is_encrypted` = 'no' WHERE `is_encrypted` = 'yes'
 
 UPDATE `system_config` SET `value` = '5.9.37' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

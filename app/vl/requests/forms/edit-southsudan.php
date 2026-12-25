@@ -189,7 +189,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 									<div class="col-xs-4 col-md-4">
 										<div class="form-group">
 											<label for="communitySample"><?= _translate("Community Sample"); ?></label>
-											<select class="form-control" name="communitySample" id="communitySample" title="<?= _htmlTranslate("Select whether this is a community sample"); ?>" onclick="updateLocationOfSample();" style="width:100%;">
+											<select class="form-control" name="communitySample" id="communitySample" title="<?= _htmlTranslate("Select whether this is a community sample"); ?>" onchange="updateLocationOfSample(this);" style="width:100%;">
 												<option value=""> <?= _translate("-- Select --"); ?> </option>
 												<option value="yes" <?php echo (isset($vlQueryInfo['community_sample']) && $vlQueryInfo['community_sample'] == 'yes') ? 'selected="selected"' : ''; ?>><?= _translate("Yes"); ?></option>
 												<option value="no" <?php echo (isset($vlQueryInfo['community_sample']) && $vlQueryInfo['community_sample'] == 'no') ? 'selected="selected"' : ''; ?>><?= _translate("No"); ?></option>
@@ -419,7 +419,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 										<div class="col-xs-3 col-md-3">
 											<div class="form-group">
 												<label for="locationOfSampleCollection"><?= _translate("Location Of Sample Collection"); ?></label>
-												<select name="locationOfSampleCollection" id="locationOfSampleCollection" class="form-control" onclick="updateLocationOfSample();" title="<?= _htmlTranslate("Select location of sample collection"); ?>">
+												<select name="locationOfSampleCollection" id="locationOfSampleCollection" class="form-control" onchange="updateLocationOfSample(this);" title="<?= _htmlTranslate("Select location of sample collection"); ?>">
 													<option value=""> <?= _translate("-- Select --"); ?> </option>
 													<option value="facility" <?php echo ($vlQueryInfo['location_of_sample_collection'] == 'facility') ? "selected='selected'" : "" ?>><?= _translate("Facility"); ?></option>
 													<option value="community" <?php echo ($vlQueryInfo['location_of_sample_collection'] == 'community') ? "selected='selected'" : "" ?>><?= _translate("Community"); ?></option>
