@@ -6,6 +6,7 @@ use App\Services\TbService;
 use App\Services\VlService;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
+use App\Services\AppPhoneService;
 use App\Services\EidService;
 use App\Services\TestsService;
 use App\Services\UsersService;
@@ -157,6 +158,19 @@ try {
     $data['labTechniciansList'] = $general->generateSelectOptionsAPI($labTechniciansList);
     $data['userList'] = $userList;
     $data['sampleStatusList'] = $general->generateSelectOptionsAPI($statusList);
+
+    // Without a number the app makes a longer code, so a failure here must not stop the sync.
+    try {
+        $phoneId = ContainerRegistry::get(AppPhoneService::class)
+            ->phoneId($input['installationId'] ?? null, $request->getHeaderLine('deviceId'));
+        if ($phoneId !== null) {
+            $data['phoneId'] = $phoneId;
+        }
+    } catch (Throwable $e) {
+        LoggerUtility::logError('Could not give the phone its number: ' . $e->getMessage(), [
+            'transactionId' => $transactionId,
+        ]);
+    }
 
     $statusFilterList = $general->generateSelectOptionsAPI($general->getSampleStatus(true));
     $modules = SYSTEM_CONFIG['modules'];

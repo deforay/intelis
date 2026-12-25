@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
+use App\Services\AppPhoneService;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -28,10 +29,14 @@ final class ApiInitEndpointTest extends TestCase
 
     private const TOKEN = 'init-test-token';
 
+    private const INSTALLATION = '0b9c7f7e-7a55-4f0e-9a43-3f1d5a0c1a01';
+
+    private const OTHER_INSTALLATION = '0b9c7f7e-7a55-4f0e-9a43-3f1d5a0c1a02';
+
     private const MODULES = ['vl' => true, 'eid' => true, 'covid19' => true, 'tb' => true];
 
     private const TABLES = [
-        's_vlsm_instance', 'system_config', 'global_config', 'track_api_requests',
+        's_vlsm_instance', 'system_config', 'global_config', 'track_api_requests', 'app_phones',
         'resources', 'privileges', 'roles', 'roles_privileges_map', 'user_details', 'user_facility_map',
         'geographical_divisions', 'facility_details', 'health_facilities', 'testing_labs', 'instruments',
         'r_countries', 'r_funding_sources', 'r_implementation_partners', 'r_sample_status',
@@ -148,6 +153,7 @@ final class ApiInitEndpointTest extends TestCase
             ->createServerRequest('POST', $path)
             ->withHeader('Authorization', 'Bearer ' . self::TOKEN)
             ->withHeader('Content-Type', 'application/json')
+            ->withHeader('deviceId', 'the-phone')
             ->withBody((new StreamFactory())->createStream($body));
 
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
@@ -226,5 +232,66 @@ final class ApiInitEndpointTest extends TestCase
             ['1', '2'],
             array_map('strval', array_column($payload['data']['facilitiesList'], 'facility_id'))
         );
+    }
+
+    #[RunInSeparateProcess]
+    public function testANewInstallationGetsTheNextNumber(): void
+    {
+        LegacyAppHarness::db()->insert('app_phones', ['phone_id' => 22, 'installation_id' => self::OTHER_INSTALLATION]);
+
+        self::assertSame(23, $this->phoneId(['installationId' => self::INSTALLATION]));
+        self::assertSame('the-phone', LegacyAppHarness::db()->rawQueryValue(
+            'SELECT device_id FROM app_phones WHERE phone_id = 23 LIMIT 1'
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testASavedInstallationKeepsItsNumberInALaterSync(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('app_phones', ['phone_id' => 7, 'installation_id' => self::INSTALLATION]);
+        $db->insert('app_phones', ['phone_id' => 8, 'installation_id' => self::OTHER_INSTALLATION]);
+
+        self::assertSame(7, $this->phoneId([
+            'installationId' => self::INSTALLATION, 'latestDateTime' => '2030-01-01 00:00:00',
+        ]));
+        self::assertCount(2, $db->rawQuery('SELECT * FROM app_phones'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAClientThatDoesNotNameAnInstallationSeesNoChange(): void
+    {
+        self::assertNull($this->phoneId([]));
+        self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT * FROM app_phones'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyAnInstallationIdGetsANumber(): void
+    {
+        $phones = ContainerRegistry::get(AppPhoneService::class);
+
+        foreach ([null, '', 'short', ['a'], 12345678901234567, "x' OR 1=1 -- -----", str_repeat('a', 65)] as $id) {
+            self::assertNull($phones->phoneId($id, 'the-phone'), (string) json_encode($id));
+        }
+        self::assertSame(1, $phones->phoneId(self::INSTALLATION, str_repeat('d', 300)));
+        self::assertSame(2, $phones->phoneId(self::OTHER_INSTALLATION, ''));
+        self::assertSame(1, $phones->phoneId(self::INSTALLATION, 'the-phone'));
+    }
+
+    /** The code of a server can be newer than its database for a short time. */
+    #[RunInSeparateProcess]
+    public function testAMissingTableDoesNotStopTheSync(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DROP TABLE app_phones');
+
+        self::assertNull($this->phoneId(['installationId' => self::INSTALLATION]));
+    }
+
+    /** @param array<string, mixed> $body */
+    private function phoneId(array $body): ?int
+    {
+        $payload = $this->init((string) json_encode((object) $body));
+        self::assertSame(1, $payload['status'], (string) json_encode($payload));
+        return $payload['data']['phoneId'] ?? null;
     }
 }

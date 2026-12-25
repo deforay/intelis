@@ -4448,13 +4448,30 @@ paths:
           type: string
         description: token
   "/init.php":
-    get:
+    post:
       tags:
       - Initialization API
       summary: Initialization API
       description: This API provides key data like Facilities, Users, Symptoms, Reasons
         for Testing etc. You need to call this API before you can use the rest of
         the data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                latestDateTime:
+                  type: string
+                  description: Send only the list items that changed at or after this time,
+                    such as "2026-12-25 00:00:00". Without it, the answer has every item.
+                installationId:
+                  type: string
+                  pattern: "^[A-Za-z0-9-]{16,64}$"
+                  description: Only for InteLIS Mobile. The ID that the app makes for itself
+                    when it is installed. The answer then has a phoneId.
+            example: {}
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
@@ -4476,6 +4493,12 @@ paths:
                   data:
                     type: object
                     additionalProperties: true
+                    properties:
+                      phoneId:
+                        type: integer
+                        description: The number of this installation of InteLIS Mobile, which
+                          it puts into its sample codes. Sent only when the request body has a
+                          valid installationId.
               example:
                 status: 1
                 message: Success
