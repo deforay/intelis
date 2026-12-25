@@ -1187,10 +1187,13 @@ $sFormat = '';
 		}
 		if (String(patientArray['is_patient_new'] ?? '').trim() != '') {
 			if (patientArray['is_patient_new'] == 'yes') {
-				$("#isPatientNewYes").prop('checked', true);
+				$("#isPatientNewYes").trigger('click');
 			} else if (patientArray['is_patient_new'] == 'no') {
-				$("#isPatientNewNo").prop('checked', true);
+				$("#isPatientNewNo").trigger('click');
 			}
+		}
+		if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '' && patientArray['is_patient_new'] == 'yes') {
+			$("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
 		}
 	}
 

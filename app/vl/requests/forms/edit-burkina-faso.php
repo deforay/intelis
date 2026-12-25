@@ -1395,9 +1395,9 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
      function setPatientDetails(pDetails) {
           $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          if (String(patientArray['patient_art_no'] ?? '').trim() !== String($("#artNo").val() ?? '').trim()) {
+          if (isAnotherPatient(patientArray['patient_art_no'])) {
                // Another patient: nothing of the earlier one may stay behind
-               $("#dob, #ageInYears, #ageInMonths, #regimenInitiatedOn").val('');
+               $("#artNo, #dob, #ageInYears, #ageInMonths, #regimenInitiatedOn").val('');
                $("#gender").val('');
                $('.femaleSection').hide();
                $('#pregYes, #pregNo').removeClass('isRequired');

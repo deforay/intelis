@@ -809,9 +809,9 @@ $storageInfo = $storageService->getLabStorage();
 
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
-		if (String(patientArray['patient_art_no'] ?? '').trim() !== String($("#artNo").val() ?? '').trim()) {
+		if (isAnotherPatient(patientArray['patient_art_no'])) {
 			// Another patient: nothing of the earlier one may stay behind
-			$("#dob, #ageInMonths, #patientPhoneNumber, #dateOfArtInitiation").val('');
+			$("#artNo, #dob, #ageInMonths, #patientPhoneNumber, #dateOfArtInitiation").val('');
 			$("#ageInYears").val('').trigger('input');
 			$("#gender, #breastfeeding, #pregnant, #trimester").val('');
 			$("#pregnant").trigger('change');

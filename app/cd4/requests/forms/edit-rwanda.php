@@ -1199,9 +1199,9 @@ $rch = '';
      function setPatientDetails(pDetails) {
           $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          if (String(patientArray['patient_art_no'] ?? '').trim() !== String($("#artNo").val() ?? '').trim()) {
+          if (isAnotherPatient(patientArray['patient_art_no'])) {
                // Another patient: nothing of the earlier one may stay behind
-               $("#dob, #ageInYears, #ageInMonths, #dateOfArtInitiation, #regimenInitiatedOn").val('');
+               $("#artNo, #dob, #ageInYears, #ageInMonths, #dateOfArtInitiation, #regimenInitiatedOn").val('');
                $("#artRegimen").val('').trigger('change');
                $('input[name="gender"], input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
                $('#breastfeedingYes, #pregYes').removeClass('isRequired');
