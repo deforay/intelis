@@ -205,7 +205,7 @@ try {
                     $reasons[$module][$key]['reasons'][$subKey]['show'] = ($reject['rejection_reason_name']);
                 }
             }
-            $rejectionReason[$module] = $reasons[$module];
+            $rejectionReason[$module] = $reasons[$module] ?? null;
             $testReasonName = "test_reason_name";
             $testReasonTable = 'r_' . $module . '_test_reasons';
             if ($module == 'genericTests' || $module == 'generic-tests' || $module == 'generic') {

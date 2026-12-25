@@ -1692,6 +1692,14 @@ paths:
                         type: integer
                       facilityId:
                         type: integer
+                      sampleReordered:
+                        type: string
+                        enum:
+                        - 'yes'
+                        - 'no'
+                        default: 'no'
+                        description: Whether the sample was ordered again. The server stores yes or no. It also
+                          reads true and false, which older versions of the mobile app send.
                       sampleCollectionDate:
                         type: string
                       testType:
@@ -2474,6 +2482,14 @@ paths:
                         type: number
                         description: Province ID (comes from the Geographical Divisions
                           dataset)
+                      sampleReordered:
+                        type: string
+                        enum:
+                        - 'yes'
+                        - 'no'
+                        default: 'no'
+                        description: Whether the sample was ordered again. The server stores yes or no. It also
+                          reads true and false, which older versions of the mobile app send.
                       sampleCollectionDate:
                         type: string
                         description: Sample Collection Date
@@ -6170,7 +6186,12 @@ paths:
                         description: ''
                       sampleReordered:
                         type: string
-                        description: ''
+                        enum:
+                        - 'yes'
+                        - 'no'
+                        default: 'no'
+                        description: Whether the sample was ordered again. The server stores yes or no. It also
+                          reads true and false, which older versions of the mobile app send.
                       formId:
                         type: string
                         description: ''

@@ -66,8 +66,8 @@ DROP TABLE IF EXISTS `app_phones`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `app_phones` (
   `phone_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `installation_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `device_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `installation_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `device_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_datetime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`phone_id`),
   UNIQUE KEY `installation_id` (`installation_id`)
@@ -5146,7 +5146,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.39');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.40');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
