@@ -1,6 +1,7 @@
 <?php
 
 use Slim\Psr7\Request;
+use App\Services\ApiPatientReader;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\UsersService;
@@ -31,6 +32,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var ApiPatientReader $patientReader */
+$patientReader = ContainerRegistry::get(ApiPatientReader::class);
 
 /** @var ApiService $apiService */
 $apiService = ContainerRegistry::get(ApiService::class);
@@ -66,7 +70,7 @@ $user = $usersService->findUserByApiToken($authToken);
 
 
 try {
-    $sQuery = "SELECT
+    $sQuery = "SELECT " . ApiPatientReader::MARK_COLUMN . ",
         vl.app_sample_code                as appSampleCode,
         vl.unique_id                            as uniqueId,
         vl.covid19_id                           as covid19Id,
@@ -260,8 +264,7 @@ try {
 
     $patientId = (array) ($input['patientId'] ?? []);
     if ($patientId !== []) {
-        $patientId = implode("','", array_map($db->escape(...), $patientId));
-        $where[] = " vl.patient_id IN ('$patientId') ";
+        $where[] = $patientReader->withPatientId($patientId, 'form_covid19', $scopeSql, $scopeParams);
     }
 
     if (!empty($input['patientName'])) {
@@ -320,8 +323,8 @@ try {
         'stacktrace' => $exc->getTraceAsString()
     ]);
 }
-$payload = JsonUtility::encodeUtf8Json($payload);
-$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'get-request', 'covid19', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+[$payload, $loggedPayload] = $patientReader->answerAndLog($payload);
+$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'get-request', 'covid19', $_SERVER['REQUEST_URI'], $origJson, $loggedPayload, 'json', null, null, $authToken);
 http_response_code(200);
 
 //echo $payload

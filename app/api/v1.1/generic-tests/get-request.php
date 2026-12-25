@@ -2,6 +2,7 @@
 
 use Slim\Psr7\Request;
 use App\Utilities\CollectionArea;
+use App\Services\ApiPatientReader;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\UsersService;
@@ -30,6 +31,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var ApiPatientReader $patientReader */
+$patientReader = ContainerRegistry::get(ApiPatientReader::class);
 
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);
@@ -133,8 +137,7 @@ try {
 
     $patientId = (array) ($input['patientId'] ?? []);
     if ($patientId !== []) {
-        $patientId = implode("','", array_map($db->escape(...), $patientId));
-        $where[] = " vl.patient_id IN ('$patientId') ";
+        $where[] = $patientReader->withPatientId($patientId, 'form_generic', $scopeSql, $scopeParams);
     }
 
     if (!empty($input['patientName'])) {
@@ -191,8 +194,8 @@ try {
         'stacktrace' => $exc->getTraceAsString()
     ]);
 }
-$payload = JsonUtility::encodeUtf8Json($payload);
-$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'get-request', 'generic-tests', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+[$payload, $loggedPayload] = $patientReader->answerAndLog($payload);
+$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'get-request', 'generic-tests', $_SERVER['REQUEST_URI'], $origJson, $loggedPayload, 'json', null, null, $authToken);
 
 //echo $payload
 echo ApiService::generateJsonResponse($payload, $request);

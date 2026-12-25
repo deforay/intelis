@@ -2,6 +2,7 @@
 
 use Slim\Psr7\Request;
 use App\Utilities\CollectionArea;
+use App\Services\ApiPatientReader;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\TestsService;
@@ -30,6 +31,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var ApiPatientReader $patientReader */
+$patientReader = ContainerRegistry::get(ApiPatientReader::class);
 
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);
@@ -76,7 +80,7 @@ $authToken = ApiService::extractBearerToken($request);
 $user = $usersService->findUserByApiToken($authToken);
 try {
     $transactionId = MiscUtility::generateULID();
-    $sQuery = "SELECT
+    $sQuery = "SELECT " . ApiPatientReader::MARK_COLUMN . ",
         vl.sample_id as testRequestId,
         vl.unique_id as uniqueId,
         vl.app_sample_code as appSampleCode,
@@ -246,8 +250,7 @@ try {
         $where[] = " vl.facility_id IN ($facilityId) ";
     }
     if (!empty($input['patientId'])) {
-        $patientId = implode("','", array_map($db->escape(...), (array) $input['patientId']));
-        $where[] = " vl.patient_id IN ('" . $patientId . "') ";
+        $where[] = $patientReader->withPatientId((array) $input['patientId'], 'form_generic', $scopeSql, $scopeParams);
     }
 
     if (!empty($input['patientName'])) {
@@ -342,8 +345,8 @@ try {
         'stacktrace' => $exc->getTraceAsString()
     ]);
 }
-$payload = JsonUtility::encodeUtf8Json($payload);
-$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'fetch-results', 'tb', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+[$payload, $loggedPayload] = $patientReader->answerAndLog($payload);
+$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'fetch-results', 'tb', $_SERVER['REQUEST_URI'], $origJson, $loggedPayload, 'json', null, null, $authToken);
 
 //echo $payload
 echo ApiService::generateJsonResponse($payload, $request);

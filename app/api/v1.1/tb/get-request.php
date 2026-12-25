@@ -2,6 +2,7 @@
 
 use Slim\Psr7\Request;
 use App\Services\TbService;
+use App\Services\ApiPatientReader;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\UsersService;
@@ -30,6 +31,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var ApiPatientReader $patientReader */
+$patientReader = ContainerRegistry::get(ApiPatientReader::class);
 
 /** @var ApiService $apiService */
 $apiService = ContainerRegistry::get(ApiService::class);
@@ -63,7 +67,7 @@ $requestUrl .= $_SERVER['REQUEST_URI'];
 $authToken = ApiService::extractBearerToken($request);
 $user = $usersService->findUserByApiToken($authToken);
 try {
-    $sQuery = "SELECT
+    $sQuery = "SELECT " . ApiPatientReader::MARK_COLUMN . ",
         vl.app_sample_code                      as appSampleCode,
         vl.unique_id                            as uniqueId,
         vl.tb_id                                as tbId,
@@ -188,8 +192,7 @@ try {
 
     $patientId = (array) ($input['patientId'] ?? []);
     if ($patientId !== []) {
-        $patientId = implode("','", array_map($db->escape(...), $patientId));
-        $where[] = " vl.patient_id IN ('$patientId') ";
+        $where[] = $patientReader->withPatientId($patientId, 'form_tb', $scopeSql, $scopeParams);
     }
 
     if (!empty($input['patientName'])) {
@@ -246,8 +249,8 @@ try {
         'stacktrace' => $exc->getTraceAsString()
     ]);
 }
-$payload = JsonUtility::encodeUtf8Json($payload);
-$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'get-request', 'tb', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+[$payload, $loggedPayload] = $patientReader->answerAndLog($payload);
+$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'get-request', 'tb', $_SERVER['REQUEST_URI'], $origJson, $loggedPayload, 'json', null, null, $authToken);
 
 //echo $payload
 echo ApiService::generateJsonResponse($payload, $request);
