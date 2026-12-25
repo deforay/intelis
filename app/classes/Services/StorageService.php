@@ -185,7 +185,7 @@ final class StorageService
     {
         $query = "SELECT storage_id, storage_code
         FROM lab_storage
-        WHERE lab_id = $labId";
-        return $this->db->rawQuery($query);
+        WHERE lab_id = ?";
+        return $this->db->rawQuery($query, [(int) $labId]);
     }
 }

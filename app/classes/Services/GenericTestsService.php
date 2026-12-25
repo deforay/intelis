@@ -753,7 +753,7 @@ final class GenericTestsService extends AbstractTestService
         $sampleTypeQry = "SELECT *
                             FROM r_generic_sample_types as st
                             INNER JOIN generic_test_sample_type_map as map ON map.sample_type_id=st.sample_type_id
-                            WHERE map.test_type_id=$testTypeId
+                            WHERE map.test_type_id=" . (int) $testTypeId . "
                             AND st.sample_type_status='active'";
         return $this->db->query($sampleTypeQry);
     }
@@ -763,7 +763,7 @@ final class GenericTestsService extends AbstractTestService
         $testReasonQry = "SELECT *
                             FROM r_generic_test_reasons as tr
                             INNER JOIN generic_test_reason_map as map ON map.test_reason_id=tr.test_reason_id
-                            WHERE map.test_type_id=$testTypeId
+                            WHERE map.test_type_id=" . (int) $testTypeId . "
                             AND tr.test_reason_status='active'";
         return $this->db->query($testReasonQry);
     }
