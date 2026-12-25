@@ -105,6 +105,7 @@ function filledIn(file, saved, patient) {
         'input[name="gender"]': ['#genderMale', '#genderFemale', '#genderUnreported'],
         'input[name="breastfeeding"]': ['#breastfeedingYes', '#breastfeedingNo'],
         'input[name="patientPregnant"]': ['#pregYes', '#pregNo'],
+        'input[name="isPatientNew"]': ['#isPatientNewYes', '#isPatientNewNo'],
     };
     const state = { ...saved };
     const $ = (selector) => {
@@ -120,6 +121,7 @@ function filledIn(file, saved, patient) {
         return chain;
     };
     const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, console });
+    context.hideFemaleSection = () => { state.femaleSection = 'hidden'; };
     vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
     context.setPatientDetails(JSON.stringify(patient));
     return state;
@@ -199,5 +201,62 @@ for (const file of ['app/vl/requests/forms/add-cameroon.php', editForm]) {
             { patient_art_no: 'B-2', gender: 'male' });
         assert.equal(state['#noOfPregnancyWeeks'], '');
         assert.equal(state['#noOfBreastfeedingWeeks'], '');
+    });
+}
+
+// Every VL and CD4 edit form with a patient search.
+const editForms = ['vl', 'cd4']
+    .flatMap((module) => phpFiles(path.join(root, 'app', module, 'requests/forms')))
+    .filter((file) => path.basename(file).startsWith('edit-') && sourceOf(fs.readFileSync(file, 'utf8')))
+    .map((file) => path.relative(root, file));
+
+test('the edit forms are found', () => {
+    assert.ok(editForms.length >= 4, `only ${editForms.length} forms found`);
+});
+
+for (const file of editForms) {
+    const page = fs.readFileSync(path.join(root, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const sexIsAList = /<select[^>]*id="gender"/.test(page);
+    const earlier = {
+        '#artNo': 'A-1', '#dob': '01-Jan-1990', '#ageInYears': '36', '#ageInMonths': '', '#dateOfArtInitiation': 'd',
+        '#gender': 'female', '#genderFemale': true, '#pregYes': true, '#breastfeedingYes': true,
+        '#pregnant': 'yes', '#breastfeeding': 'yes', '#trimester': '2',
+    };
+
+    test(`${file} leaves no age or sex of the earlier patient`, () => {
+        const state = filledIn(file, earlier, { patient_art_no: 'B-2', name: 'New', age_in_months: 7 });
+        assert.equal(state['#dob'], '');
+        assert.equal(state['#ageInYears'], '');
+        assert.equal(String(state['#ageInMonths']), '7');
+        if (sexIsAList) {
+            assert.equal(state['#gender'], '');
+        } else {
+            assert.equal(state['#genderFemale'], false);
+        }
+        if (/<select[^>]*id="pregnant"/.test(page)) {
+            assert.deepEqual([state['#pregnant'], state['#breastfeeding'], state['#trimester']], ['', '', '']);
+            assert.equal(state.femaleSection, 'hidden');
+        } else {
+            assert.deepEqual([state['#pregYes'], state['#breastfeedingYes']], [false, false]);
+        }
+    });
+
+    test(`${file} keeps the age and sex when the same patient is picked`, () => {
+        const state = filledIn(file, earlier, { patient_art_no: 'A-1', name: 'Same' });
+        assert.equal(state['#dob'], '01-Jan-1990');
+        assert.equal(state['#gender'], 'female');
+        assert.equal(state['#genderFemale'], true);
+    });
+}
+
+// A sex list is filled as a list: ticking boxes that the form does not have changes nothing.
+for (const file of phpFiles(path.join(root, 'app/vl/requests/forms'))) {
+    const page = fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    if (!sourceOf(page) || !/<select[^>]*id="gender"/.test(page)) {
+        continue;
+    }
+    test(`${path.relative(root, file)} takes the sex of the picked patient`, () => {
+        const state = filledIn(path.relative(root, file), { '#gender': 'male' }, { patient_art_no: 'B', gender: 'female' });
+        assert.equal(state['#gender'], 'female');
     });
 }

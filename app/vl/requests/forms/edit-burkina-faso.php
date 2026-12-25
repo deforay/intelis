@@ -1395,7 +1395,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
      function setPatientDetails(pDetails) {
           $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          //  alert(pDetails);
+          if (String(patientArray['patient_art_no'] ?? '').trim() !== String($("#artNo").val() ?? '').trim()) {
+               // Another patient: nothing of the earlier one may stay behind
+               $("#dob, #ageInYears, #ageInMonths, #regimenInitiatedOn").val('');
+               $("#gender").val('');
+               $('.femaleSection').hide();
+               $('#pregYes, #pregNo').removeClass('isRequired');
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+          }
           $("#patientFirstName").val(patientArray['name']);
           $("#patientPhoneNumber").val(patientArray['mobile']);
           if (String(patientArray['dob'] ?? '').trim() != '') {
@@ -1408,38 +1415,22 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           }
 
           if (String(patientArray['gender'] ?? '').trim() != '') {
-               $("#gender").val(patientArray['gender']);
-               /*$('#breastfeedingYes').removeClass('isRequired');
-               $('#pregYes').removeClass('isRequired');
-               if (patientArray['gender'] == 'male' || patientArray['gender'] == 'unreported') {
-                    $('.femaleSection').hide();
-                    $('input[name="breastfeeding"]').prop('checked', false);
-                    $('input[name="patientPregnant"]').prop('checked', false);
-                    if (patientArray['gender'] == 'male') {
-                         $("#genderMale").prop('checked', true);
-                    } else {
-                         $("#genderUnreported").prop('checked', true);
+               $("#gender").val(patientArray['gender']).trigger('change');
+               if (patientArray['gender'] == 'female') {
+                    $('#pregYes, #pregNo').addClass('isRequired');
+                    if (patientArray['is_pregnant'] == 'yes') {
+                         $("#pregYes").prop('checked', true);
+                    } else if (patientArray['is_pregnant'] == 'no') {
+                         $("#pregNo").prop('checked', true);
                     }
-               } else if (patientArray['gender'] == 'female') {
-                    $('.femaleSection').show();
-                    $("#genderFemale").prop('checked', true);
-                    $('#breastfeedingYes').addClass('isRequired');
-                    $('#pregYes').addClass('isRequired');
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
-                              $("#pregYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
-                              $("#pregNo").prop('checked', true);
-                         }
+                    if (patientArray['is_breastfeeding'] == 'yes') {
+                         $("#breastfeedingYes").prop('checked', true);
+                    } else if (patientArray['is_breastfeeding'] == 'no') {
+                         $("#breastfeedingNo").prop('checked', true);
                     }
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
-                              $("#breastfeedingYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
-                              $("#breastfeedingNo").prop('checked', true);
-                         }
-                    }
-               }*/
+               } else {
+                    $('#pregYes, #pregNo').removeClass('isRequired');
+               }
           }
           if (String(patientArray['consent_to_receive_sms'] ?? '').trim() != '') {
                if (patientArray['consent_to_receive_sms'] == 'yes') {
