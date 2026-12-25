@@ -182,7 +182,7 @@ $state = $geolocationService->getProvinces("yes");
 														<?php echo _translate("Manifest Code"); ?>&nbsp;:
 														</strong></td>
 													<td>
-													<?= _manifestFilter('manifestCode', 'generic-test', 'collection'); ?>
+													<?= _manifestFilter('manifestCode', 'generic-tests', 'collection'); ?>
 													</td>
 												</tr>
 											</table>
@@ -417,7 +417,7 @@ $state = $geolocationService->getProvinces("yes");
 														<?php echo _translate("Manifest Code"); ?>&nbsp;:
 														</strong></td>
 													<td>
-													<?= _manifestFilter('printManifestCode', 'generic-test', 'collection'); ?>
+													<?= _manifestFilter('printManifestCode', 'generic-tests', 'collection'); ?>
 													</td>
 												</tr>
 											</table>

@@ -27,6 +27,9 @@ $tableName = "patients";
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// The Add and the Edit page both post here, and an id makes it an edit.
+_requirePrivilege(isset($_POST['patientId']) ? '/patients/edit-patient.php' : '/patients/add-patient.php');
+
 try {
 
     if (isset($_POST['gender']) && trim((string) $_POST['gender']) === 'male') {

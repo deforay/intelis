@@ -164,7 +164,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 									<?php echo _translate("Manifest Code"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<?= _manifestFilter('manifestCode', 'generic-test', 'collection'); ?>
+								<?= _manifestFilter('manifestCode', 'generic-tests', 'collection'); ?>
 							</td>
 						</tr>
 						<tr>

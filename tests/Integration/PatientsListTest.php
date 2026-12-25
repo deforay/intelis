@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -97,6 +99,43 @@ final class PatientsListTest extends TestCase
         );
         self::assertNotEmpty($row['system_patient_code'] ?? null);
         self::assertNotSame(self::SYSTEM_CODE, $row['system_patient_code']);
+    }
+
+    /** @return iterable<string, array{string, array<string, string>}> */
+    public static function savesWithoutTheirPrivilege(): iterable
+    {
+        yield 'an edit by a user who may only add' => ['add', ['patientId' => self::SYSTEM_CODE]];
+        yield 'an add by a user who may only edit' => ['edit', []];
+    }
+
+    /** @param array<string, string> $id */
+    #[DataProvider('savesWithoutTheirPrivilege')]
+    #[RunInSeparateProcess]
+    public function testASaveNeedsThePrivilegeOfItsPage(string $may, array $id): void
+    {
+        $page = "/patients/$may-patient.php";
+        LegacyAppHarness::withSession(['roleId' => 2, 'privileges' => [$page => $page]]);
+        $refusal = null;
+        try {
+            $this->save($id + ['patientCode' => 'PL-003', 'patientFirstName' => 'Changed']);
+        } catch (SystemException $e) {
+            $refusal = $e;
+        }
+
+        self::assertSame(403, $refusal?->getCode());
+        $rows = LegacyAppHarness::db()->rawQuery('SELECT patient_first_name FROM patients');
+        self::assertSame([['patient_first_name' => 'Asha']], $rows);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAUserWithTheEditPrivilegeSavesAnEdit(): void
+    {
+        $page = '/patients/edit-patient.php';
+        LegacyAppHarness::withSession(['roleId' => 2, 'privileges' => [$page => $page]]);
+        $this->save(['patientId' => self::SYSTEM_CODE, 'patientCode' => 'PL-001', 'patientFirstName' => 'Edited']);
+
+        $row = LegacyAppHarness::db()->rawQueryOne('SELECT patient_first_name FROM patients');
+        self::assertSame('Edited', $row['patient_first_name']);
     }
 
     /** @param array<string, mixed> $fields */

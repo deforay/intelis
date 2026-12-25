@@ -832,9 +832,10 @@ function _logdump($data, $useVardump = true): void
 /**
  * Render an autocomplete-backed manifest code filter input (and its init JS).
  *
- * Both arguments are optional. `$module` scopes suggestions to a test type
- * (e.g. 'vl', 'eid', 'covid19') and `$manifestType` to a manifest_type
- * (e.g. 'collection', 'referral'). Pass null/empty to leave unfiltered.
+ * Pass both. `$module` is the test type as in TestsService::getTestTypes()
+ * (e.g. 'vl', 'eid', 'generic-tests') and `$manifestType` the manifest_type
+ * ('collection' or 'referral'). They name the samples that decide whether a
+ * manifest is the user's: without a test type, a lab user is offered nothing.
  *
  * The input id/name defaults to `manifestCode` so server-side handlers can
  * read `$_POST['manifestCode']` consistently.

@@ -3358,10 +3358,12 @@ return [
         '/other-config/edit-other-config.php',
     ],
     '/patients/add-patient.php' => [
+        '/patients/save-patient-helper.php',
         '/patients/view-patients.php',
     ],
     '/patients/edit-patient.php' => [
         '/patients/get-patients-helper.php',
+        '/patients/save-patient-helper.php',
     ],
     '/patients/generate-patient-id.php' => [
         '/covid-19/requests/forms/add-drc.php',
