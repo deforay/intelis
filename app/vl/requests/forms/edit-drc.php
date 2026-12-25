@@ -809,21 +809,36 @@ $storageInfo = $storageService->getLabStorage();
 
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
-		//console.log(patientArray);
+		if (String(patientArray['patient_art_no'] ?? '').trim() !== String($("#artNo").val() ?? '').trim()) {
+			// Another patient: nothing of the earlier one may stay behind
+			$("#dob, #ageInMonths, #patientPhoneNumber, #dateOfArtInitiation").val('');
+			$("#ageInYears").val('').trigger('input');
+			$("#gender, #breastfeeding, #pregnant, #trimester").val('');
+			$("#pregnant").trigger('change');
+			hideFemaleSection();
+			$("#artRegimen").val('').trigger('change');
+			// The answer to this question shows or hides the date, and makes it compulsory
+			$('input[name="isPatientNew"]').prop('checked', false);
+			$(".du").css("visibility", "visible");
+			$("#dateOfArtInitiation").removeClass('isRequired');
+		}
+		if (String(patientArray['mobile'] ?? '').trim() != '') {
+			$("#patientPhoneNumber").val(String(patientArray['mobile'] ?? '').trim());
+		}
 		if (String(patientArray['dob'] ?? '').trim() != '') {
 			$("#dob").val(patientArray['dob']);
 			getAge();
 		} else if (String(patientArray['age_in_years'] ?? '').trim() != '' && String(patientArray['age_in_years'] ?? '').trim() != 0) {
-			$("#ageInYears").val(patientArray['age_in_years']);
+			// The input event makes the date of birth optional
+			$("#ageInYears").val(patientArray['age_in_years']).trigger('input');
 		} else if (String(patientArray['age_in_months'] ?? '').trim() != '') {
 			$("#ageInMonths").val(patientArray['age_in_months']);
 		}
 		if (String(patientArray['gender'] ?? '').trim() != '') {
 			if (patientArray['gender'] == 'male') {
-				$("#genderMale").prop('checked', true);
+				$("#gender").val('male').trigger('change');
 			} else if (patientArray['gender'] == 'female') {
-				$("#genderFemale").prop('checked', true);
-				$(".femaleSection").show();
+				$("#gender").val('female').trigger('change');
 				if (String(patientArray['is_breastfeeding'] ?? '').trim() != '') {
 					$("#breastfeeding").val(String(patientArray['is_breastfeeding'] ?? '').trim());
 				}
@@ -847,10 +862,13 @@ $storageInfo = $storageService->getLabStorage();
 		}
 		if (String(patientArray['is_patient_new'] ?? '').trim() != '') {
 			if (patientArray['is_patient_new'] == 'yes') {
-				$("#isPatientNewYes").prop('checked', true);
+				$("#isPatientNewYes").trigger('click');
 			} else if (patientArray['is_patient_new'] == 'no') {
-				$("#isPatientNewNo").prop('checked', true);
+				$("#isPatientNewNo").trigger('click');
 			}
+		}
+		if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '' && patientArray['is_patient_new'] != 'no') {
+			$("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
 		}
 	}
 

@@ -1154,16 +1154,16 @@ $sFormat = '';
 			$("#dob").val(patientArray['dob']);
 			getAge();
 		} else if (String(patientArray['age_in_years'] ?? '').trim() != '' && String(patientArray['age_in_years'] ?? '').trim() != 0) {
-			$("#ageInYears").val(patientArray['age_in_years']);
+			// The input event makes the date of birth optional
+			$("#ageInYears").val(patientArray['age_in_years']).trigger('input');
 		} else if (String(patientArray['age_in_months'] ?? '').trim() != '') {
 			$("#ageInMonths").val(patientArray['age_in_months']);
 		}
 		if (String(patientArray['gender'] ?? '').trim() != '') {
 			if (patientArray['gender'] == 'male') {
-				$("#genderMale").prop('checked', true);
+				$("#gender").val('male').trigger('change');
 			} else if (patientArray['gender'] == 'female') {
-				$("#genderFemale").prop('checked', true);
-				$(".femaleSection").show();
+				$("#gender").val('female').trigger('change');
 				if (String(patientArray['is_breastfeeding'] ?? '').trim() != '') {
 					$("#breastfeeding").val(String(patientArray['is_breastfeeding'] ?? '').trim());
 				}
