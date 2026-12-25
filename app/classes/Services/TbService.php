@@ -139,15 +139,6 @@ final class TbService extends AbstractTestService
         return $response;
     }
 
-    public function fetchAllDetailsBySampleCode($sampleCode)
-    {
-        if (empty($sampleCode)) {
-            return null;
-        }
-        $sQuery = "SELECT * FROM form_tb WHERE sample_code like '$sampleCode%' OR remote_sample_code LIKE '$sampleCode%'";
-        return $this->db->rawQueryOne($sQuery);
-    }
-
     #[Override]
     public function insertSample($params, $returnSampleData = false)
     {

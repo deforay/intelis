@@ -51,6 +51,9 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'roles', 'facility_details', 'user_details', 'user_login_history', 'r_generic_test_methods',
             'lab_storage', 'r_funding_sources', 'global_config', 'system_config',
+            'r_test_types', 'r_generic_sample_types', 'generic_test_sample_type_map', 'r_generic_test_reasons',
+            'generic_test_reason_map', 'generic_test_methods_map', 'r_generic_test_result_units',
+            'generic_test_result_units_map',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
 
@@ -78,6 +81,17 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
             "INSERT INTO r_funding_sources (funding_source_id, funding_source_name, funding_source_status)
              VALUES (1, 'Global Fund', 'active'), (2, 'PEPFAR', 'active')"
         );
+        foreach ([1 => 'Blood', 2 => 'Swab'] as $id => $name) {
+            $db->insert('r_test_types', ['test_type_id' => $id, 'test_standard_name' => "Test $id"]);
+            $db->insert('r_generic_sample_types', [
+                'sample_type_id' => $id, 'sample_type_name' => $name, 'sample_type_status' => 'active',
+            ]);
+            $db->insert('generic_test_sample_type_map', ['sample_type_id' => $id, 'test_type_id' => $id]);
+            $db->insert('r_generic_test_reasons', [
+                'test_reason_id' => $id, 'test_reason' => "Reason $name", 'test_reason_status' => 'active',
+            ]);
+            $db->insert('generic_test_reason_map', ['test_reason_id' => $id, 'test_type_id' => $id]);
+        }
     }
 
     protected function tearDown(): void
@@ -164,6 +178,36 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
             'tableName' => 'lab_storage', 'fieldName' => 'storage_code', 'fieldId' => 'storage_id',
             'labId' => '11 OR 1=1',
         ]));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheFreezerListReadsNothingButFreezers(): void
+    {
+        $body = $this->drive('/vl/program-management/get-freezer-list-by-lab.php', [
+            'labId' => '11 UNION SELECT login_id, password FROM user_details',
+        ]);
+        self::assertStringContainsString('FRIDGE-A', $body);
+        self::assertStringNotContainsString(self::SECRET, $body);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheTestTypeListsKeepToTheChosenTest(): void
+    {
+        $lists = json_decode(
+            $this->drive('/includes/get-test-type-config.php', ['testTypeId' => '1 OR 1=1']),
+            true
+        );
+        self::assertStringContainsString('Blood', $lists['sampleTypes']);
+        self::assertStringNotContainsString('Swab', $lists['sampleTypes']);
+        self::assertStringContainsString('Reason Blood', $lists['testReasons']);
+        self::assertStringNotContainsString('Reason Swab', $lists['testReasons']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheTestTypeListsAreEmptyWithoutATest(): void
+    {
+        $lists = json_decode($this->drive('/includes/get-test-type-config.php', ['testTypeId' => '']), true);
+        self::assertSame('<option value="">-- Select --</option>', $lists['sampleTypes'] ?? null);
     }
 
     #[RunInSeparateProcess]
