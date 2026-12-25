@@ -721,22 +721,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 	}
 
 
-	function showPatientList() {
-		$("#showEmptyResult").hide();
-		if (String($("#artPatientNo").val() ?? '').trim() != '') {
-			$.post("/generic-tests/requests/search-patients.php", {
-				artPatientNo: String($("#artPatientNo").val() ?? '').trim()
-			},
-				function (data) {
-					if (data >= '1') {
-						showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
-					} else {
-						$("#showEmptyResult").show();
-					}
-				});
-		}
-	}
-
 	function getfacilityProvinceDetails(obj) {
 		$.blockUI();
 		//check facility name`

@@ -210,16 +210,6 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 							<div class="box-header with-border sectionHeader">
 								<h3 class="box-title">PATIENT INFORMATION</h3>
 							</div>
-							<div class="box-header with-border">
-								<input style="width:30%;" type="text" name="patientNoSearch" id="patientNoSearch"
-									class="" placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>"
-									title="Enter ART number or patient name" />&nbsp;&nbsp;
-								<a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm"
-									onclick="showPatientList();"><em
-										class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult"
-									style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
-										Found</strong></span>
-							</div>
 							<table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
 								<tr>
 									<th scope="row"><label for="patientId">Unique ART Number </label></th>
@@ -512,7 +502,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 															} ?>
 														</optgroup>
 													<?php }
-													if ($covid19Info['reason_for_sample_rejection'] == 9999) {
+													if ($tbInfo['reason_for_sample_rejection'] == 9999) {
 														echo '<option value="9999" selected="selected">Unspecified</option>';
 													} ?>
 												</select>
@@ -761,26 +751,6 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 			$("#patientDistrict").html("<option value=''> -- Select -- </option>");
 		}
 		$.unblockUI();
-	}
-
-	function setPatientDetails(pDetails) {
-		patientArray = pDetails.split("##");
-		$("#patientProvince").val(patientArray[14] + '##' + patientArray[16]).trigger('change');
-		$("#firstName").val(patientArray[0]);
-		$("#lastName").val(patientArray[1]);
-		$("#patientPhoneNumber").val(patientArray[8]);
-		$("#patientGender").val(patientArray[2]);
-		$("#patientAge").val(patientArray[4]);
-		$("#dob").val(patientArray[3]);
-		$("#patientId").val(patientArray[9]);
-		$("#patientPassportNumber").val(patientArray[10]);
-		$("#patientAddress").text(patientArray[11]);
-		$("#patientNationality").mentat('val', patientArray[12]);
-		$("#patientCity").val(patientArray[13]);
-
-		setTimeout(function () {
-			$("#patientDistrict").val(patientArray[15]).trigger('change');
-		}, 3000);
 	}
 
 	function getfacilityDistrictwise(obj) {

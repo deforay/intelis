@@ -21,6 +21,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 use Throwable;
 
+use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\REFERRED;
 
@@ -81,7 +82,8 @@ final class ReferralPageLabScopeTest extends TestCase
         $db->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
         ]);
-        foreach ([RECEIVED_AT_TESTING_LAB => 'Received', REFERRED => 'Referred'] as $id => $name) {
+        $statuses = [RECEIVED_AT_TESTING_LAB => 'Received', REFERRED => 'Referred', CANCELLED => 'Cancelled'];
+        foreach ($statuses as $id => $name) {
             $db->insert('r_sample_status', ['status_id' => $id, 'status_name' => $name, 'status' => 'active']);
         }
         foreach ([self::LAB, self::OTHER_LAB, self::RECEIVING_LAB, self::NEW_RECEIVING_LAB] as $lab) {
@@ -196,6 +198,29 @@ final class ReferralPageLabScopeTest extends TestCase
                 ->withQueryParams($_GET)
                 ->withHeader('User-Agent', 'intelis-tests')->withHeader('X-Forwarded-For', '127.0.0.1')
         );
+    }
+
+    /** Referring starts from this list, so a cancelled sample must not be in it. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testTheListToReferFromLeavesOutCancelledSamples(string $testType): void
+    {
+        [$table, $primaryKey] = self::MODULES[$testType];
+        $open = self::sample($testType, self::LAB);
+        $cancelled = self::sample($testType, self::LAB);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE $table SET result_status = ? WHERE $primaryKey = ?",
+            [CANCELLED, $cancelled]
+        );
+
+        [$refusal, $list] = self::drive(LegacyAppHarness::withPost([
+            'type' => $testType, 'packageCode' => '', 'referralLabId' => (string) self::LAB,
+            'labId' => (string) self::RECEIVING_LAB,
+        ], "/$testType/results/get-referral-samples.php"));
+
+        self::assertNull($refusal);
+        preg_match_all('/<option value="(\d+)"/', $list, $listed);
+        self::assertSame([(string) $open], $listed[1]);
     }
 
     /** @param list<int> $samples */

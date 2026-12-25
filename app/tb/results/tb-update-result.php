@@ -209,22 +209,6 @@ require APPLICATION_PATH . '/includes/_run-history.php';
         }
     }
 
-    function showPatientList() {
-        $("#showEmptyResult").hide();
-        if (String($("#artPatientNo").val() ?? '').trim() != '') {
-            $.post("/tb/requests/search-patients.php", {
-                artPatientNo: $("#artPatientNo").val()
-            },
-                function (data) {
-                    if (data >= '1') {
-                        showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
-                    } else {
-                        $("#showEmptyResult").show();
-                    }
-                });
-        }
-    }
-
     function changeReject(val) {
         // A rejected sample has no result to interpret. Any other answer, or none, needs one.
         $('.final-interpretation').prop('disabled', val === 'yes').toggleClass('isRequired', val !== 'yes');

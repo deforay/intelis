@@ -561,6 +561,17 @@ try {
             'cvNumber' => ['cv_number'],
         ]));
 
+        // A client leaves out a location it cleared. A sample corrected to "not a community
+        // sample" cannot stay collected in the community, so that saved answer goes too.
+        if (
+            $declaresFormFields
+            && ($data['communitySample'] ?? null) === 'no'
+            && !array_key_exists('locationOfSampleCollection', $data)
+            && ($rowData['location_of_sample_collection'] ?? null) === 'community'
+        ) {
+            $vlFulldata['location_of_sample_collection'] = null;
+        }
+
         // Process result category
         $vlFulldata['vl_result_category'] = $vlService->getVLResultCategory($vlFulldata['result_status'], $vlFulldata['result']);
         if ($vlFulldata['vl_result_category'] == 'failed' || $vlFulldata['vl_result_category'] == 'invalid') {

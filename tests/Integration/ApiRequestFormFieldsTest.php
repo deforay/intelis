@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -274,6 +275,49 @@ final class ApiRequestFormFieldsTest extends TestCase
         // Neither 0, which is what MySQL makes of 'twelve' under an empty sql_mode,
         // nor cleared: the saved value stands.
         self::assertSame(20, (int) $row['no_of_pregnancy_weeks']);
+    }
+
+    /** @return array<string, array{string, array<string, string>, bool, ?string}> */
+    public static function collectionLocations(): array
+    {
+        return [
+            'corrected to no, location left out' => ['community', ['communitySample' => 'no'], true, null],
+            'still a community sample' => ['community', ['communitySample' => 'yes'], true, 'community'],
+            'no answer on the community sample' => ['community', [], true, 'community'],
+            'another saved location stands' => ['facility', ['communitySample' => 'no'], true, 'facility'],
+            'a sent location is saved as sent' => [
+                'community',
+                ['communitySample' => 'no', 'locationOfSampleCollection' => 'facility'],
+                true,
+                'facility',
+            ],
+            'a client that does not declare the fields' => [
+                'community',
+                ['communitySample' => 'no'],
+                false,
+                'community',
+            ],
+        ];
+    }
+
+    /** @param array<string, string> $posted */
+    #[RunInSeparateProcess]
+    #[DataProvider('collectionLocations')]
+    public function testASampleCorrectedToNotCommunityLosesOnlyThatLocation(
+        string $saved,
+        array $posted,
+        bool $declares,
+        ?string $expected
+    ): void {
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE form_vl SET location_of_sample_collection = ? WHERE vl_sample_id = 40',
+            [$saved]
+        );
+
+        $this->post('vl', self::vlSample($posted), $declares);
+
+        $row = $this->row('SELECT location_of_sample_collection FROM form_vl WHERE vl_sample_id = 40');
+        self::assertSame($expected, $row['location_of_sample_collection']);
     }
 
     #[RunInSeparateProcess]

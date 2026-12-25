@@ -276,9 +276,7 @@ $disable = "disabled = 'disabled'";
                          </div>
                          <div class="box box-primary">
                               <div class="box-header with-border">
-                                   <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>&nbsp;&nbsp;&nbsp;
-                                   <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("ART number or patient name"); ?>" <?php echo $disable; ?> title="Enter ART number or patient name" />&nbsp;&nbsp;
-                                   <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
+                                   <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>
                               </div>
                               <div class="box-body">
                                    <div class="row">
@@ -1381,88 +1379,6 @@ $disable = "disabled = 'disabled'";
                $("#vlFocalPerson").val($('#labId option:selected').attr('data-focalperson'));
                $("#vlFocalPersonPhoneNumber").val($('#labId option:selected').attr('data-focalphone'));
           }
-     }
-
-     function setPatientDetails(pDetails) {
-          $("#selectedSample").val(pDetails);
-          var patientArray = JSON.parse(pDetails);
-          //  alert(pDetails);
-          $("#patientFirstName").val(patientArray['name']);
-          $("#patientPhoneNumber").val(patientArray['mobile']);
-          if (String(patientArray['dob'] ?? '').trim() != '') {
-               $("#dob").val(patientArray['dob']);
-               getAge();
-          } else if (String(patientArray['age_in_years'] ?? '').trim() != '' && String(patientArray['age_in_years'] ?? '').trim() != 0) {
-               $("#ageInYears").val(patientArray['age_in_years']);
-          } else if (String(patientArray['age_in_months'] ?? '').trim() != '') {
-               $("#ageInMonths").val(patientArray['age_in_months']);
-          }
-
-          if (String(patientArray['gender'] ?? '').trim() != '') {
-               $('#breastfeedingYes').removeClass('isRequired');
-               $('#pregYes').removeClass('isRequired');
-               if (patientArray['gender'] == 'male' || patientArray['gender'] == 'unreported') {
-                    $('.femaleSection').hide();
-                    $('input[name="breastfeeding"]').prop('checked', false);
-                    $('input[name="patientPregnant"]').prop('checked', false);
-                    if (patientArray['gender'] == 'male') {
-                         $("#genderMale").prop('checked', true);
-                    } else {
-                         $("#genderUnreported").prop('checked', true);
-                    }
-               } else if (patientArray['gender'] == 'female') {
-                    $('.femaleSection').show();
-                    $("#genderFemale").prop('checked', true);
-                    $('#breastfeedingYes').addClass('isRequired');
-                    $('#pregYes').addClass('isRequired');
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
-                              $("#pregYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
-                              $("#pregNo").prop('checked', true);
-                         }
-                    }
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
-                              $("#breastfeedingYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
-                              $("#breastfeedingNo").prop('checked', true);
-                         }
-                    }
-               }
-          }
-          if (String(patientArray['consent_to_receive_sms'] ?? '').trim() != '') {
-               if (patientArray['consent_to_receive_sms'] == 'yes') {
-                    $("#receivesmsYes").prop('checked', true);
-               } else if (patientArray['consent_to_receive_sms'] == 'no') {
-                    $("#receivesmsNo").prop('checked', true);
-               }
-          }
-          if (String(patientArray['patient_art_no'] ?? '').trim() != '') {
-               $("#artNo").val(String(patientArray['patient_art_no'] ?? '').trim());
-          }
-
-          if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '') {
-               $("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
-          }
-
-          if (String(patientArray['current_regimen'] ?? '').trim() != '') {
-               $("#artRegimen").val(String(patientArray['current_regimen'] ?? '').trim());
-               $('#artRegimen').trigger('change');
-          }
-
-          if (String(patientArray['sample_tested_datetime'] ?? '').trim() != '') {
-               $("#rmTestingLastVLDate").val(String(patientArray['sample_tested_datetime'] ?? '').trim());
-               $("#repeatTestingLastVLDate").val(String(patientArray['sample_tested_datetime'] ?? '').trim());
-               $("#suspendTreatmentLastVLDate").val(String(patientArray['sample_tested_datetime'] ?? '').trim());
-
-          }
-          if (String(patientArray['result'] ?? '').trim() != '') {
-               $("#rmTestingVlValue").val(String(patientArray['result'] ?? '').trim());
-               $("#repeatTestingVlValue").val(String(patientArray['result'] ?? '').trim());
-               $("#suspendTreatmentVlValue").val(String(patientArray['result'] ?? '').trim());
-          }
-
      }
 
      function calculateLogValue(obj) {

@@ -143,9 +143,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
 
                             <div class="box-header with-border">
                                 <h3 class="box-title"><?= _translate("CHILD and MOTHER INFORMATION"); ?></h3>
-                                <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>&nbsp;&nbsp;&nbsp;
-                                <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Infant ID or infant name"); ?>" title="Enter ART number or patient name" />&nbsp;&nbsp;
-                                <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList($('#artPatientNo').val(),0);"><em class="fa-solid fa-magnifying-glass"></em><?= _translate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?= _translate("No Patient Found"); ?></strong></span>
+                                <h3 class="box-title"><?= _translate("Patient Information"); ?></h3>
                             </div>
                             <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
                                 <tr class="encryptPIIContainer">
@@ -161,7 +159,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                 <tr>
                                     <th scope="row" style="width:15%" class="labels"><label for="childId"><?= _translate("Infant Code"); ?> <span class="mandatory">*</span> </label></th>
                                     <td style="width:35%">
-                                        <input type="text" class="form-control isRequired patientId" id="childId" name="childId" placeholder="<?= _htmlTranslate("Infant Identification (Patient)"); ?>" title="<?= _htmlTranslate("Enter Exposed Infant Identification"); ?>" value="<?= _escapeRequestValue($eidInfo['child_id'] ?? null); ?>" style="width:100%;" oninput="showPatientList($(this).val(), 1500);" />
+                                        <input type="text" class="form-control isRequired patientId" id="childId" name="childId" placeholder="<?= _htmlTranslate("Infant Identification (Patient)"); ?>" title="<?= _htmlTranslate("Enter Exposed Infant Identification"); ?>" value="<?= _escapeRequestValue($eidInfo['child_id'] ?? null); ?>" style="width:100%;" />
                                     </td>
                                     <th scope="row" style="width:15%" class="labels"><label for="childName"><?= _translate("Infant name"); ?> </label></th>
                                     <td style="width:35%">
@@ -551,19 +549,6 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         }
         $.unblockUI();
     }
-
-    function setPatientDetails(pDetails) {
-        var patientArray = JSON.parse(pDetails);
-        $("#childId").val(patientArray['child_id']);
-        $("#childName").val(patientArray['name']);
-        $("#childGender").val(patientArray['gender']);
-        setPickedChildAge(patientArray['dob'], patientArray['age']);
-        $("#mothersId").val(patientArray['mother_id']);
-        $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
-        $("#caretakerAddress").val(patientArray['caretaker_address'] || '');
-    }
-
-
 
     function getfacilityDistrictwise(obj) {
         $.blockUI();

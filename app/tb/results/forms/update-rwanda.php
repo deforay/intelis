@@ -180,15 +180,6 @@ if ($isLisInstance) {
                             <h3 class="box-title" style="font-size:1em;">
                                 <?php echo _translate("Enter patient identification, contact details, and type of patient"); ?>
                             </h3>
-                            <a style="margin-top:-0.35%;margin-left:10px;" href="javascript:void(0);"
-                                class="btn btn-default pull-right btn-sm" onclick="showPatientList();"><em
-                                    class="fa-solid fa-magnifying-glass"></em><?php echo _translate("Search"); ?></a>
-                            <span id="showEmptyResult"
-                                style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?php echo _translate("No Patient Found"); ?></strong></span>
-                            <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo"
-                                class="pull-right"
-                                placeholder="<?php echo _htmlTranslate("Enter Patient ID or Patient Name"); ?>"
-                                title="<?php echo _htmlTranslate("Enter ART number or patient name"); ?>" />
                         </div>
 
                         <table class="table" style="width:100%">
@@ -1531,16 +1522,6 @@ if ($isLisInstance) {
         $.unblockUI();
     }
 
-    function setPatientDetails(pDetails) {
-        patientArray = JSON.parse(pDetails);
-        $("#firstName").val(patientArray['firstname']);
-        $("#lastName").val(patientArray['lastname']);
-        $("#patientGender").val(patientArray['gender']);
-        $("#patientAge").val(patientArray['age']);
-        $("#dob").val(patientArray['dob']);
-        $("#patientId").val(patientArray['patient_id']);
-    }
-
     function generateSampleCode() {
         var pName = $("#province").val();
         var sDate = $("#sampleCollectionDate").val();
@@ -1772,7 +1753,7 @@ if ($isLisInstance) {
             }
         });
 
-        getfacilityProvinceDetails($('facilityId'));
+        getfacilityProvinceDetails($("#facilityId").val());
         $('.disabledForm input, .disabledForm select , .disabledForm textarea').attr('disabled', true);
         $('.disabledForm input, .disabledForm select , .disabledForm textarea').removeClass("isRequired");
     });

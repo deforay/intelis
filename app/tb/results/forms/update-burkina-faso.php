@@ -165,10 +165,6 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 							<div class="box-header with-border sectionHeader">
 								<h3 class="box-title"><?= _translate("PATIENT INFORMATION"); ?></h3>
 							</div>
-							<div class="box-header with-border">
-								<input type="text" name="artPatientNo" id="artPatientNo" placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>" title="Enter ART number or patient name" />&nbsp;&nbsp;
-								<a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _translate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
-							</div>
 							<table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
 								<tr class="encryptPIIContainer">
 									<th scope="row" class="th-label"><label for="childId"><?= _translate('Encrypt PII'); ?> </label></th>
@@ -619,16 +615,6 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 			$("#patientDistrict").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
 		}
 		$.unblockUI();
-	}
-
-	function setPatientDetails(pDetails) {
-		patientArray = JSON.parse(pDetails);
-		$("#firstName").val(patientArray['firstname']);
-		$("#lastName").val(patientArray['lastname']);
-		$("#patientGender").val(patientArray['gender']);
-		$("#patientAge").val(patientArray['age']);
-		$("#dob").val(patientArray['dob']);
-		$("#patientId").val(patientArray['patient_id']);
 	}
 
 	function getfacilityDistrictwise(obj) {
