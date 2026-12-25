@@ -176,6 +176,20 @@ final class ApiRequestFormFieldsTest extends TestCase
         self::assertSame('web-instrument', $row['instrument_id']);
     }
 
+    /** The mobile app sent true and false, and the column kept "tru" and "fal". */
+    #[RunInSeparateProcess]
+    #[TestWith([true, 'yes'])]
+    #[TestWith(['true', 'yes'])]
+    #[TestWith([false, 'no'])]
+    #[TestWith(['yes', 'yes'])]
+    #[TestWith([null, 'no'])]
+    public function testSampleReorderedIsStoredAsYesOrNo(mixed $posted, string $stored): void
+    {
+        $this->post('vl', self::vlSample(['sampleReordered' => $posted]));
+
+        self::assertSame($stored, $this->row('SELECT * FROM form_vl WHERE vl_sample_id = 40')['sample_reordered']);
+    }
+
     /** An app build from before the server took these fields posts them anyway. */
     #[RunInSeparateProcess]
     public function testAClientThatDoesNotDeclareTheCapabilityIsAnsweredAsBefore(): void

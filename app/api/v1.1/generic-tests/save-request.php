@@ -381,7 +381,7 @@ try {
                 'external_sample_code' => $data['externalSampleCode'] ?? $data['appSampleCode'] ?? null,
                 'app_sample_code' => $data['appSampleCode'] ?? $data['externalSampleCode'] ?? null,
                 'lab_assigned_code' => $data['labSampleCode'] ?? null,
-                'sample_reordered' => empty($data['sampleReordered']) ? 'no' : $data['sampleReordered'],
+                'sample_reordered' => MiscUtility::yesOrNo($data['sampleReordered'] ?? null),
                 'facility_id' => empty($data['facilityId']) ? null : $data['facilityId'],
                 'province_id' => empty($data['provinceId']) ? null : $data['provinceId'],
                 'lab_id' => empty($data['labId']) ? null : $data['labId'],

@@ -642,6 +642,18 @@ final class MiscUtility
 
         return $filename;
     }
+
+    /**
+     * For a column that holds "yes" or "no". API clients also send true and false,
+     * and a varchar(3) column kept the first three letters of those as text.
+     */
+    public static function yesOrNo(mixed $value): string
+    {
+        return in_array($value, [true, 1], true)
+            || (is_string($value) && in_array(strtolower(trim($value)), ['yes', 'true', 'tru', '1'], true))
+            ? 'yes' : 'no';
+    }
+
     public static function getGenderFromString(?string $gender): string
     {
         return match (strtolower((string) $gender)) {

@@ -410,7 +410,7 @@ try {
             'external_sample_code' => $data['externalSampleCode'] ?? $data['appSampleCode'] ?? null,
             'app_sample_code' => $data['appSampleCode'] ?? $data['externalSampleCode'] ?? null,
             'lab_assigned_code' => $data['labSampleCode'] ?? null,
-            'sample_reordered' => $data['sampleReordered'] ?? 'no',
+            'sample_reordered' => MiscUtility::yesOrNo($data['sampleReordered'] ?? null),
             'facility_id' => $data['facilityId'] ?? null,
             'patient_gender' => $data['patientGender'] ?? null,
             'health_insurance_code' => $data['healthInsuranceCode'] ?? null,
