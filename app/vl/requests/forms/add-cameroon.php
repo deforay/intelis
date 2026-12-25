@@ -999,6 +999,7 @@ foreach ($testReasonsResultDetails as $row) {
      $("input:radio[name=gender]").click(function() {
           if ($(this).val() == 'male' || $(this).val() == 'unreported') {
                $('.femaleSection').hide();
+               $("#noOfPregnancyWeeks, #noOfBreastfeedingWeeks").val('');
                $('input[name="breastfeeding"]').prop('checked', false);
                $('input[name="patientPregnant"]').prop('checked', false);
                $('#breastfeedingYes').removeClass('isRequired');
@@ -1196,6 +1197,7 @@ foreach ($testReasonsResultDetails as $row) {
                $('#pregYes').removeClass('isRequired');
                if (patientArray['gender'] == 'male' || patientArray['gender'] == 'unreported') {
                     $('.femaleSection').hide();
+                    $("#noOfPregnancyWeeks, #noOfBreastfeedingWeeks").val('');
                     $('input[name="breastfeeding"]').prop('checked', false);
                     $('input[name="patientPregnant"]').prop('checked', false);
                     if (patientArray['gender'] == 'male') {
@@ -1318,7 +1320,6 @@ foreach ($testReasonsResultDetails as $row) {
           } else {
                $('#dob').prop('readonly', false);
                $('#ageInYears').prop('readonly', false);
-               $('#dob').addClass('isRequired');
           }
      }
 </script>

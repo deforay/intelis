@@ -28,9 +28,9 @@ function phpFiles(folder) {
     });
 }
 
-/** The source of setPatientDetails(), up to the brace that closes it. */
-function sourceOf(page) {
-    const start = page.indexOf('function setPatientDetails(');
+/** The source of a function of the page, up to the brace that closes it. */
+function sourceOf(page, name = 'setPatientDetails') {
+    const start = page.indexOf(`function ${name}(`);
     if (start === -1) {
         return null;
     }
@@ -176,3 +176,28 @@ test('the form 4 edit page accepts an age in months', () => {
     assert.ok(checks.length > 0);
     checks.forEach((line) => assert.match(line, /ageInMonths/));
 });
+
+// The save check takes a date of birth, years or months: none of them is compulsory on its own.
+for (const file of ['app/vl/requests/forms/add-cameroon.php', editForm]) {
+    test(`${file} makes no age box compulsory when "Unreported" is unticked`, () => {
+        const calls = [];
+        const $ = (selector) => ({
+            is: () => false,
+            val() {},
+            prop() {},
+            removeClass() {},
+            addClass: (name) => calls.push(`${selector} ${name}`),
+        });
+        const context = vm.createContext({ $ });
+        vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8'), 'updateAgeInfo'), context);
+        context.updateAgeInfo();
+        assert.deepEqual(calls, []);
+    });
+
+    test(`${file} clears the weeks when the picked patient is male`, () => {
+        const state = filledIn(file, { '#artNo': 'B-2', '#noOfPregnancyWeeks': '24', '#noOfBreastfeedingWeeks': '8' },
+            { patient_art_no: 'B-2', gender: 'male' });
+        assert.equal(state['#noOfPregnancyWeeks'], '');
+        assert.equal(state['#noOfBreastfeedingWeeks'], '');
+    });
+}

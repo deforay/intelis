@@ -1055,6 +1055,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
      $("input:radio[name=gender]").click(function() {
           if ($(this).val() == 'male' || $(this).val() == 'unreported') {
                $('.femaleSection').hide();
+               $("#noOfPregnancyWeeks, #noOfBreastfeedingWeeks").val('');
                $('input[name="breastfeeding"]').prop('checked', false);
                $('input[name="patientPregnant"]').prop('checked', false);
                $('#breastfeedingYes').removeClass('isRequired');
@@ -1390,9 +1391,6 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           } else {
                $('#dob').prop('readonly', false);
                $('#ageInYears').prop('readonly', false);
-               $('#dob').addClass('isRequired');
-               $('#ageInYears').addClass('isRequired');
-
           }
      }
 </script>
