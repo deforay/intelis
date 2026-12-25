@@ -1286,12 +1286,6 @@ $sFormat = '';
 
      }
 
-     function setSampleDispatchDate() {
-          if ($("#labId").val() != "" && $("#labId").val() == $("#facilityId").val() && $('#sampleDispatchedDate').val() == "") {
-               $('#sampleDispatchedDate').val($("sampleCollectionDate").val());
-          }
-     }
-
      function validateNow() {
 
           clearDatePlaceholderValues('input.date, input.dateTime');

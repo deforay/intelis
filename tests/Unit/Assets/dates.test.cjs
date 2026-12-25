@@ -366,6 +366,36 @@ test('a dispatch date before collection becomes the collection date, without a m
     assert.equal(env.fields.sampleDispatchedDate, '06-Nov-2026 14:30');
 });
 
+// A sample collected at its testing lab has no journey to that lab.
+for (const [name, values, expected] of [
+    ['is the collection date when the facility is the testing lab', {}, '06-Nov-2026 14:30'],
+    ['stays empty when the facility is another one', { facilityId: '9' }, ''],
+    ['stays empty while no lab and no facility is chosen', { labId: '', facilityId: '' }, ''],
+    ['keeps what the user typed', { sampleDispatchedDate: '07-Nov-2026 09:00' }, '07-Nov-2026 09:00'],
+]) {
+    for (const last of ['labId', 'facilityId', 'sampleCollectionDate']) {
+        test(`the dispatch date ${name} (${last} chosen last)`, () => {
+            const fields = {
+                labId: '5', facilityId: '5', sampleCollectionDate: '06-Nov-2026 14:30', sampleDispatchedDate: '', ...values,
+            };
+            const env = load(fields);
+            env.ready();
+
+            env.change(last, fields[last], new Date(2026, 10, 6, 14, 30));
+
+            assert.equal(env.fields.sampleDispatchedDate, expected);
+        });
+    }
+}
+
+test('no page has its own copy of the shared dispatch date rule', () => {
+    const pages = fs.readdirSync(path.join(root, 'app'), { recursive: true }).filter((file) => file.endsWith('.php'));
+    assert.ok(pages.length > 500);
+    const copies = pages.filter((file) => fs.readFileSync(path.join(root, 'app', file), 'utf8')
+        .includes('function setSampleDispatchDate'));
+    assert.deepEqual(copies, []);
+});
+
 test('a dispatch date on or after collection is kept', () => {
     const env = load({ sampleCollectionDate: '06-Nov-2026 14:30', sampleDispatchedDate: '07-Nov-2026 09:00' });
 

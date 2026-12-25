@@ -150,6 +150,7 @@ $(document).ready(function () {
         $('#sampleDispatchedDate').on('change', function () {
             checkSampleDispatchDate();
         });
+        $('#labId, #facilityId, #sampleCollectionDate').on('change', setSampleDispatchDate);
     }
 
     if ($('#sampleReceivedDate').length && !isRangeFilter($('#sampleReceivedDate'))) {
@@ -851,6 +852,15 @@ function checkSampleTestingDate() {
             alert(dateSettings.messages.testedBeforeCollection);
             $("#sampleTestingDateAtLab").val("");
         }
+    }
+}
+
+// A sample collected at its testing lab has no journey: it is dispatched when it is
+// collected. Only an empty date is filled in, so the user can change it.
+function setSampleDispatchDate() {
+    var lab = $('#labId').val();
+    if (lab && lab === $('#facilityId').val() && $('#sampleDispatchedDate').val() === '') {
+        $('#sampleDispatchedDate').val($('#sampleCollectionDate').val());
     }
 }
 
