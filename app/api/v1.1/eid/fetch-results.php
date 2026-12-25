@@ -2,6 +2,7 @@
 
 use Slim\Psr7\Request;
 use const COUNTRY\DRC;
+use App\Services\ApiPatientReader;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
 use App\Services\TestsService;
@@ -31,6 +32,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var ApiPatientReader $patientReader */
+$patientReader = ContainerRegistry::get(ApiPatientReader::class);
 $formId = (int) $general->getGlobalConfig('vl_form');
 
 /** @var UsersService $usersService */
@@ -74,7 +78,7 @@ try {
     $transactionId = MiscUtility::generateULID();
     $mothersNameSelect = $formId != DRC ? "vl.mother_name                                       as mothersName,\n" : '';
     $childNameSelect = $formId != DRC ? "vl.child_name                                        as childName,\n" : '';
-    $sQuery = "SELECT
+    $sQuery = "SELECT " . ApiPatientReader::MARK_COLUMN . ",
         vl.app_sample_code                                   as appSampleCode,
         vl.unique_id                                         as uniqueId,
         vl.eid_id                                            as testRequestId,
@@ -219,8 +223,7 @@ try {
     // patientId is the cross-test-type filter name; childId stays for older clients
     $childId = array_merge((array) ($input['childId'] ?? []), (array) ($input['patientId'] ?? []));
     if ($childId !== []) {
-        $childId = implode("','", array_map($db->escape(...), $childId));
-        $where[] = " vl.child_id IN ('" . $childId . "') ";
+        $where[] = $patientReader->withPatientId($childId, 'form_eid', $scopeSql, $scopeParams);
     }
 
     if ($formId != DRC && !empty($input['childName'])) {
@@ -313,8 +316,8 @@ try {
         'stacktrace' => $e->getTraceAsString()
     ]);
 }
-$payload = JsonUtility::encodeUtf8Json($payload);
-$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'fetch-results', 'eid', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
+[$payload, $loggedPayload] = $patientReader->answerAndLog($payload);
+$general->addApiTracking($transactionId, $user['user_id'], count($rowData ?? []), 'fetch-results', 'eid', $_SERVER['REQUEST_URI'], $origJson, $loggedPayload, 'json', null, null, $authToken);
 
 //echo $payload
 echo ApiService::generateJsonResponse($payload, $request);

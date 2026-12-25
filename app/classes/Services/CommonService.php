@@ -676,8 +676,8 @@ final class CommonService
      * An API update of a row marked encrypted keeps it encrypted. The API has no "Encrypt PII"
      * answer, so the saved mark stands, and what the post brings is encrypted like the rest.
      *
-     * The API sends the encrypted text out as it is saved, and a client can post it back, alone
-     * or joined with a name it changed. That text is opened first, or it would be encrypted twice.
+     * The API used to send the encrypted text itself. A client can still hold it and post it
+     * back, alone or joined with a name it changed. It is opened first, or encrypted twice.
      * Without the key that opens it, the saved patient details all stay.
      *
      * @param array<string, mixed> $row the columns to update
@@ -692,7 +692,15 @@ final class CommonService
         }
         unset($row['is_encrypted']);
         $columns = array_flip(PatientKeyService::ENCRYPTED[$table][1]);
-        $key = PatientKeyService::bytes((string) $this->getGlobalConfig('key'));
+        $savedKey = (string) $this->getGlobalConfig('key');
+        foreach (array_keys(array_intersect_key($row, $columns)) as $column) {
+            // The API sent this one blank, because the key does not open it.
+            $isHidden = ($saved[$column] ?? '') !== '' && self::crypto('decrypt', $saved[$column], $savedKey) === '';
+            if ($isHidden && trim((string) $row[$column]) === '') {
+                unset($row[$column]);
+            }
+        }
+        $key = PatientKeyService::bytes($savedKey);
         if ($key === null) {
             $isPlain = preg_match(self::ENCRYPTED_WORD, implode(' ', array_intersect_key($saved, $columns))) !== 1;
             return $isPlain ? $row : array_diff_key($row, $columns);
