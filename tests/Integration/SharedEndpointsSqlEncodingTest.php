@@ -91,7 +91,12 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
                 'test_reason_id' => $id, 'test_reason' => "Reason $name", 'test_reason_status' => 'active',
             ]);
             $db->insert('generic_test_reason_map', ['test_reason_id' => $id, 'test_type_id' => $id]);
+            $db->insert('r_generic_test_result_units', [
+                'unit_id' => $id, 'unit_name' => "Unit $name", 'unit_status' => 'active',
+            ]);
+            $db->insert('generic_test_result_units_map', ['unit_id' => $id, 'test_type_id' => $id]);
         }
+        $db->insert('generic_test_methods_map', ['test_method_id' => 1, 'test_type_id' => 2]);
     }
 
     protected function tearDown(): void
@@ -201,6 +206,9 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
         self::assertStringNotContainsString('Swab', $lists['sampleTypes']);
         self::assertStringContainsString('Reason Blood', $lists['testReasons']);
         self::assertStringNotContainsString('Reason Swab', $lists['testReasons']);
+        self::assertStringContainsString('Unit Blood', $lists['testResultUnits']);
+        self::assertStringNotContainsString('Unit Swab', $lists['testResultUnits']);
+        self::assertStringNotContainsString('PCR', $lists['testMethods']);
     }
 
     #[RunInSeparateProcess]
