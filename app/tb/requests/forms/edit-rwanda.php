@@ -567,7 +567,7 @@ if ($isLisInstance) {
                                             value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>" type="text"
                                             name="sampleCollectionDate" id="sampleCollectionDate"
                                             placeholder="<?php echo _htmlTranslate("Sample Collection Date"); ?>"
-                                            onchange="generateSampleCode(); checkCollectionDate(this.value);" />
+                                            onchange="checkCollectionDate(this.value);" />
                                         <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                     </td>
                                     <td style="width: 33.33%;">
