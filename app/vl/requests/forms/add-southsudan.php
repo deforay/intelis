@@ -121,7 +121,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="communitySample"><?= _translate("Community Sample"); ?></label>
-                                                       <select class="form-control" name="communitySample" id="communitySample" onclick="updateLocationOfSample();" title="<?= _htmlTranslate("Select whether this is a community sample"); ?>" style="width:100%;">
+                                                       <select class="form-control" name="communitySample" id="communitySample" onchange="updateLocationOfSample(this);" title="<?= _htmlTranslate("Select whether this is a community sample"); ?>" style="width:100%;">
                                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                             <option value="yes"><?= _translate("Yes"); ?></option>
                                                             <option value="no"><?= _translate("No"); ?></option>
@@ -361,7 +361,7 @@ $sFormat = '';
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="locationOfSampleCollection"><?= _translate("Location Of Sample Collection"); ?></label>
-                                                            <select name="locationOfSampleCollection" id="locationOfSampleCollection" onclick="updateLocationOfSample();" class="form-control" title="<?= _htmlTranslate("Select location of sample collection"); ?>">
+                                                            <select name="locationOfSampleCollection" id="locationOfSampleCollection" onchange="updateLocationOfSample(this);" class="form-control" title="<?= _htmlTranslate("Select location of sample collection"); ?>">
                                                                  <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                                  <option value="facility"><?= _translate("Facility"); ?></option>
                                                                  <option value="community"><?= _translate("Community"); ?></option>

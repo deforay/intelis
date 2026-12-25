@@ -1,4 +1,23 @@
 <script type="text/javascript">
+    // A community sample is collected in the community, so each of the two lists sets the
+    // other. Neither is disabled: the browser does not send a disabled list with the form.
+    function updateLocationOfSample(changed) {
+        const $community = $("#communitySample");
+        const $location = $("#locationOfSampleCollection");
+        const isCommunity = changed.id === 'communitySample' ?
+            $community.val() === 'yes' :
+            $location.val() === 'community';
+
+        if (isCommunity) {
+            $community.val('yes');
+            $location.val('community');
+        } else if (changed.id === 'communitySample' && $location.val() === 'community') {
+            $location.val('');
+        } else if (changed.id === 'locationOfSampleCollection' && $community.val() === 'yes') {
+            $community.val('');
+        }
+    }
+
     let generateSampleCodeRequest = null;
     let lastSampleCollectionDate = '';
     let lastProvinceCode = '';
