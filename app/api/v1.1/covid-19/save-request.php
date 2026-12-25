@@ -706,6 +706,8 @@ try {
             );
             // A signer outside the client's lab is not saved: see withSignersInScope().
             $covid19Data = $usersService->withSignersInScope($covid19Data, 'form_covid19', 'covid19_id', $data['covid19SampleId'], $apiUsersLab);
+            // A patient saved encrypted stays encrypted.
+            $covid19Data = $general->keepPatientEncrypted($covid19Data, $storedSample, 'form_covid19');
             $db->whereEq('covid19_id', $data['covid19SampleId']);
             $id = $db->update($tableName, $covid19Data);
         }

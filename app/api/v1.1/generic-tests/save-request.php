@@ -573,6 +573,8 @@ try {
                 );
                 // A signer outside the client's lab is not saved: see withSignersInScope().
                 $genericData = $usersService->withSignersInScope($genericData, 'form_generic', 'sample_id', $data['genericSampleId'], $apiUsersLab);
+                // A patient saved encrypted stays encrypted.
+                $genericData = $general->keepPatientEncrypted($genericData, $storedSample, 'form_generic');
                 $db->whereEq('sample_id', $data['genericSampleId']);
                 $id = $db->update($tableName, $genericData);
             }
