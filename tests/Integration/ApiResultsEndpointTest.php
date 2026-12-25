@@ -767,6 +767,37 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(self::TYPED, $row['approverComments']);
     }
 
+    /** @return array<string, array{string, string}> */
+    public static function requestDownloads(): array
+    {
+        return [
+            'VL get-request' => ['vl', 'get-request'],
+            'VL fetch-results' => ['vl', 'fetch-results'],
+            'EID get-request' => ['eid', 'get-request'],
+            'EID fetch-results' => ['eid', 'fetch-results'],
+        ];
+    }
+
+    /** save-request takes locationOfSampleCollection, so a download gives it back under the same name. */
+    #[RunInSeparateProcess]
+    #[DataProvider('requestDownloads')]
+    public function testDownloadsReturnWhereTheSampleWasCollected(string $test, string $page): void
+    {
+        $seed = $test === 'vl' ? $this->seedVl(...) : $this->seedEid(...);
+        $seed('P-1', 1, ['location_of_sample_collection' => 'community']);
+        $seed('P-2', 1);
+
+        $payload = $this->drive("/api/v1.1/$test/$page.php", [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]);
+
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertCount(2, $payload['data']);
+        $locations = array_column($payload['data'], 'locationOfSampleCollection', 'appSampleCode');
+        ksort($locations);
+        self::assertSame(['APP-P-1' => 'community', 'APP-P-2' => null], $locations);
+    }
+
     /** sample-status returns only codes and the status, so the code carries the text. */
     #[RunInSeparateProcess]
     public function testSampleStatusReturnsStoredTextAsTyped(): void

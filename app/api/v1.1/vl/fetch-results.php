@@ -116,6 +116,7 @@ try {
         vl.reason_for_vl_testing                             as reasonForVLTesting,
         vl.reason_for_vl_testing_other                          as reasonForVLTestingOther,
         vl.community_sample                                  as communitySample,
+        vl.location_of_sample_collection                     as locationOfSampleCollection,
         vl.last_vl_date_routine                              as rmTestingLastVLDate,
         vl.last_vl_result_routine                            as rmTestingVlValue,
         vl.last_vl_date_failure_ac                           as repeatTestingLastVLDate,
