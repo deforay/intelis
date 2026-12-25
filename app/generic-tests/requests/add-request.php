@@ -628,12 +628,6 @@ $multiTestResults = $general->treatAsLIS();
 
 
 
-     function setSampleDispatchDate() {
-          if ($("#labId").val() != "" && $("#labId").val() == $("#facilityId").val() && $('#sampleDispatchedDate').val() == "") {
-               $('#sampleDispatchedDate').val($("sampleCollectionDate").val());
-          }
-     }
-
      function validateNow() {
           var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
