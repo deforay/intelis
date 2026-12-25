@@ -1760,6 +1760,7 @@ if ($isLisInstance) {
 
     // Document ready initialization
     $(document).ready(function () {
+        checkCollectionDate('<?php echo _jsStringEscape($tbInfo['sample_collection_date']); ?>');
         drawEditableBoxes();
         const finalResult = document.getElementById('finalResult');
         if (finalResult) {

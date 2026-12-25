@@ -22,16 +22,19 @@ final class EditFormSampleIdTest extends TestCase
         }
     }
 
-    public function testTheCollectionDateOfATbEditFormIsChecked(): void
+    public function testEveryEditFormChecksTheCollectionDate(): void
     {
-        $forms = glob(dirname(__DIR__, 3) . '/app/tb/requests/forms/edit-*.php') ?: [];
-        self::assertNotEmpty($forms);
+        $forms = glob(dirname(__DIR__, 3) . '/app/*/requests/forms/edit-*.php') ?: [];
+        self::assertGreaterThan(20, count($forms));
         foreach ($forms as $form) {
+            $source = (string) file_get_contents($form);
             self::assertMatchesRegularExpression(
-                '/id="sampleCollectionDate"(?:(?!\/>).)*onchange="checkCollectionDate\(this\.value\);"/s',
-                (string) file_get_contents($form),
+                '/id="sampleCollectionDate"(?:(?!<input|<select).)*?onchange="[^"]*'
+                    . 'checkCollectionDate\(this\.value\)/s',
+                $source,
                 $form
             );
+            self::assertStringContainsString('class="expiredCollectionDate"', $source, "$form shows the message");
         }
     }
 }
