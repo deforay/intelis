@@ -1150,10 +1150,10 @@ $sFormat = '';
                               $("#pregNo").prop('checked', true);
                          }
                     }
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
+                    if (String(patientArray['is_breastfeeding'] ?? '').trim() != '') {
+                         if (String(patientArray['is_breastfeeding'] ?? '').trim() == 'yes') {
                               $("#breastfeedingYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
+                         } else if (String(patientArray['is_breastfeeding'] ?? '').trim() == 'no') {
                               $("#breastfeedingNo").prop('checked', true);
                          }
                     }

@@ -123,6 +123,16 @@ final class TbFinalInterpretationTest extends TestCase
         self::assertStringContainsString("_escapeRequestValue(\$tbInfo['result'] ?? '')", $fields[0]);
     }
 
+    /** A sample saved with an unspecified rejection reason shows that reason again. */
+    #[DataProvider('resultForms')]
+    public function testTheResultFormReadsTheRejectionReasonOfItsOwnSample(int $form, string $file): void
+    {
+        $source = (string) file_get_contents(APPLICATION_PATH . "/tb/results/forms/$file");
+        preg_match_all('~\$(\w+)\[\'reason_for_sample_rejection\'\]~', $source, $variables);
+
+        self::assertSame(['tbInfo'], array_values(array_unique($variables[1])), "form $form");
+    }
+
     /** @return list<string> the final interpretation fields in a form's source */
     private static function finalResultFields(string $file): array
     {

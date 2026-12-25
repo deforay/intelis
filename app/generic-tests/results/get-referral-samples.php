@@ -4,6 +4,7 @@ use App\Services\TestsService;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Utilities\SampleCountUtility;
 use App\Registries\ContainerRegistry;
 
 // Sanitized values from $request object
@@ -62,6 +63,8 @@ $testTypeCondition = "";
 if (!empty($testTypeId)) {
     $testTypeCondition = " AND vl.test_type = ?";
 }
+// A cancelled sample was called off before testing, so it is not a sample to refer.
+$countableWhere = SampleCountUtility::countableWhere('vl');
 // Query to get samples that are eligible for referral
 // Samples should be received at lab but not yet referred
 $query = "SELECT
@@ -77,6 +80,7 @@ $query = "SELECT
           INNER JOIN facility_details as f ON vl.facility_id = f.facility_id
           WHERE $condition
             AND (COALESCE(vl.is_sample_rejected, '') = '' OR vl.is_sample_rejected = 'no')
+            AND $countableWhere
             AND (vl.sample_code IS NOT NULL AND vl.sample_code != '')
             AND (vl.lab_id IS NOT NULL AND vl.lab_id = ?)
             $facilityScope

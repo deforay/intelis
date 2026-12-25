@@ -1866,7 +1866,7 @@ if ($isLisInstance) {
                 });
             }
         });
-        getfacilityProvinceDetails($('facilityId'));
+        getfacilityProvinceDetails($("#facilityId").val());
     });
 
     function handleFinalInterpretationChange(input) {

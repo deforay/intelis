@@ -2701,7 +2701,7 @@ paths:
                         description: 'Line of treatment on which failure was assessed.'
                       locationOfSampleCollection:
                         type: string
-                        description: 'Where the sample was collected.'
+                        description: 'Where the sample was collected. If communitySample is "no" and this key is left out, a saved "community" is cleared.'
                       conservationTemperature:
                         type: number
                         description: 'Plasma storage temperature, in degrees Celsius.'

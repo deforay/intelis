@@ -2345,12 +2345,9 @@ return [
     ],
     '/generic-tests/requests/patient-modal.php' => [
         '/generic-tests/requests/add-request.php',
-        '/generic-tests/requests/edit-request.php',
     ],
     '/generic-tests/requests/search-patients.php' => [
         '/generic-tests/requests/add-request.php',
-        '/generic-tests/requests/edit-request.php',
-        '/generic-tests/results/update-generic-test-result.php',
     ],
     '/generic-tests/requests/view-requests.php' => [
         '/admin/monitoring/get-sync-status-details.php',
@@ -3869,7 +3866,6 @@ return [
     '/tb/requests/search-patients.php' => [
         '/tb/requests/tb-add-request.php',
         '/tb/requests/tb-edit-request.php',
-        '/tb/results/tb-update-result.php',
     ],
     '/tb/requests/tb-add-request.php' => [
         '/roles/_role-details.php',
