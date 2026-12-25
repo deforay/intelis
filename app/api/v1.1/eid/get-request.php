@@ -106,6 +106,7 @@ try {
         vl.is_cotrimoxazole_being_administered_to_the_infant as isCotrimoxazoleBeingAdministered,
         vl.specimen_type                                     as specimenType,
         vl.sample_collection_date                            as sampleCollectionDate,
+        vl.location_of_sample_collection                     as locationOfSampleCollection,
         vl.sample_requestor_phone                            as sampleRequestorPhone,
         vl.sample_requestor_name                             as sampleRequestorName,
         vl.rapid_test_performed                              as rapidTestPerformed,

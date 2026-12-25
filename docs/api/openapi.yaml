@@ -1244,6 +1244,7 @@ paths:
                   labId: 16
                   patientArtNo: ART0001
                   sampleCollectionDate: '2021-09-01 10:36:00'
+                  locationOfSampleCollection: facility
                   resultStatus: 6
                   result: 
                   rejectionReasonId: 
@@ -3132,6 +3133,7 @@ paths:
                   reasonForVLTesting: 1
                   reasonForVLTestingOther: 
                   communitySample: 'no'
+                  locationOfSampleCollection: facility
                   rmTestingLastVLDate: 
                   rmTestingVlValue: 
                   repeatTestingLastVLDate: '2021-09-03'
@@ -4093,6 +4095,7 @@ paths:
                   isCotrimoxazoleBeingAdministered: 'Yes, takes CTX everyday'
                   specimenType: '2'
                   sampleCollectionDate: '2022-01-04 21:13:00'
+                  locationOfSampleCollection: facility
                   sampleRequestorPhone: '9547863210'
                   sampleRequestorName: Demanercnom
                   rapidTestPerformed: 'yes'
@@ -4287,6 +4290,7 @@ paths:
                   isCotrimoxazoleBeingAdministered: 
                   specimenType: '2'
                   sampleCollectionDate: '2021-06-01 04:21:08'
+                  locationOfSampleCollection: facility
                   sampleRequestorPhone: 
                   sampleRequestorName: Kumar
                   rapidTestPerformed: 'no'
