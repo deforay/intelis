@@ -18,6 +18,7 @@ use App\Utilities\ClientIpUtility;
 use App\Utilities\SpreadsheetUtility;
 use App\Registries\AppRegistry;
 use App\Services\ConfigService;
+use App\Utilities\HeldBackPatient;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Utilities\ArchiveUtility;
@@ -670,6 +671,58 @@ final class CommonService
         }
         return ['is_encrypted' => 'yes'] + $row;
     }
+
+    /**
+     * An API update of a row marked encrypted keeps it encrypted. The API has no "Encrypt PII"
+     * answer, so the saved mark stands, and what the post brings is encrypted like the rest.
+     *
+     * The API sends the encrypted text out as it is saved, and a client can post it back, alone
+     * or joined with a name it changed. That text is opened first, or it would be encrypted twice.
+     * Without the key that opens it, the saved patient details all stay.
+     *
+     * @param array<string, mixed> $row the columns to update
+     * @param array<string, mixed> $saved the row as saved
+     * @param key-of<PatientKeyService::ENCRYPTED> $table
+     * @return array<string, mixed>
+     */
+    public function keepPatientEncrypted(array $row, array $saved, string $table): array
+    {
+        if (($saved['is_encrypted'] ?? null) !== 'yes') {
+            return $row;
+        }
+        unset($row['is_encrypted']);
+        $columns = array_flip(PatientKeyService::ENCRYPTED[$table][1]);
+        $key = PatientKeyService::bytes((string) $this->getGlobalConfig('key'));
+        if ($key === null) {
+            $isPlain = preg_match(self::ENCRYPTED_WORD, implode(' ', array_intersect_key($saved, $columns))) !== 1;
+            return $isPlain ? $row : array_diff_key($row, $columns);
+        }
+        foreach (array_keys(array_intersect_key($row, $columns)) as $column) {
+            $text = trim((string) $row[$column]);
+            if ($text === '') {
+                continue;
+            }
+            if ($text === ($saved[$column] ?? null)) {
+                unset($row[$column]);
+                continue;
+            }
+            $isOpened = true;
+            $text = preg_replace_callback(self::ENCRYPTED_WORD, static function (array $word) use ($key, &$isOpened) {
+                $plain = (string) self::decrypt($word[0], $key);
+                $isOpened = $isOpened && $plain !== '';
+                return $plain;
+            }, $text);
+            if (!$isOpened) {
+                LoggerUtility::logWarning('An API update kept the saved patient details: the key does not open them.');
+                return array_diff_key($row, $columns);
+            }
+            $row[$column] = self::encryptOrFail((string) $text, $key);
+        }
+        return $row;
+    }
+
+    /** A word that encrypt() made: none is shorter than 56 characters. */
+    private const string ENCRYPTED_WORD = '/(?<!\S)[A-Za-z0-9_-]{55,}={0,2}(?!\S)/';
 
     /**
      * A lab without a key saves the patient of a marked row as plain text. The lab sees its

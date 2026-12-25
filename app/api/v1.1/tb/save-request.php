@@ -516,7 +516,8 @@ try {
             $formAttributes['duplicateWarning'] = $duplicateWarning;
         }
         if (isset($duplicateInfo[$rootKey]) && !isset($duplicateInfo[$rootKey]['error'])) {
-            $formAttributes['duplicateDetection'] = $duplicateInfo[$rootKey];
+            // Without the name and ID it searched for: the attributes are synced and are no place for them.
+            $formAttributes['duplicateDetection'] = array_diff_key($duplicateInfo[$rootKey], ['searchCriteria' => true]);
         }
 
         // Finalize form attributes
@@ -571,6 +572,8 @@ try {
             );
             // A signer outside the client's lab is not saved: see withSignersInScope().
             $tbData = $usersService->withSignersInScope($tbData, 'form_tb', 'tb_id', $data['tbSampleId'], $apiUsersLab);
+            // A patient saved encrypted stays encrypted.
+            $tbData = $general->keepPatientEncrypted($tbData, $storedSample, 'form_tb');
             $db->whereEq('tb_id', $data['tbSampleId']);
             $id = $db->update($tableName, $tbData);
         }

@@ -7,6 +7,8 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\PatientKeyService;
+use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -429,5 +431,159 @@ final class ApiRequestFormFieldsTest extends TestCase
         foreach ($items as $item) {
             $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
         }
+    }
+
+    private const KEY = 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk';
+
+    /** Saves the patient encrypted, as an edit page does. A null key leaves this instance without one. */
+    private static function encryptSaved(string $table, string $idColumn, int $id, array $patient, ?string $key): array
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("DELETE FROM global_config WHERE name = 'key'");
+        if ($key !== null) {
+            $db->insert('global_config', ['display_name' => 'Key', 'name' => 'key', 'value' => base64_encode($key)]);
+        }
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $saved = array_map(static fn(string $text): string => CommonService::encryptOrFail($text, self::KEY), $patient);
+        $db->whereEq($idColumn, $id);
+        $db->update($table, ['is_encrypted' => 'yes'] + $saved);
+        return $saved;
+    }
+
+    #[RunInSeparateProcess]
+    public function testAVlPostToAnEncryptedPatientIsSavedEncrypted(): void
+    {
+        self::encryptSaved('form_vl', 'vl_sample_id', 40, [
+            'patient_art_no' => 'OLD-1', 'patient_first_name' => 'Old', 'patient_last_name' => 'Name',
+        ], self::KEY);
+
+        $this->post('vl', self::vlSample(['patientArtNo' => 'NEW-1', 'patientFirstName' => 'New Person']));
+
+        $row = $this->row('SELECT * FROM form_vl WHERE vl_sample_id = 40');
+        self::assertSame('yes', $row['is_encrypted']);
+        self::assertStringNotContainsString('NEW-1', json_encode($row));
+        self::assertStringNotContainsString('New Person', json_encode($row));
+        self::assertSame('NEW-1', CommonService::decrypt($row['patient_art_no'], self::KEY));
+        self::assertSame('New Person', CommonService::decrypt($row['patient_first_name'], self::KEY));
+        self::assertNull($row['patient_last_name']);
+    }
+
+    /** The API sends the encrypted text out as saved, and joins the names of a post into one. */
+    #[RunInSeparateProcess]
+    public function testAVlPostOfTheEncryptedTextKeepsThePatient(): void
+    {
+        $saved = self::encryptSaved('form_vl', 'vl_sample_id', 40, [
+            'patient_art_no' => 'OLD-1', 'patient_first_name' => 'Old', 'patient_last_name' => 'Name',
+        ], self::KEY);
+
+        $this->post('vl', self::vlSample([
+            'patientArtNo' => $saved['patient_art_no'],
+            'patientFirstName' => $saved['patient_first_name'],
+            'patientLastName' => $saved['patient_last_name'],
+            'patientPhoneNumber' => '555',
+        ]));
+
+        $row = $this->row('SELECT * FROM form_vl WHERE vl_sample_id = 40');
+        self::assertSame($saved['patient_art_no'], $row['patient_art_no']);
+        // The API keeps the whole name in one column.
+        self::assertSame('Old Name', CommonService::decrypt($row['patient_first_name'], self::KEY));
+        self::assertNull($row['patient_last_name']);
+        self::assertSame('yes', $row['is_encrypted']);
+        self::assertSame('555', $row['patient_mobile_number']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAChangedNameIsSavedBesideAnEncryptedOne(): void
+    {
+        $saved = self::encryptSaved('form_vl', 'vl_sample_id', 40, [
+            'patient_art_no' => 'OLD-1', 'patient_first_name' => 'Old', 'patient_last_name' => 'Name',
+        ], self::KEY);
+
+        $this->post('vl', self::vlSample([
+            'patientArtNo' => $saved['patient_art_no'],
+            'patientFirstName' => 'New', 'patientLastName' => $saved['patient_last_name'],
+        ]));
+
+        $row = $this->row('SELECT * FROM form_vl WHERE vl_sample_id = 40');
+        self::assertSame('New Name', CommonService::decrypt($row['patient_first_name'], self::KEY));
+    }
+
+    /** The API blanks the last name of every VL post, because it joins the names. */
+    #[RunInSeparateProcess]
+    public function testWithoutAKeyAVlPostErasesNoEncryptedName(): void
+    {
+        $saved = self::encryptSaved('form_vl', 'vl_sample_id', 40, [
+            'patient_art_no' => 'OLD-1', 'patient_first_name' => 'Old', 'patient_last_name' => 'Name',
+        ], null);
+
+        $this->post('vl', self::vlSample(['patientArtNo' => 'NEW-1', 'patientFirstName' => 'New']));
+
+        $row = $this->row('SELECT * FROM form_vl WHERE vl_sample_id = 40');
+        self::assertEquals($saved, array_intersect_key($row, $saved));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnEidPostToAnEncryptedChildIsSavedEncrypted(): void
+    {
+        $saved = self::encryptSaved('form_eid', 'eid_id', 50, [
+            'child_id' => 'C-1', 'mother_id' => 'M-1', 'mother_name' => 'Old Mother',
+        ], self::KEY);
+
+        $this->post('eid', self::eidSample([
+            'childId' => $saved['child_id'], 'mothersId' => 'M-2', 'mothersName' => '',
+        ]));
+
+        $row = $this->row('SELECT * FROM form_eid WHERE eid_id = 50');
+        self::assertSame($saved['child_id'], $row['child_id']);
+        self::assertSame('M-2', CommonService::decrypt($row['mother_id'], self::KEY));
+        self::assertNull($row['mother_name']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAPatientSavedAsPlainTextIsUpdatedAsPlainText(): void
+    {
+        $this->post('vl', self::vlSample(['patientArtNo' => 'NEW-1', 'patientFirstName' => 'New Person']));
+
+        $row = $this->row('SELECT * FROM form_vl WHERE vl_sample_id = 40');
+        self::assertSame('NEW-1', $row['patient_art_no']);
+        self::assertSame('New Person', $row['patient_first_name']);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function savingEndpoints(): iterable
+    {
+        yield 'vl' => ['vl', 'form_vl'];
+        yield 'eid' => ['eid', 'form_eid'];
+        yield 'covid-19' => ['covid-19', 'form_covid19'];
+        yield 'tb' => ['tb', 'form_tb'];
+        yield 'custom tests' => ['generic-tests', 'form_generic'];
+    }
+
+    #[DataProvider('savingEndpoints')]
+    #[RunInSeparateProcess]
+    public function testEveryEndpointKeepsAnEncryptedPatientEncrypted(string $module, string $table): void
+    {
+        $code = (string) file_get_contents(ROOT_PATH . "/app/api/v1.1/$module/save-request.php");
+        $call = strrpos($code, "->keepPatientEncrypted(");
+        self::assertNotFalse($call);
+        self::assertStringContainsString("\$storedSample, '$table')", substr($code, $call, 120));
+        self::assertLessThan(strrpos($code, '$db->update('), $call);
+
+        // The attributes are stored as they are, next to the encrypted patient, and are synced.
+        self::assertStringNotContainsString("['duplicateDetection'] = \$duplicateInfo[\$rootKey];", $code);
+
+        $general = ContainerRegistry::get(CommonService::class);
+        $columns = PatientKeyService::ENCRYPTED[$table][1];
+        $encrypted = CommonService::encryptOrFail('Saved', self::KEY);
+        $saved = ['is_encrypted' => 'yes'] + array_fill_keys($columns, $encrypted);
+        $posted = array_fill_keys($columns, 'Posted') + ['patient_gender' => 'male'];
+
+        // Without a key nothing can be encrypted: the saved text stays, and the rest is saved.
+        LegacyAppHarness::db()->rawQuery("DELETE FROM global_config WHERE name = 'key'");
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        self::assertSame(['patient_gender' => 'male'], $general->keepPatientEncrypted($posted, $saved, $table));
+        // A lab without a key keeps plain text under the mark: it goes on doing so.
+        $plain = ['is_encrypted' => 'yes'] + array_fill_keys($columns, 'Saved');
+        self::assertSame($posted, $general->keepPatientEncrypted($posted, $plain, $table));
     }
 }
