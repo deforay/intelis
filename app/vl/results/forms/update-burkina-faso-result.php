@@ -1005,7 +1005,7 @@ $disable = "disabled = 'disabled'";
           $(".viralTestData").val('');
           $(".hideTestData").hide();
           $("." + chosenClass).show();
-          if ($("#selectedSample").val() != "") {
+          if ($("#selectedSample").val()) {
                patientInfo = JSON.parse($("#selectedSample").val());
 
                if (String(patientInfo['sample_tested_datetime'] ?? '').trim() != '') {

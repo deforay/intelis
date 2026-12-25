@@ -1020,7 +1020,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           $(".viralTestData").val('');
           $(".hideTestData").hide();
           $("." + chosenClass).show();
-          if ($("#selectedSample").val() != "") {
+          if ($("#selectedSample").val()) {
                patientInfo = JSON.parse($("#selectedSample").val());
 
                if (String(patientInfo['sample_tested_datetime'] ?? '').trim() != '') {
