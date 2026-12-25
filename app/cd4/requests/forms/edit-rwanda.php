@@ -1207,7 +1207,7 @@ $rch = '';
           } else if (String(patientArray['age_in_years'] ?? '').trim() != '' && String(patientArray['age_in_years'] ?? '').trim() != 0) {
                $("#ageInYears").val(patientArray['age_in_years']);
           } else if (String(patientArray['age_in_months'] ?? '').trim() != '') {
-               $("#ageInMonths").val(patientArray['age_in_years']);
+               $("#ageInMonths").val(patientArray['age_in_months']);
           }
 
           if (String(patientArray['gender'] ?? '').trim() != '') {

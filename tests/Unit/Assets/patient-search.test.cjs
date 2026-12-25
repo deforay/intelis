@@ -52,6 +52,12 @@ function ticked(source, patient) {
             if (method === 'prop' && args[0] === 'checked' && args[1] === true) {
                 boxes.add(selector);
             }
+            if (method === 'val' && args.length === 0) {
+                return '';
+            }
+            if (method === 'is') {
+                return false;
+            }
             return $(selector);
         },
     });
@@ -91,4 +97,65 @@ test('no result page offers a patient search', () => {
     assert.ok(pages.length > 0);
     const offering = pages.filter((file) => /showPatientList|setPatientDetails/.test(fs.readFileSync(file, 'utf8')));
     assert.deepEqual(offering.map((file) => path.relative(root, file)), []);
+});
+
+/** A page that keeps the value and the tick of each box, by id. Named groups stand for their ids. */
+function filledIn(file, saved, patient) {
+    const groups = {
+        'input[name="gender"]': ['#genderMale', '#genderFemale', '#genderUnreported'],
+        'input[name="breastfeeding"]': ['#breastfeedingYes', '#breastfeedingNo'],
+        'input[name="patientPregnant"]': ['#pregYes', '#pregNo'],
+    };
+    const state = { ...saved };
+    const $ = (selector) => {
+        const ids = selector.split(',').map((part) => part.trim()).flatMap((part) => groups[part] ?? [part]);
+        const set = (value) => ids.forEach((id) => { state[id] = value; });
+        const chain = {
+            val: (...value) => (value.length ? (set(value[0]), chain) : state[ids[0]]),
+            prop: (name, value) => (name === 'checked' && set(value), chain),
+            is: () => state[ids[0]] === true,
+        };
+        for (const name of ['trigger', 'show', 'hide', 'addClass', 'removeClass']) {
+            chain[name] = () => chain;
+        }
+        return chain;
+    };
+    const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {} });
+    vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
+    context.setPatientDetails(JSON.stringify(patient));
+    return state;
+}
+
+const editForm = 'app/vl/requests/forms/edit-cameroon.php';
+const saved = {
+    '#artNo': 'A-1', '#patientFirstName': 'Old', '#patientLastName': 'Name', '#patientPhoneNumber': '111',
+    '#healthInsuranceCode': 'H-1', '#dob': '01-Jan-1990', '#ageInYears': '36', '#dateOfArtInitiation': '01-Jan-2020',
+    '#genderFemale': true, '#pregYes': true, '#encryptPII': 'yes',
+};
+
+test('picking another patient on the edit form leaves nothing of the earlier one', () => {
+    const state = filledIn(editForm, saved, { patient_art_no: 'B-2', name: 'New Person', age_in_months: 7 });
+    assert.equal(state['#artNo'], 'B-2');
+    assert.equal(state['#patientFirstName'], 'New Person');
+    assert.equal(state['#ageInMonths'], '7');
+    for (const id of ['#patientLastName', '#patientPhoneNumber', '#healthInsuranceCode', '#dob', '#ageInYears',
+        '#dateOfArtInitiation']) {
+        assert.equal(state[id], '', id);
+    }
+    assert.equal(state['#genderFemale'], false);
+    assert.equal(state['#pregYes'], false);
+});
+
+test('picking the same patient on the edit form keeps what the search does not know', () => {
+    const state = filledIn(editForm, saved, { patient_art_no: 'A-1', name: 'Old Name', is_encrypted: 'no' });
+    assert.equal(state['#healthInsuranceCode'], 'H-1');
+    assert.equal(state['#dob'], '01-Jan-1990');
+    assert.equal(state['#genderFemale'], true);
+    assert.equal(state['#encryptPII'], 'yes');
+});
+
+test('an age in months goes in the months box on every form', () => {
+    const withMonths = phpFiles(path.join(root, 'app')).filter((file) =>
+        /#ageInMonths"\)\.val\(patientArray\['age_in_years'\]/.test(fs.readFileSync(file, 'utf8')));
+    assert.deepEqual(withMonths.map((file) => path.relative(root, file)), []);
 });

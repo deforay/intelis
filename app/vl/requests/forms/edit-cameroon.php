@@ -1253,6 +1253,82 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           }
      }
 
+     // Fills the form with the patient picked in the search.
+     function setPatientDetails(pDetails) {
+          const patient = JSON.parse(pDetails);
+          const valueOf = (key) => String(patient[key] ?? '').trim();
+          const fill = (selector, value) => {
+               if (value !== '') {
+                    $(selector).val(value);
+               }
+          };
+          $("#selectedSample").val(pDetails);
+
+          // Nothing of the earlier patient may stay behind when another patient is picked
+          if (valueOf('patient_art_no') !== String($("#artNo").val() ?? '').trim()) {
+               $("#artNo, #patientFirstName, #patientLastName, #patientPhoneNumber, #healthInsuranceCode").val('');
+               $("#dob, #ageInYears, #ageInMonths, #dateOfArtInitiation").val('');
+               $("#artRegimen").val('').trigger('change');
+               $('input[name="gender"]').prop('checked', false);
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+               $('#breastfeedingYes, #pregYes').removeClass('isRequired');
+               $('.femaleSection').hide();
+          }
+
+          fill("#artNo", valueOf('patient_art_no'));
+          // The search gives the full name in one piece
+          if (valueOf('name') !== '') {
+               $("#patientFirstName").val(valueOf('name'));
+               $("#patientLastName").val('');
+          }
+          fill("#patientPhoneNumber", valueOf('mobile'));
+
+          const years = Number(valueOf('age_in_years')) > 0 ? valueOf('age_in_years') : '';
+          const months = valueOf('age_in_months');
+          if (valueOf('dob') !== '' || years !== '' || months !== '') {
+               if ($("#ageUnreported").is(":checked")) {
+                    $("#ageUnreported").prop('checked', false);
+                    updateAgeInfo();
+               }
+               $("#dob").val(valueOf('dob'));
+               $("#ageInYears").val(years);
+               $("#ageInMonths").val(years === '' ? months : '');
+               getAge();
+          }
+
+          const gender = valueOf('gender');
+          if (gender === 'female') {
+               $('.femaleSection').show();
+               $("#genderFemale").prop('checked', true);
+               $('#breastfeedingYes, #pregYes').addClass('isRequired');
+               if (valueOf('is_pregnant') === 'yes') {
+                    $("#pregYes").prop('checked', true);
+               } else if (valueOf('is_pregnant') === 'no') {
+                    $("#pregNo").prop('checked', true);
+               }
+               if (valueOf('is_breastfeeding') === 'yes') {
+                    $("#breastfeedingYes").prop('checked', true);
+               } else if (valueOf('is_breastfeeding') === 'no') {
+                    $("#breastfeedingNo").prop('checked', true);
+               }
+          } else if (gender === 'male' || gender === 'unreported') {
+               $('.femaleSection').hide();
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+               $('#breastfeedingYes, #pregYes').removeClass('isRequired');
+               $(gender === 'male' ? "#genderMale" : "#genderUnreported").prop('checked', true);
+          }
+
+          // Only ever switched on here: a search must not make a held-back patient open to syncing
+          if (valueOf('is_encrypted') === 'yes') {
+               $("#encryptPII").val('yes');
+          }
+
+          fill("#dateOfArtInitiation", valueOf('treatment_initiated_date'));
+          if (valueOf('current_regimen') !== '') {
+               $("#artRegimen").val(valueOf('current_regimen')).trigger('change');
+          }
+     }
+
      function validateNow() {
 
           clearDatePlaceholderValues('input.date, input.dateTime');
