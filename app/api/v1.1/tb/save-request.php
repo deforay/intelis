@@ -34,9 +34,6 @@ $db = ContainerRegistry::get(DatabaseService::class);
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
-// Configuration flag for duplicate detection (from global config)
-$enableDuplicateDetection = $general->getGlobalConfig('enable_duplicate_detection') === 'yes';
-
 /** @var ApiService $apiService */
 $apiService = ContainerRegistry::get(ApiService::class);
 
@@ -68,9 +65,6 @@ try {
     /** @var Request $request */
     $request = AppRegistry::get('request');
     $noOfFailedRecords = 0;
-    $duplicateBlockedRecords = 0;
-    $duplicateWarningRecords = 0;
-    $duplicateInfo = [];
 
 
     $origJson = $apiService->getJsonFromRequest($request);
@@ -482,44 +476,6 @@ try {
 
         $tbData['last_modified_by'] = $user['user_id'];
 
-        // ========================================
-        // DUPLICATE DETECTION
-        // ========================================
-        $duplicateWarning = null;
-
-        if ($enableDuplicateDetection) {
-            $duplicateResult = $testRequestsService->handleDuplicateDetection(
-                sampleData: $tbData,
-                testType: 'tb',
-                excludeSampleId: !empty($rowData) ? $rowData['tb_id'] : null,
-                transactionId: $transactionId,
-                appSampleCode: $data['appSampleCode'] ?? ''
-            );
-
-            if ($duplicateResult['shouldBlock']) {
-                $noOfFailedRecords++;
-                $duplicateBlockedRecords++;
-                $responseData[$rootKey] = $duplicateResult['blockedResponse'];
-                continue;
-            }
-
-            $duplicateWarning = $duplicateResult['duplicateWarning'];
-            $duplicateWarningRecords += $duplicateResult['counters']['warning'];
-
-            if ($duplicateResult['duplicateInfo']) {
-                $duplicateInfo[$rootKey] = $duplicateResult['duplicateInfo'];
-            }
-        }
-
-        // Add duplicate detection info to form attributes
-        if ($duplicateWarning !== null && $duplicateWarning !== []) {
-            $formAttributes['duplicateWarning'] = $duplicateWarning;
-        }
-        if (isset($duplicateInfo[$rootKey]) && !isset($duplicateInfo[$rootKey]['error'])) {
-            // Without the name and ID it searched for: the attributes are synced and are no place for them.
-            $formAttributes['duplicateDetection'] = array_diff_key($duplicateInfo[$rootKey], ['searchCriteria' => true]);
-        }
-
         // Finalize form attributes
         $formAttributesStr = JsonUtility::jsonToSetString(json_encode($formAttributes), 'form_attributes');
         $tbData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
@@ -587,17 +543,6 @@ try {
                 'appSampleCode' => $data['appSampleCode'] ?? null,
             ];
 
-            // Add duplicate warning information if present
-            if ($duplicateWarning !== null && $duplicateWarning !== []) {
-                $sampleResponse['warning'] = $duplicateWarning['message'] ?? null;
-                $sampleResponse['duplicateWarning'] = $duplicateWarning;
-            }
-
-            // Add duplicate detection info if available
-            if (isset($duplicateInfo[$rootKey]) && !isset($duplicateInfo[$rootKey]['error'])) {
-                $sampleResponse['duplicateInfo'] = $duplicateInfo[$rootKey];
-            }
-
             // The version the client holds from now on, and whether its result was
             // set aside for the lab's newer one, which it should pull again.
             if ($declaresResultVersion) {
@@ -652,7 +597,7 @@ try {
         'transactionId' => $transactionId,
         'data' => array_values($responseData ?? []),
         'summary' => [
-            'isDuplicateCheckEnabled' => $enableDuplicateDetection ? 'yes' : 'no',
+            'isDuplicateCheckEnabled' => 'no',
             'totalRecords' => $dataCounter,
             'successfulRecords' => $dataCounter - $noOfFailedRecords,
             'failedRecords' => $noOfFailedRecords,
@@ -664,15 +609,6 @@ try {
         $payload['capabilities'] = ['supports' => [SavedResultGuard::RESULT_VERSION]];
     }
 
-    // Add detailed duplicate information only if duplicates were detected
-    if ($enableDuplicateDetection && $duplicateInfo !== []) {
-        $payload['duplicateDetails'] = $duplicateInfo;
-        $payload['summary']['duplicateRecords'] = [
-            'blockedRecords' => $duplicateBlockedRecords,
-            'warningRecords' => $duplicateWarningRecords,
-            'totalDuplicatesDetected' => count($duplicateInfo)
-        ];
-    }
     http_response_code(200);
 } catch (Throwable $exc) {
     $db->rollbackTransaction();

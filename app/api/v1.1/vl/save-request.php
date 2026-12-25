@@ -37,9 +37,6 @@ $db = ContainerRegistry::get(DatabaseService::class);
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
-// Configuration flag for duplicate detection (from global config)
-$enableDuplicateDetection = $general->getGlobalConfig('enable_duplicate_detection') === 'yes';
-
 /** @var ApiService $apiService */
 $apiService = ContainerRegistry::get(ApiService::class);
 
@@ -66,8 +63,6 @@ try {
     /** @var Request $request */
     $request = AppRegistry::get('request');
     $noOfFailedRecords = 0;
-    $duplicateBlockedRecords = 0;
-    $duplicateWarningRecords = 0;
 
     $origJson = $apiService->getJsonFromRequest($request);
 
@@ -114,7 +109,6 @@ try {
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
     $roleUser = $usersService->getUserRole($user['user_id']);
     $responseData = [];
-    $duplicateInfo = []; // Track duplicate detection results
     $uniqueIdsForSampleCodeGeneration = [];
     $instanceId = $general->getInstanceId();
     $formId = (int) $general->getGlobalConfig('vl_form');
@@ -584,13 +578,9 @@ try {
         // UNCHANGED RECORDS
         // ========================================
         // A client that re-posts its whole dataset every sync sends mostly records that
-        // are already stored exactly as posted. Recognising them here, before the
-        // duplicate check, skips that query, the result archive, the full-row UPDATE and
-        // the audit row it fires -- the entire remaining cost of the record.
-        //
-        // Deliberately before the duplicate check: asking whether a sample already in the
-        // table under this appSampleCode is a duplicate registration is a question this
-        // record has already answered.
+        // are already stored exactly as posted. Recognising them here skips the result
+        // archive, the full-row UPDATE and the audit row it fires -- the entire remaining
+        // cost of the record.
         if ($skipUnchangedMode !== 'no' && !empty($rowData)) {
             $changedColumns = $testRequestsService->changedColumnsAgainstStored(
                 $vlFulldata,
@@ -626,44 +616,6 @@ try {
                     $changedColumnTally[$changedColumn] = ($changedColumnTally[$changedColumn] ?? 0) + 1;
                 }
             }
-        }
-
-        // ========================================
-        // DUPLICATE DETECTION
-        // ========================================
-        $duplicateWarning = null;
-
-        if ($enableDuplicateDetection) {
-            $duplicateResult = $testRequestsService->handleDuplicateDetection(
-                sampleData: $vlFulldata,
-                testType: 'vl',
-                excludeSampleId: !empty($rowData) ? $rowData['vl_sample_id'] : null,
-                transactionId: $transactionId,
-                appSampleCode: $data['appSampleCode'] ?? ''
-            );
-
-            if ($duplicateResult['shouldBlock']) {
-                $noOfFailedRecords++;
-                $duplicateBlockedRecords++;
-                $responseData[$rootKey] = $duplicateResult['blockedResponse'];
-                continue;
-            }
-
-            $duplicateWarning = $duplicateResult['duplicateWarning'];
-            $duplicateWarningRecords += $duplicateResult['counters']['warning'];
-
-            if ($duplicateResult['duplicateInfo']) {
-                $duplicateInfo[$rootKey] = $duplicateResult['duplicateInfo'];
-            }
-        }
-
-        // Add duplicate detection info to form attributes (only for allowed samples)
-        if ($duplicateWarning !== null && $duplicateWarning !== []) {
-            $formAttributes['duplicateWarning'] = $duplicateWarning;
-        }
-        if (isset($duplicateInfo[$rootKey]) && !isset($duplicateInfo[$rootKey]['error'])) {
-            // Without the name and ID it searched for: the attributes are synced and are no place for them.
-            $formAttributes['duplicateDetection'] = array_diff_key($duplicateInfo[$rootKey], ['searchCriteria' => true]);
         }
 
         // Finalize form attributes
@@ -738,17 +690,6 @@ try {
                 'appSampleCode' => $data['appSampleCode'] ?? null,
             ];
 
-            // Add duplicate warning information if present
-            if ($duplicateWarning !== null && $duplicateWarning !== []) {
-                $sampleResponse['warning'] = $duplicateWarning['message'];
-                $sampleResponse['duplicateWarning'] = $duplicateWarning;
-            }
-
-            // Add duplicate detection info if available
-            if (isset($duplicateInfo[$rootKey]) && !isset($duplicateInfo[$rootKey]['error'])) {
-                $sampleResponse['duplicateInfo'] = $duplicateInfo[$rootKey];
-            }
-
             // The version the client holds from now on, and whether its result was
             // set aside for the lab's newer one, which it should pull again.
             if ($declaresResultVersion) {
@@ -807,7 +748,7 @@ try {
         'transactionId' => $transactionId,
         'data' => array_values($responseData ?? []),
         'summary' => [
-            'isDuplicateCheckEnabled' => $enableDuplicateDetection ? 'yes' : 'no',
+            'isDuplicateCheckEnabled' => 'no',
             'totalRecords' => $dataCounter,
             'successfulRecords' => $dataCounter - $noOfFailedRecords,
             'failedRecords' => $noOfFailedRecords,
@@ -842,21 +783,6 @@ try {
             'unchangedRecords' => $unchangedRecords,
             'topChangedColumns' => array_slice($changedColumnTally, 0, 15, true),
         ]);
-    }
-
-    // Add detailed duplicate information only if duplicates were detected
-    if ($enableDuplicateDetection && $duplicateInfo !== []) {
-        $payload['duplicateDetails'] = $duplicateInfo;
-        $payload['summary']['duplicateRecords'] = [
-            'blockedRecords' => $duplicateBlockedRecords,
-            'warningRecords' => $duplicateWarningRecords,
-            'totalDuplicatesDetected' => count($duplicateInfo),
-            'duplicates' => [
-                'highRisk' => $duplicateBlockedRecords,
-                'mediumRisk' => $duplicateWarningRecords - array_sum(array_map(fn($info): int => isset($info['riskLevel']) && $info['riskLevel'] === 'low' ? 1 : 0, $duplicateInfo)),
-                'lowRisk' => array_sum(array_map(fn($info): int => isset($info['riskLevel']) && $info['riskLevel'] === 'low' ? 1 : 0, $duplicateInfo))
-            ]
-        ];
     }
 
     http_response_code(200);
