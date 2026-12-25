@@ -161,6 +161,8 @@ final class ManifestHelpersScopeTest extends TestCase
             $db->insert('specimen_manifests', [
                 'manifest_code' => $code, 'added_by' => 'u1', 'module' => $module, 'manifest_type' => $type,
             ]);
+            // The lookup offers a referral manifest by the samples sent under it.
+            self::referral(['lab_id' => self::LAB, 'referral_manifest_code' => $code]);
         }
 
         $body = self::drive('/manifests/get-manifest-code.php', [
