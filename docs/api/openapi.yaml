@@ -1245,6 +1245,7 @@ paths:
                   patientArtNo: ART0001
                   sampleCollectionDate: '2021-09-01 10:36:00'
                   locationOfSampleCollection: facility
+                  sampleReordered: 'no'
                   resultStatus: 6
                   result: 
                   rejectionReasonId: 
@@ -3150,6 +3151,7 @@ paths:
                   reasonForVLTestingOther: 
                   communitySample: 'no'
                   locationOfSampleCollection: facility
+                  sampleReordered: 'no'
                   rmTestingLastVLDate: 
                   rmTestingVlValue: 
                   repeatTestingLastVLDate: '2021-09-03'

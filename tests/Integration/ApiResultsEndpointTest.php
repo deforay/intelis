@@ -798,6 +798,30 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(['APP-P-1' => 'community', 'APP-P-2' => null], $locations);
     }
 
+    /** save-request takes sampleReordered. A client that posts a downloaded sample without it resets the answer. */
+    #[RunInSeparateProcess]
+    #[DataProvider('vlDownloads')]
+    public function testVlDownloadsReturnSampleReordered(string $page): void
+    {
+        $this->seedVl('P-1', 1, ['sample_reordered' => 'yes']);
+        $this->seedVl('P-2', 1, ['sample_reordered' => 'no']);
+
+        $payload = $this->drive("/api/v1.1/vl/$page.php", [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]);
+
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        $reordered = array_column($payload['data'], 'sampleReordered', 'appSampleCode');
+        ksort($reordered);
+        self::assertSame(['APP-P-1' => 'yes', 'APP-P-2' => 'no'], $reordered);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function vlDownloads(): array
+    {
+        return ['get-request' => ['get-request'], 'fetch-results' => ['fetch-results']];
+    }
+
     /** sample-status returns only codes and the status, so the code carries the text. */
     #[RunInSeparateProcess]
     public function testSampleStatusReturnsStoredTextAsTyped(): void
