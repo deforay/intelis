@@ -110,17 +110,16 @@ function filledIn(file, saved, patient) {
     const $ = (selector) => {
         const ids = selector.split(',').map((part) => part.trim()).flatMap((part) => groups[part] ?? [part]);
         const set = (value) => ids.forEach((id) => { state[id] = value; });
-        const chain = {
+        const known = {
             val: (...value) => (value.length ? (set(value[0]), chain) : state[ids[0]]),
             prop: (name, value) => (name === 'checked' && set(value), chain),
             is: () => state[ids[0]] === true,
         };
-        for (const name of ['trigger', 'show', 'hide', 'addClass', 'removeClass']) {
-            chain[name] = () => chain;
-        }
+        // Any other call, such as show() or trigger(), does nothing here
+        const chain = new Proxy(known, { get: (_, name) => known[name] ?? (() => chain) });
         return chain;
     };
-    const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {} });
+    const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, console });
     vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
     context.setPatientDetails(JSON.stringify(patient));
     return state;
@@ -130,7 +129,7 @@ const editForm = 'app/vl/requests/forms/edit-cameroon.php';
 const saved = {
     '#artNo': 'A-1', '#patientFirstName': 'Old', '#patientLastName': 'Name', '#patientPhoneNumber': '111',
     '#healthInsuranceCode': 'H-1', '#dob': '01-Jan-1990', '#ageInYears': '36', '#dateOfArtInitiation': '01-Jan-2020',
-    '#genderFemale': true, '#pregYes': true, '#encryptPII': 'yes',
+    '#genderFemale': true, '#pregYes': true, '#noOfPregnancyWeeks': '24', '#noOfBreastfeedingWeeks': '8', '#encryptPII': 'yes',
 };
 
 test('picking another patient on the edit form leaves nothing of the earlier one', () => {
@@ -139,7 +138,7 @@ test('picking another patient on the edit form leaves nothing of the earlier one
     assert.equal(state['#patientFirstName'], 'New Person');
     assert.equal(state['#ageInMonths'], '7');
     for (const id of ['#patientLastName', '#patientPhoneNumber', '#healthInsuranceCode', '#dob', '#ageInYears',
-        '#dateOfArtInitiation']) {
+        '#dateOfArtInitiation', '#noOfPregnancyWeeks', '#noOfBreastfeedingWeeks']) {
         assert.equal(state[id], '', id);
     }
     assert.equal(state['#genderFemale'], false);
@@ -154,8 +153,26 @@ test('picking the same patient on the edit form keeps what the search does not k
     assert.equal(state['#encryptPII'], 'yes');
 });
 
-test('an age in months goes in the months box on every form', () => {
-    const withMonths = phpFiles(path.join(root, 'app')).filter((file) =>
-        /#ageInMonths"\)\.val\(patientArray\['age_in_years'\]/.test(fs.readFileSync(file, 'utf8')));
-    assert.deepEqual(withMonths.map((file) => path.relative(root, file)), []);
+const withMonths = phpFiles(path.join(root, 'app'))
+    .filter((file) => /#ageInMonths"\)\.val/.test(sourceOf(fs.readFileSync(file, 'utf8')) ?? ''))
+    .map((file) => path.relative(root, file));
+
+test('the forms with a months box are found', () => {
+    assert.ok(withMonths.length >= 12, `only ${withMonths.length} forms found`);
+});
+
+for (const file of withMonths) {
+    test(`${file} puts an age in months in the months box`, () => {
+        const state = filledIn(file, {}, { patient_art_no: 'B-2', age_in_years: 0, age_in_months: 7 });
+        assert.equal(String(state['#ageInMonths']), '7');
+    });
+}
+
+// This page reads the age itself before it saves. A baby has an age in months only.
+test('the form 4 edit page accepts an age in months', () => {
+    const page = fs.readFileSync(path.join(root, editForm), 'utf8');
+    const checks = page.slice(page.indexOf('function validateNow(')).split('\n')
+        .filter((line) => /^\s*if \(.*(#dob|\bdob\b)/.test(line));
+    assert.ok(checks.length > 0);
+    checks.forEach((line) => assert.match(line, /ageInMonths/));
 });

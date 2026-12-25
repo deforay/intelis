@@ -1269,6 +1269,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                $("#artNo, #patientFirstName, #patientLastName, #patientPhoneNumber, #healthInsuranceCode").val('');
                $("#dob, #ageInYears, #ageInMonths, #dateOfArtInitiation").val('');
                $("#artRegimen").val('').trigger('change');
+               $("#noOfPregnancyWeeks, #noOfBreastfeedingWeeks").val('');
                $('input[name="gender"]').prop('checked', false);
                $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
                $('#breastfeedingYes, #pregYes').removeClass('isRequired');
@@ -1313,6 +1314,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                }
           } else if (gender === 'male' || gender === 'unreported') {
                $('.femaleSection').hide();
+               $("#noOfPregnancyWeeks, #noOfBreastfeedingWeeks").val('');
                $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
                $('#breastfeedingYes, #pregYes').removeClass('isRequired');
                $(gender === 'male' ? "#genderMale" : "#genderUnreported").prop('checked', true);
@@ -1336,20 +1338,12 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           if ($('#isSampleRejected').val() == "yes") {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
-          var dob = $("#dob").val();
-          var age = $("#ageInYears").val();
-
           flag = deforayValidator.init({
                formId: 'vlRequestFormCameroon'
           });
 
           var isChecked = $("#ageUnreported").is(":checked");
           if (isChecked == false) {
-
-               if (dob == "" && age == "") {
-                    alert("<?= _translate("Please enter the Patient Date of Birth or Age", true); ?>");
-                    return false;
-               }
                if (String($("#dob").val() ?? '').trim() == '' && String($("#ageInYears").val() ?? '').trim() == '' && String($("#ageInMonths").val() ?? '').trim() == '') {
                     alert("<?= _translate("Please enter the Patient Date of Birth or Age", true); ?>");
                     return false;
