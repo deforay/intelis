@@ -11,6 +11,7 @@ use App\Services\PatientKeyService;
 use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Factory\StreamFactory;
@@ -61,6 +62,7 @@ final class ApiRequestFormFieldsTest extends TestCase
             'r_eid_test_reasons', 'r_eid_sample_type', 'r_eid_sample_rejection_reasons',
             'r_funding_sources', 'r_implementation_partners',
             'form_vl', 'form_eid', 'activity_log', 'audit_log', 'test_result_attempts', 'track_api_requests',
+            'queue_sample_code_generation', 'sequence_counter',
         ]);
         // sql/init.sql predates the change; 5.7.81 makes it text.
         $db->rawQuery('ALTER TABLE `form_eid` MODIFY `infant_phone` VARCHAR(32) NULL DEFAULT NULL');
@@ -450,6 +452,31 @@ final class ApiRequestFormFieldsTest extends TestCase
         return $saved;
     }
 
+    /** Each sample has its own code, whoever the patient is: 'yes' is the value every server has. */
+    #[RunInSeparateProcess]
+    #[TestWith(['vl', 'form_vl', 'patientArtNo', 'patient_art_no'])]
+    #[TestWith(['eid', 'form_eid', 'childId', 'child_id'])]
+    public function testTwoSamplesOfOnePatientOnOneDayAreBothSaved(
+        string $module,
+        string $table,
+        string $field,
+        string $column
+    ): void {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', [
+            'display_name' => 'Duplicates', 'name' => 'enable_duplicate_detection', 'value' => 'yes',
+        ]);
+        $sample = $module === 'vl' ? self::vlSample([$field => 'P-1']) : self::eidSample([$field => 'P-1']);
+
+        $answer = $this->call("/api/v1.1/$module/save-request.php", ['appVersion' => '1.0', 'data' => [
+            $sample, ['appSampleCode' => 'SECOND'] + $sample,
+        ]]);
+
+        self::assertSame(['success', 'success'], array_column($answer['data'], 'status'));
+        self::assertCount(2, $db->rawQuery("SELECT 1 FROM $table WHERE $column = 'P-1'"));
+        self::assertSame('no', $answer['summary']['isDuplicateCheckEnabled']);
+    }
+
     #[RunInSeparateProcess]
     public function testAVlPostToAnEncryptedPatientIsSavedEncrypted(): void
     {
@@ -569,8 +596,6 @@ final class ApiRequestFormFieldsTest extends TestCase
         self::assertStringContainsString("\$storedSample, '$table')", substr($code, $call, 120));
         self::assertLessThan(strrpos($code, '$db->update('), $call);
 
-        // The attributes are stored as they are, next to the encrypted patient, and are synced.
-        self::assertStringNotContainsString("['duplicateDetection'] = \$duplicateInfo[\$rootKey];", $code);
 
         $general = ContainerRegistry::get(CommonService::class);
         $columns = PatientKeyService::ENCRYPTED[$table][1];
