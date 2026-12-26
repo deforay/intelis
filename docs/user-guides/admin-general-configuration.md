@@ -56,6 +56,7 @@ when the installation runs that module.
 | Allow Samples not matching the System Sample IDs while importing results manually | Whether a manual import accepts rows whose Sample ID InteLIS does not hold |
 | Support Email | The address that receives support requests. Blank hides the **Support** link. Requests go through the same mail server as result emails, from the address on **Edit Test Result Email Configuration** |
 | Minimum Mobile App Version | The oldest mobile app version allowed to sign in, such as `1.5.0`. Blank allows every version |
+| Show Tablets Page | Whether the menu shows **Admin → Monitoring → Tablets**. **Automatic: once a tablet has connected** is the default. **Yes** always shows it. **No** always hides it |
 | CSV Delimiter, CSV Enclosure | How exported CSV files are separated and quoted |
 | Default Phone Prefix | The country dialling prefix |
 | Minimum Length of Phone Number, Maximum Length of Phone Number | The accepted phone number lengths |

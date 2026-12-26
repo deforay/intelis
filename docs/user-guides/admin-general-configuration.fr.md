@@ -56,6 +56,7 @@ n'apparaît que si l'installation exécute ce module.
 | Autoriser les échantillons ne correspondant pas aux ID d'échantillons System lors de l'importation manuelle des résultats | Si un import manuel accepte des lignes dont l'ID de l'échantillon est inconnu d'InteLIS |
 | Email du support | L'adresse qui reçoit les demandes d'assistance. Vide, le lien **Support** est masqué. Les demandes partent par le même serveur de messagerie que les e-mails de résultats, depuis l'adresse de **Modifier la configuration de l'e-mail des résultats du test** |
 | Version minimale de l'application mobile | La plus ancienne version de l'application mobile autorisée à se connecter, par exemple `1.5.0`. Vide, toutes les versions sont autorisées |
+| Afficher la page Tablettes | Si le menu affiche **Admin → Surveillance → Tablettes**. **Automatique : dès qu'une tablette s'est connectée** est la valeur par défaut. **Oui** l'affiche toujours. **Non** la masque toujours |
 | Séparateur CSV, CSV Enveloppe | Le séparateur et les guillemets des fichiers CSV exportés |
 | Préfixe téléphonique par défaut | L'indicatif téléphonique du pays |
 | Longueur minimale du numéro de téléphone, Longueur maximale du numéro de téléphone | Les longueurs de numéro acceptées |

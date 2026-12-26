@@ -785,6 +785,21 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 										</div>
 									</div>
 									<div class="row">
+										<div class="col-md-6">
+											<div class="form-group">
+												<label for="show_tablets_page" class="col-lg-4 control-label"><?= _htmlTranslate("Show Tablets Page"); ?></label>
+												<div class="col-lg-8">
+													<?php $showTablets = $arr['show_tablets_page'] ?? 'auto'; ?>
+													<select class="form-control readPage" id="show_tablets_page" name="show_tablets_page" title="<?= _htmlTranslate('Show Tablets Page'); ?>">
+														<option value="auto"><?= _htmlTranslate("Automatic: once a tablet has connected"); ?></option>
+														<option value="yes" <?= $showTablets === 'yes' ? 'selected' : ''; ?>><?= _htmlTranslate("Yes"); ?></option>
+														<option value="no" <?= $showTablets === 'no' ? 'selected' : ''; ?>><?= _htmlTranslate("No"); ?></option>
+													</select>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
 										<div class="col-md-6" style="text-align:center;">
 											<code><?php echo _htmlTranslate("Reported by the health endpoint as minAppVersion. Leave blank to allow every mobile app version."); ?></code>
 										</div>

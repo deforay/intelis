@@ -48752,6 +48752,12 @@ msgstr "%1$s a ouvert le rapport %2$s de l'échantillon %3$s dans l'application"
 msgid "This result has no approved report now. Ask the laboratory."
 msgstr "Ce résultat n'a pas de rapport approuvé pour le moment. Adressez-vous au laboratoire."
 
+msgid "Show Tablets Page"
+msgstr "Afficher la page Tablettes"
+
+msgid "Automatic: once a tablet has connected"
+msgstr "Automatique : dès qu'une tablette s'est connectée"
+
 msgid "Tablets"
 msgstr "Tablettes"
 

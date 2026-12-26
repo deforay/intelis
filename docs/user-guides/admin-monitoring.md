@@ -207,7 +207,8 @@ length of the sign-in.
     | Last Connection | When the tablet last reached this server, exact to 5 minutes |
 
 **Tablets** appears in the menu once a tablet has connected to this server. An
-installation that does not use InteLIS Mobile does not show it.
+installation that does not use InteLIS Mobile does not show it. To always show or
+always hide it, change **Show Tablets Page** in **General Configuration**.
 
 A tablet appears after its first connection to a server that has this page. The
 app works without a connection, so an old **Last Connection** does not mean that

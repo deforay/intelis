@@ -24,6 +24,7 @@ final class TabletsMigrationTest extends TestCase
         }
         $db = LegacyAppHarness::boot(TestRun::database('intelis_tablets_migration_test'), [
             'resources', 'privileges', 'roles', 'roles_privileges_map', 's_app_menu', 'app_devices', 'system_config',
+            'global_config',
         ]);
         $db->rawQuery('DROP TABLE app_devices');
         $db->insert('resources', ['resource_id' => 'monitoring', 'module' => 'admin', 'display_name' => 'Monitoring']);
@@ -53,7 +54,7 @@ final class TabletsMigrationTest extends TestCase
         $db = LegacyAppHarness::db();
         $sql = (string) file_get_contents(dirname(__DIR__, 2) . '/sys/migrations/5.9.42.sql');
         $statements = array_filter(array_map(trim(...), explode(";\n", (string) preg_replace('/^--.*$/m', '', $sql))));
-        self::assertCount(5, $statements);
+        self::assertCount(6, $statements);
         foreach ([...$statements, ...$statements] as $statement) {
             $db->rawQuery($statement);
         }
@@ -65,5 +66,9 @@ final class TabletsMigrationTest extends TestCase
         ), 'role_id')));
         self::assertCount(1, $db->rawQuery('SELECT id FROM s_app_menu WHERE link = ?', [self::PAGE]));
         self::assertSame([], $db->rawQuery('SELECT * FROM app_devices'));
+        self::assertSame(
+            [['value' => 'auto', 'remote_sync_needed' => 'no']],
+            $db->rawQuery("SELECT value, remote_sync_needed FROM global_config WHERE name = 'show_tablets_page'")
+        );
     }
 }
