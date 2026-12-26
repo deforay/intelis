@@ -332,7 +332,7 @@ final class ManifestMoveTest extends TestCase
             json_decode((string) ($rows['M-1-open']['form_attributes'] ?? ''), true) ?? []
         );
         $rejected = $rows['M-1-rejected'];
-        self::assertSame('no', $rejected['is_sample_rejected']);
+        self::assertNull($rejected['is_sample_rejected']);
         self::assertNull($rejected['reason_for_sample_rejection']);
         self::assertNull($rejected['rejection_on']);
         self::assertNull($rejected['sample_rejection_facility']);
@@ -409,7 +409,7 @@ final class ManifestMoveTest extends TestCase
             self::assertSame('0', (string) $rows[$u]['data_sync'], 'the lab has to pull it');
             self::assertNotEmpty(json_decode((string) $rows[$u]['form_attributes'], true)['sentToBeTestedOn'] ?? null);
         }
-        self::assertSame('no', $rows['M-1-rejected']['is_sample_rejected']);
+        self::assertNull($rows['M-1-rejected']['is_sample_rejected']);
     }
 
     #[RunInSeparateProcess]

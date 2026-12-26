@@ -108,8 +108,6 @@ final class SavedResultGuard
         unset($update['result_status']);
         if (in_array((int) ($stored['result_status'] ?? 0), [0, RECEIVED_AT_CLINIC], true)) {
             $update['result_status'] = RECEIVED_AT_CLINIC;
-            // The table's own default is 'no', which would read as a decision of the lab.
-            $update['is_sample_rejected'] = null;
         }
         return $update;
     }

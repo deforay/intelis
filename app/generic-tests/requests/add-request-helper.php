@@ -183,10 +183,8 @@ try {
         }
     }
 
-    $isRejected = false;
     if (isset($_POST['isSampleRejected']) && $_POST['isSampleRejected'] == 'yes') {
         $vl_result_category = 'rejected';
-        $isRejected = true;
         $resultStatus = REJECTED;
         $_POST['result'] = '';
         $_POST['vlLog'] = '';
@@ -255,7 +253,7 @@ try {
         'sample_received_at_lab_datetime' => $_POST['sampleReceivedDate'],
         'reason_for_testing' => (isset($_POST['reasonForTesting']) && $_POST['reasonForTesting'] != '') ? $_POST['reasonForTesting'] : null,
         'result_dispatched_datetime' => $_POST['resultDispatchedOn'],
-        'is_sample_rejected' => ($isRejected) ? 'yes' : 'no',
+        'is_sample_rejected' => empty($_POST['isSampleRejected']) ? null : $_POST['isSampleRejected'],
         'reason_for_sample_rejection' => (isset($_POST['rejectionReason']) && $_POST['rejectionReason'] != '') ? $_POST['rejectionReason'] : null,
         'rejection_on' => (empty($_POST['rejectionDate'])) ? null : DateUtility::isoDateFormat($_POST['rejectionDate']),
         // result, interpretation, tested_by and reviewed/approved fields are owned by the result page

@@ -585,7 +585,7 @@ CREATE TABLE `form_cd4` (
   `sample_received_at_hub_datetime` datetime DEFAULT NULL,
   `sample_received_at_lab_datetime` datetime DEFAULT NULL,
   `result_dispatched_datetime` datetime DEFAULT NULL,
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `sample_rejection_facility` int DEFAULT NULL,
   `reason_for_sample_rejection` int DEFAULT NULL,
   `recommended_corrective_action` int DEFAULT NULL,
@@ -831,7 +831,7 @@ CREATE TABLE `form_covid19` (
   `covid19_test_name` varchar(500) DEFAULT NULL,
   `result_status` int DEFAULT NULL,
   `locked` varchar(256) DEFAULT 'no',
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `reason_for_sample_rejection` int DEFAULT NULL,
   `recommended_corrective_action` int DEFAULT NULL,
   `rejection_on` date DEFAULT NULL,
@@ -939,7 +939,7 @@ CREATE TABLE `form_eid` (
   `sample_tested_datetime` datetime DEFAULT NULL,
   `funding_source` int DEFAULT NULL,
   `implementing_partner` int DEFAULT NULL,
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `test_1_date` date DEFAULT NULL,
   `test_1_batch` int DEFAULT NULL,
   `test_1_assay` text,
@@ -1208,7 +1208,7 @@ CREATE TABLE `form_generic` (
   `sample_received_at_hub_datetime` datetime DEFAULT NULL,
   `sample_received_at_lab_datetime` datetime DEFAULT NULL,
   `result_dispatched_datetime` datetime DEFAULT NULL,
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `sample_rejection_facility` int DEFAULT NULL,
   `reason_for_sample_rejection` int DEFAULT NULL,
   `rejection_on` date DEFAULT NULL,
@@ -1403,7 +1403,7 @@ CREATE TABLE `form_hepatitis` (
   `instrument_id` varchar(50) DEFAULT NULL,
   `result_status` int DEFAULT NULL,
   `locked` varchar(256) DEFAULT 'no',
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `reason_for_sample_rejection` varchar(500) DEFAULT NULL,
   `rejection_on` date DEFAULT NULL,
   `result` text,
@@ -1570,7 +1570,7 @@ CREATE TABLE `form_tb` (
   `affiliated_district_hospital` varchar(255) DEFAULT NULL,
   `lab_technician` mediumtext,
   `lab_reception_person` mediumtext,
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `reason_for_sample_rejection` mediumtext,
   `recommended_corrective_action` int DEFAULT NULL,
   `rejection_on` date DEFAULT NULL,
@@ -1764,7 +1764,7 @@ CREATE TABLE `form_vl` (
   `sample_received_at_hub_datetime` datetime DEFAULT NULL,
   `sample_received_at_lab_datetime` datetime DEFAULT NULL,
   `result_dispatched_datetime` datetime DEFAULT NULL,
-  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'no',
+  `is_sample_rejected` enum('yes','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `sample_rejection_facility` int DEFAULT NULL,
   `reason_for_sample_rejection` int DEFAULT NULL,
   `recommended_corrective_action` int DEFAULT NULL,
@@ -5146,7 +5146,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.40');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.41');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

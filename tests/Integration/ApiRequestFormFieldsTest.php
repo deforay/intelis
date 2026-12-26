@@ -318,8 +318,11 @@ final class ApiRequestFormFieldsTest extends TestCase
         string $platform,
         array $entries
     ): void {
-        LegacyAppHarness::db()->rawQuery("UPDATE $table SET result_status = " . RECEIVED_AT_TESTING_LAB);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE $table SET is_sample_rejected = 'no', result_status = " . RECEIVED_AT_TESTING_LAB
+        );
         $row = $this->postLabEntries($module, $table, $entries);
+        self::assertSame('no', $row['is_sample_rejected']);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
     }
 

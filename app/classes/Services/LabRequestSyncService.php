@@ -992,7 +992,7 @@ final class LabRequestSyncService
             ? RECEIVED_AT_CLINIC
             : $status;
         $updatePayload += [
-            'is_sample_rejected' => 'no', 'reason_for_sample_rejection' => null, 'rejection_on' => null,
+            'is_sample_rejected' => null, 'reason_for_sample_rejection' => null, 'rejection_on' => null,
             'result_approved_by' => null, 'result_approved_datetime' => null,
         ];
         if (array_key_exists('sample_rejection_facility', $this->db->getTableFieldsAsArray($tableName))) {
