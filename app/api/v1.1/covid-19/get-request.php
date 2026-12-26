@@ -284,6 +284,9 @@ try {
     }
     $sQuery .= "$whereString ORDER BY vl.last_modified_datetime DESC LIMIT $limit OFFSET $offset";
 
+    // One snapshot for the samples and their tests, so that new tests cannot go out
+    // under the approval of the earlier ones.
+    $db->beginReadOnlyTransaction('REPEATABLE READ');
     $rowData = $db->rawQuery($sQuery, $scopeParams);
     $total = (int) ($db->rawQueryOne("SELECT COUNT(*) AS total FROM form_covid19 AS vl $whereString", $scopeParams)['total'] ?? 0);
 
@@ -297,6 +300,8 @@ try {
         }
     }
 
+    $db->commitTransaction();
+
     http_response_code(200);
     $payload = [
         'status' => 'success',
@@ -308,6 +313,7 @@ try {
         'offset' => $offset
     ];
 } catch (Throwable $exc) {
+    $db->rollbackTransaction();
     http_response_code(500);
     $payload = [
         'status' => 'failed',
