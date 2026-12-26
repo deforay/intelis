@@ -16,6 +16,7 @@ use App\Registries\ContainerRegistry;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\OutputEscapeUtility;
+use App\Utilities\ReleasedResult;
 
 ini_set('memory_limit', -1);
 set_time_limit(0);
@@ -243,7 +244,7 @@ try {
         'status' => 'success',
         'timestamp' => time(),
         'transactionId' => $transactionId,
-        'data' => OutputEscapeUtility::plainTextDeep($rowData ?? []),
+        'data' => OutputEscapeUtility::plainTextDeep(ReleasedResult::forUser($rowData ?? [], $user)),
         'total' => $total,
         'limit' => $limit,
         'offset' => $offset

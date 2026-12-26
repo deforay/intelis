@@ -84,6 +84,31 @@ final class SavedResultGuard
         return ($user['access_type'] ?? null) === 'collection-site' && !UsersService::isIntegrationAccount($user);
     }
 
+    /** Request fields the STS request pull leaves alone on an update, as it does the lab's. */
+    private const ASKED_OF_THE_CLINIC = [
+        'covid19' => ['testing_point'],
+        'tb' => [
+            'reason_for_tb_test', 'tests_requested', 'specimen_type', 'specimen_quality', 'sample_collection_date',
+        ],
+    ];
+
+    /**
+     * A posted COVID-19, TB or Custom Tests sample without the lab's answers that
+     * decide what the endpoint does with the sample's tests, for a user who records
+     * requests only. requestOnly() then leaves the saved lab columns alone.
+     *
+     * @param array<string, mixed> $data one sample of the post
+     * @return array<string, mixed>
+     */
+    public static function withoutResults(array $data): array
+    {
+        $answers = [
+            'result', 'isSampleRejected', 'c19Tests', 'testResults', 'testName',
+            'sampleTestedDateTime', 'sampleReceivedDate',
+        ];
+        return array_fill_keys($answers, null) + $data;
+    }
+
     /**
      * The update of a user who records requests only: the lab's columns stay as
      * saved, whatever was posted for them. The testing lab, the codes of the sample
@@ -97,7 +122,10 @@ final class SavedResultGuard
      */
     public static function requestOnly(array $update, array $stored, string $testType): array
     {
-        $partOfRequest = ['lab_id', 'sample_code', 'sample_code_key', 'sample_code_format'];
+        $partOfRequest = [
+            'lab_id', 'sample_code', 'sample_code_key', 'sample_code_format',
+            ...(self::ASKED_OF_THE_CLINIC[$testType] ?? []),
+        ];
         foreach (['vl_focal_person', 'vl_focal_person_phone_number'] as $column) {
             // A form without the field sends none, which must not clear the lab's.
             if (!self::isEmpty($update[$column] ?? null)) {

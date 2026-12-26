@@ -1148,10 +1148,15 @@ paths:
       tags:
       - VL API
       summary: Fetch VL REQUESTS
-      description: Returns test requests that were created through the API
-        (app_sample_code is set), newest first, at most 100. Same filters as
-        /vl/fetch-results.php. Unlike fetch-results, reading here does not mark
-        results as sent.
+      description: |
+        Returns test requests that were created through the API (app_sample_code is set), newest first,
+        at most 100. Same filters as /vl/fetch-results.php. Unlike fetch-results, reading here does not
+        mark results as sent.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -1276,6 +1281,11 @@ paths:
         result, its status, the other fields the lab fills in (rejection, tester, approver and so
         on) and its tests as the lab saved them. It changes when the lab approves the result, too. A client that declares the result-version
         capability sends it back with the sample on save-request.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -1529,8 +1539,14 @@ paths:
       tags:
       - Custom Tests API
       summary: Fetch Custom Test REQUESTS
-      description: Returns test requests created through the API, newest first, with
-        the same filters as fetch-results. Reading here marks nothing.
+      description: |
+        Returns test requests created through the API, newest first, with the same filters as
+        fetch-results. Reading here marks nothing.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -1652,6 +1668,11 @@ paths:
         matched on labId and appSampleCode. Each record needs sampleCollectionDate, facilityId,
         appSampleCode and labId; testType names the custom test and testTypeForm carries its
         fields as a JSON object. Cannot be used to change a sample that is locked or finalised.
+
+        Results. A user whose role has the access type collection-site records requests only. The
+        endpoint saves the request, ignores the fields of the testing lab, such as the result, the
+        tests, the rejection, the received date and the signers, and the response is still a success.
+        Lab users and integration accounts are not affected.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
@@ -3033,6 +3054,11 @@ paths:
         result, its status, the other fields the lab fills in (rejection, tester, approver and so
         on) and its tests as the lab saved them. It changes when the lab approves the result, too. A client that declares the result-version
         capability sends it back with the sample on save-request.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -3979,6 +4005,11 @@ paths:
         result, its status, the other fields the lab fills in (rejection, tester, approver and so
         on) and its tests as the lab saved them. It changes when the lab approves the result, too. A client that declares the result-version
         capability sends it back with the sample on save-request.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -4188,6 +4219,11 @@ paths:
       tags:
       - EID API
       summary: Fetch EID REQUESTS
+      description: |
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -5746,6 +5782,11 @@ paths:
       tags:
       - TB API
       summary: Fetch TB REQUESTS
+      description: |
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -5938,6 +5979,11 @@ paths:
         result, its status, the other fields the lab fills in (rejection, tester, approver and so
         on) and its tests as the lab saved them. It changes when the lab approves the result, too. A client that declares the result-version
         capability sends it back with the sample on save-request.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -6161,6 +6207,11 @@ paths:
       - TB API
       summary: ADD NEW REQUEST
       description: |
+        Results. A user whose role has the access type collection-site records requests only. The
+        endpoint saves the request, ignores the fields of the testing lab, such as the result, the
+        tests, the rejection, the received date and the signers, and the response is still a success.
+        Lab users and integration accounts are not affected.
+
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
@@ -6517,6 +6568,11 @@ paths:
         result, its status, the other fields the lab fills in (rejection, tester, approver and so
         on) and its tests as the lab saved them. It changes when the lab approves the result, too. A client that declares the result-version
         capability sends it back with the sample on save-request.
+
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -6883,6 +6939,11 @@ paths:
       tags:
       - COVID-19 API
       summary: Fetch COVID-19 REQUESTS
+      description: |
+        Results before approval. A user whose role has the access type collection-site receives the
+        result, the tests, the rejection and the lab's comments of a sample once the sample is accepted or
+        rejected. Until then those fields are empty, and the status says where the sample is. Lab
+        users and integration accounts receive them at once.
       requestBody:
         required: true
         content:
@@ -17623,6 +17684,11 @@ paths:
       - COVID-19 API
       summary: SAVE TEST REQUESTS
       description: |
+        Results. A user whose role has the access type collection-site records requests only. The
+        endpoint saves the request, ignores the fields of the testing lab, such as the result, the
+        tests, the rejection, the received date and the signers, and the response is still a success.
+        Lab users and integration accounts are not affected.
+
         Signers. testedBy, reviewedBy, approvedBy, revisedBy and authorizedBy carry user IDs. On an STS, if
         the API user belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
