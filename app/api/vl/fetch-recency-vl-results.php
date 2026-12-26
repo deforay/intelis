@@ -14,6 +14,7 @@ use App\Services\FacilitiesService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
 use App\Utilities\OutputEscapeUtility;
+use App\Utilities\ReleasedResult;
 
 
 // Sanitized values from $request object
@@ -86,6 +87,7 @@ try {
                     vl.result_value_log,
                     samptype.sample_name as `specimen_type`,
                     sampstatus.status_name as `sample_status`,
+                    vl.result_status,
                     f.facility_name as `collection_facility_name`,
                     lab.facility_name as `testing_lab_name`,
                     testreason.test_reason_name as `reason_for_testing`,
@@ -132,7 +134,7 @@ try {
     $payload = [
         'status' => 'success',
         'timestamp' => time(),
-        'data' => OutputEscapeUtility::plainTextDeep($rowData ?? [])
+        'data' => OutputEscapeUtility::plainTextDeep(ReleasedResult::forUser($rowData ?? [], $user))
     ];
 } catch (Throwable $exc) {
     $payload = [

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Utilities;
 
+use App\Services\DatabaseService;
+use App\Services\TestsService;
+
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
 
@@ -14,18 +17,26 @@ use const SAMPLE_STATUS\REJECTED;
  */
 final class ReleasedResult
 {
-    /** What an endpoint calls the result, the rejection and the notes on them. */
+    /** What an endpoint calls the result, the rejection, the notes on them, and what follows from them. */
     private const array RESULT_FIELDS = [
         'result', 'testResult', 'vlResult', 'vlResultDecimal', 'vlLog', 'hivDetection', 'vlResultCategory',
         'xpertMtbResult', 'resultUnit', 'finalResultInterpretation',
         'isSampleRejected', 'sampleRejected', 'rejectionReason', 'rejectionReasonId', 'sampleRejectionReason',
-        'rejectionDate', 'labComments', 'approverComments',
+        'rejectionDate', 'sampleRejectionFacility', 'recommendedCorrectiveAction', 'reasonForFailure',
+        'labComments', 'approverComments',
+        // The other disease found in a sample that is not positive for COVID-19.
+        'otherDiseases',
         'reasonForVlResultChanges', 'reasonForEidResultChanges', 'reasonForCovid19ResultChanges',
         'reasonFortbResultChanges', 'reasonForGenericResultChanges',
         // The Custom Tests get-request returns the columns under their own names.
         'final_result_interpretation', 'result_unit', 'is_sample_rejected', 'reason_for_sample_rejection',
-        'rejection_on', 'rejection_reason_name', 'rejection_reason_code', 'lab_tech_comments', 'approver_comments',
-        'reason_for_test_result_changes',
+        'rejection_on', 'sample_rejection_facility', 'rejection_reason_id', 'rejection_reason_name',
+        'rejection_reason_code', 'rejection_reason_status', 'rejection_type', 'reason_for_failure',
+        'repeat_sample_collection', 'lab_tech_comments', 'approver_comments', 'reason_for_test_result_changes',
+        // As does fetch-recency-vl-results.
+        'result_value_log', 'rejection_reason',
+        // Made from the result, so a reader could try each possible result until one matches.
+        'resultVersion',
     ];
 
     /** The per-test results that come with a sample. */
@@ -77,6 +88,37 @@ final class ReleasedResult
             $samples = array_filter($samples, self::isReleased(...));
         }
         return array_values(array_filter(array_unique(array_column($samples, $idField))));
+    }
+
+    /**
+     * What a save-request endpoint adds for a client that declared result-version:
+     * the version the client holds from now on, and whether its result was set aside
+     * for the lab's newer one, which it should pull again. A user who may not see the
+     * result yet gets no version, and has nothing to pull.
+     *
+     * @param array<string, mixed> $user
+     * @param string $testType a TestsService key; covid19, not covid-19
+     * @return array{resultVersion: ?string, resultKept?: true}
+     */
+    public static function savedVersion(
+        DatabaseService $db,
+        array $user,
+        string $testType,
+        mixed $id,
+        bool $resultKept = false
+    ): array {
+        if (SavedResultGuard::recordsRequestsOnly($user)) {
+            $sample = $db->rawQueryOne(
+                'SELECT result_status FROM `' . TestsService::getTestTableName($testType) . '` WHERE `'
+                    . TestsService::getPrimaryColumn($testType) . '` = ?',
+                [$id]
+            ) ?: [];
+            if (!self::isReleased($sample)) {
+                return ['resultVersion' => null];
+            }
+        }
+        $version = ['resultVersion' => SavedResultGuard::currentVersion($db, $testType, $id)];
+        return $resultKept ? $version + ['resultKept' => true] : $version;
     }
 
     /** @param array<string, mixed> $sample */

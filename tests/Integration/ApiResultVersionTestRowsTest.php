@@ -72,6 +72,8 @@ final class ApiResultVersionTestRowsTest extends TestCase
         $db->insert('user_details', [
             'user_id' => 'clinic-user', 'user_name' => 'Clinic User', 'login_id' => 'clinic',
             'api_token' => self::TOKEN, 'status' => 'active', 'role_id' => 2,
+            // Passes on the results of another system, which a clinic user may not.
+            'api_integration_account' => 'yes',
         ]);
         $db->insert('form_covid19', [
             'covid19_id' => 40, 'unique_id' => 'c19-u-1', 'app_sample_code' => 'APP-1', 'sample_code' => 'C19-1',

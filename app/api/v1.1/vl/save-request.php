@@ -11,6 +11,7 @@ use JsonMachine\Items;
 use App\Services\VlService;
 use App\Services\ApiService;
 use App\Services\UsersService;
+use App\Utilities\ReleasedResult;
 use App\Utilities\SavedResultGuard;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -610,7 +611,7 @@ try {
                         'appSampleCode' => $data['appSampleCode'] ?? null,
                     ];
                     if ($declaresResultVersion) {
-                        $responseData[$rootKey]['resultVersion'] = SavedResultGuard::currentVersion($db, 'vl', $rowData['vl_sample_id']);
+                        $responseData[$rootKey] += ReleasedResult::savedVersion($db, $user, 'vl', $rowData['vl_sample_id']);
                     }
                     continue;
                 }
@@ -701,10 +702,7 @@ try {
             // The version the client holds from now on, and whether its result was
             // set aside for the lab's newer one, which it should pull again.
             if ($declaresResultVersion) {
-                $sampleResponse['resultVersion'] = SavedResultGuard::currentVersion($db, 'vl', $data['vlSampleId']);
-                if ($staleResult) {
-                    $sampleResponse['resultKept'] = true;
-                }
+                $sampleResponse += ReleasedResult::savedVersion($db, $user, 'vl', $data['vlSampleId'], $staleResult);
             }
 
             $responseData[$rootKey] = $sampleResponse;

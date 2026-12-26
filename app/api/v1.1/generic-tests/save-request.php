@@ -9,6 +9,7 @@ use const SAMPLE_STATUS\PENDING_APPROVAL;
 use JsonMachine\Items;
 use App\Services\ApiService;
 use App\Services\UsersService;
+use App\Utilities\ReleasedResult;
 use App\Utilities\SavedResultGuard;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -598,10 +599,7 @@ try {
                 // The version the client holds from now on, and whether its result was
                 // set aside for the lab's newer one, which it should pull again.
                 if ($declaresResultVersion) {
-                    $sampleResponse['resultVersion'] = SavedResultGuard::currentVersion($db, 'generic-tests', $data['genericSampleId']);
-                    if ($staleResult) {
-                        $sampleResponse['resultKept'] = true;
-                    }
+                    $sampleResponse += ReleasedResult::savedVersion($db, $user, 'generic-tests', $data['genericSampleId'], $staleResult);
                 }
                 $responseData[$rootKey] = $sampleResponse;
             } else {
