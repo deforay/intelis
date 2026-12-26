@@ -35,7 +35,7 @@ final class ApiLoginEndpointTest extends TestCase
     private const TABLES = [
         's_vlsm_instance', 'system_config', 'global_config', 'track_api_requests',
         'resources', 'privileges', 'roles', 'roles_privileges_map', 'user_details',
-        'user_login_history',
+        'user_login_history', 'activity_log', 'app_devices',
     ];
 
     private static function booted(): bool
@@ -89,9 +89,10 @@ final class ApiLoginEndpointTest extends TestCase
 
     /**
      * @param array<string, mixed>|string $body
+     * @param array<string, string> $headers
      * @return array<string, mixed>
      */
-    private function login(array|string $body): array
+    private function login(array|string $body, array $headers = []): array
     {
         $path = '/api/v1.1/user/login.php';
         $_SERVER['HTTP_HOST'] = 'tests.local';
@@ -102,6 +103,9 @@ final class ApiLoginEndpointTest extends TestCase
             ->createServerRequest('POST', $path)
             ->withHeader('Content-Type', 'application/json')
             ->withBody((new StreamFactory())->createStream($json));
+        foreach ($headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
 
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
 
@@ -117,6 +121,27 @@ final class ApiLoginEndpointTest extends TestCase
         self::assertSame('existing-token', $payload['data']['api_token']);
         self::assertSame('labuser', $payload['data']['user']['login_id']);
         self::assertArrayNotHasKey('password', $payload['data']['user']);
+    }
+
+    /** The Tablets page also shows a tablet whose app gets no further than the sign-in. */
+    #[RunInSeparateProcess]
+    public function testASignInNotesTheTablet(): void
+    {
+        $this->login(
+            ['userName' => 'labuser', 'password' => 'right-password'],
+            ['deviceId' => 'the-tablet', 'appVersion' => '2.1.3']
+        );
+
+        $tablets = LegacyAppHarness::db()->rawQuery('SELECT app_version, last_user_id FROM app_devices');
+        self::assertSame([['app_version' => '2.1.3', 'last_user_id' => 'user-1']], $tablets);
+    }
+
+    #[RunInSeparateProcess]
+    public function testARefusedSignInNotesNoTablet(): void
+    {
+        $this->login(['userName' => 'labuser', 'password' => 'wrong'], ['deviceId' => 'the-tablet']);
+
+        self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT * FROM app_devices'));
     }
 
     #[RunInSeparateProcess]

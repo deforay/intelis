@@ -2,6 +2,7 @@
 
 use Slim\Psr7\Request;
 use App\Services\ApiService;
+use App\Services\AppTabletService;
 use App\Services\UsersService;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
@@ -189,6 +190,7 @@ if ($outcome !== null) {
             $action = $userResult['user_name'] . ' logged in from InteLIS Mobile'
                 . ($device !== [] ? ' (' . implode(', ', $device) . ')' : '');
             $general->activityLog('login', $action, 'user-login', $userId);
+            ContainerRegistry::get(AppTabletService::class)->noteCall($request, (string) $userId);
         }
     } catch (Throwable $exc) {
         LoggerUtility::logError('Could not record the mobile login: ' . $exc->getMessage(), [

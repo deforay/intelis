@@ -6,7 +6,7 @@ namespace Tests\Integration;
 
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
-use App\Services\AppPhoneService;
+use App\Services\AppTabletService;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -153,7 +153,7 @@ final class ApiInitEndpointTest extends TestCase
             ->createServerRequest('POST', $path)
             ->withHeader('Authorization', 'Bearer ' . self::TOKEN)
             ->withHeader('Content-Type', 'application/json')
-            ->withHeader('deviceId', 'the-phone')
+            ->withHeader('deviceId', 'the-tablet')
             ->withBody((new StreamFactory())->createStream($body));
 
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
@@ -240,7 +240,7 @@ final class ApiInitEndpointTest extends TestCase
         LegacyAppHarness::db()->insert('app_phones', ['phone_id' => 22, 'installation_id' => self::OTHER_INSTALLATION]);
 
         self::assertSame(23, $this->phoneId(['installationId' => self::INSTALLATION]));
-        self::assertSame('the-phone', LegacyAppHarness::db()->rawQueryValue(
+        self::assertSame('the-tablet', LegacyAppHarness::db()->rawQueryValue(
             'SELECT device_id FROM app_phones WHERE phone_id = 23 LIMIT 1'
         ));
     }
@@ -268,14 +268,14 @@ final class ApiInitEndpointTest extends TestCase
     #[RunInSeparateProcess]
     public function testOnlyAnInstallationIdGetsANumber(): void
     {
-        $phones = ContainerRegistry::get(AppPhoneService::class);
+        $tablets = ContainerRegistry::get(AppTabletService::class);
 
         foreach ([null, '', 'short', ['a'], 12345678901234567, "x' OR 1=1 -- -----", str_repeat('a', 65)] as $id) {
-            self::assertNull($phones->phoneId($id, 'the-phone'), (string) json_encode($id));
+            self::assertNull($tablets->tabletId($id, 'the-tablet'), (string) json_encode($id));
         }
-        self::assertSame(1, $phones->phoneId(self::INSTALLATION, str_repeat('d', 300)));
-        self::assertSame(2, $phones->phoneId(self::OTHER_INSTALLATION, ''));
-        self::assertSame(1, $phones->phoneId(self::INSTALLATION, 'the-phone'));
+        self::assertSame(1, $tablets->tabletId(self::INSTALLATION, str_repeat('d', 300)));
+        self::assertSame(2, $tablets->tabletId(self::OTHER_INSTALLATION, ''));
+        self::assertSame(1, $tablets->tabletId(self::INSTALLATION, 'the-tablet'));
     }
 
     /** The code of a server can be newer than its database for a short time. */

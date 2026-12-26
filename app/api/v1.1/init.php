@@ -6,7 +6,7 @@ use App\Services\TbService;
 use App\Services\VlService;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
-use App\Services\AppPhoneService;
+use App\Services\AppTabletService;
 use App\Services\EidService;
 use App\Services\TestsService;
 use App\Services\UsersService;
@@ -161,13 +161,13 @@ try {
 
     // Without a number the app makes a longer code, so a failure here must not stop the sync.
     try {
-        $phoneId = ContainerRegistry::get(AppPhoneService::class)
-            ->phoneId($input['installationId'] ?? null, $request->getHeaderLine('deviceId'));
-        if ($phoneId !== null) {
-            $data['phoneId'] = $phoneId;
+        $tabletId = ContainerRegistry::get(AppTabletService::class)
+            ->tabletId($input['installationId'] ?? null, $request->getHeaderLine('deviceId'));
+        if ($tabletId !== null) {
+            $data['phoneId'] = $tabletId;
         }
     } catch (Throwable $e) {
-        LoggerUtility::logError('Could not give the phone its number: ' . $e->getMessage(), [
+        LoggerUtility::logError('Could not give the tablet its number: ' . $e->getMessage(), [
             'transactionId' => $transactionId,
         ]);
     }
