@@ -783,9 +783,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												</div>
 											</div>
 										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-6">
+										<div class="col-md-6" style="height:38px;">
 											<div class="form-group">
 												<label for="show_tablets_page" class="col-lg-4 control-label"><?= _htmlTranslate("Show Tablets Page"); ?></label>
 												<div class="col-lg-8">
