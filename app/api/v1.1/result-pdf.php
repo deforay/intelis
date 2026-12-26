@@ -77,11 +77,17 @@ try {
     // The samples that fetch-results gives this user.
     [$scopeSql, $scopeParams] = ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap($userId))
         ->requestsAndResults();
-    $readSample = static function () use ($db, $table, $primaryKey, $scopeSql, $scopeParams, $uniqueId): array {
+    $readSample = static function (string $column, int|string $value) use (
+        $db,
+        $table,
+        $primaryKey,
+        $scopeSql,
+        $scopeParams
+    ): array {
         $sample = $db->rawQueryOne(
             "SELECT vl.$primaryKey AS id, vl.sample_code, vl.remote_sample_code, vl.result_status
-                FROM $table AS vl WHERE vl.unique_id = ? AND $scopeSql",
-            [trim($uniqueId), ...$scopeParams]
+                FROM $table AS vl WHERE vl.$column = ? AND $scopeSql",
+            [$value, ...$scopeParams]
         );
         if (empty($sample)) {
             throw new SystemException(_translate('Sample not found'), 404);
@@ -91,10 +97,10 @@ try {
         }
         return $sample;
     };
-    $sample = $readSample();
+    $sample = $readSample('unique_id', trim($uniqueId));
     $report = ContainerRegistry::get(ResultPdfService::class)->view($reportPage, (int) $sample['id'], masked: false);
     // The sample can move to another clinic, or lose its approval, while the report is made.
-    $readSample();
+    $readSample($primaryKey, (int) $sample['id']);
     if ($report === null) {
         throw new SystemException(_translate('Unable to generate result PDF'), 404);
     }

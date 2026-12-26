@@ -116,6 +116,7 @@ final class ApiResultPdfTest extends PdfOutputTestCase
         self::assertStringContainsStringIgnoringCase('Wilma', self::pageText($pdf, 1));
         // Nobody printed it yet, and reading it does not release it.
         self::assertStringContainsString('14-Sep-2026 15:16', self::pageText($pdf, 1));
+        self::assertSame(1, substr_count(self::pageText($pdf, 1), '01-Oct-2026'), 'only the line Printed on has today');
 
         // mPDF keeps its fonts there. The report and its pages are gone.
         $left = array_map(basename(...), glob(TEMP_PATH . '/*') ?: []);

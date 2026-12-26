@@ -156,6 +156,9 @@ try {
         $whereStr = " WHERE " . implode(" AND ", $where);
     }
     $sQuery .= $whereStr . " ORDER BY vl.last_modified_datetime DESC LIMIT $limit OFFSET $offset";
+    // One snapshot for the samples and their tests, so that new tests cannot go out
+    // under the approval of the earlier ones.
+    $db->beginReadOnlyTransaction('REPEATABLE READ');
     $rowData = $db->rawQuery($sQuery, $scopeParams);
     $total = (int) ($db->rawQueryOne("SELECT COUNT(*) AS total FROM form_generic AS vl $whereStr", $scopeParams)['total'] ?? 0);
 
@@ -165,6 +168,8 @@ try {
             $rowData[$key]['genericTests'] = $genericService->getTestsByGenericSampleIds($row['sample_id']);
         }
     }
+
+    $db->commitTransaction();
 
     http_response_code(200);
     $payload = [
@@ -177,7 +182,7 @@ try {
         'offset' => $offset
     ];
 } catch (Throwable $exc) {
-
+    $db->rollbackTransaction();
     // http_response_code(500);
     $payload = [
         'status' => 'failed',
