@@ -4314,6 +4314,7 @@ paths:
                   rejectionReasonId: '2'
                   rejectionReason: 
                   requestCreatedDatetime: '2022-02-14 12:57:41'
+                  lastModifiedDatetime: '2022-02-14 13:48:34'
                   rejectionDate: '2022-01-08'
                   provinceName: 'HAUT UELE '
                   fundingSourceName: MOH
@@ -4477,6 +4478,7 @@ paths:
                   choiceOfFeeding: 
                   isCotrimoxazoleBeingAdministered: 
                   specimenType: '2'
+                  lastModifiedDatetime: '2021-06-02 09:15:00'
                   sampleCollectionDate: '2021-06-01 04:21:08'
                   locationOfSampleCollection: facility
                   sampleRequestorPhone: 

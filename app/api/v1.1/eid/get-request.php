@@ -139,6 +139,7 @@ try {
         vl.reason_for_sample_rejection                       as rejectionReasonId,
         rs.rejection_reason_name                             as rejectionReason,
         vl.request_created_datetime                          as requestCreatedDatetime,
+        vl.last_modified_datetime                            as lastModifiedDatetime,
         vl.rejection_on                                      as rejectionDate,
         g.geo_name                                           as provinceName,
         r_f_s.funding_source_name                            as fundingSourceName,
