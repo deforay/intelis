@@ -3620,7 +3620,7 @@ paths:
                       testedBy:
                         type: string
                         description: >-
-                          The user_id of the user who tested the result. On an STS, if the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
+                          The user_id of the user who tested the result. Without it, the sample has no tester. On an STS, if the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       approvedBy:
                         type: string
                         description: >-

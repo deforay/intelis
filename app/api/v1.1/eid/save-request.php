@@ -532,7 +532,7 @@ try {
             'sample_tested_datetime' => $data['sampleTestedDateTime'] ?? null,
             'is_sample_rejected' => $data['isSampleRejected'] ?? null,
             'result' => $data['result'] ?? null,
-            'tested_by' => (isset($data['testedBy']) && $data['testedBy'] != '') ? $data['testedBy'] : $user['user_id'],
+            'tested_by' => $data['testedBy'] ?? null,
             'result_approved_by' => (isset($data['approvedBy']) && $data['approvedBy'] != '') ? $data['approvedBy'] : null,
             'result_approved_datetime' => (isset($data['approvedOn']) && $data['approvedOn'] != '') ? $data['approvedOn'] : null,
             'lab_tech_comments' => empty($data['approverComments']) ? null : $data['approverComments'],
