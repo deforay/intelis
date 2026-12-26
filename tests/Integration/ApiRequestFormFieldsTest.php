@@ -223,6 +223,31 @@ final class ApiRequestFormFieldsTest extends TestCase
         ], array_column($rows, 'request_created_by', 'app_sample_code'));
     }
 
+    /** EID saved the sender as the tester of a sample that nobody had tested yet. */
+    #[RunInSeparateProcess]
+    #[TestWith(['vl', 'form_vl'])]
+    #[TestWith(['eid', 'form_eid'])]
+    public function testTheSenderIsNotSavedAsTheTester(string $module, string $table): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'testing-lab' WHERE role_id = 2");
+        $sample = $module === 'vl' ? self::vlSample(...) : self::eidSample(...);
+        $id = $module === 'vl' ? 'patientArtNo' : 'childId';
+        $samples = [];
+        $testers = ['missing' => [], 'empty' => ['testedBy' => ''], 'named' => ['testedBy' => 'emr-user']];
+        foreach ($testers as $new => $by) {
+            $samples[] = ['appSampleCode' => "NEW-$new", $id => "P-$new"] + $by + $sample();
+        }
+        $this->call("/api/v1.1/$module/save-request.php", ['appVersion' => '3.0.0', 'data' => $samples]);
+
+        $rows = LegacyAppHarness::db()->rawQuery(
+            "SELECT app_sample_code, tested_by FROM $table WHERE app_sample_code LIKE 'NEW-%'"
+        );
+        self::assertEquals(
+            ['NEW-missing' => null, 'NEW-empty' => null, 'NEW-named' => 'emr-user'],
+            array_column($rows, 'tested_by', 'app_sample_code')
+        );
+    }
+
     /** The mobile app sent true and false, and the column kept "tru" and "fal". */
     #[RunInSeparateProcess]
     #[TestWith([true, 'yes'])]
