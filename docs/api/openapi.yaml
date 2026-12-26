@@ -107,9 +107,11 @@ components:
       properties:
         resultVersion:
           type: string
+          nullable: true
           description: A short token for the lab's decision on the sample. Send it back with
             the sample on save-request, after declaring result-version. Its value has no
-            meaning to the client; compare it only for equality.
+            meaning to the client; compare it only for equality. Null for a collection-site
+            user until the result is approved.
           example: 95d8e2c4a1f07b36
     SaveRecordOutcome:
       type: object
@@ -132,8 +134,10 @@ components:
           type: string
         resultVersion:
           type: string
+          nullable: true
           description: Only for a client that declared result-version. The sample's version
-            after this save, to send with its next post.
+            after this save, to send with its next post. Null for a collection-site user
+            until the result is approved.
           example: 5972a0c3e18d4f6b
         resultKept:
           type: boolean
@@ -1275,7 +1279,7 @@ paths:
       summary: Fetch Custom Test Results
       description: |
         Returns test requests with their results, newest first. Every row returned is marked as
-        sent to the source unless markAsSent is false.
+        sent to the source unless markAsSent is false, or the result is held back as described below.
 
         Each row carries `resultVersion`, a short token for the lab's decision on the sample: its
         result, its status, the other fields the lab fills in (rejection, tester, approver and so
@@ -1342,7 +1346,7 @@ paths:
                 markAsSent:
                   type: boolean
                   default: true
-                  description: When true, every row returned is marked as sent to the source and dispatched. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
+                  description: When true, every row returned is marked as sent to the source and dispatched, except a row whose result is not yet approved and is held back from a collection-site user. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
             example:
               sampleCode: []
               patientId: []
@@ -3103,7 +3107,7 @@ paths:
                 markAsSent:
                   type: boolean
                   default: true
-                  description: When true, every row returned is marked as sent to the source and dispatched. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
+                  description: When true, every row returned is marked as sent to the source and dispatched, except a row whose result is not yet approved and is held back from a collection-site user. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
               required:
               - sampleCode
             example:
@@ -4071,7 +4075,7 @@ paths:
                 markAsSent:
                   type: boolean
                   default: true
-                  description: When true, every row returned is marked as sent to the source and dispatched. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
+                  description: When true, every row returned is marked as sent to the source and dispatched, except a row whose result is not yet approved and is held back from a collection-site user. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
             example:
               sampleCode: []
               patientId: []
@@ -6040,7 +6044,7 @@ paths:
                 markAsSent:
                   type: boolean
                   default: true
-                  description: When true, every row returned is marked as sent to the source and dispatched. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
+                  description: When true, every row returned is marked as sent to the source and dispatched, except a row whose result is not yet approved and is held back from a collection-site user. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
             example:
               sampleCode: []
               patientId: []
@@ -6629,7 +6633,7 @@ paths:
                 markAsSent:
                   type: boolean
                   default: true
-                  description: When true, every row returned is marked as sent to the source and dispatched. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
+                  description: When true, every row returned is marked as sent to the source and dispatched, except a row whose result is not yet approved and is held back from a collection-site user. Search screens pass false so browsing does not mark results delivered. Servers before 5.7.51 always mark.
             example:
               sampleCode: []
               patientId: []

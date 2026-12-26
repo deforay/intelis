@@ -13,6 +13,7 @@ use App\Services\ApiService;
 use App\Services\EidService;
 use App\Services\VlService;
 use App\Services\UsersService;
+use App\Utilities\ReleasedResult;
 use App\Utilities\SavedResultGuard;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -697,10 +698,7 @@ try {
             // The version the client holds from now on, and whether its result was
             // set aside for the lab's newer one, which it should pull again.
             if ($declaresResultVersion) {
-                $sampleResponse['resultVersion'] = SavedResultGuard::currentVersion($db, 'eid', $data['eidSampleId']);
-                if ($staleResult) {
-                    $sampleResponse['resultKept'] = true;
-                }
+                $sampleResponse += ReleasedResult::savedVersion($db, $user, 'eid', $data['eidSampleId'], $staleResult);
             }
 
             $responseData[$rootKey] = $sampleResponse;

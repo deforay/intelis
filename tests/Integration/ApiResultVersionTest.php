@@ -74,6 +74,8 @@ final class ApiResultVersionTest extends TestCase
         $db->insert('user_details', [
             'user_id' => 'clinic-user', 'user_name' => 'Clinic User', 'login_id' => 'clinic',
             'api_token' => self::TOKEN, 'status' => 'active', 'role_id' => 2,
+            // Passes on the results of another system, which a clinic user may not.
+            'api_integration_account' => 'yes',
         ]);
         // The lab's revision of what the client pulled, awaiting approval: the
         // endpoint refuses any post on an accepted sample.

@@ -84,6 +84,8 @@ final class ApiUpdateScopeTest extends TestCase
         $db->insert('user_details', [
             'user_id' => 'emr-user', 'user_name' => 'EMR', 'login_id' => 'emr',
             'api_token' => self::TOKEN, 'status' => 'active', 'role_id' => 2,
+            // Passes on the results of another system, which a clinic user may not.
+            'api_integration_account' => 'yes',
         ]);
 
         // A sample the client posts, and its neighbour, in every module.

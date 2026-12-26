@@ -15,6 +15,7 @@ use Slim\Psr7\Factory\StreamFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
+use const SAMPLE_STATUS\PENDING_APPROVAL;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 
@@ -30,6 +31,9 @@ final class ApiClinicUserSavesNoTestsTest extends TestCase
 {
     private const DATABASE = 'intelis_api_clinic_saves_no_tests';
     private const TOKEN = 'clinic-app-token';
+
+    /** @var array<string, mixed> what the endpoint answered for the sample */
+    private array $answer = [];
 
     protected function setUp(): void
     {
@@ -119,6 +123,7 @@ final class ApiClinicUserSavesNoTestsTest extends TestCase
      */
     private function post(string $module, string $table, array $entries): array
     {
+        $payload = ['appVersion' => '3.0.0', 'capabilities' => ['supports' => ['result-version']]];
         $sample = $entries + [
             'appSampleCode' => 'APP-1', 'labId' => '5', 'facilityId' => '1', 'patientId' => 'P-2',
             'sampleCollectionDate' => '2026-09-20 09:00:00', 'specimenType' => '3',
@@ -126,7 +131,7 @@ final class ApiClinicUserSavesNoTestsTest extends TestCase
             // A date of the lab that would refuse the sample of a lab user.
             'sampleReceivedDate' => date('Y-m-d H:i:s', strtotime('+3 days')),
         ];
-        $body = json_encode(['appVersion' => '3.0.0', 'data' => [$sample]], JSON_THROW_ON_ERROR);
+        $body = json_encode($payload + ['data' => [$sample]], JSON_THROW_ON_ERROR);
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', "/api/v1.1/$module/save-request.php")
             ->withHeader('Content-Type', 'application/json')
@@ -135,6 +140,7 @@ final class ApiClinicUserSavesNoTestsTest extends TestCase
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $response = json_decode((string) $handler->handle($request)->getBody(), true);
         self::assertSame('success', $response['data'][0]['status'] ?? null, (string) json_encode($response));
+        $this->answer = $response['data'][0];
 
         return LegacyAppHarness::db()->rawQueryOne(
             "SELECT * FROM $table WHERE app_sample_code = ?",
@@ -166,8 +172,22 @@ final class ApiClinicUserSavesNoTestsTest extends TestCase
         }
         self::assertSame('2026-09-22 10:00:00', $row['sample_tested_datetime']);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
+        // The version is made from the result, so it is held back with it.
+        self::assertSame([null, false], [$this->answer['resultVersion'], isset($this->answer['resultKept'])]);
         // The request itself is saved.
         self::assertSame(['P-2', '3'], [$row['patient_id'], (string) $row['specimen_type']]);
+    }
+
+    /** A clinic corrects a request while the lab's result awaits approval. */
+    #[RunInSeparateProcess]
+    public function testAnUnapprovedResultLeavesNoTraceInTheAnswer(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE form_tb SET result = 'lab', result_status = " . PENDING_APPROVAL);
+        $row = $this->post('tb', 'form_tb', ['result' => 'clinic']);
+
+        self::assertSame(['lab', PENDING_APPROVAL], [$row['result'], (int) $row['result_status']]);
+        self::assertNull($this->answer['resultVersion']);
+        self::assertArrayNotHasKey('resultKept', $this->answer);
     }
 
     /** @param array<string, mixed> $entries */
@@ -202,6 +222,7 @@ final class ApiClinicUserSavesNoTestsTest extends TestCase
 
         self::assertSame($entries['isSampleRejected'], $row['is_sample_rejected']);
         self::assertSame('u', $row['tested_by']);
+        self::assertIsString($this->answer['resultVersion']);
         if ($entries['isSampleRejected'] === 'no') {
             self::assertSame('clinic', $row['result']);
             self::assertContains('clinic', self::results($testTable, $column));

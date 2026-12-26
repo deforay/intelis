@@ -862,20 +862,32 @@ final class ApiResultsEndpointTest extends TestCase
     {
         $db = LegacyAppHarness::db();
         $db->insert('r_sample_status', ['status_id' => 8, 'status_name' => 'Awaiting Approval', 'status' => 'active']);
-        $lab = ['result' => 'SECRET', 'lab_tech_comments' => 'SECRET', 'is_sample_rejected' => 'no'];
+        $lab = [
+            'result' => 'SECRET', 'lab_tech_comments' => 'SECRET', 'is_sample_rejected' => 'no',
+            // Left from an earlier rejection.
+            'reason_for_sample_rejection' => 5, 'rejection_on' => '2026-08-02',
+        ];
+        $reasons = $test === 'covid-19' ? 'covid19' : ($test === 'generic-tests' ? 'generic' : $test);
+        $db->insert("r_{$reasons}_sample_rejection_reasons", [
+            'rejection_reason_id' => 5, 'rejection_reason_name' => 'SECRET', 'rejection_type' => 'general',
+            'rejection_reason_status' => 'active',
+        ]);
         [$seed, $table, $key, $more] = match ($test) {
             'vl' => [$this->seedVl(...), 'form_vl', 'vl_sample_id', [
                 'result_value_log' => 'SECRET', 'result_value_absolute' => 'SECRET',
                 'result_value_absolute_decimal' => 'SECRET', 'vl_result_category' => 'SECRET',
-                'reason_for_result_changes' => 'SECRET',
+                'reason_for_result_changes' => 'SECRET', 'reason_for_failure' => 3,
             ]],
             'eid' => [$this->seedEid(...), 'form_eid', 'eid_id', ['reason_for_changing' => 'SECRET']],
-            'covid-19' => [$this->seedCovid(...), 'form_covid19', 'covid19_id', ['reason_for_changing' => 'SECRET']],
+            'covid-19' => [$this->seedCovid(...), 'form_covid19', 'covid19_id', [
+                'reason_for_changing' => 'SECRET', 'other_diseases' => 'SECRET',
+            ]],
             'tb' => [$this->seedTb(...), 'form_tb', 'tb_id', [
                 'xpert_mtb_result' => 'SECRET', 'reason_for_changing' => 'SECRET',
             ]],
             'generic-tests' => [$this->seedGeneric(...), 'form_generic', 'sample_id', [
                 'final_result_interpretation' => 'SECRET', 'result_unit' => '7',
+                'sample_rejection_facility' => 1, 'reason_for_failure' => 3,
                 'reason_for_test_result_changes' => 'SECRET',
             ]],
         };
@@ -923,6 +935,22 @@ final class ApiResultsEndpointTest extends TestCase
 
         $waiting = $rows['APP-P-WAIT'];
         self::assertStringNotContainsString('SECRET', (string) json_encode($waiting));
+        // Fields that hold an ID, a number or a fixed word, and no text of the lab.
+        $inWords = [
+            'resultUnit', 'result_unit', 'reasonForFailure', 'reason_for_failure', 'recommendedCorrectiveAction',
+            'rejectionReasonId', 'sampleRejectionReason', 'rejectionReason', 'rejectionDate',
+            'sampleRejectionFacility', 'reason_for_sample_rejection', 'rejection_on', 'sample_rejection_facility',
+            'rejection_reason_id', 'rejection_reason_name', 'rejection_type', 'rejection_reason_status',
+            'resultVersion',
+        ];
+        $held = array_intersect_key($waiting, array_flip($inWords));
+        self::assertNotEmpty($held);
+        self::assertSame(array_fill_keys(array_keys($held), null), $held);
+        // The approved sample still has them.
+        self::assertNotContains(null, array_diff_key(
+            array_intersect_key($rows['APP-P-DONE'], $held),
+            ['recommendedCorrectiveAction' => 1]
+        ), (string) json_encode(array_intersect_key($rows['APP-P-DONE'], $held)));
         self::assertEmpty($waiting['result']);
         self::assertNull($waiting['isSampleRejected'] ?? $waiting['is_sample_rejected'] ?? null);
         self::assertSame(8, (int) ($waiting['resultStatus'] ?? $waiting['result_status'] ?? $waiting['status']));
@@ -936,6 +964,23 @@ final class ApiResultsEndpointTest extends TestCase
                 ? null : 'sent',
             array_values($ids)
         ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testVlRecencyResultsGiveAClinicUserOnlyApprovedResults(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'collection-site'");
+        [, , $ids] = $this->seedWaitingAndApproved('vl');
+        LegacyAppHarness::db()->rawQuery("UPDATE form_vl SET external_sample_code = CONCAT('REC-', result_status)");
+        self::assertCount(2, $ids);
+
+        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-7,REC-8']);
+        $rows = array_column($payload['data'], null, 'recency_id');
+        self::assertStringNotContainsString('SECRET', (string) json_encode($rows['REC-8']));
+        self::assertSame('Awaiting Approval', $rows['REC-8']['sample_status']);
+        self::assertSame(['SECRET', 'SECRET', 'SECRET'], [
+            $rows['REC-7']['result'], $rows['REC-7']['result_value_log'], $rows['REC-7']['rejection_reason'],
+        ]);
     }
 
     /** A lab user, and an integration account whatever its role, still receive every result. */
