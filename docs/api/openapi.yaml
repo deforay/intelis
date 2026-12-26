@@ -2422,6 +2422,11 @@ paths:
       - VL API
       summary: SAVE TEST REQUEST
       description: |
+        Results. A user whose role has the access type collection-site records requests only. The
+        endpoint saves the request, ignores the fields of the testing lab, such as the result, the
+        rejection, the received date and the signers, and the response is still a success. Lab users
+        and integration accounts are not affected.
+
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
@@ -3243,6 +3248,11 @@ paths:
       - EID API
       summary: SAVE TEST REQUEST
       description: |
+        Results. A user whose role has the access type collection-site records requests only. The
+        endpoint saves the request, ignores the fields of the testing lab, such as the result, the
+        rejection, the received date and the signers, and the response is still a success. Lab users
+        and integration accounts are not affected.
+
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
