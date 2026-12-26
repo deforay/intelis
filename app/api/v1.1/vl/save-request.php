@@ -527,8 +527,7 @@ try {
         } else {
             $vlFulldata['request_created_datetime'] = DateUtility::isoDateFormat($data['createdOn'] ?? date('Y-m-d'), true);
             // A colleague can send what someone else entered. last_modified_by keeps the sender.
-            $vlFulldata['request_created_by'] = $usersService->knownUserId($data['createdBy'] ?? null)
-                ?? $user['user_id'];
+            $vlFulldata['request_created_by'] = $usersService->creatorOfPostedSample($data, (string) $user['user_id']);
         }
 
         $vlFulldata['last_modified_by'] = $user['user_id'];

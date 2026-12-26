@@ -185,15 +185,28 @@ final class ApiRequestFormFieldsTest extends TestCase
     #[TestWith(['eid', 'form_eid'])]
     public function testANewSampleKeepsWhoEnteredItAndWhoSentIt(string $module, string $table): void
     {
-        LegacyAppHarness::db()->insert('user_details', [
-            'user_id' => 'colleague', 'user_name' => 'Colleague', 'login_id' => 'c',
-            'status' => 'inactive', 'role_id' => 2,
-        ]);
+        // Of the same clinic, of the same lab, of another clinic, with no clinic or lab, and an EMR.
+        $users = [
+            'colleague' => [], 'labmate' => ['testing_lab_id' => 5], 'elsewhere' => [], 'unmapped' => [],
+            'other-emr' => ['api_integration_account' => 'yes'],
+        ];
+        $db = LegacyAppHarness::db();
+        foreach ($users as $id => $more) {
+            $db->insert('user_details', $more + [
+                'user_id' => $id, 'user_name' => $id, 'login_id' => $id, 'status' => 'inactive', 'role_id' => 2,
+            ]);
+        }
+        foreach (['colleague' => 1, 'elsewhere' => 9, 'other-emr' => 1] as $id => $clinic) {
+            $db->insert('user_facility_map', ['user_id' => $id, 'facility_id' => $clinic]);
+        }
         $sample = $module === 'vl' ? self::vlSample(...) : self::eidSample(...);
         $code = $sample()['appSampleCode'];
         $id = $module === 'vl' ? 'patientArtNo' : 'childId';
         $samples = [['createdBy' => 'colleague'] + $sample()];
-        $creators = ['known' => 'colleague', 'unknown' => 'nobody', 'list' => ['colleague'], 'none' => null];
+        $creators = [
+            'clinic' => 'colleague', 'lab' => 'labmate', 'elsewhere' => 'elsewhere', 'unmapped' => 'unmapped',
+            'emr' => 'other-emr', 'unknown' => 'nobody', 'list' => ['colleague'], 'none' => null,
+        ];
         foreach ($creators as $new => $by) {
             $samples[] = ['appSampleCode' => "NEW-$new", 'createdBy' => $by, $id => "P-$new"] + $sample();
         }
@@ -204,8 +217,9 @@ final class ApiRequestFormFieldsTest extends TestCase
         );
         self::assertSame(['emr-user'], array_values(array_unique(array_column($rows, 'last_modified_by'))));
         self::assertEquals([
-            $code => 'emr-user', 'NEW-known' => 'colleague', 'NEW-unknown' => 'emr-user', 'NEW-list' => 'emr-user',
-            'NEW-none' => 'emr-user',
+            $code => 'emr-user', 'NEW-clinic' => 'colleague', 'NEW-lab' => 'labmate', 'NEW-elsewhere' => 'emr-user',
+            'NEW-unmapped' => 'emr-user', 'NEW-emr' => 'emr-user', 'NEW-unknown' => 'emr-user',
+            'NEW-list' => 'emr-user', 'NEW-none' => 'emr-user',
         ], array_column($rows, 'request_created_by', 'app_sample_code'));
     }
 

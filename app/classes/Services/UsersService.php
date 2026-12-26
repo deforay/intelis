@@ -11,6 +11,7 @@ use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\RenamedPages;
 use App\Registries\AppRegistry;
+use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use Psr\Http\Message\ServerRequestInterface;
@@ -261,14 +262,27 @@ final class UsersService
         return array_unique($requestArray, SORT_REGULAR);
     }
 
-    /** The ID as posted when it is a user of this server, active or not. Null for any other value. */
-    public function knownUserId(mixed $userId): ?string
+    /**
+     * Who entered a new sample that an API user sends. A client can name a colleague in createdBy.
+     * Some users see a sample only because they created it, so a colleague counts only when their
+     * clinics or their lab already cover it. Then a false name gives nobody a patient. For every
+     * other value it is the sender.
+     *
+     * @param array<string, mixed> $sample the record as posted
+     */
+    public function creatorOfPostedSample(array $sample, string $senderId): string
     {
-        if (!is_string($userId) || trim($userId) === '') {
-            return null;
+        $named = $sample['createdBy'] ?? null;
+        if (!is_string($named) || trim($named) === '' || trim($named) === $senderId) {
+            return $senderId;
         }
-        $row = $this->db->rawQueryOne('SELECT user_id FROM user_details WHERE user_id = ?', [trim($userId)]);
-        return $row['user_id'] ?? null;
+        $user = $this->db->rawQueryOne('SELECT * FROM user_details WHERE user_id = ?', [trim($named)]) ?: null;
+        $map = $user === null ? null
+            : ContainerRegistry::get(FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
+        $covers = ApiUserScope::of($user, $map)
+            ->coversSample((int) ($sample['facilityId'] ?? 0), (int) ($sample['labId'] ?? 0));
+
+        return $covers ? (string) $user['user_id'] : $senderId;
     }
 
     /**
