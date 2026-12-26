@@ -20,8 +20,8 @@ use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\ResultPdfService;
 use App\Services\ResultQrCodeService;
-use App\Utilities\DownloadTokenUtility;
 use App\Utilities\LoggerUtility;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -71,14 +71,8 @@ if ($request->getMethod() === 'POST') {
     }
 
     $id = (int) $res[$qrView['primaryKey']];
-    $_POST = ['source' => 'print', 'id' => (string) $id];
-    AppRegistry::set('request', ResultQrCodeService::asView($request->withParsedBody($_POST)));
-    ob_start();
-    (static function (string $page) use ($db, $general): void {
-        require $page;
-    })(APPLICATION_PATH . $qrView['pdfPath']);
-    $file = DownloadTokenUtility::resolve(trim((string) ob_get_clean()));
-    if ($file === null) {
+    $pdf = ContainerRegistry::get(ResultPdfService::class)->view($qrView['pdfPath'], $id, masked: true);
+    if ($pdf === null) {
         throw new SystemException(_translate('Unable to generate result PDF'), 404);
     }
     try {
@@ -89,8 +83,7 @@ if ($request->getMethod() === 'POST') {
         LoggerUtility::logError('Could not record a QR page view: ' . $e->getMessage());
     }
     header('Content-Type: application/pdf');
-    readfile($file);
-    unlink($file);
+    echo $pdf;
     return;
 }
 ?>

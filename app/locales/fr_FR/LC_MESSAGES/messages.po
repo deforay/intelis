@@ -48745,6 +48745,13 @@ msgstr "Non communiqué par le laboratoire"
 msgid "Hidden. Leave blank to keep the saved text."
 msgstr "Masqué. Laisser vide pour conserver le texte enregistré."
 
+#, php-format
+msgid "%1$s opened the %2$s report of sample %3$s in the app"
+msgstr "%1$s a ouvert le rapport %2$s de l'échantillon %3$s dans l'application"
+
+msgid "This result has no approved report now. Ask the laboratory."
+msgstr "Ce résultat n'a pas de rapport approuvé pour le moment. Adressez-vous au laboratoire."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
