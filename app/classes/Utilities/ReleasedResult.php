@@ -32,7 +32,8 @@ final class ReleasedResult
         'final_result_interpretation', 'result_unit', 'is_sample_rejected', 'reason_for_sample_rejection',
         'rejection_on', 'sample_rejection_facility', 'rejection_reason_id', 'rejection_reason_name',
         'rejection_reason_code', 'rejection_reason_status', 'rejection_type', 'reason_for_failure',
-        'repeat_sample_collection', 'lab_tech_comments', 'approver_comments', 'reason_for_test_result_changes',
+        'contributed_by_lab_id', 'repeat_sample_collection', 'lab_tech_comments', 'approver_comments',
+        'reason_for_test_result_changes',
         // As does fetch-recency-vl-results.
         'result_value_log', 'rejection_reason',
         // Made from the result, so a reader could try each possible result until one matches.
@@ -108,9 +109,11 @@ final class ReleasedResult
         bool $resultKept = false
     ): array {
         if (SavedResultGuard::recordsRequestsOnly($user)) {
+            // Locked, as currentVersion() reads it: a plain read sees the start of the
+            // transaction, and could release the version of a result the lab withdrew since.
             $sample = $db->rawQueryOne(
                 'SELECT result_status FROM `' . TestsService::getTestTableName($testType) . '` WHERE `'
-                    . TestsService::getPrimaryColumn($testType) . '` = ?',
+                    . TestsService::getPrimaryColumn($testType) . '` = ? FOR UPDATE',
                 [$id]
             ) ?: [];
             if (!self::isReleased($sample)) {
