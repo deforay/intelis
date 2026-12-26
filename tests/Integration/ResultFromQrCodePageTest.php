@@ -210,7 +210,8 @@ final class ResultFromQrCodePageTest extends PdfOutputTestCase
         $phones = ['patient_mobile_number', 'patient_phone_number', 'caretaker_phone_number', 'infant_phone'];
         $hidden = ['patient_address', 'patient_location', 'patient_province', 'patient_district', 'patient_zone',
             'patient_city', 'patient_email', 'patient_passport_number', 'caretaker_address', 'infant_email'];
-        $sample = ['result_status' => 7, 'sample_code' => 'S1', 'patient_id' => 'P1', 'facility_name' => 'Clinic']
+        $sample = ['result_status' => 7, 'sample_code' => 'S1', 'patient_id' => 'P1', 'facility_name' => 'Clinic',
+            'result_printed_datetime' => '2026-09-30 09:00:00']
             + array_fill_keys($names, 'Ada  Lovelace') + array_fill_keys($phones, '+250 788 123 482')
             + array_fill_keys($hidden, 'Hill Road 4');
         $service = ContainerRegistry::get(ResultQrCodeService::class);
