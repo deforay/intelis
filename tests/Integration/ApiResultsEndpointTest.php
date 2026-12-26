@@ -960,11 +960,14 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(array_keys($rows['APP-P-DONE']), array_keys($waiting));
 
         // Only a result the clinic received counts as sent.
-        self::assertSame($page === 'fetch-results' ? [null, 'sent'] : [null, null], array_map(
-            static fn(int $id): ?string => self::row($table, $key, $id)['result_sent_to_source_datetime'] === null
-                ? null : 'sent',
-            array_values($ids)
-        ));
+        foreach (
+            ['result_sent_to_source_datetime', 'result_dispatched_datetime', 'result_pulled_via_api_datetime'] as $date
+        ) {
+            self::assertSame($page === 'fetch-results' ? [null, 'sent'] : [null, null], array_map(
+                static fn(int $id): ?string => self::row($table, $key, $id)[$date] === null ? null : 'sent',
+                array_values($ids)
+            ), $date);
+        }
     }
 
     #[RunInSeparateProcess]

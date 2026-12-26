@@ -84,14 +84,16 @@ try {
         $scopeSql,
         $scopeParams
     ): array {
-        $sample = $db->rawQueryOne(
+        $samples = $db->rawQuery(
             "SELECT vl.$primaryKey AS id, vl.sample_code, vl.remote_sample_code, vl.result_status
                 FROM $table AS vl WHERE vl.$column = ? AND $scopeSql",
             [$value, ...$scopeParams]
         );
-        if (empty($sample)) {
+        // Nothing in form_eid keeps unique_id unique. Two samples with one ID could show another patient.
+        if (count($samples ?: []) !== 1) {
             throw new SystemException(_translate('Sample not found'), 404);
         }
+        $sample = $samples[0];
         if (!ResultQrCodeService::isReleased($sample)) {
             throw new SystemException(_translate('This result has no approved report now. Ask the laboratory.'), 409);
         }
