@@ -204,7 +204,11 @@ final class PhonesPageTest extends TestCase
         );
 
         self::assertSame(200, $page['status'], $page['body']);
-        foreach (['<td>023</td>', '<td>2.1.3</td>', 'User 5', 'Lab 6', '&lt;script&gt;alert(1)'] as $part) {
+        $parts = [
+            '10.0.0 &times; 1', '2.1.3 &times; 1', '<td>023</td>', '<td>2.1.3</td>', 'User 5', 'Lab 6',
+            '&lt;script&gt;alert(1)',
+        ];
+        foreach ($parts as $part) {
             self::assertStringContainsString($part, $page['body']);
         }
         self::assertStringNotContainsString('<script>alert(1)', $page['body']);
