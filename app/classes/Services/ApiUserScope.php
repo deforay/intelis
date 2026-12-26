@@ -105,6 +105,16 @@ final readonly class ApiUserScope
         };
     }
 
+    /** Whether a clinic or the lab of this user gives them the sample, whoever created it. */
+    public function coversSample(int $facilityId, int $labId): bool
+    {
+        return match ($this->kind) {
+            self::FACILITIES => in_array($facilityId, $this->facilityIds, true),
+            self::LAB => $labId === $this->labId,
+            default => false,
+        };
+    }
+
     /** @return list<int>|null the facilities that scope this user, null when none do */
     public function facilities(): ?array
     {
