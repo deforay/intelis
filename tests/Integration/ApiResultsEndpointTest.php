@@ -778,6 +778,21 @@ final class ApiResultsEndpointTest extends TestCase
         ];
     }
 
+    /** The app decides by this date how long a sample stays on the phone. EID did not send it. */
+    #[RunInSeparateProcess]
+    #[DataProvider('requestDownloads')]
+    public function testDownloadsSayWhenTheSampleChanged(string $test, string $page): void
+    {
+        $seed = $test === 'vl' ? $this->seedVl(...) : $this->seedEid(...);
+        $seed('P-1', 1, ['last_modified_datetime' => '2026-08-01 10:00:00']);
+
+        $payload = $this->drive("/api/v1.1/$test/$page.php", [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]);
+
+        self::assertSame(['2026-08-01 10:00:00'], array_column($payload['data'], 'lastModifiedDatetime'));
+    }
+
     /** save-request takes locationOfSampleCollection, so a download gives it back under the same name. */
     #[RunInSeparateProcess]
     #[DataProvider('requestDownloads')]
