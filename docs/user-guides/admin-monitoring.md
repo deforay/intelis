@@ -206,6 +206,9 @@ length of the sign-in.
     | Last User | The user who was signed in at the last connection |
     | Last Connection | When the tablet last reached this server, exact to 5 minutes |
 
+**Tablets** appears in the menu once a tablet has connected to this server. An
+installation that does not use InteLIS Mobile does not show it.
+
 A tablet appears after its first connection to a server that has this page. The
 app works without a connection, so an old **Last Connection** does not mean that
 nobody uses the tablet.

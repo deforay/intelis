@@ -44,7 +44,7 @@ final class AdminMenuHubTest extends TestCase
                 'modules' => ['vl' => true, 'eid' => true, 'tb' => false, 'cd4' => false, 'generic-tests' => false],
             ]);
         }
-        $db = LegacyAppHarness::boot($database, ['s_app_menu', 'system_config', 'global_config']);
+        $db = LegacyAppHarness::boot($database, ['s_app_menu', 'system_config', 'global_config', 'app_devices']);
         $db->insert('system_config', ['name' => 'sc_user_type', 'value' => 'vluser']);
         $db->insert('system_config', ['name' => 'sc_version', 'value' => '5.7.82']);
         $this->seedMenu();
@@ -145,6 +145,31 @@ final class AdminMenuHubTest extends TestCase
         $admin = array_values(array_filter($this->menuService()->getMenu(), fn($m) => (int) $m['id'] === 2));
         self::assertCount(1, $admin, 'ADMIN is visible');
         return array_column($admin[0]['children'], null, 'display_text');
+    }
+
+    /** Most countries do not use InteLIS Mobile, so they do not see its page. */
+    public function testTheTabletsPageIsInTheMenuOnceATabletHasConnected(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('s_app_menu', [
+            'id' => 900, 'module' => 'admin', 'is_header' => 'no', 'display_text' => 'Tablets', 'show_mode' => 'always',
+            'link' => '/admin/monitoring/tablets.php', 'has_children' => 'no', 'parent_id' => 7, 'display_order' => 6,
+            'status' => 'active',
+        ]);
+        $pages = fn(): array => array_column($this->adminGroups()['Monitoring']['children'], 'display_text');
+
+        self::assertNotContains('Tablets', $pages());
+        self::assertContains('User Activity Log', $pages());
+
+        $now = date('Y-m-d H:i:s');
+        $db->insert('app_devices', [
+            'device_id' => 'the-tablet', 'first_seen_datetime' => $now, 'last_seen_datetime' => $now,
+        ]);
+        self::assertContains('Tablets', $pages());
+
+        $db->rawQuery('DROP TABLE app_devices');
+        self::assertNotContains('Tablets', $pages());
+        self::assertContains('User Activity Log', $pages(), 'The menu stays when the database is older than the code');
     }
 
     public function testTheMigrationRegroupsTheMenuAndCanRunTwice(): void

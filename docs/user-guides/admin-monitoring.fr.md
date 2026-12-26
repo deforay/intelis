@@ -225,6 +225,9 @@ l'utilisateur. Ce n'est pas la durée de la connexion.
     | Dernier utilisateur | L'utilisateur connecté lors de la dernière connexion |
     | Dernière connexion | Quand la tablette a joint ce serveur pour la dernière fois, à 5 minutes près |
 
+**Tablettes** apparaît dans le menu dès qu'une tablette s'est connectée à ce
+serveur. Une installation qui n'utilise pas InteLIS Mobile ne l'affiche pas.
+
 Une tablette apparaît après sa première connexion à un serveur qui possède cette
 page. L'application fonctionne sans connexion. Une **Dernière connexion**
 ancienne ne signifie donc pas que personne n'utilise la tablette.
