@@ -312,6 +312,10 @@ final class VlService extends AbstractTestService
     {
         return MemoUtility::remember(function () use ($resultStatus, $finalResult): ?string {
             $vlResultCategory = null;
+            if (self::saysNotDetected((string) $finalResult)) {
+                // The clean-up below removes "HIV-1 Not Detected" and leaves nothing to sort.
+                $finalResult = 'not detected';
+            }
             $orignalResultValue = $finalResult;
             $finalResult = $this->preprocessViralLoadInput((string) $finalResult);
 
@@ -380,6 +384,12 @@ final class VlService extends AbstractTestService
         }
 
         return trim((string) preg_replace('/^(?:\s*' . $phrase . ')+/i', '', $result));
+    }
+
+    /** Whether the text is "HIV-1 Not Detected" and nothing else, in any spelling the forms accept. */
+    private static function saysNotDetected(string $text): bool
+    {
+        return trim($text) !== '' && self::stripHivDetectionPrefix($text, 'HIV-1 Not Detected') === '';
     }
 
     /**
@@ -618,6 +628,9 @@ final class VlService extends AbstractTestService
                 $resultStatus = PENDING_APPROVAL; // Awaiting Approval
                 $finalResult = 10 ** $params['vlLog'];
             }
+        } elseif (self::saysNotDetected((string) $hivDetection)) {
+            // Not detected is a whole result. The form asks for no number beside it.
+            $resultStatus = PENDING_APPROVAL;
         }
 
         $hivDetection ??= '';

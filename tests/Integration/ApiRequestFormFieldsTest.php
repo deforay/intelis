@@ -223,6 +223,25 @@ final class ApiRequestFormFieldsTest extends TestCase
         ], array_column($rows, 'request_created_by', 'app_sample_code'));
     }
 
+    /** GeneXpert answers "not detected" without a number. The sample stayed at Registered at Testing Lab. */
+    #[RunInSeparateProcess]
+    public function testAVlSampleWithoutHivAwaitsApproval(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'testing-lab' WHERE role_id = 2");
+        $this->call('/api/v1.1/vl/save-request.php', ['appVersion' => '3.0.0', 'data' => [[
+            'appSampleCode' => 'NEW-1', 'isSampleRejected' => 'no', 'testingPlatform' => 'GeneXpert',
+            'hivDetection' => 'HIV-1 Not Detected', 'vlResult' => '', 'vlLog' => '',
+        ] + self::vlSample()]]);
+
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT result, result_status, vl_result_category FROM form_vl WHERE app_sample_code = 'NEW-1'"
+        );
+        self::assertEquals(
+            ['result' => 'HIV-1 Not Detected', 'result_status' => 8, 'vl_result_category' => 'suppressed'],
+            $row
+        );
+    }
+
     /** EID saved the sender as the tester of a sample that nobody had tested yet. */
     #[RunInSeparateProcess]
     #[TestWith(['vl', 'form_vl'])]

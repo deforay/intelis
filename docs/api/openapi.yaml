@@ -2750,9 +2750,18 @@ paths:
                       rejectionDate:
                         type: string
                         description: ''
+                      hivDetection:
+                        type: string
+                        description: >-
+                          The HIV detection that a GeneXpert reports: `HIV-1 Detected` or `HIV-1 Not Detected`. InteLIS puts it in front of the result. `HIV-1 Not Detected` is a whole result and needs no `vlResult`. `HIV-1 Detected` needs a `vlResult` or a `vlLog`.
                       vlResult:
                         type: string
-                        description: ''
+                        description: >-
+                          The viral load in copies/mL, or a result in words, such as `Below Detection Level`.
+                      vlLog:
+                        type: string
+                        description: >-
+                          The log of the viral load. If `vlResult` is empty, InteLIS works out the copies from a log of up to 10.
                       vlResultAbsoluteDecimal:
                         type: string
                         description: ''
