@@ -870,12 +870,13 @@ final class ApiResultsEndpointTest extends TestCase
         $reasons = $test === 'covid-19' ? 'covid19' : ($test === 'generic-tests' ? 'generic' : $test);
         $db->insert("r_{$reasons}_sample_rejection_reasons", [
             'rejection_reason_id' => 5, 'rejection_reason_name' => 'SECRET', 'rejection_type' => 'general',
-            'rejection_reason_status' => 'active',
+            'rejection_reason_status' => 'active', 'rejection_reason_code' => 'SECRET',
         ] + ($test === 'generic-tests' ? ['contributed_by_lab_id' => 1] : []));
         [$seed, $table, $key, $more] = match ($test) {
             'vl' => [$this->seedVl(...), 'form_vl', 'vl_sample_id', [
                 'result_value_log' => 'SECRET', 'result_value_absolute' => 'SECRET',
                 'result_value_absolute_decimal' => 'SECRET', 'vl_result_category' => 'SECRET',
+                'result_value_hiv_detection' => 'SECRET',
                 'reason_for_result_changes' => 'SECRET', 'reason_for_failure' => 3,
             ]],
             'eid' => [$this->seedEid(...), 'form_eid', 'eid_id', ['reason_for_changing' => 'SECRET']],
@@ -888,7 +889,8 @@ final class ApiResultsEndpointTest extends TestCase
             'generic-tests' => [$this->seedGeneric(...), 'form_generic', 'sample_id', [
                 'final_result_interpretation' => 'SECRET', 'result_unit' => '7',
                 'sample_rejection_facility' => 1, 'reason_for_failure' => 3,
-                'reason_for_test_result_changes' => 'SECRET',
+                'reason_for_test_result_changes' => 'SECRET', 'approver_comments' => 'SECRET',
+                'repeat_sample_collection' => 'SECRET',
             ]],
         };
         $ids = [];
