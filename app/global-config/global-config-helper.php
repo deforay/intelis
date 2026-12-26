@@ -162,6 +162,8 @@ if (
 
 unset($_POST['reportFormat']);
 unset($_SESSION['APP_LOCALE']);
+// A setting can show or hide a page in the menu, which the session keeps.
+unset($_SESSION['menuItems']);
 foreach ($_POST as $fieldName => $fieldValue) {
     if ($fieldName != 'removedLogoImage') {
         if ($fieldName == 'r_mandatory_fields') {
