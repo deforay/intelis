@@ -4081,6 +4081,7 @@ paths:
                   labId: 4
                   implementingPartner: 3
                   fundingSource: 3
+                  clinicianName: Dr Smith
                   mothersId: Code455
                   caretakerConsentForContact: Thanakaran
                   caretakerPhoneNumber: '9512364780'
@@ -4107,6 +4108,7 @@ paths:
                   prePcrTestResult: negative
                   previousPCRTestDate: '2022-01-05'
                   pcrTestReason: Other
+                  reasonForRepeatPcrOther: 
                   hasInfantStoppedBreastfeeding: 'yes'
                   ageBreastfeedingStopped: '10'
                   choiceOfFeeding: 'Breastfeeding only'
@@ -4278,6 +4280,7 @@ paths:
                   labId: 15
                   implementingPartner: 7
                   fundingSource: 1
+                  clinicianName: Dr Smith
                   mothersId: CASE123
                   caretakerConsentForContact: contact name
                   caretakerPhoneNumber: '9512364780'
@@ -4302,6 +4305,7 @@ paths:
                   prePcrTestResult: negative
                   previousPCRTestDate: '2021-06-01'
                   pcrTestReason: Positive HIV rapid test result at 9 months or later
+                  reasonForRepeatPcrOther: 
                   hasInfantStoppedBreastfeeding: 'no'
                   ageBreastfeedingStopped: '0.6'
                   choiceOfFeeding: 

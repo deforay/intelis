@@ -800,7 +800,7 @@ final class ApiResultsEndpointTest extends TestCase
 
     /** save-request takes sampleReordered. A client that posts a downloaded sample without it resets the answer. */
     #[RunInSeparateProcess]
-    #[DataProvider('vlDownloads')]
+    #[DataProvider('downloadPages')]
     public function testVlDownloadsReturnSampleReordered(string $page): void
     {
         $this->seedVl('P-1', 1, ['sample_reordered' => 'yes']);
@@ -817,9 +817,28 @@ final class ApiResultsEndpointTest extends TestCase
     }
 
     /** @return array<string, array{string}> */
-    public static function vlDownloads(): array
+    public static function downloadPages(): array
     {
         return ['get-request' => ['get-request'], 'fetch-results' => ['fetch-results']];
+    }
+
+    /** save-request takes both. Without them, a download shows a gap where the requester gave an answer. */
+    #[RunInSeparateProcess]
+    #[DataProvider('downloadPages')]
+    public function testEidDownloadsReturnTheClinicianAndTheOtherPcrReason(string $page): void
+    {
+        $this->seedEid('P-1', 1, [
+            'clinician_name' => 'Dr Smith',
+            'reason_for_repeat_pcr_other' => 'Lost the first result',
+        ]);
+
+        $payload = $this->drive("/api/v1.1/eid/$page.php", [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]);
+
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertSame('Dr Smith', $payload['data'][0]['clinicianName'] ?? null);
+        self::assertSame('Lost the first result', $payload['data'][0]['reasonForRepeatPcrOther'] ?? null);
     }
 
     /** sample-status returns only codes and the status, so the code carries the text. */
