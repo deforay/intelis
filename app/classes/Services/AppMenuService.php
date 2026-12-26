@@ -31,7 +31,7 @@ final class AppMenuService
         '/vl/program-management/sample-storage-reports.php',
     ];
 
-    /** Most countries do not use InteLIS Mobile. The page appears after the first call of a tablet. */
+    /** Most countries do not use InteLIS Mobile, so the setting show_tablets_page decides. */
     private const string TABLETS_LINK = '/admin/monitoring/tablets.php';
 
     public function __construct(DatabaseService $db, protected CommonService $commonService)
@@ -112,7 +112,7 @@ final class AppMenuService
                 $menu['access'] = false;
             }
 
-            if ($menu['access'] && $menu['link'] === self::TABLETS_LINK && !$this->hasTablets()) {
+            if ($menu['access'] && $menu['link'] === self::TABLETS_LINK && !$this->showsTablets()) {
                 $menu['access'] = false;
             }
 
@@ -154,8 +154,13 @@ final class AppMenuService
         return $response;
     }
 
-    private function hasTablets(): bool
+    /** Yes or No in General Configuration decides. Otherwise the page appears after the first call of a tablet. */
+    private function showsTablets(): bool
     {
+        $setting = $this->commonService->getGlobalConfig('show_tablets_page');
+        if ($setting === 'yes' || $setting === 'no') {
+            return $setting === 'yes';
+        }
         try {
             return !empty($this->db->rawQueryOne('SELECT 1 AS has_one FROM app_devices LIMIT 1'));
         } catch (Throwable $e) {

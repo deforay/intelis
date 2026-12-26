@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Services\AppMenuService;
+use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -150,6 +151,7 @@ final class AdminMenuHubTest extends TestCase
     /** Most countries do not use InteLIS Mobile, so they do not see its page. */
     public function testTheTabletsPageIsInTheMenuOnceATabletHasConnected(): void
     {
+        $_SESSION = ['roleId' => 1];
         $db = LegacyAppHarness::db();
         $db->insert('s_app_menu', [
             'id' => 900, 'module' => 'admin', 'is_header' => 'no', 'display_text' => 'Tablets', 'show_mode' => 'always',
@@ -167,9 +169,26 @@ final class AdminMenuHubTest extends TestCase
         ]);
         self::assertContains('Tablets', $pages());
 
+        $this->showTabletsPage('no');
+        self::assertNotContains('Tablets', $pages());
+        $db->rawQuery('DELETE FROM app_devices');
+        $this->showTabletsPage('yes');
+        self::assertContains('Tablets', $pages());
+        $this->showTabletsPage('auto');
+        self::assertNotContains('Tablets', $pages());
+
         $db->rawQuery('DROP TABLE app_devices');
         self::assertNotContains('Tablets', $pages());
         self::assertContains('User Activity Log', $pages(), 'The menu stays when the database is older than the code');
+    }
+
+    private function showTabletsPage(string $value): void
+    {
+        LegacyAppHarness::db()->rawQuery("DELETE FROM global_config WHERE name = 'show_tablets_page'");
+        LegacyAppHarness::db()->insert('global_config', [
+            'display_name' => 'Show Tablets Page', 'name' => 'show_tablets_page', 'value' => $value,
+        ]);
+        ContainerRegistry::get(FileCacheUtility::class)->delete('app_global_config');
     }
 
     public function testTheMigrationRegroupsTheMenuAndCanRunTwice(): void

@@ -227,6 +227,8 @@ l'utilisateur. Ce n'est pas la durée de la connexion.
 
 **Tablettes** apparaît dans le menu dès qu'une tablette s'est connectée à ce
 serveur. Une installation qui n'utilise pas InteLIS Mobile ne l'affiche pas.
+Pour toujours l'afficher ou toujours la masquer, modifiez **Afficher la page
+Tablettes** dans **Configuration générale**.
 
 Une tablette apparaît après sa première connexion à un serveur qui possède cette
 page. L'application fonctionne sans connexion. Une **Dernière connexion**

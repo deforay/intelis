@@ -37,5 +37,11 @@ SELECT NULL, 'admin', NULL, 'no', 'Tablets', '/admin/monitoring/tablets.php', NU
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `s_app_menu` WHERE `link` = '/admin/monitoring/tablets.php');
 
+-- auto: the menu shows the Tablets page once a tablet has connected. Each server has its own choice.
+INSERT IGNORE INTO `global_config`
+(`display_name`, `name`, `value`, `instance_id`, `category`, `remote_sync_needed`, `updated_datetime`, `updated_by`, `status`)
+VALUES
+('Show Tablets Page', 'show_tablets_page', 'auto', NULL, 'general', 'no', NOW(), NULL, 'active');
+
 UPDATE `system_config` SET `value` = '5.9.42' WHERE `system_config`.`name` = 'sc_version';
 
