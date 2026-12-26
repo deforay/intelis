@@ -160,6 +160,21 @@ final class ApiResultPdfTest extends PdfOutputTestCase
         self::assertSame([], self::openings());
     }
 
+    /** The table of EID samples accepts the same ID twice. */
+    #[RunInSeparateProcess]
+    public function testTwoSamplesWithOneIdGiveNoReport(): void
+    {
+        $this->signIn('eid');
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE form_eid SET unique_id = ?, facility_id = ?, result_status = ? WHERE eid_id = 2',
+            [self::UNIQUE_ID, self::CLINIC, ACCEPTED]
+        );
+        $answer = $this->ask(['testType' => 'eid', 'uniqueId' => self::UNIQUE_ID]);
+
+        self::assertStringContainsString('not found', $answer['error'] ?? '');
+        self::assertArrayNotHasKey('data', $answer);
+    }
+
     /** @return iterable<string, array{string, string}> */
     public static function changesMeanwhile(): iterable
     {
