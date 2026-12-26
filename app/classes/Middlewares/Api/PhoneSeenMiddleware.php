@@ -14,7 +14,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * Notes each call of InteLIS Mobile for the Phones page. It runs behind ApiAuthMiddleware, so the token is
- * checked. The sign-in has no token yet and notes its own call.
+ * checked. The sign-in goes by the password and notes its own call, once that is right.
  */
 final readonly class PhoneSeenMiddleware implements MiddlewareInterface
 {
@@ -27,6 +27,7 @@ final readonly class PhoneSeenMiddleware implements MiddlewareInterface
     {
         if (
             $request->getHeaderLine('deviceId') !== ''
+            && !str_ends_with($request->getUri()->getPath(), '/user/login.php')
             && preg_match('/^Bearer\s+(.+)$/i', $request->getHeaderLine('Authorization'), $matches) === 1
         ) {
             $user = $this->usersService->findUserByApiToken($matches[1]);

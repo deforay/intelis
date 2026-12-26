@@ -47,7 +47,7 @@ final readonly class AppPhoneService
 
     /**
      * Notes the app version, the user and the time of a call from the app. Another client names no
-     * device, so it leaves no row. A failure here must not fail the call.
+     * device, so it leaves no row. What a call does not say stays as it was. A failure here must not fail the call.
      */
     public function noteCall(ServerRequestInterface $request, string $userId): void
     {
@@ -64,7 +64,8 @@ final readonly class AppPhoneService
         try {
             $saved = $this->db->rawQueryOne('SELECT * FROM app_devices WHERE device_id = ?', [$deviceId]) ?: [];
             $lastSeen = strtotime((string) ($saved['last_seen_datetime'] ?? '')) ?: 0;
-            $isSame = array_intersect_key($saved, $phone) == $phone;
+            $sent = array_filter($phone, static fn(?string $value): bool => $value !== null);
+            $isSame = array_intersect_key($saved, $sent) == $sent;
             if ($isSame && abs(time() - $lastSeen) < self::SEEN_EVERY_SECONDS) {
                 return;
             }
@@ -73,8 +74,9 @@ final readonly class AppPhoneService
                 'INSERT INTO app_devices
                     (device_id, app_version, os_version, model, last_user_id, first_seen_datetime, last_seen_datetime)
                  VALUES (?, ?, ?, ?, ?, ?, ?)
-                 ON DUPLICATE KEY UPDATE app_version = VALUES(app_version), os_version = VALUES(os_version),
-                    model = VALUES(model), last_user_id = VALUES(last_user_id),
+                 ON DUPLICATE KEY UPDATE app_version = COALESCE(VALUES(app_version), app_version),
+                    os_version = COALESCE(VALUES(os_version), os_version), model = COALESCE(VALUES(model), model),
+                    last_user_id = VALUES(last_user_id),
                     last_seen_datetime = VALUES(last_seen_datetime)',
                 [$deviceId, ...array_values($phone), $now, $now]
             );
@@ -91,24 +93,41 @@ final readonly class AppPhoneService
      */
     public function phones(): array
     {
+        $phones = $this->db->rawQuery('SELECT * FROM app_devices ORDER BY last_seen_datetime DESC') ?: [];
+        // Read one table at a time: their collations can differ, and MySQL then refuses to join them.
+        $users = [];
+        $userIds = array_values(array_unique(array_filter(array_column($phones, 'last_user_id'))));
         $scope = $this->general->labAdminScopeWhere('testing_lab_id', 'u');
-        $phones = $this->db->rawQuery(
-            "SELECT d.*, u.user_name, r.role_name, f.facility_name AS lab_name
-               FROM app_devices d
-               LEFT JOIN user_details u ON u.user_id = d.last_user_id
-               LEFT JOIN roles r ON r.role_id = u.role_id
-               LEFT JOIN facility_details f ON f.facility_id = u.testing_lab_id"
-            . ($scope !== '' ? " WHERE $scope" : '')
-            . ' ORDER BY d.last_seen_datetime DESC'
-        ) ?: [];
-        // Apart, as the two tables have different collations. A new installation has the higher number.
+        if ($userIds !== []) {
+            $users = array_column($this->db->rawQuery(
+                'SELECT u.user_id, u.user_name, r.role_name, f.facility_name AS lab_name
+                   FROM user_details u
+                   LEFT JOIN roles r ON r.role_id = u.role_id
+                   LEFT JOIN facility_details f ON f.facility_id = u.testing_lab_id
+                  WHERE u.user_id IN (' . implode(', ', array_fill(0, count($userIds), '?')) . ')'
+                . ($scope !== '' ? " AND $scope" : ''),
+                $userIds
+            ) ?: [], null, 'user_id');
+        }
+        // A new installation has the higher number.
         $numbers = array_column($this->db->rawQuery(
             'SELECT device_id, MAX(phone_id) AS phone_id FROM app_phones WHERE device_id IS NOT NULL GROUP BY device_id'
         ) ?: [], 'phone_id', 'device_id');
-        return array_map(
-            static fn(array $phone): array => $phone + ['phone_id' => $numbers[$phone['device_id']] ?? null],
-            array_values($phones)
-        );
+
+        $list = [];
+        foreach ($phones as $phone) {
+            $user = $users[$phone['last_user_id']] ?? null;
+            if ($user === null && $scope !== '') {
+                continue;
+            }
+            $list[] = $phone + [
+                'user_name' => $user['user_name'] ?? null,
+                'role_name' => $user['role_name'] ?? null,
+                'lab_name' => $user['lab_name'] ?? null,
+                'phone_id' => $numbers[$phone['device_id']] ?? null,
+            ];
+        }
+        return $list;
     }
 
     private static function header(ServerRequestInterface $request, string $name, int $length): ?string

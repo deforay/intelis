@@ -57,6 +57,11 @@ components:
         for 30 more days, so a client that calls at least once every 30 days is
         never locked out. The 7 days after the first use of the new token still
         apply.
+
+        InteLIS Mobile also sends the headers deviceId, appVersion, osVersion and
+        deviceModel, here and with /user/login.php. InteLIS shows them to
+        administrators on the Phones page. They are optional and change no
+        answer. Another client leaves them out.
     InterfaceInstallationAuth:
       type: http
       scheme: bearer

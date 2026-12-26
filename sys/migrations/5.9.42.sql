@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS `app_devices` (
   `first_seen_datetime` DATETIME NOT NULL,
   `last_seen_datetime` DATETIME NOT NULL,
   PRIMARY KEY (`device_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT IGNORE INTO `privileges`
 (`privilege_id`, `resource_id`, `privilege_name`, `shared_privileges`, `display_name`, `display_order`, `show_mode`)

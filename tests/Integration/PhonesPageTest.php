@@ -37,6 +37,8 @@ final class PhonesPageTest extends TestCase
             'system_config', 'global_config', 'facility_details', 'roles', 'user_details', 'app_phones', 'app_devices',
             's_app_menu', 'track_api_requests',
         ]);
+        // On some servers the new table has another collation than the older ones.
+        $db->rawQuery('ALTER TABLE app_devices CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
         $db->insert('system_config', ['display_name' => 'Type', 'name' => 'sc_user_type', 'value' => 'remoteuser']);
         $db->insert('roles', [
             'role_id' => 2, 'role_name' => 'Lab', 'role_code' => 'lab', 'access_type' => 'testing-lab',
@@ -60,9 +62,12 @@ final class PhonesPageTest extends TestCase
     }
 
     /** @param array<string, string> $headers */
-    private static function call(array $headers, string $token = 'token-5'): int
-    {
-        $request = (new ServerRequestFactory())->createServerRequest('POST', '/api/v1.1/vl/fetch-results.php')
+    private static function call(
+        array $headers,
+        string $token = 'token-5',
+        string $path = '/api/v1.1/vl/fetch-results.php'
+    ): int {
+        $request = (new ServerRequestFactory())->createServerRequest('POST', $path)
             ->withHeader('Authorization', "Bearer $token");
         foreach ($headers as $name => $value) {
             $request = $request->withHeader($name, $value);
@@ -113,12 +118,30 @@ final class PhonesPageTest extends TestCase
         self::call(self::PHONE);
         self::assertSame($recent, self::saved()[0]['last_seen_datetime'], 'One write in five minutes is enough');
 
-        self::call(['appVersion' => '3.0.1'] + self::PHONE, 'token-6');
+        foreach ([['3.0.1', 5], ['3.0.1', 6]] as [$version, $user]) {
+            self::seenAt($recent);
+            self::call(['appVersion' => $version] + self::PHONE, "token-$user");
+            [$phone] = self::saved();
+            self::assertSame([$version, "user-$user", $recent], [
+                $phone['app_version'], $phone['last_user_id'], $phone['first_seen_datetime'],
+            ]);
+            self::assertNotSame($recent, $phone['last_seen_datetime']);
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function testACallThatSaysLessKeepsWhatIsKnown(): void
+    {
+        self::call(self::PHONE + ['deviceModel' => 'Samsung A14']);
+        self::seenAt(date('Y-m-d H:i:s', time() - 301));
+
+        self::call(['deviceId' => self::PHONE['deviceId']], 'token-6');
+
         [$phone] = self::saved();
-        self::assertSame(['3.0.1', 'user-6', $recent], [
-            $phone['app_version'], $phone['last_user_id'], $phone['first_seen_datetime'],
-        ]);
-        self::assertNotSame($recent, $phone['last_seen_datetime']);
+        self::assertSame(
+            ['3.0.0', '16', 'Samsung A14', 'user-6'],
+            [$phone['app_version'], $phone['os_version'], $phone['model'], $phone['last_user_id']]
+        );
     }
 
     #[RunInSeparateProcess]
@@ -141,6 +164,8 @@ final class PhonesPageTest extends TestCase
         self::call(['deviceId' => "x' OR 1=1 --"] + self::PHONE);
         self::call(['deviceId' => str_repeat('a', 101)] + self::PHONE);
         self::call(self::PHONE, 'wrong-token');
+        // The page checks the password first, and then notes the phone itself.
+        self::call(self::PHONE, 'token-5', '/api/v1.1/user/login.php');
 
         self::assertSame([], self::saved());
     }

@@ -31,7 +31,7 @@ $text = static fn(mixed $value): string => htmlspecialchars((string) ($value ?? 
                     <p id="phoneVersions">
                         <strong><?= _htmlTranslate("Phones by app version"); ?>:</strong>
                         <?php foreach ($versions as $version => $total) { ?>
-                            <span class="label label-default"><?= $text($version); ?> &times; <?= (int) $total; ?></span>
+                            <span class="label label-primary"><?= $text($version); ?> &times; <?= (int) $total; ?></span>
                         <?php } ?>
                     </p>
                 <?php } ?>
