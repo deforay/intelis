@@ -41,6 +41,7 @@ read how the lab is performing. Most pages sit under **ADMIN → Monitoring**.
 | What did this user do, and when did they sign in? | User Activity Log |
 | Which pages do users open, and for how long? | Page Usage |
 | Did data reach the STS? | API History on a LIS. Lab Sync Status on the STS |
+| Which tablets use InteLIS Mobile, and with which app version? | Tablets |
 | Where did the STS requests come from, and did results go back? | API Dashboard |
 | Is this analyzer still sending? | Instrument Activity |
 | How many tests ran on each instrument and assay? | Instrument Activity |
@@ -189,6 +190,25 @@ length of the sign-in.
         from an EMR or another system through the API. It shows how many were
         received at the lab, tested and answered, and flags possible duplicate
         patients. Set the filters and select **Refresh Dashboard**.
+
+## Check which tablets use InteLIS Mobile
+
+1. Go to **ADMIN → Monitoring → Tablets**.
+2. Read **Tablets by app version**. It shows how many tablets still use an older
+   app.
+3. Type an app version, a user or a lab in the search box to narrow the list.
+4. Read the tablet's row:
+
+    | Column | Means |
+    | --- | --- |
+    | Number in Sample Codes | The number in the codes of the samples this tablet adds, such as 023 in AVL2612-023-0001. Empty for an app older than 2.2.0 |
+    | App Version | The version at the last connection |
+    | Last User | The user who was signed in at the last connection |
+    | Last Connection | When the tablet last reached this server, exact to 5 minutes |
+
+A tablet appears after its first connection to a server that has this page. The
+app works without a connection, so an old **Last Connection** does not mean that
+nobody uses the tablet.
 
 ## Check that an analyzer is still sending
 
