@@ -184,7 +184,7 @@ if ($signatureFile !== null) {
     );
 }
 $html .= '<hr class="signatures"><table class="signatures">';
-if (($result['is_sample_rejected'] ?? '') === 'no') {
+if (!$rejected) {
     $html .= '<tr><td>' . $e(_translate('TESTED BY')) . '</td><td>' . $e(_translate('SIGNATURE')) . '</td><td>'
         . $e(_translate('DATE')) . '</td></tr>'
         . '<tr class="gap"><td></td><td></td><td></td></tr>';

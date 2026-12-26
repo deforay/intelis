@@ -772,7 +772,7 @@ final class LabRequestSyncTest extends TestCase
         self::assertSame(['u-1'], $result['saved']);
         $row = $this->committed('form_vl')['u-1'];
         self::assertSame('9', (string) $row['result_status'], 'ready to test');
-        self::assertSame('no', $row['is_sample_rejected'], 'else the result form hides the result');
+        self::assertNull($row['is_sample_rejected'], 'the lab has not answered yet');
         self::assertNull($row['reason_for_sample_rejection']);
         self::assertNull($row['rejection_on']);
         self::assertNull($row['result_approved_datetime']);

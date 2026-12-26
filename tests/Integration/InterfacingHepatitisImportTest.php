@@ -8,6 +8,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\InterfacingService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Tests\Support\LegacyAppHarness;
@@ -146,6 +147,38 @@ final class InterfacingHepatitisImportTest extends TestCase
         self::assertSame(ACCEPTED, (int) $row['result_status']);
         self::assertSame('1250', $row['hbv_vl_count']);
         self::assertNull($row['hcv_vl_count'], 'an HBV result goes to the HBV column only');
+    }
+
+    #[RunInSeparateProcess]
+    #[TestWith(['HBV', null, '1250', 'no'])]
+    #[TestWith(['HCV', 'yes', '1250', 'no'])]
+    #[TestWith(['HCV', 'yes', '0', 'yes'])]
+    public function testOnlyACountUndoesARejection(string $type, ?string $answer, string $count, string $after): void
+    {
+        $id = $this->sample('TESTED', $type);
+        $db = LegacyAppHarness::db();
+        $db->whereEq('hepatitis_id', $id);
+        $db->update('form_hepatitis', [
+            'is_sample_rejected' => $answer,
+            'reason_for_sample_rejection' => $answer === null ? null : 1,
+            'rejection_on' => $answer === null ? null : '2026-10-01',
+        ]);
+
+        $this->import('TESTED', $count, true);
+
+        $kept = $after === 'yes';
+        self::assertEquals(
+            [
+                'is_sample_rejected' => $after,
+                'reason_for_sample_rejection' => $kept ? 1 : null,
+                'rejection_on' => $kept ? '2026-10-01' : null,
+            ],
+            $db->rawQueryOne(
+                'SELECT is_sample_rejected, reason_for_sample_rejection, rejection_on
+                   FROM form_hepatitis WHERE hepatitis_id = ?',
+                [$id]
+            )
+        );
     }
 
     #[RunInSeparateProcess]

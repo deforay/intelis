@@ -518,7 +518,7 @@ final class ManifestMoveService
             return;
         }
         $set = "result_status = " . RECEIVED_AT_CLINIC . ", data_sync = 0, last_modified_datetime = ?,
-                is_sample_rejected = 'no', reason_for_sample_rejection = NULL, rejection_on = NULL,
+                is_sample_rejected = NULL, reason_for_sample_rejection = NULL, rejection_on = NULL,
                 result_approved_by = NULL, result_approved_datetime = NULL,
                 form_attributes = JSON_SET(COALESCE(form_attributes, JSON_OBJECT()), '$." . self::SENT_TO_BE_TESTED . "', ?)";
         if (array_key_exists('sample_rejection_facility', $this->db->getTableFieldsAsArray($table))) {

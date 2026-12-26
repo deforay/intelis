@@ -3,8 +3,13 @@ openapi: 3.0.3
 info:
   title: InteLIS API
   version: v1.1
-  description: Contract for the InteLIS REST API. This file is the source of truth
-    for the API.
+  description: |
+    Contract for the InteLIS REST API. This file is the source of truth for the API.
+
+    In every answer, isSampleRejected (also named sampleRejected) is yes, no or null. From
+    version 5.9.41, a new sample has null until the testing lab answers. Null does not mean
+    that the sample is accepted. A sample saved by an older version can have a no that the lab
+    did not choose.
 servers:
 - url: https://example.org/api/v1.1
   description: Deliberate placeholder. The API is served by the Sample Tracking

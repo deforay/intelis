@@ -568,7 +568,6 @@ final class VlService extends AbstractTestService
 
     public function processViralLoadResultFromForm(array $params): array
     {
-        $isRejected = 'no';
         $params['vlResult'] ??= $params['result'] ?? null;
         $params['vlLog'] ??= $params['result_value_log'] ?? null;
         $finalResult = $params['vlResult'];
@@ -576,6 +575,7 @@ final class VlService extends AbstractTestService
         $hivDetection = $params['hivDetection'] ?? null;
         $resultStatus = $params['result_status'] ?? null;
         $params['isSampleRejected'] ??= null;
+        $isRejected = $params['isSampleRejected'] === 'no' ? 'no' : null;
 
         if ($resultStatus == REJECTED || $params['isSampleRejected'] == 'yes') {
             $isRejected = 'yes';
@@ -623,6 +623,8 @@ final class VlService extends AbstractTestService
         $hivDetection ??= '';
         $enteredResult = self::stripHivDetectionPrefix((string) $finalResult, $hivDetection);
         $finalResult = trim("$hivDetection $enteredResult");
+        // A sample with a result is not rejected. Without either, the lab has not answered.
+        $isRejected ??= $finalResult === '' ? null : 'no';
 
         if (
             !empty($params['api']) &&

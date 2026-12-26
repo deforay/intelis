@@ -74,13 +74,14 @@ final class SampleAddSaveLabScopeTest extends SampleLabScopeTestCase
         self::signIn();
         self::reserve($testType, $id);
 
-        $refusal = self::drive($path, self::addPost($testType, $idKey, $id));
+        $refusal = self::drive($path, ['isSampleRejected' => ''] + self::addPost($testType, $idKey, $id));
 
         self::assertNull($refusal, (string) $refusal?->getMessage());
         self::assertNotEquals($before, self::row($testType, $id), 'the reserved row is saved');
         // Saved, so not given back: under the command line the success redirect
         // also passes through the save's failure handler.
         self::assertNotContains($id, $_SESSION['reservedSampleIds'][$testType] ?? [], 'the reservation stays used');
+        self::assertNull(self::row($testType, $id)['is_sample_rejected'], 'nobody answered it');
     }
 
     #[RunInSeparateProcess]

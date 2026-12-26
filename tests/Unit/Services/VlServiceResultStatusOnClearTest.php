@@ -63,6 +63,27 @@ final class VlServiceResultStatusOnClearTest extends TestCase
         return ['result' => null, 'result_status' => REJECTED, 'is_sample_rejected' => 'yes'];
     }
 
+    /** @return array<string, array{array<string, string>, ?string}> */
+    public static function rejectionAnswers(): array
+    {
+        return [
+            'nothing entered' => [[], null],
+            'left open on the form' => [['isSampleRejected' => '', 'vlResult' => ''], null],
+            'answered no' => [['isSampleRejected' => 'no'], 'no'],
+            'a result' => [['vlResult' => '1200'], 'no'],
+            'only a detection' => [['hivDetection' => 'HIV-1 Not Detected'], 'no'],
+            'rejected' => [['isSampleRejected' => 'yes', 'hivDetection' => 'HIV-1 Detected'], 'yes'],
+        ];
+    }
+
+    /** @param array<string, string> $post */
+    #[DataProvider('rejectionAnswers')]
+    public function testASampleIsNotRejectedOnlyWhenTheLabSaysSo(array $post, ?string $expected): void
+    {
+        $processed = VlServiceFactory::build()->processViralLoadResultFromForm($post);
+        self::assertSame($expected, $processed['isRejected']);
+    }
+
     public function testAClearedResultOnASampleAtTheLabGoesBackToReceivedAtTheLab(): void
     {
         $post = ['vlResult' => '', 'vlLog' => '', 'isSampleRejected' => 'no'];

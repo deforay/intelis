@@ -246,10 +246,14 @@ final class InterfacingService
         // the row reads as rejected and resulted at once -- which is how the rejection
         // reports came to count samples that carry a viral load. Every manual path
         // (the result page, the bulk status grid, the file importer) already clears
-        // both columns when a result is recorded.
-        if (trim((string) ($data['result'] ?? '')) !== '') {
+        // them when a result is recorded.
+        // Hepatitis keeps its result in the counts. A 0 there leaves the status as it was,
+        // so it leaves the rejection too: see buildHepatitisData().
+        $hepatitisCount = trim((string) ($data['hbv_vl_count'] ?? $data['hcv_vl_count'] ?? ''));
+        if (trim((string) ($data['result'] ?? '')) !== '' || !in_array($hepatitisCount, ['', '0'], true)) {
             $data['is_sample_rejected'] = 'no';
             $data['reason_for_sample_rejection'] = null;
+            $data['rejection_on'] = null;
         }
 
         if (!$updateModifiedTime) {

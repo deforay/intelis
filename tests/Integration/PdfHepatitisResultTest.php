@@ -70,11 +70,13 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
     {
         $pdf = $this->printedPdf('hepatitis', sampleChanges: [
             1 => ['hcv_vl_count' => '1499.6'],
-            2 => ['hbv_vl_count' => '1500.4'],
+            2 => ['hbv_vl_count' => '1500.4', 'is_sample_rejected' => null],
             3 => ['hcv_vl_count' => '2400.4', 'hbv_vl_count' => '309.5'],
         ]);
 
         self::assertSame(3, PdfFingerprint::of($pdf)['pages']);
+        self::assertStringContainsString('TESTED BY', self::pageText($pdf, 1));
+        self::assertStringContainsString('TESTED BY', self::pageText($pdf, 2), 'not rejected, though nobody answered');
         self::assertMatchesRegularExpression('/HEP-TEST-0001.*HCV VL RESULT : 1500\b/s', self::pageText($pdf, 1));
         self::assertMatchesRegularExpression('/HEP-TEST-0002.*HBV VL RESULT : 1500\b/s', self::pageText($pdf, 2));
         self::assertMatchesRegularExpression(
@@ -96,6 +98,17 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/HEP-TEST-0001.*RESULT : Rejected/s', $text);
         self::assertMatchesRegularExpression('/Rejection Reason\s+:\s+Sample leaked/', $text);
         self::assertStringNotContainsString('TESTED BY', $text, 'a rejected sample was not tested');
+    }
+
+    #[RunInSeparateProcess]
+    public function testASampleRejectedByItsStatusAloneHasNoTester(): void
+    {
+        $pdf = $this->printedPdf('hepatitis', sampleChanges: [
+            1 => ['result_status' => REJECTED, 'is_sample_rejected' => null],
+        ]);
+
+        self::assertStringContainsString('Rejected', self::pageText($pdf, 1));
+        self::assertStringNotContainsString('TESTED BY', self::pageText($pdf, 1));
     }
 
     /**
