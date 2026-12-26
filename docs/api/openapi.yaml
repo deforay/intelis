@@ -2595,6 +2595,12 @@ paths:
                         description: The resultVersion that fetch-results last returned for this sample. Read
                           only when the body declares result-version. Leave it out for a sample never pulled.
                         example: 95d8e2c4a1f07b36
+                      createdBy:
+                        type: string
+                        description: Optional. The ID of the user who entered the sample, when another user
+                          sends it. Read only for a sample that the server does not have yet. For an
+                          unknown ID, or without this field, the creator is the user who sends the sample.
+                          The server always keeps the sender as the last user who changed the sample.
                       appSampleCode:
                         type: string
                         description: This is the external system's Sample Identifier
@@ -3423,6 +3429,12 @@ paths:
                         description: The resultVersion that fetch-results last returned for this sample. Read
                           only when the body declares result-version. Leave it out for a sample never pulled.
                         example: 95d8e2c4a1f07b36
+                      createdBy:
+                        type: string
+                        description: Optional. The ID of the user who entered the sample, when another user
+                          sends it. Read only for a sample that the server does not have yet. For an
+                          unknown ID, or without this field, the creator is the user who sends the sample.
+                          The server always keeps the sender as the last user who changed the sample.
                       appSampleCode:
                         type: string
                         description: ''
