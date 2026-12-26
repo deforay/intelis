@@ -77,21 +77,25 @@ try {
     // The samples that fetch-results gives this user.
     [$scopeSql, $scopeParams] = ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap($userId))
         ->requestsAndResults();
-    $sample = $db->rawQueryOne(
-        "SELECT vl.$primaryKey AS id, vl.sample_code, vl.remote_sample_code, vl.result_status
-            FROM $table AS vl WHERE vl.unique_id = ? AND $scopeSql",
-        [trim($uniqueId), ...$scopeParams]
-    );
-    if (empty($sample)) {
-        throw new SystemException(_translate('Sample not found'), 404);
-    }
-    // The report page holds such a result back too, when it changes meanwhile.
-    if (!ResultQrCodeService::isReleased($sample)) {
-        throw new SystemException(_translate('This result has no approved report now. Ask the laboratory.'), 409);
-    }
-
-    $pdf = ContainerRegistry::get(ResultPdfService::class)->view($reportPage, (int) $sample['id'], masked: false);
-    if ($pdf === null) {
+    $readSample = static function () use ($db, $table, $primaryKey, $scopeSql, $scopeParams, $uniqueId): array {
+        $sample = $db->rawQueryOne(
+            "SELECT vl.$primaryKey AS id, vl.sample_code, vl.remote_sample_code, vl.result_status
+                FROM $table AS vl WHERE vl.unique_id = ? AND $scopeSql",
+            [trim($uniqueId), ...$scopeParams]
+        );
+        if (empty($sample)) {
+            throw new SystemException(_translate('Sample not found'), 404);
+        }
+        if (!ResultQrCodeService::isReleased($sample)) {
+            throw new SystemException(_translate('This result has no approved report now. Ask the laboratory.'), 409);
+        }
+        return $sample;
+    };
+    $sample = $readSample();
+    $report = ContainerRegistry::get(ResultPdfService::class)->view($reportPage, (int) $sample['id'], masked: false);
+    // The sample can move to another clinic, or lose its approval, while the report is made.
+    $readSample();
+    if ($report === null) {
         throw new SystemException(_translate('Unable to generate result PDF'), 404);
     }
 
@@ -108,6 +112,7 @@ try {
         'view-test-result',
         $userId
     );
+    $pdf = $report;
     $answer['status'] = 'success';
 } catch (SystemException $e) {
     // As in every endpoint, a refusal is HTTP 200 and the outcome is in status.

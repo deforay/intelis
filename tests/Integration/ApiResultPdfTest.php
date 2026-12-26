@@ -14,6 +14,7 @@ use Tests\Support\PdfOutputTestCase;
 use const COUNTRY\SOUTH_SUDAN;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\PENDING_APPROVAL;
+use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\REJECTED;
 
 /** The report of one sample that the mobile app shows: /api/v1.1/result-pdf.php. */
@@ -152,6 +153,30 @@ final class ApiResultPdfTest extends PdfOutputTestCase
         self::assertSame('failed', $answer['status']);
         self::assertStringContainsString($reason, $answer['error']);
         self::assertArrayNotHasKey('data', $answer);
+        self::assertSame([], self::openings());
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function changesMeanwhile(): iterable
+    {
+        yield 'it moves to another clinic' => ['UPDATE form_vl SET facility_id = 999', 'not found'];
+        yield 'its approval is withdrawn' => [
+            'UPDATE form_vl SET result_status = ' . RECEIVED_AT_CLINIC, 'no approved report',
+        ];
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('changesMeanwhile')]
+    public function testItRefusesASampleThatChangesWhileTheReportIsMade(string $sql, string $reason): void
+    {
+        $this->signIn('vl');
+        $this->whileJoining($sql);
+        $answer = $this->ask(['testType' => 'vl', 'uniqueId' => self::UNIQUE_ID]);
+
+        self::assertSame('failed', $answer['status']);
+        self::assertStringContainsString($reason, $answer['error']);
+        self::assertArrayNotHasKey('data', $answer);
+        self::assertSame([], glob(TEMP_PATH . '/*.pdf') ?: []);
         self::assertSame([], self::openings());
     }
 }
