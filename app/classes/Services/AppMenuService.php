@@ -7,6 +7,7 @@ use App\Services\SystemService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use Throwable;
 
 use const COUNTRY\DRC;
 
@@ -29,6 +30,9 @@ final class AppMenuService
         '/common/reference/lab-storage.php',
         '/vl/program-management/sample-storage-reports.php',
     ];
+
+    /** Most countries do not use InteLIS Mobile. The page appears after the first call of a tablet. */
+    private const string TABLETS_LINK = '/admin/monitoring/tablets.php';
 
     public function __construct(DatabaseService $db, protected CommonService $commonService)
     {
@@ -108,6 +112,10 @@ final class AppMenuService
                 $menu['access'] = false;
             }
 
+            if ($menu['access'] && $menu['link'] === self::TABLETS_LINK && !$this->hasTablets()) {
+                $menu['access'] = false;
+            }
+
             if (
                 $restrictAdmin
                 && ($menu['module'] ?? '') === 'admin'
@@ -144,6 +152,17 @@ final class AppMenuService
             }
         }
         return $response;
+    }
+
+    private function hasTablets(): bool
+    {
+        try {
+            return !empty($this->db->rawQueryOne('SELECT 1 AS has_one FROM app_devices LIMIT 1'));
+        } catch (Throwable $e) {
+            // The code of a server can be newer than its database for a short time.
+            LoggerUtility::logError('Could not look for tablets: ' . $e->getMessage());
+            return false;
+        }
     }
 
     /**
