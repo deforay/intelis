@@ -145,6 +145,7 @@ components:
           - true
           description: Only for a client that declared result-version, and only when the
             lab's decision was kept instead of the posted one. Pull the sample's result again.
+            Not sent to a collection-site user until the result is approved.
 security:
 - BearerAuth: []
 paths:
@@ -1676,6 +1677,7 @@ paths:
         Results. A user whose role has the access type collection-site records requests only. The
         endpoint saves the request, ignores the fields of the testing lab, such as the result, the
         tests, the rejection, the received date and the signers, and the response is still a success.
+        Until the result is approved, its answer has no `resultKept`, and `resultVersion` is null.
         Lab users and integration accounts are not affected.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
@@ -2454,7 +2456,8 @@ paths:
       description: |
         Results. A user whose role has the access type collection-site records requests only. The
         endpoint saves the request, ignores the fields of the testing lab, such as the result, the
-        rejection, the received date and the signers, and the response is still a success. Lab users
+        rejection, the received date and the signers, and the response is still a success. Until
+        the result is approved, its answer has no `resultKept`, and `resultVersion` is null. Lab users
         and integration accounts are not affected.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
@@ -3285,7 +3288,8 @@ paths:
       description: |
         Results. A user whose role has the access type collection-site records requests only. The
         endpoint saves the request, ignores the fields of the testing lab, such as the result, the
-        rejection, the received date and the signers, and the response is still a success. Lab users
+        rejection, the received date and the signers, and the response is still a success. Until
+        the result is approved, its answer has no `resultKept`, and `resultVersion` is null. Lab users
         and integration accounts are not affected.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
@@ -6214,6 +6218,7 @@ paths:
         Results. A user whose role has the access type collection-site records requests only. The
         endpoint saves the request, ignores the fields of the testing lab, such as the result, the
         tests, the rejection, the received date and the signers, and the response is still a success.
+        Until the result is approved, its answer has no `resultKept`, and `resultVersion` is null.
         Lab users and integration accounts are not affected.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
@@ -17691,6 +17696,7 @@ paths:
         Results. A user whose role has the access type collection-site records requests only. The
         endpoint saves the request, ignores the fields of the testing lab, such as the result, the
         tests, the rejection, the received date and the signers, and the response is still a success.
+        Until the result is approved, its answer has no `resultKept`, and `resultVersion` is null.
         Lab users and integration accounts are not affected.
 
         Signers. testedBy, reviewedBy, approvedBy, revisedBy and authorizedBy carry user IDs. On an STS, if

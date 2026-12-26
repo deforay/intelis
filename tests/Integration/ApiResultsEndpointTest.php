@@ -871,7 +871,7 @@ final class ApiResultsEndpointTest extends TestCase
         $db->insert("r_{$reasons}_sample_rejection_reasons", [
             'rejection_reason_id' => 5, 'rejection_reason_name' => 'SECRET', 'rejection_type' => 'general',
             'rejection_reason_status' => 'active',
-        ]);
+        ] + ($test === 'generic-tests' ? ['contributed_by_lab_id' => 1] : []));
         [$seed, $table, $key, $more] = match ($test) {
             'vl' => [$this->seedVl(...), 'form_vl', 'vl_sample_id', [
                 'result_value_log' => 'SECRET', 'result_value_absolute' => 'SECRET',
@@ -941,7 +941,7 @@ final class ApiResultsEndpointTest extends TestCase
             'rejectionReasonId', 'sampleRejectionReason', 'rejectionReason', 'rejectionDate',
             'sampleRejectionFacility', 'reason_for_sample_rejection', 'rejection_on', 'sample_rejection_facility',
             'rejection_reason_id', 'rejection_reason_name', 'rejection_type', 'rejection_reason_status',
-            'resultVersion',
+            'resultVersion', 'contributed_by_lab_id', 'isSampleRejected', 'sampleRejected', 'is_sample_rejected',
         ];
         $held = array_intersect_key($waiting, array_flip($inWords));
         self::assertNotEmpty($held);
@@ -952,7 +952,6 @@ final class ApiResultsEndpointTest extends TestCase
             ['recommendedCorrectiveAction' => 1]
         ), (string) json_encode(array_intersect_key($rows['APP-P-DONE'], $held)));
         self::assertEmpty($waiting['result']);
-        self::assertNull($waiting['isSampleRejected'] ?? $waiting['is_sample_rejected'] ?? null);
         self::assertSame(8, (int) ($waiting['resultStatus'] ?? $waiting['result_status'] ?? $waiting['status']));
         self::assertSame('SECRET', $rows['APP-P-DONE']['result']);
         // Both rows have the same fields.
@@ -977,7 +976,10 @@ final class ApiResultsEndpointTest extends TestCase
         $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-7,REC-8']);
         $rows = array_column($payload['data'], null, 'recency_id');
         self::assertStringNotContainsString('SECRET', (string) json_encode($rows['REC-8']));
-        self::assertSame('Awaiting Approval', $rows['REC-8']['sample_status']);
+        self::assertSame(
+            ['Awaiting Approval', null],
+            [$rows['REC-8']['sample_status'], $rows['REC-8']['is_sample_rejected']]
+        );
         self::assertSame(['SECRET', 'SECRET', 'SECRET'], [
             $rows['REC-7']['result'], $rows['REC-7']['result_value_log'], $rows['REC-7']['rejection_reason'],
         ]);
