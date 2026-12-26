@@ -2339,6 +2339,90 @@ paths:
         schema:
           type: string
         description: token
+  "/result-pdf.php":
+    post:
+      tags:
+      - Core API
+      summary: Result report as a PDF
+      description: |
+        Returns the report of one VL or EID sample, for a user who reads it in an app. The report
+        shows the patient's details. Do not keep it on the device.
+
+        The sample must be accepted or rejected, and one that fetch-results returns to the user. The
+        user's role needs the Print Results privilege of the test. An answer is no print: the print
+        date and the print count of the sample stay as they are. The server records who opened which
+        report.
+
+        A refusal has HTTP status 200, `status` failed, and the reason in `error`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                testType:
+                  type: string
+                  enum:
+                  - vl
+                  - eid
+                uniqueId:
+                  type: string
+                  description: The uniqueId that get-request, fetch-results or save-request returned.
+              required:
+              - testType
+              - uniqueId
+            example:
+              testType: vl
+              uniqueId: 01936c1e-7d3a-4b21-9c55-0a1b2c3d4e5f-Ab12Cd
+      responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
+        '200':
+          description: The report, or the reason there is none
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - success
+                    - failed
+                  timestamp:
+                    type: integer
+                  transactionId:
+                    type: string
+                  error:
+                    type: string
+                    description: Only when status is failed.
+                  data:
+                    type: object
+                    description: Only when status is success.
+                    properties:
+                      uniqueId:
+                        type: string
+                      pdf:
+                        type: string
+                        format: byte
+                        description: The PDF file in Base64.
+              example:
+                status: success
+                timestamp: 1756800000
+                transactionId: 01936c1e-9a10-7c44-8d21-0a1b2c3d4e5f-Xy34Zw
+                data:
+                  uniqueId: 01936c1e-7d3a-4b21-9c55-0a1b2c3d4e5f-Ab12Cd
+                  pdf: JVBERi0xLjQK
+        '500':
+          description: The report could not be made
+          content:
+            application/json:
+              example:
+                status: failed
+                timestamp: 1756800000
+                transactionId: 01936c1e-9a10-7c44-8d21-0a1b2c3d4e5f-Xy34Zw
+                error: Unable to generate result PDF
   "/sample-status.php":
     post:
       tags:

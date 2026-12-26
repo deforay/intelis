@@ -261,6 +261,23 @@ final class UsersService
         return array_unique($requestArray, SORT_REGULAR);
     }
 
+    /**
+     * Whether a role may open a web page, for an API call that does what the page does.
+     * Read from the role alone: the token decides, and a browser session sent with the
+     * call does not count. As in the web ACL, the privilege is stored as the full path,
+     * as the file name alone, or as a full path the page had before it was renamed. An
+     * old file name alone does not count.
+     */
+    public function roleMayOpen(int $roleId, string $page): bool
+    {
+        if ($roleId <= 0) {
+            return false;
+        }
+        $names = [$page, basename($page), ...RenamedPages::previousPaths($page)];
+        return $roleId === 1
+            || array_intersect_key($this->getAllPrivileges((string) $roleId)[1], array_flip($names)) !== [];
+    }
+
     public function getAllPrivileges(string $role): array
     {
         $modules = $privileges = [];

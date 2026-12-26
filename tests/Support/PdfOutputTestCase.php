@@ -55,7 +55,7 @@ abstract class PdfOutputTestCase extends TestCase
     private const DATABASE = 'intelis_pdf_output_test';
 
     private const LAB = 5;
-    private const CLINIC = 11;
+    protected const CLINIC = 11;
     private const BATCH_ID = 3;
     private const MANIFEST_ID = 4;
     private const COVID19_NOT_PRINTED = 3;
@@ -77,7 +77,7 @@ abstract class PdfOutputTestCase extends TestCase
         'generic_test_result_units_map', 'generic_test_methods_map',
         'form_covid19', 'covid19_tests', 'r_covid19_results', 'r_covid19_test_reasons',
         'r_covid19_sample_rejection_reasons', 'r_covid19_sample_type', 'covid19_positive_confirmation_manifest',
-        's_app_menu', 'track_api_requests',
+        's_app_menu', 'track_api_requests', 'privileges', 'resources', 'roles_privileges_map', 'user_facility_map',
     ];
 
     /** The one Custom Test type: a malaria test with a qualitative result. */

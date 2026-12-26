@@ -1639,6 +1639,7 @@ return [
         '/eid/results/forms/update-southsudan-result.php',
     ],
     '/eid/results/eid-print-results.php' => [
+        '/api/v1.1/result-pdf.php',
         '/import-result/import-stats-eid.php',
     ],
     '/eid/results/eid-samples-for-manual-result-entry.php' => [
@@ -1682,6 +1683,7 @@ return [
         '/eid/results/eid-update-result.php',
     ],
     '/eid/results/generate-result-pdf.php' => [
+        '/api/v1.1/result-pdf.php',
         '/eid/results/eid-print-results.php',
         '/eid/results/email-results-confirm.php',
         '/eid/results/email-results.php',
@@ -4510,6 +4512,7 @@ return [
         '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/generate-result-pdf.php' => [
+        '/api/v1.1/result-pdf.php',
         '/import-result/import-stats-vl.php',
         '/vl/results/email-results-confirm.php',
         '/vl/results/email-results.php',
@@ -4570,6 +4573,7 @@ return [
         '/vl/results/failed-results-retest.php',
     ],
     '/vl/results/vl-print-results.php' => [
+        '/api/v1.1/result-pdf.php',
         '/import-result/import-stats-vl.php',
     ],
     '/vl/results/vl-test-result.php' => [

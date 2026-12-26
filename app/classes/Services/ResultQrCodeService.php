@@ -38,6 +38,8 @@ final readonly class ResultQrCodeService
     private const string RANDOM_ID = '/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-[0-9a-z]{6})?$/Di';
 
     private const string VIEW = 'resultQrView';
+    private const string MASKED = 'masked';
+    private const string FULL = 'full';
 
     private const array NAMES = [
         'patient_first_name', 'patient_middle_name', 'patient_last_name', 'patient_name', 'patient_surname',
@@ -75,27 +77,36 @@ final readonly class ResultQrCodeService
         return $uniqueId !== null && preg_match(self::RANDOM_ID, $uniqueId) === 1;
     }
 
-    /** The request for the PDF page, marked as made for someone who scanned a code. */
-    public static function asView(ServerRequestInterface $request): ServerRequestInterface
+    /**
+     * The request for the PDF page, marked as made for someone who reads the report and
+     * does not print it. $masked: as for someone who scanned a code, and not for a user
+     * of the app, who has signed in and sees these details in the sample itself.
+     */
+    public static function asView(ServerRequestInterface $request, bool $masked = true): ServerRequestInterface
     {
-        return $request->withAttribute(self::VIEW, true);
+        return $request->withAttribute(self::VIEW, $masked ? self::MASKED : self::FULL);
     }
 
     /**
-     * Whether the PDF being made is for someone who scanned a code. Nothing the browser
+     * Whether the PDF being made is to be read and not printed. Nothing the browser
      * sends can set this, so a print cannot pass as a view and stay out of the print history.
      */
     public static function isView(): bool
     {
+        return self::viewed() !== null;
+    }
+
+    private static function viewed(): ?string
+    {
         $request = AppRegistry::get('request');
 
-        return $request instanceof ServerRequestInterface && $request->getAttribute(self::VIEW) === true;
+        return $request instanceof ServerRequestInterface ? $request->getAttribute(self::VIEW) : null;
     }
 
     /**
-     * The samples as the report prints them: as they are for a print. Someone who
-     * scanned a code gets only approved and rejected results, with the patient's
-     * details masked. A result can change after its report was printed, and whoever
+     * The samples as the report prints them: as they are for a print. A reader gets
+     * only approved and rejected results, and someone who scanned a code gets the
+     * patient's details masked. A result can change after its report was printed, and whoever
      * holds the old paper may not see the new one before it is approved.
      *
      * @param list<array<string, mixed>> $samples
@@ -106,11 +117,13 @@ final readonly class ResultQrCodeService
         if (!self::isView()) {
             return $samples;
         }
+        $released = array_values(array_filter($samples, self::isReleased(...)));
+        if (self::viewed() === self::FULL) {
+            return $released;
+        }
         $key = PatientKeyService::bytes($this->general->getGlobalConfig('key')) ?? '';
 
-        $released = array_filter($samples, static fn(array $sample): bool => self::isReleased($sample));
-
-        return array_map(static fn(array $sample): array => self::masked($sample, $key), array_values($released));
+        return array_map(static fn(array $sample): array => self::masked($sample, $key), $released);
     }
 
     /** @param array<string, mixed> $sample a row with its result_status */

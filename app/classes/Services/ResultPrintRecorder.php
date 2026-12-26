@@ -28,7 +28,7 @@ use Throwable;
  *   and the date columns the module names in $firstPrintColumns, when empty.
  * - From the print page only: one print event per sample in a PDF the user gets.
  *
- * A report opened from its QR code is viewed, not printed. It records nothing.
+ * A report opened from its QR code or in the app is viewed, not printed. It records nothing.
  *
  * Every save is worked out from the row as it is when saved, not as it was
  * read. A print saved by someone else meanwhile still counts, and a newer
@@ -49,7 +49,7 @@ final class ResultPrintRecorder
 
     private readonly string $now;
 
-    /** Whether _view-result-by-qr.php asked for the PDF. */
+    /** Whether the PDF is to be read, not printed: see ResultPdfService::view(). */
     private readonly bool $onlyViewed;
 
     /**
@@ -283,7 +283,7 @@ final class ResultPrintRecorder
         }
         $attributes = json_decode((string) ($sample['form_attributes'] ?? ''), true) ?: [];
         $printed = (int) ($attributes["result_printed_{$place}_count"] ?? 0);
-        // A report opened from its QR code shows the number of the last print.
+        // A report that is only viewed shows the number of the last print.
         return $this->onlyViewed ? max(1, $printed) : $printed + 1;
     }
 
