@@ -841,6 +841,125 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame('Lost the first result', $payload['data'][0]['reasonForRepeatPcrOther'] ?? null);
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function everyDownload(): iterable
+    {
+        foreach (['vl', 'eid', 'covid-19', 'tb', 'generic-tests'] as $test) {
+            foreach (['get-request', 'fetch-results'] as $page) {
+                yield "$test $page" => [$test, $page];
+            }
+        }
+    }
+
+    /**
+     * Two samples with the same lab entries: P-WAIT awaits approval, P-DONE is
+     * approved. Every text a lab typed carries SECRET, so a field added to a
+     * download later cannot give an unapproved result away unseen.
+     *
+     * @return array{string, string, array<string, int>} the table, its key and the IDs
+     */
+    private function seedWaitingAndApproved(string $test): array
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('r_sample_status', ['status_id' => 8, 'status_name' => 'Awaiting Approval', 'status' => 'active']);
+        $lab = ['result' => 'SECRET', 'lab_tech_comments' => 'SECRET', 'is_sample_rejected' => 'no'];
+        [$seed, $table, $key, $more] = match ($test) {
+            'vl' => [$this->seedVl(...), 'form_vl', 'vl_sample_id', [
+                'result_value_log' => 'SECRET', 'result_value_absolute' => 'SECRET',
+                'result_value_absolute_decimal' => 'SECRET', 'vl_result_category' => 'SECRET',
+                'reason_for_result_changes' => 'SECRET',
+            ]],
+            'eid' => [$this->seedEid(...), 'form_eid', 'eid_id', ['reason_for_changing' => 'SECRET']],
+            'covid-19' => [$this->seedCovid(...), 'form_covid19', 'covid19_id', ['reason_for_changing' => 'SECRET']],
+            'tb' => [$this->seedTb(...), 'form_tb', 'tb_id', [
+                'xpert_mtb_result' => 'SECRET', 'reason_for_changing' => 'SECRET',
+            ]],
+            'generic-tests' => [$this->seedGeneric(...), 'form_generic', 'sample_id', [
+                'final_result_interpretation' => 'SECRET', 'result_unit' => '7',
+                'reason_for_test_result_changes' => 'SECRET',
+            ]],
+        };
+        $ids = [];
+        foreach (['P-WAIT' => 8, 'P-DONE' => 7] as $patient => $status) {
+            $codeKey = $test === 'tb' ? ['sample_code_key' => $status] : [];
+            $ids[$patient] = $seed($patient, 1, ['result_status' => $status] + $lab + $more + $codeKey);
+            match ($test) {
+                'covid-19' => $db->insert('covid19_tests', [
+                    'covid19_id' => $ids[$patient], 'test_name' => 'PCR', 'result' => 'SECRET',
+                    'sample_tested_datetime' => '2026-08-02 09:00:00',
+                ]),
+                'tb' => $db->insert('tb_tests', [
+                    'tb_id' => $ids[$patient], 'lab_id' => 1, 'actual_no' => '1', 'test_result' => 'SECRET',
+                ]),
+                'generic-tests' => $db->insert('generic_test_results', [
+                    'generic_id' => $ids[$patient], 'test_name' => 'PCR', 'result' => 'SECRET',
+                ]),
+                default => true,
+            };
+        }
+        return [$table, $key, $ids];
+    }
+
+    /** @return array<string, array<string, mixed>> the rows by appSampleCode */
+    private function download(string $test, string $page): array
+    {
+        $payload = $this->drive("/api/v1.1/$test/$page.php", [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]);
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertCount(2, $payload['data']);
+        return array_column($payload['data'], null, $test === 'generic-tests' && $page === 'get-request'
+            ? 'app_sample_code' : 'appSampleCode');
+    }
+
+    /** A clinic sees that a result awaits approval, not the result. */
+    #[RunInSeparateProcess]
+    #[DataProvider('everyDownload')]
+    public function testAClinicUserReceivesAResultOnlyOnceItIsApproved(string $test, string $page): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'collection-site'");
+        [$table, $key, $ids] = $this->seedWaitingAndApproved($test);
+        $rows = $this->download($test, $page);
+
+        $waiting = $rows['APP-P-WAIT'];
+        self::assertStringNotContainsString('SECRET', (string) json_encode($waiting));
+        self::assertEmpty($waiting['result']);
+        self::assertNull($waiting['isSampleRejected'] ?? $waiting['is_sample_rejected'] ?? null);
+        self::assertSame(8, (int) ($waiting['resultStatus'] ?? $waiting['result_status'] ?? $waiting['status']));
+        self::assertSame('SECRET', $rows['APP-P-DONE']['result']);
+        // Both rows have the same fields.
+        self::assertSame(array_keys($rows['APP-P-DONE']), array_keys($waiting));
+
+        // Only a result the clinic received counts as sent.
+        self::assertSame($page === 'fetch-results' ? [null, 'sent'] : [null, null], array_map(
+            static fn(int $id): ?string => self::row($table, $key, $id)['result_sent_to_source_datetime'] === null
+                ? null : 'sent',
+            array_values($ids)
+        ));
+    }
+
+    /** A lab user, and an integration account whatever its role, still receive every result. */
+    #[RunInSeparateProcess]
+    #[DataProvider('everyDownload')]
+    public function testAnIntegrationAccountReceivesAResultBeforeItsApproval(string $test, string $page): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'collection-site'");
+        LegacyAppHarness::db()->rawQuery("UPDATE user_details SET api_integration_account = 'yes'");
+        [$table, $key, $ids] = $this->seedWaitingAndApproved($test);
+
+        self::assertSame('SECRET', $this->download($test, $page)['APP-P-WAIT']['result']);
+        $sentOn = self::row($table, $key, $ids['P-WAIT'])['result_sent_to_source_datetime'];
+        self::assertSame($page === 'fetch-results', $sentOn !== null);
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('everyDownload')]
+    public function testALabUserReceivesAResultBeforeItsApproval(string $test, string $page): void
+    {
+        $this->seedWaitingAndApproved($test);
+        self::assertSame('SECRET', $this->download($test, $page)['APP-P-WAIT']['result']);
+    }
+
     /** sample-status returns only codes and the status, so the code carries the text. */
     #[RunInSeparateProcess]
     public function testSampleStatusReturnsStoredTextAsTyped(): void

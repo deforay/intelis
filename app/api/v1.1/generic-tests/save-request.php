@@ -104,6 +104,7 @@ try {
     $apiUsersLab = empty($user['testing_lab_id']) ? null : (int) $user['testing_lab_id'];
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
     $roleUser = $usersService->getUserRole($user['user_id']);
+    $recordsRequestsOnly = SavedResultGuard::recordsRequestsOnly($user);
     $responseData = [];
     $uniqueIdsForSampleCodeGeneration = [];
 
@@ -176,6 +177,9 @@ try {
             }
 
             $data = MiscUtility::arrayEmptyStringsToNull($data);
+            if ($recordsRequestsOnly) {
+                $data = SavedResultGuard::withoutResults($data);
+            }
 
             if (MiscUtility::hasEmpty(array_intersect_key($data, array_flip($mandatoryFields)))) {
                 $noOfFailedRecords++;
@@ -562,6 +566,9 @@ try {
             $genericData = MiscUtility::arrayEmptyStringsToNull($genericData);
             if (!empty($data['genericSampleId'])) {
                 // A re-post does not undo what the lab decided. See SavedResultGuard.
+                if ($recordsRequestsOnly) {
+                    $genericData = SavedResultGuard::requestOnly($genericData, $storedSample, 'generic-tests');
+                }
                 [$genericData, $staleResult] = SavedResultGuard::guard(
                     $genericData,
                     $storedSample,

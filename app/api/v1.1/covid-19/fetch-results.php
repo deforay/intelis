@@ -19,6 +19,7 @@ use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\OutputEscapeUtility;
+use App\Utilities\ReleasedResult;
 
 ini_set('memory_limit', -1);
 set_time_limit(0);
@@ -312,9 +313,10 @@ try {
         unset($row);
     }
     $db->commitTransaction();
-    if ($markAsSent && $affectedSamples !== []) {
+    $sentSamples = ReleasedResult::sentIds($rowData, $user, 'covid19Id');
+    if ($markAsSent && $sentSamples !== []) {
         // 1) result_sent_to_source / result_sent_to_source_datetime — set once
-        $db->whereIn($primaryKey, $affectedSamples);
+        $db->whereIn($primaryKey, $sentSamples);
         $db->whereNull('result_sent_to_source_datetime');
         $db->update('form_covid19', [
             'result_sent_to_source' => 'sent',
@@ -322,14 +324,14 @@ try {
         ]);
 
         // 2) result_dispatched_datetime — set once
-        $db->whereIn($primaryKey, $affectedSamples);
+        $db->whereIn($primaryKey, $sentSamples);
         $db->whereNull('result_dispatched_datetime');
         $db->update('form_covid19', [
             'result_dispatched_datetime' => $now,
         ]);
 
         // 3) Stamp “first pulled via API” once for rows actually returned
-        $db->whereIn($primaryKey, $affectedSamples);
+        $db->whereIn($primaryKey, $sentSamples);
         $db->whereNull('result_pulled_via_api_datetime');
         $db->update('form_covid19', [
             'result_pulled_via_api_datetime' => $now,
@@ -341,7 +343,7 @@ try {
         'status' => 'success',
         'timestamp' => time(),
         'transactionId' => $transactionId,
-        'data' => OutputEscapeUtility::plainTextDeep($rowData ?? []),
+        'data' => OutputEscapeUtility::plainTextDeep(ReleasedResult::forUser($rowData ?? [], $user)),
         'total' => $total,
         'limit' => $limit,
         'offset' => $offset

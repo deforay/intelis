@@ -116,6 +116,7 @@ try {
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
 
     $roleUser = $usersService->getUserRole($user['user_id']);
+    $recordsRequestsOnly = SavedResultGuard::recordsRequestsOnly($user);
     $instanceId = $general->getInstanceId();
     $formId = (int) $general->getGlobalConfig('vl_form');
 
@@ -194,6 +195,9 @@ try {
         }
 
         $data = MiscUtility::arrayEmptyStringsToNull($data);
+        if ($recordsRequestsOnly) {
+            $data = SavedResultGuard::withoutResults($data);
+        }
 
         if (MiscUtility::hasEmpty(array_intersect_key($data, array_flip($mandatoryFields)))) {
             $noOfFailedRecords++;
@@ -695,6 +699,9 @@ try {
         $covid19Data = MiscUtility::arrayEmptyStringsToNull($covid19Data);
         if (!empty($data['covid19SampleId'])) {
             // A re-post does not undo what the lab decided. See SavedResultGuard.
+            if ($recordsRequestsOnly) {
+                $covid19Data = SavedResultGuard::requestOnly($covid19Data, $storedSample, 'covid19');
+            }
             [$covid19Data, $staleResult] = SavedResultGuard::guard(
                 $covid19Data,
                 $storedSample,
