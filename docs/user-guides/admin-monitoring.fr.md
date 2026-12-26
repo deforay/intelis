@@ -44,6 +44,7 @@ Rapports**.
 | Qu'a fait cet utilisateur, et quand s'est-il connecté ? | Journal d’activité de l’utilisateur |
 | Quelles pages les utilisateurs ouvrent-ils, et combien de temps ? | Utilisation des pages |
 | Les données ont-elles atteint le STS ? | Historique de l’API sur un LIS. État de la synchronisation du laboratoire sur le STS |
+| Quels téléphones utilisent InteLIS Mobile, et avec quelle version de l'application ? | Téléphones |
 | D'où viennent les demandes du STS, et les résultats sont-ils repartis ? | Tableau de bord de l’API |
 | Cet automate envoie-t-il toujours ? | Activité des instruments |
 | Combien de tests ont été réalisés sur chaque instrument et chaque test ? | Activité des instruments |
@@ -207,6 +208,26 @@ l'utilisateur. Ce n'est pas la durée de la connexion.
         été reçues au laboratoire, testées et renvoyées, et signale les patients
         possiblement en double. Renseigner les filtres et sélectionner
         **Rafraîchir le tableau de bord**.
+
+## Voir quels téléphones utilisent InteLIS Mobile
+
+1. Aller à **ADMIN → Surveillance → Téléphones**.
+2. Lire **Téléphones par version de l'application**. On y voit combien de
+   téléphones utilisent encore une ancienne application.
+3. Saisir une version, un utilisateur ou un laboratoire dans la zone de
+   recherche pour réduire la liste.
+4. Lire la ligne du téléphone :
+
+    | Colonne | Signification |
+    | --- | --- |
+    | Numéro dans les codes d'échantillon | Le numéro dans les codes des échantillons ajoutés par ce téléphone, par exemple 023 dans AVL2612-023-0001. Vide pour une application antérieure à 2.2.0 |
+    | Version de l'application | La version lors de la dernière connexion |
+    | Dernier utilisateur | L'utilisateur connecté lors de la dernière connexion |
+    | Dernière connexion | Quand le téléphone a joint ce serveur pour la dernière fois, à 5 minutes près |
+
+Un téléphone apparaît après sa première connexion à un serveur qui possède cette
+page. L'application fonctionne sans connexion. Une **Dernière connexion**
+ancienne ne signifie donc pas que personne n'utilise le téléphone.
 
 ## Vérifier qu'un automate envoie toujours
 

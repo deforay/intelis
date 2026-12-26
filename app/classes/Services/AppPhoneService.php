@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Utilities\DateUtility;
+use App\Utilities\LoggerUtility;
+use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
+
 /**
+ * Keeps what InteLIS knows about the phones with InteLIS Mobile.
+ *
  * Gives each installation of InteLIS Mobile a short number of its own, which the app puts
  * into the codes of its new samples, such as AVL2612-023-0001.
  *
@@ -13,7 +20,10 @@ namespace App\Services;
  */
 final readonly class AppPhoneService
 {
-    public function __construct(private DatabaseService $db)
+    /** A phone makes many calls in one sync. The time of its last call is this exact. */
+    private const SEEN_EVERY_SECONDS = 300;
+
+    public function __construct(private DatabaseService $db, private CommonService $general)
     {
     }
 
@@ -33,6 +43,78 @@ final readonly class AppPhoneService
             $phoneId = $this->savedPhoneId($installationId);
         }
         return $phoneId;
+    }
+
+    /**
+     * Notes the app version, the user and the time of a call from the app. Another client names no
+     * device, so it leaves no row. A failure here must not fail the call.
+     */
+    public function noteCall(ServerRequestInterface $request, string $userId): void
+    {
+        $deviceId = trim($request->getHeaderLine('deviceId'));
+        if (preg_match('/^[A-Za-z0-9._:-]{4,100}$/D', $deviceId) !== 1) {
+            return;
+        }
+        $phone = [
+            'app_version' => self::header($request, 'appVersion', 20),
+            'os_version' => self::header($request, 'osVersion', 20),
+            'model' => self::header($request, 'deviceModel', 100),
+            'last_user_id' => $userId,
+        ];
+        try {
+            $saved = $this->db->rawQueryOne('SELECT * FROM app_devices WHERE device_id = ?', [$deviceId]) ?: [];
+            $lastSeen = strtotime((string) ($saved['last_seen_datetime'] ?? '')) ?: 0;
+            $isSame = array_intersect_key($saved, $phone) == $phone;
+            if ($isSame && abs(time() - $lastSeen) < self::SEEN_EVERY_SECONDS) {
+                return;
+            }
+            $now = DateUtility::getCurrentDateTime();
+            $this->db->rawQuery(
+                'INSERT INTO app_devices
+                    (device_id, app_version, os_version, model, last_user_id, first_seen_datetime, last_seen_datetime)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE app_version = VALUES(app_version), os_version = VALUES(os_version),
+                    model = VALUES(model), last_user_id = VALUES(last_user_id),
+                    last_seen_datetime = VALUES(last_seen_datetime)',
+                [$deviceId, ...array_values($phone), $now, $now]
+            );
+        } catch (Throwable $e) {
+            // The code of a server can be newer than its database for a short time.
+            LoggerUtility::logError('Could not note the call of a phone: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * The phones, last seen first. A cloud-LIS lab operator sees those of their own lab's users.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function phones(): array
+    {
+        $scope = $this->general->labAdminScopeWhere('testing_lab_id', 'u');
+        $phones = $this->db->rawQuery(
+            "SELECT d.*, u.user_name, r.role_name, f.facility_name AS lab_name
+               FROM app_devices d
+               LEFT JOIN user_details u ON u.user_id = d.last_user_id
+               LEFT JOIN roles r ON r.role_id = u.role_id
+               LEFT JOIN facility_details f ON f.facility_id = u.testing_lab_id"
+            . ($scope !== '' ? " WHERE $scope" : '')
+            . ' ORDER BY d.last_seen_datetime DESC'
+        ) ?: [];
+        // Apart, as the two tables have different collations. A new installation has the higher number.
+        $numbers = array_column($this->db->rawQuery(
+            'SELECT device_id, MAX(phone_id) AS phone_id FROM app_phones WHERE device_id IS NOT NULL GROUP BY device_id'
+        ) ?: [], 'phone_id', 'device_id');
+        return array_map(
+            static fn(array $phone): array => $phone + ['phone_id' => $numbers[$phone['device_id']] ?? null],
+            array_values($phones)
+        );
+    }
+
+    private static function header(ServerRequestInterface $request, string $name, int $length): ?string
+    {
+        $value = mb_substr(trim(mb_scrub($request->getHeaderLine($name))), 0, $length);
+        return $value === '' ? null : $value;
     }
 
     private function savedPhoneId(string $installationId): ?int

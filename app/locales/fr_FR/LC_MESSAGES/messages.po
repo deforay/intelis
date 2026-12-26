@@ -48752,6 +48752,39 @@ msgstr "%1$s a ouvert le rapport %2$s de l'échantillon %3$s dans l'application"
 msgid "This result has no approved report now. Ask the laboratory."
 msgstr "Ce résultat n'a pas de rapport approuvé pour le moment. Adressez-vous au laboratoire."
 
+msgid "Phones"
+msgstr "Téléphones"
+
+msgid "Phone Model"
+msgstr "Modèle du téléphone"
+
+msgid "Android Version"
+msgstr "Version d'Android"
+
+msgid "Last User"
+msgstr "Dernier utilisateur"
+
+msgid "Last Connection"
+msgstr "Dernière connexion"
+
+msgid "First Connection"
+msgstr "Première connexion"
+
+msgid "Device ID"
+msgstr "Identifiant de l'appareil"
+
+msgid "Phones by app version"
+msgstr "Téléphones par version de l'application"
+
+msgid "Number in Sample Codes"
+msgstr "Numéro dans les codes d'échantillon"
+
+msgid "No phone has connected yet."
+msgstr "Aucun téléphone ne s'est encore connecté."
+
+msgid "Phones that use InteLIS Mobile with this server. A phone appears here after its first connection."
+msgstr "Téléphones qui utilisent InteLIS Mobile avec ce serveur. Un téléphone apparaît ici après sa première connexion."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

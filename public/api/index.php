@@ -71,6 +71,7 @@ use App\HttpHandlers\InterfaceApi\SubmitActivityHandler;
 use App\HttpHandlers\InterfaceApi\SubmitUsageStatisticsHandler;
 use App\HttpHandlers\InterfaceApi\SubmitResultsHandler;
 use App\Middlewares\Api\InterfaceRequestGuardMiddleware;
+use App\Middlewares\Api\PhoneSeenMiddleware;
 use App\Middlewares\Api\InterfaceApiEnabledMiddleware;
 use App\Middlewares\Api\InterfaceInstallationAuthMiddleware;
 use App\Services\InterfaceApi\InterfaceInstallationService;
@@ -224,6 +225,9 @@ $middlewareStack = [
 
     // 5) API Auth Middleware (Bearer token, etc.)
     ContainerRegistry::get(ApiAuthMiddleware::class),
+
+    // 5b) Note the phone that calls, for the Phones page
+    ContainerRegistry::get(PhoneSeenMiddleware::class),
 
     // 6) Custom middleware to set the request in the AppRegistry
     function (ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {

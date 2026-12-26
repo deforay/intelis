@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Middlewares\Api\PhoneSeenMiddleware;
+use App\Registries\ContainerRegistry;
+use App\Services\AppPhoneService;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Response;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * InteLIS notes which phone calls the API, with which app version and user, and shows it on the Phones page.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class PhonesPageTest extends TestCase
+{
+    private const DATABASE = 'intelis_phones_page_test';
+
+    private const PHONE = ['deviceId' => 'a1b2c3d4e5f60718', 'appVersion' => '3.0.0', 'osVersion' => '16'];
+
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'system_config', 'global_config', 'facility_details', 'roles', 'user_details', 'app_phones', 'app_devices',
+            's_app_menu', 'track_api_requests',
+        ]);
+        $db->insert('system_config', ['display_name' => 'Type', 'name' => 'sc_user_type', 'value' => 'remoteuser']);
+        $db->insert('roles', [
+            'role_id' => 2, 'role_name' => 'Lab', 'role_code' => 'lab', 'access_type' => 'testing-lab',
+        ]);
+        foreach ([5, 6] as $lab) {
+            $db->insert('facility_details', [
+                'facility_id' => $lab, 'facility_name' => "Lab $lab", 'facility_type' => 2, 'status' => 'active',
+            ]);
+            $db->insert('user_details', [
+                'user_id' => "user-$lab", 'user_name' => "User $lab", 'login_id' => "user$lab", 'status' => 'active',
+                'role_id' => 2, 'testing_lab_id' => $lab, 'api_token' => "token-$lab",
+            ]);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    /** @param array<string, string> $headers */
+    private static function call(array $headers, string $token = 'token-5'): int
+    {
+        $request = (new ServerRequestFactory())->createServerRequest('POST', '/api/v1.1/vl/fetch-results.php')
+            ->withHeader('Authorization', "Bearer $token");
+        foreach ($headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+        $page = new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return new Response(204);
+            }
+        };
+        return ContainerRegistry::get(PhoneSeenMiddleware::class)->process($request, $page)->getStatusCode();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function saved(): array
+    {
+        return LegacyAppHarness::db()->rawQuery('SELECT * FROM app_devices ORDER BY device_id');
+    }
+
+    private static function seenAt(string $time): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE app_devices SET first_seen_datetime = ?, last_seen_datetime = ?',
+            [$time, $time]
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testACallOfTheAppIsNotedWithItsVersionAndUser(): void
+    {
+        self::assertSame(204, self::call(self::PHONE + ['deviceModel' => 'Samsung A14']));
+
+        [$phone] = self::saved();
+        self::assertSame(
+            ['a1b2c3d4e5f60718', '3.0.0', '16', 'Samsung A14', 'user-5'],
+            [$phone['device_id'], $phone['app_version'], $phone['os_version'], $phone['model'], $phone['last_user_id']]
+        );
+        self::assertEqualsWithDelta(time(), strtotime((string) $phone['last_seen_datetime']), 5);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnUpdateOrAnotherUserIsNotedAtOnceAndTheFirstConnectionStays(): void
+    {
+        self::call(self::PHONE);
+        $recent = date('Y-m-d H:i:s', time() - 60);
+        self::seenAt($recent);
+
+        self::call(self::PHONE);
+        self::assertSame($recent, self::saved()[0]['last_seen_datetime'], 'One write in five minutes is enough');
+
+        self::call(['appVersion' => '3.0.1'] + self::PHONE, 'token-6');
+        [$phone] = self::saved();
+        self::assertSame(['3.0.1', 'user-6', $recent], [
+            $phone['app_version'], $phone['last_user_id'], $phone['first_seen_datetime'],
+        ]);
+        self::assertNotSame($recent, $phone['last_seen_datetime']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheLastConnectionMovesOnAfterFiveMinutes(): void
+    {
+        self::call(self::PHONE);
+        $before = date('Y-m-d H:i:s', time() - 301);
+        self::seenAt($before);
+
+        self::call(self::PHONE);
+
+        self::assertNotSame($before, self::saved()[0]['last_seen_datetime']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyASignedInPhoneIsNoted(): void
+    {
+        self::call([]);
+        self::call(['deviceId' => ''] + self::PHONE);
+        self::call(['deviceId' => "x' OR 1=1 --"] + self::PHONE);
+        self::call(['deviceId' => str_repeat('a', 101)] + self::PHONE);
+        self::call(self::PHONE, 'wrong-token');
+
+        self::assertSame([], self::saved());
+    }
+
+    /** The code of a server can be newer than its database for a short time. */
+    #[RunInSeparateProcess]
+    public function testAMissingTableDoesNotStopTheCall(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DROP TABLE app_devices');
+
+        self::assertSame(204, self::call(self::PHONE));
+    }
+
+    #[RunInSeparateProcess]
+    public function testThePageListsThePhonesAndEscapesWhatTheySend(): void
+    {
+        self::call(['deviceModel' => '<script>alert(1)</script>', 'appVersion' => '10.0.0'] + self::PHONE);
+        self::call(['deviceId' => 'second-phone', 'appVersion' => '2.1.3'], 'token-6');
+        foreach ([[7, 'old-installation'], [23, 'new-installation']] as [$number, $installation]) {
+            LegacyAppHarness::db()->insert('app_phones', [
+                'phone_id' => $number, 'installation_id' => $installation, 'device_id' => self::PHONE['deviceId'],
+            ]);
+        }
+
+        // The footer loads the shared scripts from WEB_ROOT, which is empty in tests.
+        if (!is_dir(WEB_ROOT . '/assets/js')) {
+            mkdir(WEB_ROOT . '/assets/js', 0777, true);
+        }
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+        $page = LegacyAppHarness::runPageInProcess(
+            '/admin/monitoring/phones.php',
+            [],
+            ['userId' => 'admin', 'roleId' => 1, 'userName' => 'Admin']
+        );
+
+        self::assertSame(200, $page['status'], $page['body']);
+        foreach (['<td>023</td>', '<td>2.1.3</td>', 'User 5', 'Lab 6', '&lt;script&gt;alert(1)'] as $part) {
+            self::assertStringContainsString($part, $page['body']);
+        }
+        self::assertStringNotContainsString('<script>alert(1)', $page['body']);
+        self::assertStringNotContainsString('<td>007</td>', $page['body'], 'The newest installation counts');
+        self::assertLessThan(
+            strpos($page['body'], '2.1.3 &times; 1'),
+            strpos($page['body'], '10.0.0 &times; 1'),
+            'The newest version comes first'
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabOnASharedServerSeesThePhonesOfItsOwnUsers(): void
+    {
+        self::call(self::PHONE);
+        self::call(['deviceId' => 'second-phone'], 'token-6');
+        $list = static fn(): array => array_column(
+            ContainerRegistry::get(AppPhoneService::class)->phones(),
+            'device_id'
+        );
+
+        LegacyAppHarness::withSession(['roleId' => 1]);
+        self::assertCount(2, $list());
+
+        LegacyAppHarness::withSession(['roleId' => 2, 'accessType' => 'testing-lab', 'labId' => 6]);
+        self::assertSame(['second-phone'], $list());
+    }
+}
