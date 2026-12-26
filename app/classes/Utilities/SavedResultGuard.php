@@ -4,6 +4,7 @@ namespace App\Utilities;
 
 use App\Services\DatabaseService;
 use App\Services\TestsService;
+use App\Services\UsersService;
 use App\Services\LabRequestSyncService;
 
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
@@ -68,6 +69,49 @@ final class SavedResultGuard
             // Not values a client re-post blanks: bookkeeping, and the status, ruled on below.
             ['result_status', 'data_sync', 'last_modified_by', 'last_modified_datetime']
         ));
+    }
+
+    /**
+     * Whether this API user records requests only, never results: a user of a
+     * collection-site role, as on the web forms. An integration account passes on
+     * what another system holds, so its results still go through.
+     *
+     * @param array<string, mixed> $user from UsersService::findUserByApiToken(), which
+     *        fills in the access type of a role that has none
+     */
+    public static function recordsRequestsOnly(array $user): bool
+    {
+        return ($user['access_type'] ?? null) === 'collection-site' && !UsersService::isIntegrationAccount($user);
+    }
+
+    /**
+     * The update of a user who records requests only: the lab's columns stay as
+     * saved, whatever was posted for them. The testing lab, the codes of the sample
+     * and, on some forms, the VL focal person (the shipper) are the lab's in the STS
+     * sync, but part of a request here. The status
+     * is set only for a sample that has none yet, or is still at the clinic.
+     *
+     * @param array<string, mixed> $update the columns the endpoint is about to write
+     * @param array<string, mixed> $stored the sample as saved
+     * @return array<string, mixed>
+     */
+    public static function requestOnly(array $update, array $stored, string $testType): array
+    {
+        $partOfRequest = ['lab_id', 'sample_code', 'sample_code_key', 'sample_code_format'];
+        foreach (['vl_focal_person', 'vl_focal_person_phone_number'] as $column) {
+            // A form without the field sends none, which must not clear the lab's.
+            if (!self::isEmpty($update[$column] ?? null)) {
+                $partOfRequest[] = $column;
+            }
+        }
+        $update = array_diff_key($update, array_flip(array_diff(self::labColumns($testType), $partOfRequest)));
+        unset($update['result_status']);
+        if (in_array((int) ($stored['result_status'] ?? 0), [0, RECEIVED_AT_CLINIC], true)) {
+            $update['result_status'] = RECEIVED_AT_CLINIC;
+            // The table's own default is 'no', which would read as a decision of the lab.
+            $update['is_sample_rejected'] = null;
+        }
+        return $update;
     }
 
     /** @param array<string, mixed> $stored the sample as saved */

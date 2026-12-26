@@ -18,7 +18,10 @@ use Slim\Psr7\Factory\StreamFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
+use const SAMPLE_STATUS\PENDING_APPROVAL;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
+use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
+use const SAMPLE_STATUS\REJECTED;
 
 /**
  * The country request forms' fields on api/v1.1/{vl,eid}/save-request.php.
@@ -233,6 +236,162 @@ final class ApiRequestFormFieldsTest extends TestCase
         $eid = $this->row('SELECT * FROM form_eid WHERE eid_id = 50');
         self::assertSame('Detected', $eid['test_1_result']);
         self::assertSame('lab-instrument', $eid['instrument_id']);
+    }
+
+    /** @return array<string, array{string, string, string, array<string, string>}> */
+    public static function labEntries(): array
+    {
+        $signed = [
+            'testedBy' => 'u', 'reviewedBy' => 'u', 'approvedBy' => 'u', 'sampleReceivedDate' => '2026-09-21 08:00:00',
+        ];
+        $vl = $signed + ['testingPlatform' => 'Other', 'sampleTestingDateAtLab' => '2026-09-22 09:00:00'];
+        $eid = $signed + ['eidPlatform' => 'Other', 'sampleTestedDateTime' => '2026-09-22 09:00:00'];
+        $rejected = ['isSampleRejected' => 'yes'];
+        $tested = ['isSampleRejected' => 'no'];
+        return [
+            'VL result' => ['vl', 'form_vl', 'vl_test_platform', $vl + $tested + ['vlResult' => '500']],
+            'VL rejection' => ['vl', 'form_vl', 'vl_test_platform', $vl + $rejected],
+            'EID result' => ['eid', 'form_eid', 'eid_test_platform', $eid + $tested + ['result' => 'positive']],
+            'EID rejection' => ['eid', 'form_eid', 'eid_test_platform', $eid + $rejected],
+        ];
+    }
+
+    /** @param array<string, string> $entries */
+    private function postLabEntries(string $module, string $table, array $entries): array
+    {
+        $sample = $entries + ($module === 'vl' ? self::vlSample() : self::eidSample());
+        $this->post($module, ['facilityId' => '1', 'fundingSource' => '3'] + $sample);
+        return $this->row("SELECT * FROM $table WHERE app_sample_code = '{$sample['appSampleCode']}'");
+    }
+
+    /** A collection-site user records requests. The web forms show such a user no lab section. */
+    #[DataProvider('labEntries')]
+    #[RunInSeparateProcess]
+    public function testAClinicUserCannotSaveAResult(
+        string $module,
+        string $table,
+        string $platform,
+        array $entries
+    ): void {
+        LegacyAppHarness::db()->rawQuery("UPDATE $table SET $platform = 'Lab machine'");
+        $row = $this->postLabEntries($module, $table, $entries);
+
+        foreach (
+            ['result', 'is_sample_rejected', 'tested_by', 'result_reviewed_by', 'result_approved_by',
+            'sample_received_at_lab_datetime', 'sample_tested_datetime'] as $column
+        ) {
+            self::assertNull($row[$column], $column);
+        }
+        self::assertSame('Lab machine', $row[$platform]);
+        self::assertSame(RECEIVED_AT_CLINIC, (int) $row['result_status']);
+        // The request itself is saved.
+        self::assertSame(3, (int) $row['funding_source']);
+    }
+
+    /** @param array<string, string> $entries */
+    #[DataProvider('labEntries')]
+    #[RunInSeparateProcess]
+    public function testANewRequestOfAClinicUserKeepsItsLabAndHasNoDecision(
+        string $module,
+        string $table,
+        string $platform,
+        array $entries
+    ): void {
+        $row = $this->postLabEntries($module, $table, [
+            'appSampleCode' => 'NEW-1',
+            // A date of the lab that would refuse the sample of a lab user.
+            'sampleReceivedDate' => date('Y-m-d H:i:s', strtotime('+3 days')),
+        ] + $entries);
+        self::assertSame([5, 3], [(int) $row['lab_id'], (int) $row['funding_source']]);
+        self::assertNull($row['is_sample_rejected']);
+        self::assertNull($row['result']);
+        self::assertNull($row['tested_by']);
+        self::assertSame(RECEIVED_AT_CLINIC, (int) $row['result_status']);
+    }
+
+    /** @param array<string, string> $entries */
+    #[DataProvider('labEntries')]
+    #[RunInSeparateProcess]
+    public function testAClinicUserDoesNotMoveASampleBackFromTheLab(
+        string $module,
+        string $table,
+        string $platform,
+        array $entries
+    ): void {
+        LegacyAppHarness::db()->rawQuery("UPDATE $table SET result_status = " . RECEIVED_AT_TESTING_LAB);
+        $row = $this->postLabEntries($module, $table, $entries);
+        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
+    }
+
+    /** On an STS, a role without an access type is a role of a collection site. */
+    #[RunInSeparateProcess]
+    public function testARoleWithoutAnAccessTypeCannotSaveAResultOnTheSts(): void
+    {
+        LegacyAppHarness::db()->rawQuery('UPDATE roles SET access_type = NULL');
+        $entries = ['isSampleRejected' => 'no', 'vlResult' => '1200', 'testedBy' => 'u'];
+        $row = $this->postLabEntries('vl', 'form_vl', $entries);
+        self::assertSame([null, null], [$row['result'], $row['is_sample_rejected']]);
+        self::assertSame(RECEIVED_AT_CLINIC, (int) $row['result_status']);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function shippers(): array
+    {
+        return ['a form that asks for the shipper' => ['A Shipper', 'A Shipper'], 'one that does not' => ['', 'Saved']];
+    }
+
+    /** Some forms ask the clinic who ships the sample. Those that do not send no name. */
+    #[DataProvider('shippers')]
+    #[RunInSeparateProcess]
+    public function testAClinicUserSavesTheShipperAndNeverClearsIt(string $posted, string $expected): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_vl SET vl_focal_person = 'Saved', vl_focal_person_phone_number = 'Saved'"
+        );
+        $this->post('vl', self::vlSample(['vlFocalPerson' => $posted, 'vlFocalPersonPhoneNumber' => $posted]));
+
+        $row = $this->row('SELECT vl_focal_person, vl_focal_person_phone_number FROM form_vl WHERE vl_sample_id = 40');
+        self::assertSame([$expected, $expected], array_values($row));
+    }
+
+    /**
+     * An integration account passes on results whatever its role is.
+     *
+     * @param array<string, string> $entries
+     */
+    #[DataProvider('labEntries')]
+    #[RunInSeparateProcess]
+    public function testAnIntegrationAccountStillSavesAResult(
+        string $module,
+        string $table,
+        string $platform,
+        array $entries
+    ): void {
+        LegacyAppHarness::db()->rawQuery("UPDATE user_details SET api_integration_account = 'yes'");
+        $row = $this->postLabEntries($module, $table, $entries);
+        self::assertSame($entries['isSampleRejected'], $row['is_sample_rejected']);
+        self::assertSame('u', $row['tested_by']);
+        self::assertSame($entries['vlResult'] ?? $entries['result'] ?? null, $row['result']);
+        $status = $entries['isSampleRejected'] === 'yes' ? REJECTED : PENDING_APPROVAL;
+        self::assertSame($status, (int) $row['result_status']);
+    }
+
+    /** @param array<string, string> $entries */
+    #[DataProvider('labEntries')]
+    #[RunInSeparateProcess]
+    public function testALabUserStillSavesAResult(
+        string $module,
+        string $table,
+        string $platform,
+        array $entries
+    ): void {
+        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'testing-lab'");
+        $row = $this->postLabEntries($module, $table, $entries);
+        self::assertSame($entries['isSampleRejected'], $row['is_sample_rejected']);
+        self::assertSame('u', $row['tested_by']);
+        self::assertSame($entries['vlResult'] ?? $entries['result'] ?? null, $row['result']);
+        $status = $entries['isSampleRejected'] === 'yes' ? REJECTED : PENDING_APPROVAL;
+        self::assertSame($status, (int) $row['result_status']);
     }
 
     #[RunInSeparateProcess]

@@ -122,6 +122,7 @@ try {
     $apiUsersLab = empty($user['testing_lab_id']) ? null : (int) $user['testing_lab_id'];
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
     $roleUser = $usersService->getUserRole($user['user_id']);
+    $recordsRequestsOnly = SavedResultGuard::recordsRequestsOnly($user);
 
     $instanceId = $general->getInstanceId();
     $formId = (int) $general->getGlobalConfig('vl_form');
@@ -188,6 +189,10 @@ try {
             'sampleDispatchedOn',
             'sampleReceivedDate',
         ];
+        if ($recordsRequestsOnly) {
+            // The lab's dates are ignored for such a user, so a wrong one does not refuse the request.
+            $cantBeFutureDates = array_diff($cantBeFutureDates, ['sampleTestedDateTime', 'sampleReceivedDate']);
+        }
 
         if ($formId == PNG) {
             $mandatoryFields[] = 'provinceId';
@@ -660,6 +665,9 @@ try {
         if (!empty($data['eidSampleId'])) {
             // A re-post does not undo what the lab decided. See SavedResultGuard.
             $storedSample = SavedResultGuard::lockedSample($db, 'form_eid', 'eid_id', $data['eidSampleId']);
+            if ($recordsRequestsOnly) {
+                $eidData = SavedResultGuard::requestOnly($eidData, $storedSample, 'eid');
+            }
             [$eidData, $staleResult] = SavedResultGuard::guard(
                 $eidData,
                 $storedSample,
