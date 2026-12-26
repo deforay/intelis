@@ -117,7 +117,13 @@ final readonly class ResultQrCodeService
         if (!self::isView()) {
             return $samples;
         }
-        $released = array_values(array_filter($samples, self::isReleased(...)));
+        $released = array_map(
+            // A report prints the first print date as its release date, and the time now when
+            // there is none. A reader does not release a result, so they get the approval date.
+            static fn(array $sample): array => ['result_printed_datetime' => $sample['result_printed_datetime']
+                ?? $sample['result_approved_datetime'] ?? $sample['last_modified_datetime'] ?? null] + $sample,
+            array_values(array_filter($samples, self::isReleased(...)))
+        );
         if (self::viewed() === self::FULL) {
             return $released;
         }

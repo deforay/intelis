@@ -54,6 +54,7 @@ final class ApiResultPdfTest extends PdfOutputTestCase
             'unique_id' => self::UNIQUE_ID, 'result_status' => $status, 'facility_id' => self::CLINIC,
             'is_sample_rejected' => $status === REJECTED ? 'yes' : 'no',
             'result_printed_on_sts_datetime' => null, 'result_printed_datetime' => null,
+            'result_approved_datetime' => '2026-09-14 15:16:00',
         ]);
         $db->insert('roles', [
             'role_id' => 2, 'role_name' => 'Clinic', 'role_code' => 'CL', 'access_type' => 'collection-site',
@@ -113,6 +114,8 @@ final class ApiResultPdfTest extends PdfOutputTestCase
         self::assertStringStartsWith('%PDF', $pdf);
         // The user sees the patient in the sample itself, so the report does not mask the name.
         self::assertStringContainsStringIgnoringCase('Wilma', self::pageText($pdf, 1));
+        // Nobody printed it yet, and reading it does not release it.
+        self::assertStringContainsString('14-Sep-2026 15:16', self::pageText($pdf, 1));
 
         // mPDF keeps its fonts there. The report and its pages are gone.
         $left = array_map(basename(...), glob(TEMP_PATH . '/*') ?: []);
