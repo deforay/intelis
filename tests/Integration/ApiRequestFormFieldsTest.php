@@ -179,6 +179,36 @@ final class ApiRequestFormFieldsTest extends TestCase
         self::assertSame('web-instrument', $row['instrument_id']);
     }
 
+    /** A colleague can send the samples that another user entered on the same phone. */
+    #[RunInSeparateProcess]
+    #[TestWith(['vl', 'form_vl'])]
+    #[TestWith(['eid', 'form_eid'])]
+    public function testANewSampleKeepsWhoEnteredItAndWhoSentIt(string $module, string $table): void
+    {
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'colleague', 'user_name' => 'Colleague', 'login_id' => 'c',
+            'status' => 'inactive', 'role_id' => 2,
+        ]);
+        $sample = $module === 'vl' ? self::vlSample(...) : self::eidSample(...);
+        $code = $sample()['appSampleCode'];
+        $id = $module === 'vl' ? 'patientArtNo' : 'childId';
+        $samples = [['createdBy' => 'colleague'] + $sample()];
+        $creators = ['known' => 'colleague', 'unknown' => 'nobody', 'list' => ['colleague'], 'none' => null];
+        foreach ($creators as $new => $by) {
+            $samples[] = ['appSampleCode' => "NEW-$new", 'createdBy' => $by, $id => "P-$new"] + $sample();
+        }
+        $this->call("/api/v1.1/$module/save-request.php", ['appVersion' => '3.0.0', 'data' => $samples]);
+
+        $rows = LegacyAppHarness::db()->rawQuery(
+            "SELECT app_sample_code, request_created_by, last_modified_by FROM $table"
+        );
+        self::assertSame(['emr-user'], array_values(array_unique(array_column($rows, 'last_modified_by'))));
+        self::assertEquals([
+            $code => 'emr-user', 'NEW-known' => 'colleague', 'NEW-unknown' => 'emr-user', 'NEW-list' => 'emr-user',
+            'NEW-none' => 'emr-user',
+        ], array_column($rows, 'request_created_by', 'app_sample_code'));
+    }
+
     /** The mobile app sent true and false, and the column kept "tru" and "fal". */
     #[RunInSeparateProcess]
     #[TestWith([true, 'yes'])]

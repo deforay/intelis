@@ -261,6 +261,16 @@ final class UsersService
         return array_unique($requestArray, SORT_REGULAR);
     }
 
+    /** The ID as posted when it is a user of this server, active or not. Null for any other value. */
+    public function knownUserId(mixed $userId): ?string
+    {
+        if (!is_string($userId) || trim($userId) === '') {
+            return null;
+        }
+        $row = $this->db->rawQueryOne('SELECT user_id FROM user_details WHERE user_id = ?', [trim($userId)]);
+        return $row['user_id'] ?? null;
+    }
+
     /**
      * Whether a role may open a web page, for an API call that does what the page does.
      * Read from the role alone: the token decides, and a browser session sent with the
