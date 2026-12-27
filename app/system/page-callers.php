@@ -227,18 +227,18 @@ return [
     '/assets/js/highcharts.js' => [
         '/assets/js/main.js.php',
     ],
-    '/assets/js/intelis-date.js' => [
-        '/assets/js/main.js.php',
-    ],
-    '/assets/js/interface-connections.js' => [
-        '/facilities/partials/interface-connections.php',
-    ],
-    '/assets/js/jasny-bootstrap.js' => [
+    '/assets/js/image-picker.js' => [
         '/facilities/add-facility.php',
         '/facilities/edit-facility.php',
         '/global-config/edit-global-config.php',
         '/users/add-user.php',
         '/users/edit-user.php',
+    ],
+    '/assets/js/intelis-date.js' => [
+        '/assets/js/main.js.php',
+    ],
+    '/assets/js/interface-connections.js' => [
+        '/facilities/partials/interface-connections.php',
     ],
     '/assets/js/jquery.maskedinput.js' => [
         '/assets/js/main.js.php',

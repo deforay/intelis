@@ -56,7 +56,6 @@ if (isset(SYSTEM_CONFIG['modules']['generic-tests']) && SYSTEM_CONFIG['modules']
 $geoLocationParentArray = $geolocationService->fetchActiveGeolocations(applyUserMapping: false);
 $formId = (int) $general->getGlobalConfig('vl_form');
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -531,21 +530,21 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Logo Image"); ?>
 										</label>
 										<div class="col-lg-8">
-											<div class="fileinput fileinput-new labLogo" data-provides="fileinput">
-												<div class="fileinput-preview thumbnail" data-trigger="fileinput" style="width:200px; height:150px;">
+											<div class="image-picker labLogo">
+												<div class="image-picker-preview thumbnail" style="width:200px; height:150px;">
 
 												</div>
 												<div>
-													<span class="btn btn-default btn-file"><span class="fileinput-new">
+													<span class="btn btn-default btn-file"><span class="if-empty">
 															<?php echo _translate("Select image"); ?>
-														</span><span class="fileinput-exists">
+														</span><span class="if-chosen">
 															<?php echo _translate("Change"); ?>
 														</span>
 														<input type="file" id="labLogo" name="labLogo" title="<?php echo _htmlTranslate('Select logo image'); ?>">
 													</span>
-													<a href="#" class="btn btn-default fileinput-exists" data-dismiss="fileinput">
+													<button type="button" class="btn btn-default if-chosen" data-image-remove>
 														<?php echo _translate("Remove"); ?>
-													</a>
+													</button>
 												</div>
 											</div>
 											<div class="box-body">
@@ -555,27 +554,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										</div>
 									</div>
 								</div>
-								<!-- <div class="col-md-6">
-								<div class="form-group">
-									<label for="stampLogo" class="col-lg-4 control-label">Stamp Image </label>
-									<div class="col-lg-8">
-										<div class="fileinput fileinput-new stampLogo" data-provides="fileinput">
-											<div class="fileinput-preview thumbnail" data-trigger="fileinput" style="width:200px; height:150px;">
-
-											</div>
-											<div>
-												<span class="btn btn-default btn-file"><span class="fileinput-new">Select image</span><span class="fileinput-exists">Change</span>
-													<input type="file" id="stampLogo" name="stampLogo" title="<?= _htmlTranslate("Select the stamp image"); ?>">
-												</span>
-												<a href="#" class="btn btn-default fileinput-exists" data-dismiss="fileinput"><?= _htmlTranslate("Remove"); ?></a>
-											</div>
-										</div>
-										<div class="box-body">
-											Please make sure logo image size of: <code>80x80</code>
-										</div>
-									</div>
-								</div>
-							</div> -->
 								<div class="col-md-6">
 									<div class="form-group">
 										<label for="" class="col-lg-4 control-label">
@@ -811,7 +789,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	<!-- /.content -->
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/image-picker.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/facility-code-check.js') ?>"></script>
 <script type="text/javascript">

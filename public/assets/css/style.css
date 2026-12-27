@@ -4254,3 +4254,34 @@ body.spotlight-open {
     background-size: 40% 100%;
     background-repeat: no-repeat;
 }
+
+/* image-picker.js: a file button with a picture of the chosen image above it */
+.image-picker {
+    display: inline-block;
+    margin-bottom: 9px;
+}
+
+.image-picker-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.image-picker-preview > img {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.image-picker .btn-file:focus-within {
+    outline: 2px solid #3c8dbc;
+    outline-offset: 1px;
+}
+
+.image-picker:not(.has-image) .if-chosen,
+.image-picker.has-image .if-empty {
+    display: none;
+}
