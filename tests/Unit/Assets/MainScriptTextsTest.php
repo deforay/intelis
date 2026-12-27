@@ -21,6 +21,14 @@ final class MainScriptTextsTest extends TestCase
         self::assertGreaterThan(50, count($names[1]));
         self::assertSame([], array_values(array_diff($used[1], $names[1])), 'texts that do not exist');
         self::assertSame([], array_values(array_diff($names[1], $used[1])), 'texts that nothing uses');
+        // A text inside a group, such as table.info
+        preg_match_all('/\bintelisSettings\.texts\.(\w+)\.(\w+)\b(?!\()/', $main, $nested, PREG_SET_ORDER);
+        self::assertNotSame([], $nested);
+        foreach ($nested as [$path, $group, $key]) {
+            $inGroup = "/^ {8}'$group' => \[\n(?: {12}.*\n)* {12}'$key' => /m";
+            self::assertMatchesRegularExpression($inGroup, $texts, $path);
+        }
+
         // Every value goes through _translate(), also in the groups for the libraries.
         preg_match_all("/=> (?!\[|_translate\(|'[^'\w]*(?:_MENU_ )?' \. _translate\().*/", $texts, $plain);
         self::assertSame([], $plain[0], 'texts that are not translated');

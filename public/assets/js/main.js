@@ -91,11 +91,30 @@ $.extend(true, $.fn.dataTable.defaults, {
 // read every sample.
 var DT_SEARCH_DELAY = 700;
 
+// DataTables hands its settings object to every event. These read it through the public
+// calls, because the names inside it change between versions.
+function dtApi(settings) {
+    return new $.fn.dataTable.Api(settings);
+}
+
+function dtNode(settings) {
+    return dtApi(settings).table().node();
+}
+
+function dtWrapper(settings) {
+    return dtApi(settings).table().container();
+}
+
+// The number of the first row on this page, from 0.
+function dtFirstRow(settings) {
+    return dtApi(settings).page.info().start;
+}
+
 $(document).on('init.dt', function(e, settings) {
-    if (!settings.oFeatures.bServerSide) {
+    var api = dtApi(settings);
+    if (!api.page.info().serverSide) {
         return;
     }
-    var api = new $.fn.dataTable.Api(settings);
     var timer = null;
 
     function search(input) {
@@ -105,7 +124,7 @@ $(document).on('init.dt', function(e, settings) {
         }
     }
 
-    $('.dataTables_filter input', settings.nTableWrapper).off('.DT')
+    $('.dataTables_filter input', dtWrapper(settings)).off('.DT')
         .on('input.dtTyped', function() {
             clearTimeout(timer);
             timer = setTimeout(search, DT_SEARCH_DELAY, this);
@@ -148,20 +167,18 @@ function dtState(table) {
 }
 
 function dtOwnLoading(settings) {
-    return $(settings.nTable).hasClass('dt-own-loading');
+    return $(dtNode(settings)).hasClass('dt-own-loading');
 }
 
 function dtVisibleColumns(settings) {
-    return $.grep(settings.aoColumns, function(col) {
-        return col.bVisible;
-    }).length || 1;
+    return dtApi(settings).columns(':visible').count() || 1;
 }
 
 function dtClearLoading(settings) {
-    var $table = $(settings.nTable);
+    var $table = $(dtNode(settings));
     var $body = $table.children('tbody');
-    clearTimeout(dtState(settings.nTable).timer);
-    $(settings.nTableWrapper).removeClass('dt-loading dt-waiting');
+    clearTimeout(dtState(dtNode(settings)).timer);
+    $(dtWrapper(settings)).removeClass('dt-loading dt-waiting');
     $table.attr('aria-busy', 'false');
     $body.children('tr.dt-skel').remove();
     $body.children('tr.dt-skel-hidden').removeClass('dt-skel-hidden').show();
@@ -171,8 +188,8 @@ $(document).on('processing.dt', function(e, settings, loading) {
     if (dtOwnLoading(settings)) {
         return;
     }
-    var $table = $(settings.nTable);
-    var state = dtState(settings.nTable);
+    var $table = $(dtNode(settings));
+    var state = dtState(dtNode(settings));
     // A table rebuilt with bDestroy keeps its <table> element. A request
     // from the old instance that ends late must not clear the new one.
     if (!loading && state.owner && state.owner !== settings) {
@@ -192,7 +209,7 @@ $(document).on('processing.dt', function(e, settings, loading) {
     }
     state.owner = settings;
     $table.attr('aria-busy', 'true');
-    var $wrapper = $(settings.nTableWrapper);
+    var $wrapper = $(dtWrapper(settings));
     var $body = $table.children('tbody');
     var $rows = $body.children('tr');
     var hasRows = $rows.length > 1 ||
@@ -248,9 +265,8 @@ function dtUsable(settings, json) {
     if (json === null || typeof json !== 'object') {
         return false;
     }
-    var src = $.isPlainObject(settings.ajax) && settings.ajax.dataSrc !== undefined ?
-        settings.ajax.dataSrc : settings.sAjaxDataProp;
-    if (src !== 'data' && src !== 'aaData') {
+    var ajax = dtApi(settings).init().ajax;
+    if (ajax && ajax.dataSrc !== undefined && ajax.dataSrc !== 'data' && ajax.dataSrc !== 'aaData') {
         return true;
     }
     return Array.isArray(json.aaData) || Array.isArray(json.data);
@@ -264,7 +280,7 @@ $(document).ajaxSend(function(e, xhr, options) {
     dtSending = null;
     xhr.dtSettings = settings;
     xhr.dtRequest = { url: options.url, data: options.data };
-    dtState(settings.nTable).xhr = xhr;
+    dtState(dtNode(settings)).xhr = xhr;
     // An answer the table cannot use (JSON null, a bare string, an error
     // object with no rows) must not reach the grid's success code. That
     // code or DataTables would throw before the loading state ends, or
@@ -299,7 +315,7 @@ $(document).ajaxSend(function(e, xhr, options) {
         }
         if (!dtUsable(settings, parsed)) {
             setTimeout(function() {
-                if (dtState(settings.nTable).xhr === xhr && document.body.contains(settings.nTable)) {
+                if (dtState(dtNode(settings)).xhr === xhr && document.body.contains(dtNode(settings))) {
                     dtShowFailure(settings, null);
                 }
             }, 0);
@@ -312,7 +328,7 @@ $(document).ajaxSend(function(e, xhr, options) {
 // request is aborted, so a late answer cannot draw stale rows into the
 // new table or replace its failure row.
 $(document).on('destroy.dt', function(e, settings) {
-    var state = dtState(settings.nTable);
+    var state = dtState(dtNode(settings));
     var xhr = state.xhr;
     clearTimeout(state.timer);
     state.xhr = null;
@@ -355,8 +371,9 @@ function dtFailedRow(settings, xhr) {
 }
 
 function dtShowFailure(settings, xhr) {
+    // DataTables 1.13 has no public call for this.
     settings.oApi._fnProcessingDisplay(settings, false);
-    $(settings.nTable).children('tbody').empty().append(dtFailedRow(settings, xhr));
+    $(dtNode(settings)).children('tbody').empty().append(dtFailedRow(settings, xhr));
 }
 
 $(document).ajaxError(function(e, xhr, request, thrown) {
@@ -369,7 +386,7 @@ $(document).ajaxError(function(e, xhr, request, thrown) {
         window.location.href = '/login/login.php?e=timeout';
         return;
     }
-    if (dtState(settings.nTable).xhr !== xhr || !document.body.contains(settings.nTable)) {
+    if (dtState(dtNode(settings)).xhr !== xhr || !document.body.contains(dtNode(settings))) {
         return;
     }
     dtShowFailure(settings, xhr);
@@ -378,7 +395,7 @@ $(document).ajaxError(function(e, xhr, request, thrown) {
 $(document).on('click', 'table.dataTable tr.dt-error a.dt-retry', function(e) {
     e.preventDefault();
     var api = $(this).closest('table').DataTable();
-    if (api.settings()[0].oFeatures.bServerSide) {
+    if (api.page.info().serverSide) {
         api.draw(false);
     } else {
         api.ajax.reload(null, false);
@@ -1022,17 +1039,17 @@ function listRequest(url, filters, options) {
 // as they arrive, and asks for their total in a second request (App\Utilities\ListTotal).
 // Until then the pager offers one more page, and the text below the table says "counting total...".
 function dtCountsLater(settings) {
-    return $(settings.nTable).hasClass('dt-count-later');
+    return $(dtNode(settings)).hasClass('dt-count-later');
 }
 
 // The number of the last row on this page.
 function dtLastRow(settings) {
-    return new $.fn.dataTable.Api(settings).page.info().end;
+    return dtApi(settings).page.info().end;
 }
 
 // The print checks read the total from the field named in the table's data-total-field.
 function dtTellTotal(settings, total) {
-    $('#' + $(settings.nTable).data('total-field')).val(total);
+    $('#' + $(dtNode(settings)).data('total-field')).val(total);
 }
 
 // The same list on another page, or in another order, has the same total.
@@ -1047,6 +1064,7 @@ function dtShowTotal(settings, total) {
     $.each(settings.printedRows || {}, function(start, count) {
         total += count;
     });
+    // DataTables has no public call that sets the total and leaves the rows alone.
     settings._iRecordsTotal = settings._iRecordsDisplay = total;
     $.each(settings.aoDrawCallback, function(i, callback) {
         if (callback.sName === 'information' || callback.sName === 'pagination') {
@@ -1058,9 +1076,9 @@ function dtShowTotal(settings, total) {
 
 // Next was open before the total was known, and may have led past the last page.
 function dtLeaveEmptyPage(settings) {
-    var total = settings._iRecordsDisplay;
-    if (!settings.totalText && total > 0 && settings._iDisplayStart >= total) {
-        new $.fn.dataTable.Api(settings).page('last').draw(false);
+    var page = dtApi(settings).page.info();
+    if (!settings.totalText && page.recordsDisplay > 0 && page.start >= page.recordsDisplay) {
+        dtApi(settings).page('last').draw(false);
     }
 }
 
@@ -1069,19 +1087,19 @@ function dtShowNoTotal(settings) {
         return;
     }
     var counting = settings.totalText === 'counting';
-    var text = settings.oLanguage.sInfo;
+    var text = intelisSettings.texts.table.info;
     if (counting) {
         // "Showing 1 to 100", without the "of ... entries" after it.
         text = text.slice(0, text.indexOf('_END_') + '_END_'.length);
     }
     text = text
-        .replace(/_START_/g, settings._iDisplayStart + 1)
+        .replace(/_START_/g, dtFirstRow(settings) + 1)
         .replace(/_END_/g, dtLastRow(settings))
         .replace(/_TOTAL_/g, settings.totalText);
-    $.each(settings.aanFeatures.i || [], function(i, info) {
-        $(info).text(text);
+    $('.dataTables_info', dtWrapper(settings)).each(function() {
+        $(this).text(text);
         if (counting) {
-            $(info).append('<span class="dt-counting"><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
+            $(this).append('<span class="dt-counting"><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
                 + htmlText(intelisSettings.texts.countingTotal) + '</span>');
         }
     });
@@ -1094,9 +1112,9 @@ function dtCount(settings, state, request, key) {
     var counting = state.counting = { key: key };
     var failed = function() {
         if (state.counting === counting && state.uncounted === key && settings.totalText) {
-            if (settings._iDisplayStart > 0 && dtLastRow(settings) <= settings._iDisplayStart) {
+            if (dtFirstRow(settings) > 0 && dtLastRow(settings) <= dtFirstRow(settings)) {
                 // An empty page past the last one: go back to the results.
-                new $.fn.dataTable.Api(settings).page('previous').draw(false);
+                dtApi(settings).page('previous').draw(false);
                 return;
             }
             settings.totalText = dtLastRow(settings) + '+';
@@ -1131,14 +1149,14 @@ function dtCount(settings, state, request, key) {
 
 // Before a reload after a print: no total from before the print may show.
 function dtForgetTotal(settings) {
-    var state = dtState(settings.nTable);
+    var state = dtState(dtNode(settings));
     settings.countAgain = true;
     state.total = state.counting = state.uncounted = null;
 }
 
 // After a print: a count that is still running may have read the printed rows.
 function dtCountAgain(settings, printed) {
-    var state = dtState(settings.nTable);
+    var state = dtState(dtNode(settings));
     settings.countAgain = true;
     if (state.total) {
         state.total.rows -= printed;
@@ -1160,13 +1178,13 @@ $(document).on('preXhr.dt', function(e, settings, request) {
     }
     if (dtCountsLater(settings)) {
         request.countLater = 1;
-        dtState(settings.nTable).request = request;
+        dtState(dtNode(settings)).request = request;
     }
 }).on('xhr.dt', function(e, settings, json) {
-    var state = dtState(settings.nTable);
+    var state = dtState(dtNode(settings));
     // An answer to an earlier request comes late: DataTables does not show it.
     if (!json || !dtCountsLater(settings) || !state.xhr || !state.xhr.dtRequest
-        || Number(json.sEcho) !== settings.iDraw) {
+        || Number(json.sEcho) !== state.request.draw) {
         return;
     }
     state.uncounted = null;
@@ -1206,15 +1224,15 @@ $(document).on('preXhr.dt', function (e, settings, request) {
     if (!settings.printedRows) {
         return;
     }
-    if (settings._iDisplayStart === 0) {
+    if (dtFirstRow(settings) === 0) {
         settings.printedRows = null;
         return;
     }
     // The server's list is shorter now. Without this, Next skips as many unprinted results.
     $.each(settings.printedRows, function (start, count) {
-        if (Number(start) < settings._iDisplayStart) {
+        if (Number(start) < dtFirstRow(settings)) {
             request.start -= count;
-        } else if (Number(start) === settings._iDisplayStart) {
+        } else if (Number(start) === dtFirstRow(settings)) {
             // Back on this page: the rows after it belong to the next page.
             request.length -= count;
         }
@@ -1227,7 +1245,7 @@ $(document).on('preXhr.dt', function (e, settings, request) {
 }).on('length.dt', function (e, settings) {
     // The counts belong to pages of the old size.
     if (settings.printedRows) {
-        settings._iDisplayStart = 0;
+        dtApi(settings).page('first');
     }
 }).on('draw.dt', function (e, settings) {
     settings.rowsLoading = false;
@@ -1254,7 +1272,7 @@ function removePrintedRows(unprinted, printed, ids, marked) {
         return;
     }
     var settings = unprinted.settings()[0];
-    var boxes = $(settings.nTable).find('.checkRows');
+    var boxes = $(dtNode(settings)).find('.checkRows');
     var done = boxes.filter(function () {
         return ids.indexOf(this.value) !== -1;
     });
@@ -1270,7 +1288,7 @@ function removePrintedRows(unprinted, printed, ids, marked) {
     done.filter(':checked').trigger('click');
     done.closest('tr').remove();
     // How many rows left each page, by the page's first row.
-    var start = settings._iDisplayStart;
+    var start = dtFirstRow(settings);
     settings.printedRows = settings.printedRows || {};
     settings.printedRows[start] = (settings.printedRows[start] || 0) + done.length;
     dtCountAgain(settings, done.length);
