@@ -121,6 +121,18 @@ final readonly class ApiUserScope
         return $this->kind === self::FACILITIES ? $this->facilityIds : null;
     }
 
+    /** Whether this user is another system, such as an EMR, that nothing scopes. */
+    public function seesEverything(): bool
+    {
+        return $this->kind === self::EVERYTHING;
+    }
+
+    /** The lab whose users may sign the samples this user sends, null when any lab's may. */
+    public function signerLab(): ?int
+    {
+        return $this->seesEverything() || $this->labId <= 0 ? null : $this->labId;
+    }
+
     /**
      * The condition for the users this user may see (user_details AS u), and its
      * bound values. Null when facilities(), or nothing, scopes the list.
