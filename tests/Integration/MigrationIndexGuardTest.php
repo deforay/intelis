@@ -398,4 +398,47 @@ final class MigrationIndexGuardTest extends TestCase
             'and the database still accepts duplicates, so the constraint is not really there.'
         );
     }
+
+    /** Only the TEXT column gets a length; the VARCHAR beside it is indexed whole. */
+    public function testAnIndexOnATextColumnGetsALength(): void
+    {
+        $this->makeTextProbe();
+        try {
+            $io = new SymfonyStyle(new ArrayInput([]), new NullOutput());
+            $sql = 'ALTER TABLE `text_probe` ADD INDEX `both` (`a`, `t`)';
+
+            self::assertSame(MIG_EXECUTED, handle_idempotent_ddl(self::$db, $io, $sql));
+            self::assertSame(MIG_SKIPPED, handle_idempotent_ddl(self::$db, $io, $sql), 'a second run adds nothing');
+
+            $rows = self::$db->rawQuery(
+                "SELECT COLUMN_NAME, SUB_PART FROM information_schema.STATISTICS
+                  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'text_probe' AND INDEX_NAME = 'both'
+                  ORDER BY SEQ_IN_INDEX"
+            );
+            self::assertEquals(['a' => null, 't' => 64], array_column($rows, 'SUB_PART', 'COLUMN_NAME'));
+        } finally {
+            self::$db->rawQuery('DROP TABLE IF EXISTS text_probe');
+        }
+    }
+
+    /** With a length, a UNIQUE index would refuse two long values that differ only later. */
+    public function testAUniqueIndexOnATextColumnStillFails(): void
+    {
+        $this->makeTextProbe();
+        try {
+            $io = new SymfonyStyle(new ArrayInput([]), new NullOutput());
+            $this->expectExceptionMessageMatches('/without a key length/');
+            handle_idempotent_ddl(self::$db, $io, 'ALTER TABLE `text_probe` ADD UNIQUE INDEX `only_t` (`t`)');
+        } finally {
+            self::$db->rawQuery('DROP TABLE IF EXISTS text_probe');
+        }
+    }
+
+    private function makeTextProbe(): void
+    {
+        self::$db->rawQuery('DROP TABLE IF EXISTS text_probe');
+        self::$db->rawQuery(
+            'CREATE TABLE text_probe (id INT PRIMARY KEY, a VARCHAR(64) NULL, t TEXT NULL) ENGINE=InnoDB'
+        );
+    }
 }
