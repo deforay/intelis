@@ -74,35 +74,34 @@ require_once APPLICATION_PATH . '/header.php';
 	$(document).ready(function() {
 		$.blockUI();
 		oTable = $('#partnerTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bStateSave": true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"stateSave": true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (_isAllowed("/generic-tests/configuration/test-failure-reasons/generic-edit-test-failure-reason.php") && $general->isSTSInstance()) { ?> {
-						"sClass": "center",
-						"bSortable": false
+						"className": "center",
+						"orderable": false
 					}
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[3, "asc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/generic-tests/configuration/test-failure-reasons/get-test-failure-reason-helper.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({

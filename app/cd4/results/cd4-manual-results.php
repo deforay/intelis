@@ -413,59 +413,58 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
 			"drawCallback": function (settings) {
 				$.unblockUI();
 			},
-			"aoColumns": [{
-				"sClass": "center"
+			"columns": [{
+				"className": "center"
 			},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/cd4/results/get-manual-results.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

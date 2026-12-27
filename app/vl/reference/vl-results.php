@@ -72,36 +72,35 @@ require_once APPLICATION_PATH . '/header.php';
 
 
 		oTable = $('#sampTypDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bStateSave": false,
-			"bRetrieve": false,
-			"aoColumns": [{
-					"sClass": "center dt-control",
-					"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"stateSave": false,
+			"retrieve": false,
+			"columns": [{
+					"className": "center dt-control",
+					"orderable": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 
 				}
 			],
-			"aaSorting": [
+			"order": [
 				[1, "asc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/reference/get-vl-results-helper.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({

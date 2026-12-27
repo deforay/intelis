@@ -146,37 +146,36 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
 
         // Initialize DataTable
         oTable = $('#referralDataTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            "bStateSave": true,
-            "bRetrieve": true,
-            "aoColumns": [{
-                    "sClass": "center"
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            "stateSave": true,
+            "retrieve": true,
+            "columns": [{
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center",
-                    "bSortable": false
+                    "className": "center",
+                    "orderable": false
                 }
             ],
-            "aaSorting": [
+            "order": [
                 [3, "desc"]
             ],
-            "bProcessing": true,
-            "bServerSide": true,
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "<?php echo _jsStringEscape(htmlspecialchars($ajaxSource)); ?>",
             "fnServerData": function(sSource, aoData, fnCallback) {
                 $.ajax({

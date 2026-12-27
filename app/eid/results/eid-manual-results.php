@@ -369,60 +369,59 @@ $lastUrl2 = '';
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+				"className": "center"
 			},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
-			},
-			<?php if ($formId != DRC) { ?>
-			{
-				"sClass": "center"
-			},
-			<?php } ?>
-			{
-				"sClass": "center"
+				"className": "center"
 			},
 			<?php if ($formId != DRC) { ?>
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			<?php } ?>
 			{
-				"sClass": "center"
+				"className": "center"
+			},
+			<?php if ($formId != DRC) { ?>
+			{
+				"className": "center"
+			},
+			<?php } ?>
+			{
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			}
 			],
-			"aaSorting": [
+			"order": [
 				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "eid-samples-for-manual-result-entry.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

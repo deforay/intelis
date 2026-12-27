@@ -19,7 +19,15 @@ final class RemovedJqueryCallsTest extends TestCase
     /** The table calls from before DataTables 1.10. DataTables 2 has only the new ones. */
     private const OLD_TABLE_CALL = '/\.dataTable\s*\(|\.fn(?:Settings|Draw|SetColumnVis|Destroy|Filter|PageChange'
         . '|DisplayEnd|RecordsTotal|RecordsDisplay|AddData|ClearTable|DeleteRow|GetData|GetNodes|GetPosition|Update'
-        . '|Sort|SortListener|AdjustColumnSizing|Open|Close|IsOpen|VersionCheck)\b/';
+        . '|Sort|SortListener|AdjustColumnSizing|Open|Close|IsOpen|VersionCheck|IsDataTable|Tables)\b/';
+
+    /** The option names from before DataTables 1.10. The rest of the list goes with sAjaxSource and fnServerData. */
+    private const OLD_TABLE_OPTION = '/(?<![\w$.\[])["\']?(?:aaData|sClass|sTitle|sWidth|mData|mRender|aTargets'
+        . '|bJQueryUI|aoColumns|aoColumnDefs'
+        . '|aaSorting|bSort|bSortable|bVisible|bSearchable|bInfo|bFilter|bPaginate|bLengthChange'
+        . '|bAutoWidth|bScrollCollapse|bStateSave|bRetrieve|bDestroy|bProcessing|bServerSide|iDisplayLength|aLengthMenu'
+        . '|oLanguage|sEmptyTable|sZeroRecords|sProcessing|sDom|fnDrawCallback|fnRowCallback|fnInitComplete'
+        . '|fnCreatedRow|fnFooterCallback)["\']?\s*:(?!:)/';
 
     public function testNoPageOrScriptCallsAHelperThatJquery4Removed(): void
     {
@@ -31,6 +39,8 @@ final class RemovedJqueryCallsTest extends TestCase
     {
         $advice = 'Use .DataTable({...}), .draw(), .column(n).visible(), .destroy() or .search().';
         self::assertSame([], self::uses(self::OLD_TABLE_CALL), $advice);
+        $advice = 'Use the current name: className, columns, order, orderable, visible, pageLength or drawCallback.';
+        self::assertSame([], self::uses(self::OLD_TABLE_OPTION), $advice);
     }
 
     /** @return list<string> */

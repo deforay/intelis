@@ -292,49 +292,48 @@ $batResult = $db->rawQuery($batQuery);
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (_isAllowed("/covid-19/requests/covid-19-edit-request.php")) { ?> {
-						"sClass": "center",
-						"bSortable": false
+						"className": "center",
+						"orderable": false
 					},
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 10 : 9 ?>, "desc"]
 			],
-			"fnDrawCallback": function() {
+			"drawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -346,8 +345,8 @@ $batResult = $db->rawQuery($batQuery);
 					contentAsHTML: true
 				});
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/covid-19/requests/get-request-list.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({

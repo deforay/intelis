@@ -69,37 +69,36 @@ require_once APPLICATION_PATH . '/header.php';
 	$(document).ready(function() {
 		$.blockUI();
 		oTable = $('#comorbiditiesDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bStateSave": true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"stateSave": true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
 					// Assembled from r_vl_art_regimen_alias rather than a column of this
 					// table, so there is nothing for the server to sort on.
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 			],
 			"order": [
 				[4, "desc"],
 				[0, "asc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/reference/get-vl-art-code-details-helper.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({

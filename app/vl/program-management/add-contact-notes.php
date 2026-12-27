@@ -171,7 +171,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
     });
     <?php if (count($contact) > 0) { ?>
       oTable = $('#contactNotesDetails').DataTable({
-        "aaSorting": [
+        "order": [
           [1, "desc"]
         ]
       });

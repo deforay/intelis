@@ -578,25 +578,24 @@ $stages = [
 
     function getSourcesOfRequestReport() {
         oTable = $('#sampleWiseReport').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            "bRetrieve": true,
-            "aoColumns": [
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" }
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            "retrieve": true,
+            "columns": [
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" }
             ],
-            "aaSorting": [[4, "desc"]],
-            "bProcessing": true,
-            "bServerSide": true,
+            "order": [[4, "desc"]],
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/admin/monitoring/get-samplewise-report.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 $.each(applied, function (name, value) {

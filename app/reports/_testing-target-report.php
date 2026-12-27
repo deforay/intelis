@@ -157,14 +157,14 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
     });
 
     targetTable = $('#targetTable').DataTable({
-      "bAutoWidth": false,
-      "bInfo": true,
-      "iDisplayLength": 25,
-      "bRetrieve": true,
-      "aoColumns": [{}].concat(Array(<?= count($columns) - 1; ?>).fill({"sClass": "center"})),
-      "aaSorting": [[0, "asc"]],
-      "bProcessing": true,
-      "bServerSide": true,
+      "autoWidth": false,
+      "info": true,
+      "pageLength": 25,
+      "retrieve": true,
+      "columns": [{}].concat(Array(<?= count($columns) - 1; ?>).fill({"className": "center"})),
+      "order": [[0, "asc"]],
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": <?= json_encode($dataUrl); ?>,
       "fnServerData": function(sSource, aoData, fnCallback) {
         const filters = targetFilters();

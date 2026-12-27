@@ -554,49 +554,48 @@ $state = $geolocationService->getProvinces("yes");
 
 	function cd4Below200Report() {
 				oTableCd4Below200 = $('#cd4Below200ReportTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[<?= ($general->isStandaloneInstance()) ? 5 : 6; ?>, "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "get-cd4-below-200-results.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
@@ -638,42 +637,41 @@ $state = $geolocationService->getProvinces("yes");
 
 	function sampleRjtReport() {
 				oTableRjtReport = $('#sampleRjtReportTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[<?= ($general->isStandaloneInstance()) ? 4 : 5; ?>, "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "get-sample-rejection-report.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
@@ -715,45 +713,44 @@ $state = $geolocationService->getProvinces("yes");
 
 	function notAvailReport() {
 				oTablenotAvailReport = $('#notAvailReportTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				}
 			],
-			"aaSorting": [
+			"order": [
 				[<?= ($general->isStandaloneInstance()) ? 4 : 5; ?>, "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "get-result-not-available.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({

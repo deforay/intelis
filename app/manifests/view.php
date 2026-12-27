@@ -100,38 +100,37 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 	$(document).ready(function () {
 
 		oTable = $('#specimenReferralManifestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"iDisplayLength": 100,
-			// "bStateSave": true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": ""
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"pageLength": 100,
+			// "stateSave": true,
+			"retrieve": true,
+			"columns": [{
+				"className": ""
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "left"
+				"className": "left"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php if (_isAllowed("/manifests/edit.php?t=" . $_GET['t']) || _isAllowed("/manifests/add.php?t=" . $_GET['t'])) { ?> {
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[4, "desc"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				// var checkBoxes = document.getElementsByName("chkPackage[]");
 				// len = checkBoxes.length;
 				// for (c = 0; c < len; c++) {
@@ -140,8 +139,8 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 				//   }
 				// }
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/manifests/get-manifests.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

@@ -116,37 +116,36 @@ require_once APPLICATION_PATH . '/header.php';
     $(document).ready(function() {
         $.blockUI();
         oTable = $('#qcTestKitsDataTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            //"bStateSave" : true,
-            "bRetrieve": true,
-            "aoColumns": [{
-                "sClass": "center"
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            //"stateSave" : true,
+            "retrieve": true,
+            "columns": [{
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center"
+                "className": "center"
             }, {
-                "sClass": "center",
-                "bSortable": false
+                "className": "center",
+                "orderable": false
             }],
-            "aaSorting": [
+            "order": [
                 [7, "desc"]
             ],
-            "bProcessing": true,
-            "bServerSide": true,
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "get-covid19-qc-data-list.php",
             "fnServerData": function(sSource, aoData, fnCallback) {
                 $.ajax({

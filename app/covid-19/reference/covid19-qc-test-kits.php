@@ -70,33 +70,32 @@ require_once APPLICATION_PATH . '/header.php';
     $(document).ready(function() {
         $.blockUI();
         oTable = $('#qcTestKitsDataTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            "bStateSave": true,
-            "bRetrieve": true,
-            "aoColumns": [{
-                    "sClass": "center"
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            "stateSave": true,
+            "retrieve": true,
+            "columns": [{
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center",
-                    "bSortable": false
+                    "className": "center",
+                    "orderable": false
                 },
                 <?php if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?> {
-                        "sClass": "center action",
-                        "bSortable": false
+                        "className": "center action",
+                        "orderable": false
                     }
                 <?php } ?>
             ],
-            "aaSorting": [
+            "order": [
                 [0, "asc"]
             ],
-            "bProcessing": true,
-            "bServerSide": true,
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "get-covid19-qc-test-kits-helper.php",
             "fnServerData": function(sSource, aoData, fnCallback) {
                 $.ajax({

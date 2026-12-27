@@ -156,7 +156,7 @@ final class NamedSortColumnsTest extends TestCase
         }
 
         preg_match_all(
-            '/\$\(\'#(\w+)\'\)\.dataTable\(\{.*?"aaSorting":\s*\[\s*\[\s*(.*?"(?:asc|desc)")/s',
+            '/\$\(\'#(\w+)\'\)\.DataTable\(\{.*?"order":\s*\[\s*\[\s*(.*?"(?:asc|desc)")/s',
             $pageSource,
             $tables,
             PREG_SET_ORDER
@@ -198,7 +198,7 @@ final class NamedSortColumnsTest extends TestCase
             self::assertCount(count($names) + count($unnamed), $columns, "#$table on $page: one setting a heading");
             $unsortable = array_keys(array_filter(
                 $columns,
-                static fn(string $column): bool => preg_match('/"bSortable":\s*false/', $column) === 1
+                static fn(string $column): bool => preg_match('/"orderable":\s*false/', $column) === 1
             ));
             self::assertSame($unnamed, $unsortable, "#$table on $page: the unsortable columns");
 
@@ -216,7 +216,7 @@ final class NamedSortColumnsTest extends TestCase
     }
 
     /**
-     * The table's aoColumns entries, in order, as every install renders them: a
+     * The table's columns, in order, as every install renders them: a
      * column shown only on some installs is counted, as its heading is.
      *
      * @return list<string>
@@ -226,11 +226,11 @@ final class NamedSortColumnsTest extends TestCase
         self::assertSame(
             1,
             preg_match(
-                '/\$\(\'#' . $table . '\'\)\.dataTable\(\{.*?"aoColumns":\s*\[(.*?)\]\s*,\s*"aaSorting"/s',
+                '/\$\(\'#' . $table . '\'\)\.DataTable\(\{.*?"columns":\s*\[(.*?)\]\s*,\s*"order"/s',
                 $source,
                 $setup
             ),
-            "no aoColumns for #$table"
+            "no columns for #$table"
         );
         // A column some installs show may be echoed from PHP, so the PHP stays: an
         // if's braces always hold a column's braces, never only text.

@@ -164,7 +164,7 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm]);
 <script>
 	$(document).ready(function () {
 		$('#patientModalDataTable').DataTable({
-			"aaSorting": [
+			"order": [
 				[1, 'asc'],
 				[6, 'desc']
 			]

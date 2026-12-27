@@ -183,25 +183,24 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 		}
 
 		oTable = $('#manifestDataTable').DataTable({
-			"bJQueryUI": false,
-			"iDisplayLength": 200,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bDestroy": true,
-			"bStateSave": false,
-			"bRetrieve": false,
-			"aoColumns": [
+			"pageLength": 200,
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"destroy": true,
+			"stateSave": false,
+			"retrieve": false,
+			"columns": [
 				<?php for ($i = 0; $i < $columnCount; $i++) { ?>
-					<?php echo $i ? ',' : ''; ?>{ "sClass": "center" }
+					<?php echo $i ? ',' : ''; ?>{ "className": "center" }
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[1, "asc"]
 			],
-			"fnDrawCallback": function () { },
-			"bProcessing": true,
-			"bServerSide": true,
+			"drawCallback": function () { },
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "<?php echo _jsStringEscape(htmlspecialchars($gridHelperUrl)); ?>",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

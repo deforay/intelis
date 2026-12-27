@@ -147,50 +147,49 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		});
 
 		oTable = $('#batchCodeDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+				"className": "center"
 			},
 				<?php if (!empty($_GET['type']) && $_GET['type'] == 'generic-tests') { ?> {
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 				<?php } ?> <?php
 				   if ($formId == COUNTRY\CAMEROON) {
 					   echo '{
-						"sClass": "center",
+						"className": "center",
 					},';
 				   }
 				   ?> {
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			}
 				<?php
 				if (_isAllowed("/batch/edit-batch.php?type=" . $_GET['type'])) {
-					echo ',{"sClass": "center", "bSortable": false}';
+					echo ',{"className": "center", "orderable": false}';
 				} ?>
 			],
-			"aaSorting": [
+			"order": [
 				[<?= ($formId == COUNTRY\CAMEROON) ? 5 : 4; ?>, "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/batch/get-batches.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

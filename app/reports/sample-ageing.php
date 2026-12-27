@@ -1258,17 +1258,16 @@ $exitLabels = [
         }
         var columns = [];
         for (var i = 0; i < SF_SAMPLE_COLUMNS; i++) {
-            columns.push({ "bSortable": false, "sClass": i === SF_SAMPLE_COLUMNS - 1 ? 'num' : '' });
+            columns.push({ "orderable": false, "className": i === SF_SAMPLE_COLUMNS - 1 ? 'num' : '' });
         }
         sfSamplesTable = $('#sfSamplesTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bRetrieve": true,
-            "aoColumns": columns,
-            "aaSorting": [],
-            "bProcessing": true,
-            "bServerSide": true,
+            "autoWidth": false,
+            "info": true,
+            "retrieve": true,
+            "columns": columns,
+            "order": [],
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/reports/get-sample-ageing.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 if (!sfDrillSel) { return; }

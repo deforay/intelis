@@ -735,67 +735,66 @@ foreach ($sourceOfRequests as $value => $displayText) {
 
 	function loadVlRequestData() {
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+				"className": "center"
 			},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php if ($formId != COUNTRY\DRC) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if ($formId != COUNTRY\DRC) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php
 				if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center",
+						"className": "center",
 					},';
 				}
 				?> {
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php if (_isAllowed("/eid/requests/eid-edit-request.php") && !$hidesrcofreq) { ?> {
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[<?php echo (($general->isSTSInstance() || $general->isLISInstance()) ? 13 : 12) - ($formId == COUNTRY\DRC ? 2 : 0) + ($formId == COUNTRY\CAMEROON ? 1 : 0) ?>, "desc"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -807,8 +806,8 @@ foreach ($sourceOfRequests as $value => $displayText) {
 					contentAsHTML: true
 				});
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/eid/requests/get-request-list.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

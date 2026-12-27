@@ -339,37 +339,36 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 	function loadStorageData() {
 		$.blockUI();
 		oTable = $('#storageDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center",
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+				"className": "center",
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			}
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/program-management/get-storage-report-details.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
@@ -398,50 +397,49 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 	function loadStorageHistoryData() {
 		$.blockUI();
 		opTable = $('#storageHistoryDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center",
-				"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/program-management/get-storage-report-details.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

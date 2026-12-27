@@ -1262,11 +1262,11 @@ $activeTests = TestsService::getActiveTests();
             return;
         }
         summaryTable = $('#referralSummaryTable').DataTable({
-            bAutoWidth: false,
-            bProcessing: true,
-            bServerSide: true,
+            autoWidth: false,
+            processing: true,
+            serverSide: true,
             sAjaxSource: '/reports/get-referral-summary.php',
-            aaSorting: [
+            order: [
                 [5, 'desc']
             ],
             fnServerData: function(sSource, aoData, fnCallback) {

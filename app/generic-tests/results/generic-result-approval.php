@@ -511,51 +511,50 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#genericApproveResultsDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center",
-					"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+					"className": "center",
+					"orderable": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#genericApproveResultsDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"fnDrawCallback": function() {
+			"drawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -564,8 +563,8 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 					}
 				}
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "get-generic-results-for-approval.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({

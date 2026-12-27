@@ -691,68 +691,67 @@ $state = $geolocationService->getProvinces("yes");
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center",
-					"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+					"className": "center",
+					"orderable": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"fnDrawCallback": function() {
+			"drawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -761,8 +760,8 @@ $state = $geolocationService->getProvinces("yes");
 					}
 				}
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/generic-tests/results/get-generic-test-result-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
@@ -846,68 +845,67 @@ $state = $geolocationService->getProvinces("yes");
 	function loadPrintedVlRequestData() {
 		$.blockUI();
 		opTable = $('#printedVlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center",
-					"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+					"className": "center",
+					"orderable": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center",
-					"bVisible": false
+					"className": "center",
+					"visible": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#printedVlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"fnDrawCallback": function() {
+			"drawCallback": function() {
 				var checkBoxes = document.getElementsByName("chkPrinted[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -916,8 +914,8 @@ $state = $geolocationService->getProvinces("yes");
 					}
 				}
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/generic-tests/results/get-generic-test-result-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({

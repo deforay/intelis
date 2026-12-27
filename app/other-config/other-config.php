@@ -54,24 +54,23 @@ require_once APPLICATION_PATH . '/header.php';
   $(document).ready(function() {
     $.blockUI();
     oTable = $('#otherConfigDataTable').DataTable({
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
 
-      "bRetrieve": true,
-      "aoColumns": [{
-          "sClass": "center"
+      "retrieve": true,
+      "columns": [{
+          "className": "center"
         },
         {
-          "sClass": "center"
+          "className": "center"
         }
       ],
-      "aaSorting": [
+      "order": [
         [0, "asc"]
       ],
-      "bProcessing": true,
-      "bServerSide": true,
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "getOtherConfigDetails.php",
       "fnServerData": function(sSource, aoData, fnCallback) {
         $.ajax({

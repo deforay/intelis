@@ -72,37 +72,36 @@ require_once APPLICATION_PATH . '/header.php';
 	$(document).ready(function() {
 		$.blockUI();
 		oTable = $('#testTypeDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
 
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				}
 			],
-			"aaSorting": [
+			"order": [
 				[0, "asc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "get-test-type-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({

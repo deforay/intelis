@@ -343,36 +343,35 @@ require_once APPLICATION_PATH . '/header.php';
 		populateDistricts($provinceFilter.val(), $districtFilter.val());
 
 		oTable = $('#samTypDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bStateSave": true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"stateSave": true,
+			"retrieve": true,
+			"columns": [{
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php if (_isAllowed("/common/reference/geographical-divisions.php") && $general->isLISInstance() === false) { ?> {
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				},
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[3, "asc"],
 				[0, "asc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/common/reference/get-geographical-divisions-helper.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

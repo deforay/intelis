@@ -104,36 +104,35 @@ $sResult = $db->rawQuery($sQuery);
   function loadUserLoginRequestData() {
     $.blockUI();
     oTable = $('#userLoginHistoryDataTable').DataTable({
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
 
-      "bRetrieve": true,
-      "aoColumns": [{
-        "sClass": "center"
+      "retrieve": true,
+      "columns": [{
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       ],
-      "aaSorting": [
+      "order": [
         [0, "desc"]
       ],
-      "bProcessing": true,
-      "bServerSide": true,
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "get-user-login-history-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({

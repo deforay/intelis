@@ -164,7 +164,7 @@ $remoteURL = $general->getRemoteURL();
         "language": {
             "lengthMenu": "_MENU_ <?= _jsTranslate("records per page"); ?>",
             "zeroRecords": "<?= _jsTranslate("No records found"); ?>",
-            "sEmptyTable": "<?= _jsTranslate("No data available in table"); ?>",
+            "emptyTable": "<?= _jsTranslate("No data available in table"); ?>",
             "info": "<?= _jsTranslate("Showing _START_ to _END_ of _TOTAL_ entries"); ?>",
             "infoEmpty": "<?= _jsTranslate("Showing 0 to 0 of 0 entries"); ?>",
             "infoFiltered": "(<?= _jsTranslate("filtered from _MAX_ total entries"); ?>)",
@@ -175,7 +175,7 @@ $remoteURL = $general->getRemoteURL();
                 "next": "<?= _jsTranslate("Next"); ?>",
                 "previous": "<?= _jsTranslate("Previous"); ?>"
             },
-            "sProcessing": "<?= _jsTranslate("Loading Table Data..."); ?>",
+            "processing": "<?= _jsTranslate("Loading Table Data..."); ?>",
             "loadingRecords": "<?= _jsTranslate("Loading..."); ?>"
         },
         "lengthMenu": [

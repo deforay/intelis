@@ -221,31 +221,30 @@ foreach ($syncedTypeResults as $synced) {
 
 	function loadVlRequestData() {
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			}],
-			"aaSorting": [5, "desc"],
-			"bProcessing": true,
-			"bServerSide": true,
+			"order": [5, "desc"],
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/admin/monitoring/get-api-sync-history-list.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

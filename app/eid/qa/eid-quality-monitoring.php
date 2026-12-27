@@ -1355,13 +1355,13 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         $('#qaBreakdown tbody').empty();
 
         qaBreakdownTable = $('#qaBreakdown').DataTable({
-            "bAutoWidth": false,
-            "aaData": rows,
-            "aoColumns": qaBreakdownColumns(),
+            "autoWidth": false,
+            "data": rows,
+            "columns": qaBreakdownColumns(),
             // Busiest first: the total column sits after the group and the stages.
-            "aaSorting": [[QA_BREAKDOWN_STAGES.length + 1, 'desc']],
-            "iDisplayLength": 10,
-            "oLanguage": { "sZeroRecords": QA_LABELS.noBreakdown }
+            "order": [[QA_BREAKDOWN_STAGES.length + 1, 'desc']],
+            "pageLength": 10,
+            "language": { "zeroRecords": QA_LABELS.noBreakdown }
         });
     }
 
@@ -1369,31 +1369,31 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     // numbers and dates as dates rather than as the text they are shown in.
     function qaBreakdownColumns() {
         var columns = [{
-            "mData": null,
-            "mRender": function (data, type, row) {
+            "data": null,
+            "render": function (data, type, row) {
                 return type === 'display' ? qaEsc(row.label) : row.label;
             }
         }];
         QA_BREAKDOWN_STAGES.forEach(function (stage) {
             columns.push({
-                "mData": null,
-                "sClass": 'text-right',
-                "mRender": function (data, type, row) { return qaDrillCell(row, stage, row.stages[stage], type); }
+                "data": null,
+                "className": 'text-right',
+                "render": function (data, type, row) { return qaDrillCell(row, stage, row.stages[stage], type); }
             });
         });
         columns.push({
-            "mData": null,
-            "sClass": 'text-right',
-            "mRender": function (data, type, row) { return qaDrillCell(row, 'pending', row.total, type); }
+            "data": null,
+            "className": 'text-right',
+            "render": function (data, type, row) { return qaDrillCell(row, 'pending', row.total, type); }
         });
         columns.push({
-            "mData": null,
-            "sClass": 'text-right',
-            "mRender": function (data, type, row) { return qaDrillCell(row, 'pending', row.overdue, type, true); }
+            "data": null,
+            "className": 'text-right',
+            "render": function (data, type, row) { return qaDrillCell(row, 'pending', row.overdue, type, true); }
         });
         columns.push({
-            "mData": null,
-            "mRender": function (data, type, row) {
+            "data": null,
+            "render": function (data, type, row) {
                 return type === 'display' ? qaEsc(row.oldestCollected) : row.oldestCollectedSort;
             }
         });
@@ -1431,10 +1431,10 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         return Object.keys(QA_COLUMNS).map(function (key) {
             var column = QA_COLUMNS[key];
             return {
-                "mData": null,
-                "bSortable": column.sort !== null,
-                "sClass": column.numeric ? 'text-center' : '',
-                "mRender": function (data, type, row) {
+                "data": null,
+                "orderable": column.sort !== null,
+                "className": column.numeric ? 'text-center' : '',
+                "render": function (data, type, row) {
                     return qaRenderCell(key, row);
                 }
             };
@@ -1555,16 +1555,15 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     function qaInitTable() {
         if (qaTable) { return qaTable; }
         qaTable = $('#qaTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bRetrieve": true,
-            "aoColumns": qaColumnDefs(),
-            "aaSorting": [],
-            "bProcessing": true,
-            "bServerSide": true,
+            "autoWidth": false,
+            "info": true,
+            "retrieve": true,
+            "columns": qaColumnDefs(),
+            "order": [],
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": QA_URL,
-            "oLanguage": { "sZeroRecords": QA_LABELS.noData },
+            "language": { "zeroRecords": QA_LABELS.noData },
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "section", "value": "samples" });
                 var params = qaGridParams();
@@ -1581,11 +1580,11 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
             },
             // Every row carries its record id, including the rows with no
             // checkbox, so a note cell can be repainted wherever it is.
-            "fnRowCallback": function (nRow, aData) {
+            "rowCallback": function (nRow, aData) {
                 $(nRow).attr('data-record-id', aData.recordId);
                 return nRow;
             },
-            "fnDrawCallback": function (settings) {
+            "drawCallback": function (settings) {
                 // A tick means "this row, as it is on screen". A redraw changes
                 // what is on screen, so the ticks go with it.
                 qaSelection = [];
