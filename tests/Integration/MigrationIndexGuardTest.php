@@ -406,6 +406,7 @@ final class MigrationIndexGuardTest extends TestCase
         try {
             $io = new SymfonyStyle(new ArrayInput([]), new NullOutput());
             $sql = 'ALTER TABLE `text_probe` ADD INDEX `both` (`a`, `t`)';
+            text_index_notes();
 
             self::assertSame(MIG_EXECUTED, handle_idempotent_ddl(self::$db, $io, $sql));
             self::assertSame(MIG_SKIPPED, handle_idempotent_ddl(self::$db, $io, $sql), 'a second run adds nothing');
@@ -416,6 +417,11 @@ final class MigrationIndexGuardTest extends TestCase
                   ORDER BY SEQ_IN_INDEX"
             );
             self::assertEquals(['a' => null, 't' => 64], array_column($rows, 'SUB_PART', 'COLUMN_NAME'));
+
+            $notes = text_index_notes();
+            self::assertCount(1, $notes, 'the operator is told once');
+            self::assertStringContainsString('Index both on text_probe', $notes[0]);
+            self::assertSame([], text_index_notes(), 'and not again for the next version');
         } finally {
             self::$db->rawQuery('DROP TABLE IF EXISTS text_probe');
         }
