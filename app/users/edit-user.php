@@ -116,7 +116,6 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
 
 ?>
 
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -344,10 +343,8 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   class="col-lg-4 control-label"><?php echo _translate("Signature"); ?>
                                                   <br><?php echo _translate("(Used to embed in Result PDF)"); ?></label>
                                              <div class="col-lg-8">
-                                                  <div class="fileinput fileinput-new userSignature"
-                                                       data-provides="fileinput">
-                                                       <div class="fileinput-preview thumbnail image-placeholder"
-                                                            data-trigger="fileinput" style="width:200px; height:150px;">
+                                                  <div class="image-picker userSignature">
+                                                       <div class="image-picker-preview thumbnail image-placeholder" style="width:200px; height:150px;">
                                                             <?php
 
                                                             if (isset($userInfo['user_signature']) && trim((string) $userInfo['user_signature']) !== '' && MiscUtility::isImageValid($signatureImagePath . DIRECTORY_SEPARATOR . $userInfo['user_signature'])) {
@@ -361,8 +358,8 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        </div>
                                                        <div>
                                                             <span class="btn btn-default btn-file"><span
-                                                                      class="fileinput-new"><?php echo _translate("Select Signature Image"); ?></span><span
-                                                                      class="fileinput-exists"><?php echo _translate("Change"); ?></span>
+                                                                      class="if-empty"><?php echo _translate("Select Signature Image"); ?></span><span
+                                                                      class="if-chosen"><?php echo _translate("Change"); ?></span>
                                                                  <input type="file" id="userSignature"
                                                                       name="userSignature"
                                                                       accept="image/png,image/gpg,image/jpeg"
@@ -370,14 +367,14 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                                       onchange="getNewSignatureImage('<?= _jsStringEscape($userInfo['user_signature']); ?>');">
                                                             </span>
                                                             <?php
-                                                            if (isset($userInfo['user_signature']) && trim((string) $userInfo['user_signature']) !== '' && file_exists($userInfo['user_signature'])) {
+                                                            if (isset($userInfo['user_signature']) && trim((string) $userInfo['user_signature']) !== '' && MiscUtility::isImageValid($signatureImagePath . DIRECTORY_SEPARATOR . $userInfo['user_signature'])) {
                                                                  ?>
                                                                  <a id="clearUserSignature" href="javascript:void(0);"
-                                                                      class="btn btn-default" data-dismiss="fileupload"
+                                                                      class="btn btn-default"
                                                                       onclick="clearUserSignature('<?= _jsStringEscape($userInfo['user_signature']); ?>')"><?php echo _translate("Clear"); ?></a>
                                                             <?php } ?>
-                                                            <a href="#" class="btn btn-default fileinput-exists"
-                                                                 data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
+                                                            <button type="button" class="btn btn-default if-chosen"
+                                                                 data-image-remove><?php echo _translate("Remove"); ?></button>
                                                        </div>
                                                   </div>
                                                   <div class="box-body">
@@ -566,7 +563,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
      <!-- /.content -->
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/image-picker.js') ?>"></script>
 
 <script type="text/javascript">
      function normalizeLoginId(value) {
@@ -576,7 +573,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
      }
 
      function clearUserSignature(img) {
-          $(".userSignature").fileinput("clear");
+          clearImagePicker(".userSignature");
           $("#clearUserSignature").addClass("hide");
           $("#removedSignatureImage").val(img);
      }

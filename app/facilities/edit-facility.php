@@ -168,7 +168,6 @@ if ($showInterfaceConnections) {
     $intelisUrl = $scheme . '://' . $authority;
 }
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -686,9 +685,8 @@ if ($showInterfaceConnections) {
 								<label for="" class="col-lg-4 control-label"><?php echo _translate("Logo Image"); ?>
 								</label>
 								<div class="col-lg-8">
-									<div class="fileinput fileinput-new labLogo" data-provides="fileinput">
-										<div class="fileinput-preview thumbnail" data-trigger="fileinput"
-											style="width:200px; height:150px;">
+									<div class="image-picker labLogo">
+										<div class="image-picker-preview thumbnail" style="width:200px; height:150px;">
 											<?php
 
 											if (isset($facilityInfo['facility_logo']) && trim((string) $facilityInfo['facility_logo']) !== '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $facilityInfo['facility_id'] . DIRECTORY_SEPARATOR . $facilityInfo['facility_logo'])) { ?>
@@ -700,8 +698,8 @@ if ($showInterfaceConnections) {
 										</div>
 										<div>
 											<span class="btn btn-default btn-file"><span
-													class="fileinput-new"><?php echo _translate("Select image"); ?></span><span
-													class="fileinput-exists"><?php echo _translate("Change"); ?></span>
+													class="if-empty"><?php echo _translate("Select image"); ?></span><span
+													class="if-chosen"><?php echo _translate("Change"); ?></span>
 												<input type="file" id="labLogo" name="labLogo"
 													title="<?php echo _htmlTranslate('Select logo image'); ?>"
 													onchange="getNewLabImage('<?= _jsStringEscape(((string) $facilityInfo['facility_logo'])); ?>');">
@@ -709,11 +707,10 @@ if ($showInterfaceConnections) {
 											<?php
 											if (isset($facilityInfo['facility_logo']) && trim((string) $facilityInfo['facility_logo']) !== '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $facilityInfo['facility_id'] . DIRECTORY_SEPARATOR . $facilityInfo['facility_logo'])) { ?>
 												<a id="clearLabImage" href="javascript:void(0);" class="btn btn-default"
-													data-dismiss="fileupload"
 													onclick="clearLabImage('<?= _jsStringEscape(((string) $facilityInfo['facility_logo'])); ?>')"><?php echo _translate("Clear"); ?></a>
 											<?php } ?>
-											<a href="#" class="btn btn-default fileinput-exists"
-												data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
+											<button type="button" class="btn btn-default if-chosen"
+												data-image-remove><?php echo _translate("Remove"); ?></button>
 										</div>
 									</div>
 									<div class="box-body">
@@ -1145,7 +1142,7 @@ if ($showInterfaceConnections) {
 <!-- /.content -->
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/image-picker.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/facility-code-check.js') ?>"></script>
 <script type="text/javascript">
@@ -1356,7 +1353,7 @@ if ($showInterfaceConnections) {
 
 
 	function clearLabImage(img) {
-		$(".labLogo").fileinput("clear");
+		clearImagePicker(".labLogo");
 		$("#clearLabImage").addClass("hide");
 		$("#removedLabLogoImage").val(img);
 	}

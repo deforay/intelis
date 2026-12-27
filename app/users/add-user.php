@@ -36,7 +36,6 @@ if ($general->isSTSInstance()) {
 
 
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -236,26 +235,24 @@ if ($general->isSTSInstance()) {
                                                   class="col-lg-4 control-label"><?php echo _translate("Signature"); ?>
                                                   <br><?php echo _translate("(Used to embed in Result PDF)"); ?></label>
                                              <div class="col-lg-8">
-                                                  <div class="fileinput fileinput-new userSignature"
-                                                       data-provides="fileinput">
-                                                       <div class="fileinput-preview thumbnail" data-trigger="fileinput"
-                                                            style="width:200px; height:150px;">
+                                                  <div class="image-picker userSignature">
+                                                       <div class="image-picker-preview thumbnail" style="width:200px; height:150px;">
 
 
 
                                                        </div>
                                                        <div>
                                                             <span class="btn btn-default btn-file"><span
-                                                                      class="fileinput-new"><?php echo _translate("Select Signature Image"); ?></span><span
-                                                                      class="fileinput-exists"><?php echo _translate("Change"); ?></span>
+                                                                      class="if-empty"><?php echo _translate("Select Signature Image"); ?></span><span
+                                                                      class="if-chosen"><?php echo _translate("Change"); ?></span>
                                                                  <input type="file" id="userSignature"
                                                                       name="userSignature"
                                                                       title="<?php echo _htmlTranslate('Select user signature'); ?>"
                                                                       onchange="">
                                                             </span>
 
-                                                            <a href="#" class="btn btn-default fileinput-exists"
-                                                                 data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
+                                                            <button type="button" class="btn btn-default if-chosen"
+                                                                 data-image-remove><?php echo _translate("Remove"); ?></button>
                                                        </div>
                                                   </div>
                                                   <div class="box-body">
@@ -347,7 +344,7 @@ if ($general->isSTSInstance()) {
      <!-- /.content -->
 </div>
 
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/image-picker.js') ?>"></script>
 
 <script type="text/javascript">
      provinceName = true;

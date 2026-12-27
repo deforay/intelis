@@ -54,7 +54,6 @@ $facilityReportFormat = (array) json_decode((string) $arr['report_format']);
 $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 
 ?>
-<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
@@ -567,9 +566,8 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													class="col-lg-4 control-label"><?php echo _translate("Logo Image"); ?>
 												</label>
 												<div class="col-lg-8">
-													<div class="fileinput fileinput-new logo" data-provides="fileinput">
-														<div class="fileinput-preview thumbnail"
-															data-trigger="fileinput" style="width:200px; height:100px;">
+													<div class="image-picker logo">
+														<div class="image-picker-preview thumbnail" style="width:200px; height:100px;">
 															<?php
 															if (isset($arr['logo']) && trim((string) $arr['logo']) !== '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $arr['logo'])) {
 																?>
@@ -581,8 +579,8 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														</div>
 														<div>
 															<span class="btn btn-default btn-file"><span
-																	class="fileinput-new"><?php echo _translate("Select image"); ?></span><span
-																	class="fileinput-exists"><?php echo _translate("Change"); ?></span>
+																	class="if-empty"><?php echo _translate("Select image"); ?></span><span
+																	class="if-chosen"><?php echo _translate("Change"); ?></span>
 																<input type="file" class="readPage" id="logo"
 																	name="logo"
 																	title="<?php echo _htmlTranslate('Select logo image'); ?>"
@@ -592,11 +590,11 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															if (isset($arr['logo']) && trim((string) $arr['logo']) !== '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $arr['logo'])) {
 																?>
 																<a id="clearImage" href="javascript:void(0);"
-																	class="btn btn-default" data-dismiss="fileupload"
+																	class="btn btn-default"
 																	onclick="clearImage('<?= _jsStringEscape($arr['logo']); ?>')"><?php echo _translate("Clear"); ?></a>
 															<?php } ?>
-															<a href="#" class="btn btn-default fileinput-exists"
-																data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
+															<button type="button" class="btn btn-default if-chosen"
+																data-image-remove><?php echo _translate("Remove"); ?></button>
 														</div>
 													</div>
 													<div class="box-body">
@@ -2740,7 +2738,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/image-picker.js') ?>"></script>
 <script type="text/javascript">
 	let deleteTemplate = [];
 	$(document).ready(function () {
@@ -3005,7 +3003,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 	}
 
 	function clearImage(img) {
-		$(".logo").fileinput("clear");
+		clearImagePicker(".logo");
 		$("#clearImage").addClass("hide");
 		$("#removedLogoImage").val(img);
 	}

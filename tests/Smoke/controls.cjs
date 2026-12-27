@@ -3,7 +3,7 @@
 /**
  * Clicks and types in pop-ups, tabs, dropdowns and the other controls of
  * public/assets/js/ui-controls.js, in the text box of text-box.js, in the messages of
- * toasts.js, in the card of please-wait.js, in the calendar of date-picker.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
+ * toasts.js, in the card of please-wait.js, in the calendar of date-picker.js, in image-picker.js, and in a form with the checks of _form-checks.php, on a page of its own. It needs no server and no
  * database.
  *
  *   node controls.cjs                    check ui-controls.js
@@ -55,6 +55,10 @@ const PAGE = `
 <div><ul id="steps" style="width:200px;margin:0;padding:0;list-style:none"><li id="step-one">One</li><li id="step-two">Two</li><li id="step-three">Three</li></ul></div>
 <div class="filter-panel" style="width:260px"><input id="youngest" aria-label="From"><input id="oldest" aria-label="To">
   <div class="range-slider" data-range-min="#youngest" data-range-max="#oldest" data-floor="0" data-ceiling="100"></div></div>
+<div class="image-picker" id="logo"><div class="image-picker-preview thumbnail" style="width:200px;height:150px">
+  <img src="data:," alt="saved"></div><span class="btn btn-default btn-file"><span class="if-empty">Select</span>
+  <span class="if-chosen">Change</span><input type="file" id="logoFile"></span>
+  <button type="button" class="btn btn-default if-chosen" id="logoRemove" data-image-remove>Remove</button></div>
 <form id="request"><input id="sample" class="isRequired" title="Enter the sample"><input id="phone" class="isMobile">
   <input id="collected"><div id="closedPart"><input id="platform" title="Choose a platform"></div>
   <input type="password" name="password" id="pass"><input type="password" name="password" class="confirmPassword"
@@ -152,6 +156,50 @@ const isOnTop = (page, selector) => page.$eval(selector, e => {
 });
 
 const checks = {
+    async 'a chosen image shows in place of the saved one, and Remove empties the picker'(page) {
+        const look = () => page.evaluate(() => {
+            const preview = document.querySelector('#logo .image-picker-preview');
+            const image = preview.querySelector('img');
+            return {
+                image: image && image.alt, loaded: !!image && image.naturalWidth > 0, text: preview.textContent.trim(),
+                buttons: $('#logo .btn:visible').map((_, e) => e.innerText.trim()).get().join(' '),
+                files: document.getElementById('logoFile').files.length,
+            };
+        });
+        const pick = (name, type, data) => page.evaluate((fileName, fileType, content) => {
+            const files = new DataTransfer();
+            files.items.add(new File([Uint8Array.from(atob(content), c => c.charCodeAt(0))], fileName, { type: fileType }));
+            const input = document.getElementById('logoFile');
+            input.files = files.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }, name, type, data);
+        const dot = 'R0lGODlhAQABAIAAAP///wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==';
+        assert.deepEqual(await look(), { image: 'saved', loaded: false, text: '', buttons: 'Select', files: 0 });
+        const empty = { image: null, loaded: false, text: '', buttons: 'Select', files: 0 };
+        await page.evaluate(() => window.clearImagePicker('#logo, #opener'));  // the second is not a picker
+        assert.deepEqual(await look(), empty, 'the saved image is gone');
+        assert.equal(await page.$eval('#opener', e => e.textContent), 'Open');
+        await pick('dot.gif', 'image/gif', dot);
+        await page.waitForFunction(() => document.querySelector('#logo img')?.naturalWidth > 0);
+        assert.deepEqual(await look(), { image: 'dot.gif', loaded: true, text: '', buttons: 'Change Remove', files: 1 });
+        await page.click('#logoRemove');
+        assert.deepEqual(await look(), empty);
+        await pick('<b>notes</b>.txt', 'text/plain', dot);
+        assert.deepEqual(await look(), {
+            image: null, loaded: false, text: '<b>notes</b>.txt', buttons: 'Change Remove', files: 1,
+        });
+        await page.evaluate(() => {
+            document.getElementById('logoFile').addEventListener('click', event => {
+                event.preventDefault();
+                window.asked = (window.asked || 0) + 1;
+            });
+            window.clearImagePicker('#logo');
+        });
+        assert.equal((await look()).files, 0);
+        await page.click('#logo .image-picker-preview');
+        await page.click('#logo .btn-file');
+        assert.equal(await page.evaluate(() => window.asked), 2, 'the picture and the button both ask for a file');
+    },
     async 'Enter keeps a typed result, unless the text names one preset'(page) {
         await openResultPopUp(page);
         const kept = ['40', '20', '1250', '< 4', '<40', '>40', '.5', ',5', 'ected', 'hpv 1', 'inv', 'ANTI-C', 'Broken'];
@@ -967,6 +1015,7 @@ trailer<</Root 1 0 R>>
                 await page.addScriptTag({ content });
             }
             await page.addScriptTag({ content: read('js/text-box.js') });
+            await page.addScriptTag({ content: read('js/image-picker.js') });
             await page.addScriptTag({ content: read('js/toasts.js') });
             await page.addScriptTag({ content: read('js/dayjs.min.js') });
             await page.addScriptTag({ content: read('js/date-entry.js') });
