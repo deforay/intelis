@@ -37,9 +37,10 @@ final class ToastTextTest extends TestCase
     public function testDefaultTitlesAreTranslated(): void
     {
         $main = self::source('public/assets/js/main.js.php');
+        $settings = self::source('public/assets/js/settings.js.php');
         $titles = ['success' => 'Success', 'error' => 'Error', 'warning' => 'Warning', 'info' => 'Info'];
-        foreach ($titles as $kind => $key) {
-            $this->assertStringContainsString("$kind: \"<?= _jsTranslate('$key'); ?>\"", $main);
+        foreach ($titles as $kind => $title) {
+            $this->assertStringContainsString("'$kind' => _translate('$title')", $settings);
         }
         $this->assertLessThan(
             strpos($main, 'toast.defaultTitles'),

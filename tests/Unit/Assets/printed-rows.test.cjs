@@ -19,8 +19,7 @@ const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/
 const start = page.indexOf('// Until the first page loads again');
 const end = page.indexOf('// The readable message of a failed AJAX call');
 assert.ok(start > 0 && end > start, 'the block is found');
-// The texts are PHP. Their English takes its place.
-const source = page.slice(start, end).replace(/<\?= _jsTranslate\("([^"]*)"\); \?>/g, '$1');
+const source = page.slice(start, end);
 
 /** A list of ten results a page: 11 to 20 are on the page shown. */
 function list() {
@@ -56,6 +55,9 @@ function list() {
         $,
         window: { open: (url) => state.opened.push(url) },
         document,
+        intelisSettings: {
+            texts: { changedInPdf: 'Do not use their pages', pdfNotOpened: 'The PDF was not opened' },
+        },
         dtCountAgain: (settings, count) => { state.recounted = count; },
         dtForgetTotal: (table) => { state[table === settings ? 'forgot' : 'printedForgot'] = true; },
     });
