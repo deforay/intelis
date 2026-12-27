@@ -37,12 +37,14 @@ $transactionId = MiscUtility::generateULID();
 // Three outcomes, each with its own words, so a broken table never reads as a
 // wrong password in the field:
 //   status 2        wrong login, wrong password, an account without app access, or a
-//                   login locked after 5 failures in 15 minutes (its own message)
+//                   login locked after 5 failures in 15 minutes (its own message), or
+//                   a tablet that an administrator blocked (deviceBlocked: true)
 //   status 'failed' a request the server could not act on, with the reason
 // HTTP stays 200 on v1.1; the app reads the body.
 $invalidRequest = 400;
 $credentialsRejected = 401;
 $loginLocked = 429;
+$tabletBlocked = 403;
 
 try {
     if (empty($input) || !is_array($input)) {
@@ -92,6 +94,11 @@ try {
 
     // Not needed anymore in the following code
     unset($userResult['password']);
+
+    // Only after the password: nobody else learns which tablets are blocked.
+    if (ContainerRegistry::get(AppTabletService::class)->noteCall($request, (string) $userResult['user_id'])) {
+        throw new SystemException(AppTabletService::blockedMessage(), $tabletBlocked);
+    }
 
     $tokenData = $usersService->handleTokenAuthentication($userResult['api_token'], $userResult['user_id']);
 
@@ -144,6 +151,18 @@ try {
             'timestamp' => time(),
             'transactionId' => $transactionId
         ];
+    } elseif ($code === $tabletBlocked) {
+        LoggerUtility::logWarning('Login on a blocked tablet by ' . ($input['userName'] ?? ''), [
+            'transactionId' => $transactionId,
+            'deviceId' => $request->getHeaderLine('deviceId'),
+        ]);
+        $payload = [
+            'status' => 2,
+            'deviceBlocked' => true,
+            'message' => $exc->getMessage(),
+            'timestamp' => time(),
+            'transactionId' => $transactionId
+        ];
     } elseif ($code === $invalidRequest) {
         $payload = [
             'status' => 'failed',
@@ -169,10 +188,10 @@ try {
 // Record the attempt as a web login does: every attempt in the login history, and a
 // successful one in the activity log too, with the device it came from. A malformed
 // request or a server fault is not an attempt, and neither is a refusal of a locked
-// login: counted, anyone could keep a login locked by sending it. Logging must never
-// fail the login.
+// login: counted, anyone could keep a login locked by sending it. On a blocked tablet the
+// password was right, so that is no failure either. Logging must never fail the login.
 $outcome = match (true) {
-    isset($code) && $code === $loginLocked => null,
+    isset($code) && in_array($code, [$loginLocked, $tabletBlocked], true) => null,
     ($payload['status'] ?? null) === 1 => 'successful',
     ($payload['status'] ?? null) === 2 => 'failed',
     default => null,
@@ -190,7 +209,6 @@ if ($outcome !== null) {
             $action = $userResult['user_name'] . ' logged in from InteLIS Mobile'
                 . ($device !== [] ? ' (' . implode(', ', $device) . ')' : '');
             $general->activityLog('login', $action, 'user-login', $userId);
-            ContainerRegistry::get(AppTabletService::class)->noteCall($request, (string) $userId);
         }
     } catch (Throwable $exc) {
         LoggerUtility::logError('Could not record the mobile login: ' . $exc->getMessage(), [

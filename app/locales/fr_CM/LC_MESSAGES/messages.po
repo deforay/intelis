@@ -48787,6 +48787,42 @@ msgstr "Aucune tablette ne s'est encore connectée."
 msgid "Tablets that use InteLIS Mobile with this server. A tablet appears here after its first connection."
 msgstr "Tablettes qui utilisent InteLIS Mobile avec ce serveur. Une tablette apparaît ici après sa première connexion."
 
+msgid "This tablet is blocked in InteLIS. Ask your InteLIS administrator."
+msgstr "Cette tablette est bloquée dans InteLIS. Contactez votre administrateur InteLIS."
+
+msgid "Block Tablets"
+msgstr "Bloquer les tablettes"
+
+msgid "Block"
+msgstr "Bloquer"
+
+msgid "Unblock"
+msgstr "Débloquer"
+
+msgid "Blocked"
+msgstr "Bloquée"
+
+msgid "The tablet has connected since the block."
+msgstr "La tablette s'est connectée depuis le blocage."
+
+msgid "The tablet has not connected since the block."
+msgstr "La tablette ne s'est pas connectée depuis le blocage."
+
+msgid "Block this tablet? At its next connection, the app sends the samples that wait on it, removes the patients and signs out. Nobody can sign in on it until you unblock it."
+msgstr "Bloquer cette tablette ? À sa prochaine connexion, l'application envoie les échantillons en attente, supprime les patients et ferme la session. Personne ne peut s'y connecter tant que vous ne la débloquez pas."
+
+msgid "Block this tablet? It gets no more data from this server. This app version is older than 3.0.0, so the patients already on the tablet stay there."
+msgstr "Bloquer cette tablette ? Elle ne reçoit plus de données de ce serveur. Cette version de l'application est antérieure à la 3.0.0 : les patients déjà présents sur la tablette y restent."
+
+msgid "Unblock this tablet? Users can sign in on it again."
+msgstr "Débloquer cette tablette ? Les utilisateurs peuvent de nouveau s'y connecter."
+
+msgid "Could not save the change. Try again."
+msgstr "Impossible d'enregistrer la modification. Réessayez."
+
+msgid "Tablet not found"
+msgstr "Tablette introuvable"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

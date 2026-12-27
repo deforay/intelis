@@ -28,6 +28,8 @@ final class TabletsPageTest extends TestCase
 
     private const TABLET = ['deviceId' => 'a1b2c3d4e5f60718', 'appVersion' => '3.0.0', 'osVersion' => '16'];
 
+    private static ?ResponseInterface $answer = null;
+
     protected function setUp(): void
     {
         if (!LegacyAppHarness::configured()) {
@@ -35,7 +37,7 @@ final class TabletsPageTest extends TestCase
         }
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'system_config', 'global_config', 'facility_details', 'roles', 'user_details', 'app_phones', 'app_devices',
-            's_app_menu', 'track_api_requests',
+            's_app_menu', 'track_api_requests', 'activity_log',
         ]);
         // On some servers the new table has another collation than the older ones.
         $db->rawQuery('ALTER TABLE app_devices CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
@@ -78,7 +80,26 @@ final class TabletsPageTest extends TestCase
                 return new Response(204);
             }
         };
-        return ContainerRegistry::get(TabletSeenMiddleware::class)->process($request, $page)->getStatusCode();
+        self::$answer = ContainerRegistry::get(TabletSeenMiddleware::class)->process($request, $page);
+        return self::$answer->getStatusCode();
+    }
+
+    /**
+     * @param array<string, mixed> $session
+     * @return array{status: int, body: string}
+     */
+    private static function block(string $block, array $session = ['roleId' => 1], mixed $deviceId = null): array
+    {
+        return LegacyAppHarness::runPageInProcess(
+            '/admin/monitoring/block-tablet.php',
+            ['deviceId' => $deviceId ?? self::TABLET['deviceId'], 'block' => $block],
+            $session + ['userId' => 'admin', 'userName' => 'Admin']
+        );
+    }
+
+    private static function blockedAt(): ?string
+    {
+        return self::saved()[0]['blocked_datetime'];
     }
 
     /** @return list<array<string, mixed>> */
@@ -238,5 +259,87 @@ final class TabletsPageTest extends TestCase
 
         LegacyAppHarness::withSession(['roleId' => 2, 'accessType' => 'testing-lab', 'labId' => 6]);
         self::assertSame(['second-tablet'], $list());
+    }
+
+    #[RunInSeparateProcess]
+    public function testABlockedTabletIsToldAndCanOnlySendItsSamples(): void
+    {
+        self::call(self::TABLET);
+        self::assertSame(200, self::block('yes')['status']);
+
+        self::assertSame(403, self::call(self::TABLET));
+        $answer = json_decode((string) self::$answer?->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($answer['deviceBlocked'], 'The app looks for exactly this');
+        self::assertSame('failed', $answer['status']);
+
+        foreach (['vl', 'eid', 'generic-tests'] as $test) {
+            self::assertSame(204, self::call(self::TABLET, 'token-5', "/api/v1.1/$test/save-request.php"));
+        }
+        self::assertSame(204, self::call(self::TABLET, 'token-5', '/api/v1.1/covid-19/add-request.php'));
+        $others = [
+            '/api/v1.1/init.php',
+            '/api/v1.1/vl/fetch-results.php/save-request.php',
+            '/api/v1.1/save-request.php',
+        ];
+        foreach ($others as $path) {
+            self::assertSame(403, self::call(self::TABLET, 'token-5', $path), $path);
+        }
+        // Another user on the same tablet, then the same user on another tablet.
+        self::assertSame(403, self::call(self::TABLET, 'token-6'));
+        self::assertSame('user-5', self::saved()[0]['last_user_id'], 'The lab of user-6 must not get the tablet');
+        self::assertSame(204, self::call(['deviceId' => 'second-tablet'] + self::TABLET));
+
+        self::assertSame(200, self::block('no')['status']);
+        self::assertSame(204, self::call(self::TABLET));
+        self::assertSame(['block-tablet', 'unblock-tablet'], array_column(
+            LegacyAppHarness::db()->rawQuery('SELECT event_type FROM activity_log ORDER BY log_id'),
+            'event_type'
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheFirstCallAfterABlockIsNotedAtOnce(): void
+    {
+        self::call(self::TABLET);
+        $seen = date('Y-m-d H:i:s', time() - 60);
+        self::seenAt($seen);
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE app_devices SET blocked_datetime = ?',
+            [date('Y-m-d H:i:s', time() - 30)]
+        );
+
+        self::call(self::TABLET);
+
+        self::assertNotSame($seen, self::saved()[0]['last_seen_datetime']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testASecondBlockKeepsTheTimeOfTheFirst(): void
+    {
+        self::call(self::TABLET);
+        LegacyAppHarness::db()->rawQuery("UPDATE app_devices SET blocked_datetime = '2026-12-01 10:00:00'");
+
+        self::assertSame(200, self::block('yes')['status']);
+
+        self::assertSame('2026-12-01 10:00:00', self::blockedAt());
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyAUserWithThePermissionBlocksATabletTheySee(): void
+    {
+        self::call(self::TABLET);
+        $page = ['/admin/monitoring/tablets.php' => '/admin/monitoring/tablets.php'];
+        $lab = ['roleId' => 2, 'accessType' => 'testing-lab'];
+        self::assertSame(403, self::block('yes', $lab + ['labId' => 5, 'privileges' => $page])['status']);
+
+        $page['/admin/monitoring/block-tablet.php'] = '/admin/monitoring/block-tablet.php';
+        self::assertSame(404, self::block('yes', $lab + ['labId' => 6, 'privileges' => $page])['status']);
+        self::assertSame(404, self::block('yes', deviceId: 'unknown-tablet')['status']);
+        self::assertSame(400, self::block('maybe')['status']);
+        self::assertSame(400, self::block('yes', deviceId: ['a'])['status']);
+        self::assertNull(self::blockedAt());
+
+        self::assertSame(200, self::block('yes', $lab + ['labId' => 5, 'privileges' => $page])['status']);
+        self::assertNotNull(self::blockedAt());
     }
 }

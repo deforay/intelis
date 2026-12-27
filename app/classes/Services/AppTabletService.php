@@ -48,12 +48,15 @@ final readonly class AppTabletService
     /**
      * Notes the app version, the user and the time of a call from the app. Another client names no
      * device, so it leaves no row. What a call does not say stays as it was. A failure here must not fail the call.
+     *
+     * @return bool true when an administrator blocked this tablet
      */
-    public function noteCall(ServerRequestInterface $request, string $userId): void
+    public function noteCall(ServerRequestInterface $request, string $userId): bool
     {
+        $isBlocked = false;
         $deviceId = trim($request->getHeaderLine('deviceId'));
         if (preg_match('/^[A-Za-z0-9._:-]{4,100}$/D', $deviceId) !== 1) {
-            return;
+            return false;
         }
         $tablet = [
             'app_version' => self::header($request, 'appVersion', 20),
@@ -64,10 +67,17 @@ final readonly class AppTabletService
         try {
             $saved = $this->db->rawQueryOne('SELECT * FROM app_devices WHERE device_id = ?', [$deviceId]) ?: [];
             $lastSeen = strtotime((string) ($saved['last_seen_datetime'] ?? '')) ?: 0;
+            $blockedAt = strtotime((string) ($saved['blocked_datetime'] ?? '')) ?: 0;
+            $isBlocked = $blockedAt > 0;
+            if ($isBlocked) {
+                // The lab of the last user may unblock the tablet. A refused user must not change that.
+                $tablet['last_user_id'] = $saved['last_user_id'] ?? $userId;
+            }
             $sent = array_filter($tablet, static fn(?string $value): bool => $value !== null);
             $isSame = array_intersect_key($saved, $sent) == $sent;
-            if ($isSame && abs(time() - $lastSeen) < self::SEEN_EVERY_SECONDS) {
-                return;
+            // The first call after a block is noted at once: the page tells whether the tablet knows of it.
+            if ($isSame && $lastSeen > $blockedAt && abs(time() - $lastSeen) < self::SEEN_EVERY_SECONDS) {
+                return $isBlocked;
             }
             $now = DateUtility::getCurrentDateTime();
             $this->db->rawQuery(
@@ -84,6 +94,23 @@ final readonly class AppTabletService
             // The code of a server can be newer than its database for a short time.
             LoggerUtility::logError('Could not note the call of a tablet: ' . $e->getMessage());
         }
+        return $isBlocked;
+    }
+
+    /** @return bool false when the user does not see this tablet on the Tablets page */
+    public function setBlocked(string $deviceId, bool $block): bool
+    {
+        if (!in_array($deviceId, array_column($this->tablets(), 'device_id'), true)) {
+            return false;
+        }
+        // A second Block keeps the time of the first one.
+        $this->db->rawQuery(
+            $block
+                ? 'UPDATE app_devices SET blocked_datetime = COALESCE(blocked_datetime, ?) WHERE device_id = ?'
+                : 'UPDATE app_devices SET blocked_datetime = NULL WHERE device_id = ?',
+            $block ? [DateUtility::getCurrentDateTime(), $deviceId] : [$deviceId]
+        );
+        return true;
     }
 
     /**
@@ -128,6 +155,11 @@ final readonly class AppTabletService
             ];
         }
         return $list;
+    }
+
+    public static function blockedMessage(): string
+    {
+        return _translate('This tablet is blocked in InteLIS. Ask your InteLIS administrator.');
     }
 
     private static function header(ServerRequestInterface $request, string $name, int $length): ?string

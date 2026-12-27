@@ -1,4 +1,8 @@
 {
+    "/admin/monitoring/block-tablet.php": {
+        "parent": "/admin/monitoring/tablets.php",
+        "why": "The Block button is on the Tablets page."
+    },
     "/generic-tests/results/add-generic-referral.php": {
         "parent": "/generic-tests/results/generic-referral-list.php",
         "why": "Adding and editing need the list page, which the name rules do not find."

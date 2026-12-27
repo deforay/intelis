@@ -60,8 +60,13 @@ components:
 
         InteLIS Mobile also sends the headers deviceId, appVersion, osVersion and
         deviceModel, here and with /user/login.php. InteLIS shows them to
-        administrators on the Tablets page. They are optional and change no
-        answer. Another client leaves them out.
+        administrators on the Tablets page. They are optional. Another client
+        leaves them out.
+
+        An administrator can block a tablet on that page. Each call with the
+        deviceId of a blocked tablet gets HTTP 403 with `deviceBlocked: true`.
+        save-request still works, so the tablet can send the samples it holds.
+        /user/login.php answers status 2 with `deviceBlocked: true`.
     InterfaceInstallationAuth:
       type: http
       scheme: bearer
@@ -87,6 +92,31 @@ components:
           example:
             error: Unauthorized Access. Please contact your system administrator.
             timestamp: 1756800000
+    TabletBlocked:
+      description: An administrator blocked the tablet named in the deviceId header.
+        See BearerAuth. A client that sends no deviceId never gets this answer.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+                enum: [failed]
+              deviceBlocked:
+                type: boolean
+              message:
+                type: string
+              timestamp:
+                type: integer
+              transactionId:
+                type: string
+          example:
+            status: failed
+            deviceBlocked: true
+            message: This tablet is blocked in InteLIS. Ask your InteLIS administrator.
+            timestamp: 1756800000
+            transactionId: 01K3ZK5T0QX8M4V7N2B6C9D1EF
   schemas:
     ResultVersionCapabilities:
       type: object
@@ -1085,6 +1115,10 @@ paths:
                       enum: [1, 2]
                     - type: string
                       enum: [failed]
+                  deviceBlocked:
+                    type: boolean
+                    description: true, with status 2, when an administrator blocked this
+                      tablet. Absent otherwise.
                   message:
                     type: string
                   timestamp:
@@ -1226,6 +1260,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -1366,6 +1402,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -1622,6 +1660,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -1935,6 +1975,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -2268,6 +2310,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '400':
           description: Response 400
           content:
@@ -2384,6 +2428,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: The report, or the reason there is none
           content:
@@ -2473,6 +2519,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '400':
           description: Response 400
           content:
@@ -3232,6 +3280,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -4208,6 +4258,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -4418,6 +4470,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -4585,6 +4639,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '400':
           description: Response 400
           content:
@@ -4675,6 +4731,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -5986,6 +6044,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -6188,6 +6248,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -6779,6 +6841,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -7145,6 +7209,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
@@ -18476,6 +18542,8 @@ paths:
       responses:
         '401':
           $ref: "#/components/responses/ApiUnauthorized"
+        '403':
+          $ref: "#/components/responses/TabletBlocked"
         '200':
           description: Response 200
           content:
