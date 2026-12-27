@@ -527,9 +527,50 @@ function add_index_if_missing(
         return MIG_SKIPPED;
     }
 
-    $db->rawQuery($ddl);
-    assert_no_errno($db, $ddl);
+    try {
+        $db->rawQuery($ddl);
+        assert_no_errno($db, $ddl);
+    } catch (Throwable $e) {
+        $isTextColumn = (int) $e->getCode() === 1170 || str_contains($e->getMessage(), 'DB error (1170)');
+        // A UNIQUE index on the first 64 characters would refuse values that differ later.
+        if (!$isTextColumn || $unique || $columns === null) {
+            throw $e;
+        }
+        $withLengths = sprintf(
+            'CREATE INDEX `%s` ON `%s` (%s)',
+            $index,
+            $table,
+            index_columns_with_text_lengths($db, $table, $columns)
+        );
+        $db->rawQuery($withLengths);
+        assert_no_errno($db, $withLengths);
+    }
     return MIG_EXECUTED;
+}
+
+/**
+ * The columns of an index, with a length of 64 on each TEXT or BLOB column.
+ *
+ * On some servers a column that a migration should have made VARCHAR is still
+ * TEXT. MySQL refuses an index on it without a length (1170), and the upgrade
+ * stopped there: form_eid.sample_package_code in 5.9.33.
+ *
+ * @param string[] $columns
+ */
+function index_columns_with_text_lengths(DatabaseService $db, string $table, array $columns): string
+{
+    $rows = $db->rawQuery(
+        "SELECT LOWER(COLUMN_NAME) AS name FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA=? AND TABLE_NAME=?
+            AND (DATA_TYPE LIKE '%text' OR DATA_TYPE LIKE '%blob')",
+        [current_db($db), $table]
+    );
+    $textColumns = array_column($rows ?: [], 'name');
+
+    return implode(', ', array_map(
+        static fn(string $column): string => "`$column`" . (in_array($column, $textColumns, true) ? '(64)' : ''),
+        $columns
+    ));
 }
 
 /** Column exists? */

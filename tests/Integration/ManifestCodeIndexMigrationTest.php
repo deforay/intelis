@@ -73,6 +73,29 @@ final class ManifestCodeIndexMigrationTest extends TestCase
         }
     }
 
+    /** Some servers never got the change from TEXT to VARCHAR(64) in 5.2.7. */
+    public function testAServerWhereTheCodeIsStillTextGetsTheIndexes(): void
+    {
+        $tables = ['form_vl', 'form_eid', 'form_cd4'];
+        try {
+            foreach ($tables as $table) {
+                self::$db->rawQuery("ALTER TABLE `$table` MODIFY `sample_package_code` TEXT NULL DEFAULT NULL");
+                self::assertSame(0, self::$db->getLastErrno(), self::$db->getLastError());
+            }
+            $this->runMigration();
+            foreach ($tables as $table) {
+                $found = $this->indexesOn($table, 'sample_package_code');
+                self::assertCount(1, $found, $table);
+                self::assertSame(64, (int) $found[0]['SUB_PART'], $table);
+            }
+        } finally {
+            $this->dropIndexes();
+            foreach ($tables as $table) {
+                self::$db->rawQuery("ALTER TABLE `$table` MODIFY `sample_package_code` VARCHAR(64) NULL DEFAULT NULL");
+            }
+        }
+    }
+
     /** @return array<string, array{string, string}> */
     private static function lookups(): array
     {
