@@ -256,6 +256,7 @@ _translate("TB Referral Lab");
 _translate("Add TB Referral Manifest");
 _translate("Edit TB Referral Manifest");
 _translate("Queue Lab Command");
+_translate("Block Tablets");
 _translate("Cancel Lab Command");
 _translate("Lab Command History");
 _translate("Add Referral");

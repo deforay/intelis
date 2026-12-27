@@ -215,6 +215,32 @@ A tablet appears after its first connection to a server that has this page. The
 app works without a connection, so an old **Last Connection** does not mean that
 nobody uses the tablet.
 
+## Block a lost tablet
+
+1. Go to **ADMIN → Monitoring → Tablets**.
+2. Find the tablet by its last user, model or last connection.
+3. Select **Block** in the tablet's row.
+4. Confirm.
+
+At its next connection, a tablet with app version 3.0.0 or newer:
+
+- signs out and removes the patients, the PIN and the lists
+- sends the samples that wait on it, so no request is lost
+- refuses every sign-in until you unblock it
+
+The page shows **Blocked**, and tells whether the tablet has connected since the
+block. A tablet without a connection does not learn of the block. Its app stays
+locked with a PIN.
+
+An app older than 3.0.0 gets no more data from this server, but keeps the
+patients it already has.
+
+If you find the tablet again, select **Unblock**. Users can then sign in on it.
+
+Your role needs **Block Tablets** to see the button. A role that has **Tablets**
+and can edit users has it after the update to 5.9.43. The Activity Log shows who
+blocked a tablet.
+
 ## Check that an analyzer is still sending
 
 1. Go to **ADMIN → Reports → Instrument Activity**.

@@ -61,6 +61,9 @@ return [
         '/admin/monitoring/get-activity-log.php',
         '/admin/monitoring/page-usage.php',
     ],
+    '/admin/monitoring/block-tablet.php' => [
+        '/admin/monitoring/tablets.php',
+    ],
     '/admin/monitoring/cancel-lis-command.php' => [
         '/admin/monitoring/get-lis-command-history.php',
         '/admin/monitoring/get-sync-status.php',

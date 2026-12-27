@@ -14,6 +14,7 @@ $versions = array_count_values(array_map(
 ));
 uksort($versions, static fn($a, $b): int => version_compare((string) $b, (string) $a));
 $text = static fn(mixed $value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8', false);
+$mayBlock = _isAllowed('/admin/monitoring/block-tablet.php');
 ?>
 <div class="content-wrapper">
     <section class="content-header">
@@ -48,6 +49,7 @@ $text = static fn(mixed $value): string => htmlspecialchars((string) ($value ?? 
                                 <th><?= _htmlTranslate("Last Connection"); ?></th>
                                 <th><?= _htmlTranslate("First Connection"); ?></th>
                                 <th><?= _htmlTranslate("Device ID"); ?></th>
+                                <th><?= _htmlTranslate("Access"); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -66,6 +68,20 @@ $text = static fn(mixed $value): string => htmlspecialchars((string) ($value ?? 
                                         <td data-order="<?= $text($tablet[$time]); ?>"><?= $text(DateUtility::humanReadableDateFormat($tablet[$time], true)); ?></td>
                                     <?php } ?>
                                     <td><?= $text($tablet['device_id']); ?></td>
+                                    <td>
+                                        <?php if (isset($tablet['blocked_datetime'])) { ?>
+                                            <span class="label label-danger"><?= _htmlTranslate("Blocked"); ?></span>
+                                            <small class="text-muted"><?= $tablet['last_seen_datetime'] > $tablet['blocked_datetime']
+                                                ? _htmlTranslate("The tablet has connected since the block.")
+                                                : _htmlTranslate("The tablet has not connected since the block."); ?></small>
+                                        <?php }
+                                        if ($mayBlock) { ?>
+                                            <button type="button" class="btn btn-xs btn-default js-block-tablet" data-device="<?= $text($tablet['device_id']); ?>"
+                                                data-block="<?= !isset($tablet['blocked_datetime']) ? 'yes' : 'no'; ?>"
+                                                data-obeys="<?= version_compare((string) ($tablet['app_version'] ?? '0'), '3.0.0', '>=') ? 'yes' : 'no'; ?>">
+                                                <?= !isset($tablet['blocked_datetime']) ? _htmlTranslate("Block") : _htmlTranslate("Unblock"); ?></button>
+                                        <?php } ?>
+                                    </td>
                                 </tr>
                             <?php } ?>
                         </tbody>
@@ -83,6 +99,25 @@ $text = static fn(mixed $value): string => htmlspecialchars((string) ($value ?? 
             language: {
                 emptyTable: '<?= _jsTranslate("No tablet has connected yet."); ?>'
             }
+        });
+        const texts = {
+            block: '<?= _jsTranslate("Block this tablet? At its next connection, the app sends the samples that wait on it, removes the patients and signs out. Nobody can sign in on it until you unblock it."); ?>',
+            blockOld: '<?= _jsTranslate("Block this tablet? It gets no more data from this server. This app version is older than 3.0.0, so the patients already on the tablet stay there."); ?>',
+            unblock: '<?= _jsTranslate("Unblock this tablet? Users can sign in on it again."); ?>',
+            failed: '<?= _jsTranslate("Could not save the change. Try again."); ?>'
+        };
+        $('#tabletsTable').on('click', '.js-block-tablet', function () {
+            const { device, block, obeys } = this.dataset;
+            if (!confirm(block === 'no' ? texts.unblock : (obeys === 'yes' ? texts.block : texts.blockOld))) {
+                return;
+            }
+            this.disabled = true;
+            $.post('/admin/monitoring/block-tablet.php', { deviceId: device, block: block }, null, 'json')
+                .done(() => location.reload())
+                .fail(xhr => {
+                    this.disabled = false;
+                    alert(xhr.responseJSON?.error || texts.failed);
+                });
         });
     });
 </script>

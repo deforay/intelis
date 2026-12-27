@@ -235,6 +235,35 @@ Une tablette apparaît après sa première connexion à un serveur qui possède 
 page. L'application fonctionne sans connexion. Une **Dernière connexion**
 ancienne ne signifie donc pas que personne n'utilise la tablette.
 
+## Bloquer une tablette perdue
+
+1. Aller à **ADMIN → Surveillance → Tablettes**.
+2. Trouver la tablette par son dernier utilisateur, son modèle ou sa dernière
+   connexion.
+3. Sélectionner **Bloquer** sur la ligne de la tablette.
+4. Confirmer.
+
+À sa prochaine connexion, une tablette avec la version 3.0.0 de l'application ou
+une version plus récente :
+
+- ferme la session et supprime les patients, le code PIN et les listes
+- envoie les échantillons en attente, pour ne perdre aucune demande
+- refuse toute connexion d'utilisateur tant que vous ne la débloquez pas
+
+La page affiche **Bloquée** et indique si la tablette s'est connectée depuis le
+blocage. Une tablette sans connexion ne reçoit pas le blocage. Son application
+reste verrouillée par un code PIN.
+
+Une application antérieure à 3.0.0 ne reçoit plus de données de ce serveur, mais
+garde les patients qu'elle a déjà.
+
+Si vous retrouvez la tablette, sélectionnez **Débloquer**. Les utilisateurs
+peuvent de nouveau s'y connecter.
+
+Votre rôle a besoin de **Bloquer les tablettes** pour voir le bouton. Un rôle qui
+a **Tablettes** et peut modifier les utilisateurs l'obtient avec la mise à jour
+5.9.43. Le journal d'activité indique qui a bloqué une tablette.
+
 ## Vérifier qu'un automate envoie toujours
 
 1. Aller à **ADMIN → Rapports → Activité des instruments**.

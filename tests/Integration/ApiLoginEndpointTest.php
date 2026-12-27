@@ -136,6 +136,43 @@ final class ApiLoginEndpointTest extends TestCase
         self::assertSame([['app_version' => '2.1.3', 'last_user_id' => 'user-1']], $tablets);
     }
 
+    private static function blockTheTablet(): void
+    {
+        LegacyAppHarness::db()->insert('app_devices', [
+            'device_id' => 'the-tablet', 'blocked_datetime' => '2026-12-01 10:00:00', 'last_user_id' => 'user-9',
+            'first_seen_datetime' => '2026-11-01 10:00:00', 'last_seen_datetime' => '2026-11-01 10:00:00',
+        ]);
+    }
+
+    /** The password was right, so the attempt must not help to lock the login on other tablets. */
+    #[RunInSeparateProcess]
+    public function testABlockedTabletGetsNoTokenAndCountsAsNoFailedAttempt(): void
+    {
+        self::blockTheTablet();
+
+        $payload = $this->login(
+            ['userName' => 'labuser', 'password' => 'right-password'],
+            ['deviceId' => 'the-tablet']
+        );
+
+        self::assertSame([2, true], [$payload['status'], $payload['deviceBlocked']]);
+        self::assertArrayNotHasKey('data', $payload);
+        $db = LegacyAppHarness::db();
+        self::assertSame([], $db->rawQuery('SELECT * FROM user_login_history'));
+        self::assertSame([['last_user_id' => 'user-9']], $db->rawQuery('SELECT last_user_id FROM app_devices'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAWrongPasswordDoesNotShowThatTheTabletIsBlocked(): void
+    {
+        self::blockTheTablet();
+
+        $payload = $this->login(['userName' => 'labuser', 'password' => 'wrong'], ['deviceId' => 'the-tablet']);
+
+        self::assertSame(2, $payload['status']);
+        self::assertArrayNotHasKey('deviceBlocked', $payload);
+    }
+
     #[RunInSeparateProcess]
     public function testARefusedSignInNotesNoTablet(): void
     {
