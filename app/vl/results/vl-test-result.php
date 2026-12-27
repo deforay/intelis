@@ -408,8 +408,6 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 	function loadVlRequestData() {
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -458,55 +456,22 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/results/get-manual-results.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
+			"ajax": listRequest("/vl/results/get-manual-results.php", function () {
 				if ($("#status").val() == '') {
 					$("#status").val('no_result');
 				}
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "vlLab",
-					"value": $("#vlLab").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "status",
-					"value": $("#status").val()
-				});
-				aoData.push({
-					"name": "gender",
-					"value": $("#gender").val()
-				});
-				aoData.push({
-					"name": "from",
-					"value": "enterresult"
-				});
-				aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					facilityName: $("#facilityName").val(),
+					vlLab: $("#vlLab").val(),
+					sampleType: $("#sampleType").val(),
+					status: $("#status").val(),
+					gender: $("#gender").val(),
+					from: "enterresult",
+					manifestCode: $("#manifestCode").val()
+				};
+			})
 		});
 
 	}

@@ -333,8 +333,6 @@ $facilityResult = $db->rawQuery($facilityQuery);
     if (oTable != null) oTable.destroy();
     oTable = $('#vlWeeklyReportDataTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
       "pageLength": 10,
       "retrieve": true,
       "columns": [{
@@ -410,28 +408,13 @@ $facilityResult = $db->rawQuery($facilityQuery);
       ],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "/vl/program-management/get-vl-weekly-report.php",
-      "fnServerData": function(sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "sampleTestDate",
-          "value": $("#sampleTestDate").val()
-        });
-        aoData.push({
-          "name": "sampleCollectionDate",
-          "value": $("#sampleCollectionDate").val()
-        });
-        aoData.push({
-          "name": "lab",
-          "value": $("#lab").val()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("/vl/program-management/get-vl-weekly-report.php", function () {
+          return {
+              sampleTestDate: $("#sampleTestDate").val(),
+              sampleCollectionDate: $("#sampleCollectionDate").val(),
+              lab: $("#lab").val()
+          };
+      })
     });
   }
 
@@ -439,8 +422,6 @@ $facilityResult = $db->rawQuery($facilityQuery);
     if (oTableFemale != null) oTableFemale.destroy();
     oTableFemale = $('#vlWeeklyFemaleReportDataTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
       "pageLength": 10,
       "retrieve": true,
       "columns": [{
@@ -500,30 +481,13 @@ $facilityResult = $db->rawQuery($facilityQuery);
       //"order": [[ 0, "asc" ]],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "get-vl-weekly-female-report.php",
-      "fnServerData": function(sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "sampleTestDate",
-          "value": $("#femaleSampleTestDate").val()
-        });
-        aoData.push({
-          "name": "sampleCollectionDate",
-          "value": $("#femaleSampleCollectionDate").val()
-        });
-        aoData.push({
-          "name": "lab",
-          "value": $("#femaleLab").val()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        }).done(function() {
-
-        });
-      }
+      "ajax": listRequest("get-vl-weekly-female-report.php", function () {
+          return {
+              sampleTestDate: $("#femaleSampleTestDate").val(),
+              sampleCollectionDate: $("#femaleSampleCollectionDate").val(),
+              lab: $("#femaleLab").val()
+          };
+      })
     });
   }
 

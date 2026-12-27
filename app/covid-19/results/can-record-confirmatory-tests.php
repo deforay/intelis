@@ -322,8 +322,6 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -365,38 +363,15 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-record-confirmatory-tests.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-
-				aoData.push({
-					"name": "status",
-					"value": $("#status").val()
-				});
-
-				aoData.push({
-					"name": "from",
-					"value": "enterresult"
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("get-record-confirmatory-tests.php", function () {
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					facilityName: $("#facilityName").val(),
+					status: $("#status").val(),
+					from: "enterresult"
+				};
+			})
 		});
 		$.unblockUI();
 	}

@@ -913,8 +913,6 @@ $summary = $db->rawQueryOne(
     function loadInterfaceActivity() {
         oTable = $('#interfaceActivityTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             "retrieve": true,
             "columns": [
                 { "className": "center" },
@@ -931,20 +929,14 @@ $summary = $db->rawQueryOne(
             ],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/reports/get-interface-machine-activity.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({ "name": "dateRange", "value": $("#dateRange").val() });
-                aoData.push({ "name": "eventType", "value": $("#eventType").val() });
-                aoData.push({ "name": "outcome", "value": $("#outcome").val() });
-                aoData.push({ "name": "instrument", "value": $("#instrument").val() });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("/reports/get-interface-machine-activity.php", function () {
+                return {
+                    dateRange: $("#dateRange").val(),
+                    eventType: $("#eventType").val(),
+                    outcome: $("#outcome").val(),
+                    instrument: $("#instrument").val()
+                };
+            })
         });
     }
 </script>

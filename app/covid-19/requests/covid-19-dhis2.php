@@ -293,8 +293,6 @@ $batResult = $db->rawQuery($batQuery);
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -347,20 +345,11 @@ $batResult = $db->rawQuery($batQuery);
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/covid-19/requests/get-request-list.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "source",
-					"value": "dhis2"
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/covid-19/requests/get-request-list.php", function () {
+				return {
+					source: "dhis2"
+				};
+			})
 		});
 		$.unblockUI();
 	}

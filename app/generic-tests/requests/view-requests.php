@@ -376,8 +376,6 @@ $sampleStatusData = $general->getSampleStatus();
 	function loadRequestData() {
 		oTable = $('#RequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -446,28 +444,13 @@ $sampleStatusData = $general->getSampleStatus();
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/generic-tests/requests/get-request-list.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "testType",
-					"value": $("#testType").val()
-				});
-				aoData.push({
-					"name": "status",
-					"value": $("#statusFilter").val()
-				});
-				aoData.push({
-					"name": "groupingFilter",
-					"value": $("#groupingFilter").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/generic-tests/requests/get-request-list.php", function () {
+				return {
+					testType: $("#testType").val(),
+					status: $("#statusFilter").val(),
+					groupingFilter: $("#groupingFilter").val()
+				};
+			})
 		});
 	}
 

@@ -86,7 +86,7 @@ function list({ later = true } = {}) {
         /** The answer to a page of ten rows, as the server sends it. */
         load(first, rows, { filter = '', header = 'later', total = 0, late = false } = {}) {
             settings.iDraw++;
-            const request = { iDisplayStart: first, iDisplayLength: 10 };
+            const request = { start: first, length: 10 };
             events['preXhr.dt']({}, settings, request);
             state.xhr = {
                 dtRequest: { url: '/list', data: `sEcho=${first}&iDisplayStart=${first}&lab=3&sSearch=${filter}` },

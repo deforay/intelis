@@ -148,8 +148,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 		oTable = $('#batchCodeDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -190,24 +188,12 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/batch/get-batches.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "type",
-					"value": <?= _jsEscape((string) ($_GET['type'] ?? '')); ?>
-				});
-				aoData.push({
-					"name": "testType",
-					"value": $('#testType').val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/batch/get-batches.php", function () {
+				return {
+					type: <?= _jsEscape((string) ($_GET['type'] ?? '')); ?>,
+					testType: $('#testType').val()
+				};
+			})
 
 		});
 		$.unblockUI();

@@ -201,8 +201,6 @@ $state = $geolocationService->getProvinces("yes");
 		$.blockUI();
 		oTable = $('#vlMonitoringTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 25,
 			"retrieve": true,
@@ -242,36 +240,14 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-vl-monitoring-result-details.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "state",
-					"value": $("#state").val()
-				});
-				// aoData.push({
-				//   "name": "sampleTestDate",
-				//   "value": $("#sampleTestDate").val()
-				// });
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("get-vl-monitoring-result-details.php", function () {
+				return {
+					facilityName: $("#facilityName").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					district: $("#district").val(),
+					state: $("#state").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

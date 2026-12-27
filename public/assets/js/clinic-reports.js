@@ -578,18 +578,13 @@
 
         renderSampleTesting: renderSampleTesting,
 
-        /* DataTables fnServerData. The table's own processing indicator is the
+        /* listRequest() of main.js.php. The table's own processing indicator is the
            loading state; this tracks the request so exports can wait on it. */
-        serverData: function (sSource, aoData, fnCallback) {
-            startLoading();
-            return $.ajax({
-                dataType: 'json',
-                type: 'POST',
-                url: sSource,
-                data: aoData,
-                success: fnCallback,
-                complete: endLoading
-            });
+        listRequest: function (url, filters) {
+            return listRequest(url, function () {
+                startLoading();
+                return filters();
+            }, { complete: endLoading });
         },
 
         registerTab: function (paneId, options) {

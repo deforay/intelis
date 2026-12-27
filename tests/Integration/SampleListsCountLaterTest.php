@@ -58,7 +58,9 @@ final class SampleListsCountLaterTest extends TestCase
 
         $checked = [];
         foreach ($sources as $page => $source) {
-            preg_match_all('/sAjaxSource["\']?\s*:\s*["\']([^"\'?]+)/', $source, $urls, PREG_OFFSET_CAPTURE);
+            // listRequest('get-samples.php', ...), or a list that sends its own $.ajax()
+            $request = '/(?|listRequest\(\s*["\']([^"\'?]+)|listFields\(request\).*?"url":\s*["\']([^"\'?]+))/s';
+            preg_match_all($request, $source, $urls, PREG_OFFSET_CAPTURE);
             foreach ($urls[1] as [$url, $at]) {
                 $url = str_starts_with($url, '/') ? $url : dirname($page) . "/$url";
                 if (!in_array($url, $lists, true)) {

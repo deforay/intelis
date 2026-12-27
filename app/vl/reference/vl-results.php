@@ -73,8 +73,6 @@ require_once APPLICATION_PATH . '/header.php';
 
 		oTable = $('#sampTypDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": false,
 			"retrieve": false,
 			"columns": [{
@@ -101,16 +99,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/reference/get-vl-results-helper.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/vl/reference/get-vl-results-helper.php")
 		});
 		//oTable.column(1).visible(false);
 

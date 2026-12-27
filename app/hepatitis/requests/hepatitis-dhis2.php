@@ -474,8 +474,6 @@ foreach ($sourceOfRequests as $value => $displayText) {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -530,76 +528,25 @@ foreach ($sourceOfRequests as $value => $displayText) {
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/hepatitis/requests/get-request-list.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "state",
-					"value": $("#state").val()
-				});
-				aoData.push({
-					"name": "reqSampleType",
-					"value": $("#requestSampleType").val()
-				});
-				aoData.push({
-					"name": "vlLab",
-					"value": $("#vlLab").val()
-				});
-				aoData.push({
-					"name": "gender",
-					"value": $("#gender").val()
-				});
-				aoData.push({
-					"name": "showReordSample",
-					"value": $("#showReordSample").val()
-				});
-				aoData.push({
-					"name": "fundingSource",
-					"value": $("#fundingSource").val()
-				});
-				aoData.push({
-					"name": "implementingPartner",
-					"value": $("#implementingPartner").val()
-				});
-				aoData.push({
-					"name": "sampleReceivedDateAtLab",
-					"value": $("#sampleReceivedDateAtLab").val()
-				});
-				aoData.push({
-					"name": "sampleTestedDate",
-					"value": $("#sampleTestedDate").val()
-				});
-				aoData.push({
-					"name": "srcOfReq",
-					"value": 'dhis2'
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/hepatitis/requests/get-request-list.php", function () {
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					facilityName: $("#facilityName").val(),
+					sampleType: $("#sampleType").val(),
+					district: $("#district").val(),
+					state: $("#state").val(),
+					reqSampleType: $("#requestSampleType").val(),
+					vlLab: $("#vlLab").val(),
+					gender: $("#gender").val(),
+					showReordSample: $("#showReordSample").val(),
+					fundingSource: $("#fundingSource").val(),
+					implementingPartner: $("#implementingPartner").val(),
+					sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
+					sampleTestedDate: $("#sampleTestedDate").val(),
+					srcOfReq: 'dhis2'
+				};
+			})
 		});
 		$.unblockUI();
 	}

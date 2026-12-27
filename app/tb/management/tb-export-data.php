@@ -382,8 +382,6 @@ $state = $geolocationService->getProvinces("yes");
 		$.blockUI();
 		oTable = $('#tbRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -426,81 +424,26 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/tb/management/get-data-export.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "sampleRecievedDate",
-					"value": $("#sampleRecievedDate").val()
-				});
-				aoData.push({
-					"name": "sampleTestDate",
-					"value": $("#sampleTestDate").val()
-				});
-				aoData.push({
-					"name": "printDate",
-					"value": $("#printDate").val()
-				});
-				aoData.push({
-					"name": "state",
-					"value": $("#state").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "testingLab",
-					"value": $("#testingLab").val()
-				});
-				aoData.push({
-					"name": "result",
-					"value": $("#result").val()
-				});
-				aoData.push({
-					"name": "status",
-					"value": ($("#status").val() || []).join(',')
-				});
-				aoData.push({
-					"name": "showReordSample",
-					"value": $("#showReordSample").val()
-				});
-				aoData.push({
-					"name": "fundingSource",
-					"value": $("#fundingSource").val()
-				});
-				aoData.push({
-					"name": "implementingPartner",
-					"value": $("#implementingPartner").val()
-				});
-				aoData.push({
-					"name": "patientId",
-					"value": $("#patientId").val()
-				});
-				aoData.push({
-					"name": "patientName",
-					"value": $("#patientName").val()
-				});
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/tb/management/get-data-export.php", function () {
+				return {
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					sampleRecievedDate: $("#sampleRecievedDate").val(),
+					sampleTestDate: $("#sampleTestDate").val(),
+					printDate: $("#printDate").val(),
+					state: $("#state").val(),
+					district: $("#district").val(),
+					facilityName: $("#facilityName").val(),
+					testingLab: $("#testingLab").val(),
+					result: $("#result").val(),
+					status: ($("#status").val() || []).join(','),
+					showReordSample: $("#showReordSample").val(),
+					fundingSource: $("#fundingSource").val(),
+					implementingPartner: $("#implementingPartner").val(),
+					patientId: $("#patientId").val(),
+					patientName: $("#patientName").val(),
+					batchCode: $("#batchCode").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

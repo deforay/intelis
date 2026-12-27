@@ -73,8 +73,6 @@ $general = ContainerRegistry::get(CommonService::class);
 		$.blockUI();
 		oTable = $('#labStorageTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -95,16 +93,7 @@ $general = ContainerRegistry::get(CommonService::class);
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/common/reference/get-lab-storage-helper.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/common/reference/get-lab-storage-helper.php")
 		});
 		$.unblockUI();
 	});

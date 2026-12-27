@@ -319,7 +319,7 @@ $remoteURL = $general->getRemoteURL();
     });
 
     // A table whose request fails says so in its body and offers to try
-    // again. Most grids send their own $.ajax from fnServerData with only a
+    // again. Most grids send their own $.ajax from listRequest() with only a
     // success handler, so the failure is caught globally. Each request is
     // tied to the table that sent it: DataTables fires 'preXhr' just before
     // the grid's $.ajax call, and jQuery's 'ajaxSend' for that call follows
@@ -1057,6 +1057,62 @@ $remoteURL = $general->getRemoteURL();
         });
     }
 
+    // What a list asks its page for: the page, the order and the search. DataTables names these
+    // draw, start and order. The pages read the names it used before 1.10.
+    function listFields(request) {
+        var fields = [];
+        function add(name, value) {
+            fields.push({ name: name, value: value });
+        }
+        $.each(request, function(name, value) {
+            // Everything else was added by a script on the page, such as countLater.
+            if (['draw', 'columns', 'order', 'start', 'length', 'search'].indexOf(name) === -1) {
+                add(name, value);
+            }
+        });
+        if (!request.columns) {
+            return fields;  // a list that loads all its rows at once
+        }
+        add('sEcho', request.draw);
+        add('iColumns', request.columns.length);
+        add('sColumns', request.columns.map(function(column) { return column.name; }).join(','));
+        add('iDisplayStart', request.start);
+        add('iDisplayLength', request.length);
+        request.columns.forEach(function(column, i) {
+            add('mDataProp_' + i, column.data);
+            add('sSearch_' + i, column.search.value);
+            add('bRegex_' + i, column.search.regex);
+            add('bSearchable_' + i, column.searchable);
+            add('bSortable_' + i, column.orderable);
+        });
+        add('sSearch', request.search.value);
+        add('bRegex', request.search.regex);
+        request.order.forEach(function(order, i) {
+            add('iSortCol_' + i, order.column);
+            add('sSortDir_' + i, order.dir);
+        });
+        add('iSortingCols', request.order.length);
+        return fields;
+    }
+
+    /**
+     * The "ajax" option of a list:
+     *
+     *   ajax: listRequest('get-samples.php', function() { return { lab: $('#lab').val() }; })
+     *
+     * filters: returns the filters of the page, by the names the answering page reads
+     * options: more options for $.ajax()
+     */
+    function listRequest(url, filters, options) {
+        return function(request, show) {
+            var fields = listFields(request);
+            $.each(filters ? filters() : {}, function(name, value) {
+                fields.push({ name: name, value: value });
+            });
+            $.ajax($.extend({ dataType: 'json', type: 'POST', url: url, data: fields, success: show }, options));
+        };
+    }
+
     // The total comes later: a table with the class "dt-count-later" shows its rows as soon
     // as they arrive, and asks for their total in a second request (App\Utilities\ListTotal).
     // Until then the pager offers one more page, and the text below the table says "counting total...".
@@ -1215,8 +1271,8 @@ $remoteURL = $general->getRemoteURL();
             dtTellTotal(settings, Number(json.iTotalDisplayRecords));
             return;
         }
-        var start = Number(state.request.iDisplayStart);
-        var length = Number(state.request.iDisplayLength);
+        var start = Number(state.request.start);
+        var length = Number(state.request.length);
         var end = start + json.aaData.length;
         if ((length < 0 || json.aaData.length < length) && (json.aaData.length > 0 || start === 0)) {
             // The last page: its last row is the total.
@@ -1252,10 +1308,10 @@ $remoteURL = $general->getRemoteURL();
         // The server's list is shorter now. Without this, Next skips as many unprinted results.
         $.each(settings.printedRows, function (start, count) {
             if (Number(start) < settings._iDisplayStart) {
-                request.iDisplayStart -= count;
+                request.start -= count;
             } else if (Number(start) === settings._iDisplayStart) {
                 // Back on this page: the rows after it belong to the next page.
-                request.iDisplayLength -= count;
+                request.length -= count;
             }
         });
     }).on('xhr.dt', function (e, settings, json) {

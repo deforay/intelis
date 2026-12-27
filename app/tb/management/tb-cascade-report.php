@@ -580,14 +580,11 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
     function ensurePerLabTable() {
         if (perLabTable) return;
         perLabTable = $('#perLabTable').DataTable({
-            "autoWidth": false, "info": true, "pageLength": 25,
+            "autoWidth": false, "pageLength": 25,
             "retrieve": true, "processing": true, "serverSide": true,
-            "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({ "name": "action", "value": "per-lab" });
-                $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
-                $.ajax({ "dataType": 'json', "type": "POST", "url": sSource, "data": aoData, "success": fnCallback });
-            },
+            "ajax": listRequest("/tb/management/get-tb-cascade-report.php", function () {
+                return $.extend({ action: "per-lab" }, readFilters());
+            }),
             "order": [[1, "desc"]]
         });
     }
@@ -595,14 +592,11 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
     function ensureReferralMatrixTable() {
         if (referralMatrixTable) return;
         referralMatrixTable = $('#referralMatrixTable').DataTable({
-            "autoWidth": false, "info": true, "pageLength": 25,
+            "autoWidth": false, "pageLength": 25,
             "retrieve": true, "processing": true, "serverSide": true,
-            "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({ "name": "action", "value": "referral-matrix" });
-                $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
-                $.ajax({ "dataType": 'json', "type": "POST", "url": sSource, "data": aoData, "success": fnCallback });
-            },
+            "ajax": listRequest("/tb/management/get-tb-cascade-report.php", function () {
+                return $.extend({ action: "referral-matrix" }, readFilters());
+            }),
             "order": [[2, "desc"]],
             "language": { "emptyTable": "<?= _jsTranslate('No referrals recorded in the selected period.'); ?>" }
         });
@@ -611,14 +605,11 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
     function ensureDetailTable() {
         if (detailTable) return;
         detailTable = $('#detailTable').DataTable({
-            "autoWidth": false, "info": true, "pageLength": 25,
+            "autoWidth": false, "pageLength": 25,
             "retrieve": true, "processing": true, "serverSide": true,
-            "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({ "name": "action", "value": "detail" });
-                $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
-                $.ajax({ "dataType": 'json', "type": "POST", "url": sSource, "data": aoData, "success": fnCallback });
-            },
+            "ajax": listRequest("/tb/management/get-tb-cascade-report.php", function () {
+                return $.extend({ action: "detail" }, readFilters());
+            }),
             "order": [[8, "desc"]]
         });
     }

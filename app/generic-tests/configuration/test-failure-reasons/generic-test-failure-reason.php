@@ -75,8 +75,6 @@ require_once APPLICATION_PATH . '/header.php';
 		$.blockUI();
 		oTable = $('#partnerTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -102,16 +100,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/generic-tests/configuration/test-failure-reasons/get-test-failure-reason-helper.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/generic-tests/configuration/test-failure-reasons/get-test-failure-reason-helper.php")
 		});
 		$.unblockUI();
 	});

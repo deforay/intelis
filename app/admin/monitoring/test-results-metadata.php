@@ -242,8 +242,6 @@ $activeTests = TestsService::getActiveTests();
         $.blockUI();
         oTable = $('#testResultReport').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave" : true,
             "retrieve": true,
             "columns": [{
@@ -297,28 +295,28 @@ $activeTests = TestsService::getActiveTests();
             "order": [14, "desc"],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/admin/monitoring/get-test-results-report.php",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
+            "ajax": function (request, show) {
+                var fields = listFields(request);
+                fields.push({
                     "name": "sampleTestDate",
                     "value": $("#sampleTestDate").val()
                 });
-                aoData.push({
+                fields.push({
                     "name": "testType",
                     "value": $("#testType").val()
                 });
-                aoData.push({
+                fields.push({
                     "name": "sampleBatchCode",
                     "value": $("#sampleBatchCode").val()
                 });
                 $.ajax({
                     "dataType": 'json',
                     "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
+                    "url": "/admin/monitoring/get-test-results-report.php",
+                    "data": fields,
                     "success": function(json) {
                         if (json != "") {
-                            fnCallback(json);
+                            show(json);
                         }
                     }
                 });

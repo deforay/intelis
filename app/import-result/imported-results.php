@@ -975,8 +975,6 @@ foreach ($rejectionTypeResult as $type) {
 		$.blockUI();
 		oTable = $('#importedResultsTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"retrieve": true,
 			"columns": [{
 				"className": "center",
@@ -1041,20 +1039,11 @@ foreach ($rejectionTypeResult as $type) {
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/import-result/get-imported-results.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "module",
-					"value": <?= _jsEscape((string) $module); ?>
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback,
-				});
-			},
+			"ajax": listRequest("/import-result/get-imported-results.php", function () {
+				return {
+					module: <?= _jsEscape((string) $module); ?>
+				};
+			}),
 		});
 		$.unblockUI();
 	}

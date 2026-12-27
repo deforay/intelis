@@ -579,8 +579,6 @@ $stages = [
     function getSourcesOfRequestReport() {
         oTable = $('#sampleWiseReport').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             "retrieve": true,
             "columns": [
                 { "className": "center" },
@@ -596,23 +594,23 @@ $stages = [
             "order": [[4, "desc"]],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/admin/monitoring/get-samplewise-report.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
+            "ajax": function (request, show) {
+                var fields = listFields(request);
                 $.each(applied, function (name, value) {
-                    aoData.push({ "name": name, "value": value });
+                    fields.push({ "name": name, "value": value });
                 });
-                aoData.push({ "name": "withSummary", "value": summaryPending ? 'yes' : 'no' });
+                fields.push({ "name": "withSummary", "value": summaryPending ? 'yes' : 'no' });
                 summaryPending = false;
                 $.ajax({
                     "dataType": 'json',
                     "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
+                    "url": "/admin/monitoring/get-samplewise-report.php",
+                    "data": fields,
                     "success": function (json) {
                         if (json.summary) {
                             drawSummary(json.summary);
                         }
-                        fnCallback(json);
+                        show(json);
                     }
                 });
             }

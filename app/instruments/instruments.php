@@ -74,8 +74,6 @@ require_once APPLICATION_PATH . '/header.php';
   $(document).ready(function () {
     oTable = $('#importConfigDataTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
 
       "retrieve": true,
       "columns": [{
@@ -96,16 +94,7 @@ require_once APPLICATION_PATH . '/header.php';
       "order": [],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "get-instruments.php",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("get-instruments.php")
     });
   });
 </script>

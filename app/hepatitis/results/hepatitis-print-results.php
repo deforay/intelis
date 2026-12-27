@@ -792,8 +792,6 @@ $state = $geolocationService->getProvinces("yes");
         $.blockUI();
         oTable = $('#notPrintedTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave": true,
             "pageLength": 100,
             "retrieve": true,
@@ -862,66 +860,22 @@ $state = $geolocationService->getProvinces("yes");
             },
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/hepatitis/results/get-results-for-print.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "state",
-                    "value": $("#state").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#district").val()
-                });
-                aoData.push({
-                    "name": "patientId",
-                    "value": $("#patientId").val()
-                });
-                aoData.push({
-                    "name": "patientName",
-                    "value": $("#patientName").val()
-                });
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#sampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#facility").val()
-                });
-                aoData.push({
-                    "name": "labId",
-                    "value": $("#labId").val()
-                });
-                aoData.push({
-                    "name": "vlPrint",
-                    "value": 'not-print'
-                });
-                aoData.push({
-                    "name": "sampleTestDate",
-                    "value": $("#sampleTestDate").val()
-                });
-                aoData.push({
-                    "name": "sampleReceivedDate",
-                    "value": $("#sampleReceivedDate").val()
-                });
-                aoData.push({
-                    "name": "batchCode",
-                    "value": $("#batchCode").val()
-                });
-                aoData.push({
-                    "name": "manifestCode",
-                    "value": $("#manifestCode").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": function (json) {
-                        fnCallback(json);
-                    }
-                });
-            }
+            "ajax": listRequest("/hepatitis/results/get-results-for-print.php", function () {
+                return {
+                    state: $("#state").val(),
+                    district: $("#district").val(),
+                    patientId: $("#patientId").val(),
+                    patientName: $("#patientName").val(),
+                    sampleCollectionDate: $("#sampleCollectionDate").val(),
+                    facilityName: $("#facility").val(),
+                    labId: $("#labId").val(),
+                    vlPrint: 'not-print',
+                    sampleTestDate: $("#sampleTestDate").val(),
+                    sampleReceivedDate: $("#sampleReceivedDate").val(),
+                    batchCode: $("#batchCode").val(),
+                    manifestCode: $("#manifestCode").val()
+                };
+            })
         });
         $.unblockUI();
     }
@@ -930,8 +884,6 @@ $state = $geolocationService->getProvinces("yes");
         $.blockUI();
         opTable = $('#alreadyPrintedTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave" : true,
             "pageLength": 100,
             "retrieve": true,
@@ -1000,55 +952,18 @@ $state = $geolocationService->getProvinces("yes");
             },
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/hepatitis/results/get-results-for-print.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "batchCode",
-                    "value": $("#batchCode").val()
-                });
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#printSampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#printFacility").val()
-                });
-                aoData.push({
-                    "name": "labId",
-                    "value": $("#printLabId").val()
-                });
-                aoData.push({
-                    "name": "vlPrint",
-                    "value": 'print'
-                });
-
-                aoData.push({
-                    "name": "sampleTestDate",
-                    "value": $("#printSampleTestDate").val()
-                });
-                aoData.push({
-                    "name": "sampleReceivedDate",
-                    "value": $("#printSampleReceivedDate").val()
-                });
-                aoData.push({
-                    "name": "batchCode",
-                    "value": $("#printBatchCode").val()
-                });
-                aoData.push({
-                    "name": "manifestCode",
-                    "value": $("#printManifestCode").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": function (json) {
-                        fnCallback(json);
-                    }
-                });
-            }
+            "ajax": listRequest("/hepatitis/results/get-results-for-print.php", function () {
+                return {
+                    sampleCollectionDate: $("#printSampleCollectionDate").val(),
+                    facilityName: $("#printFacility").val(),
+                    labId: $("#printLabId").val(),
+                    vlPrint: 'print',
+                    sampleTestDate: $("#printSampleTestDate").val(),
+                    sampleReceivedDate: $("#printSampleReceivedDate").val(),
+                    batchCode: $("#printBatchCode").val(),
+                    manifestCode: $("#printManifestCode").val()
+                };
+            })
         });
         $.unblockUI();
     }

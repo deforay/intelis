@@ -158,28 +158,20 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
 
     targetTable = $('#targetTable').DataTable({
       "autoWidth": false,
-      "info": true,
       "pageLength": 25,
       "retrieve": true,
       "columns": [{}].concat(Array(<?= count($columns) - 1; ?>).fill({"className": "center"})),
       "order": [[0, "asc"]],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": <?= json_encode($dataUrl); ?>,
-      "fnServerData": function(sSource, aoData, fnCallback) {
+      "ajax": function (request, show) {
         const filters = targetFilters();
-        aoData.push({"name": "dateRange", "value": filters.dateRange});
-        aoData.push({"name": "targetType", "value": filters.targetType});
-        filters.labIds.forEach(function(id) {
-          aoData.push({"name": "labIds[]", "value": id});
+        const fields = listFields(request);
+        fields.push({ name: "dateRange", value: filters.dateRange }, { name: "targetType", value: filters.targetType });
+        filters.labIds.forEach(function (id) {
+          fields.push({ name: "labIds[]", value: id });
         });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
+        $.ajax({ dataType: "json", type: "POST", url: <?= json_encode($dataUrl); ?>, data: fields, success: show });
       }
     });
   });

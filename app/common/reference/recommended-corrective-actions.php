@@ -85,8 +85,6 @@ $canEdit = !$general->isLISInstance()
 		$.blockUI();
 		oTable = $('#correctiveActionTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -104,20 +102,11 @@ $canEdit = !$general->isLISInstance()
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-corrective-actions-helper.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "testType",
-					"value": <?= _jsEscape((string) $testType); ?>
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("get-corrective-actions-helper.php", function () {
+				return {
+					testType: <?= _jsEscape((string) $testType); ?>
+				};
+			})
 		});
 		$.unblockUI();
 	});

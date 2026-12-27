@@ -81,8 +81,6 @@ require_once(APPLICATION_PATH . '/system-admin/admin-header.php');
     $.blockUI();
     oTable = $('#apiStatsDataTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
 
       "retrieve": true,
       "columns": [{
@@ -109,16 +107,7 @@ require_once(APPLICATION_PATH . '/system-admin/admin-header.php');
       ],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "get-api-stats-details.php",
-      "fnServerData": function(sSource, aoData, fnCallback) {
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("get-api-stats-details.php")
     });
     $.unblockUI();
   });

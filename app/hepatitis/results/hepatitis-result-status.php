@@ -375,8 +375,6 @@ foreach ($rejectionTypeResult as $type) {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -429,44 +427,17 @@ foreach ($rejectionTypeResult as $type) {
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/hepatitis/results/get-hepatitis-result-status.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "sampleTestDate",
-					"value": $("#sampleTestDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "statusFilter",
-					"value": $("#statusFilter").val()
-				});
-				aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/hepatitis/results/get-hepatitis-result-status.php", function () {
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					sampleTestDate: $("#sampleTestDate").val(),
+					facilityName: $("#facilityName").val(),
+					sampleType: $("#sampleType").val(),
+					statusFilter: $("#statusFilter").val(),
+					manifestCode: $("#manifestCode").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

@@ -205,8 +205,6 @@ $batResult = $db->rawQuery($batQuery);
 		$.blockUI();
 		oTable = $('#covid19RequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 10,
 			"retrieve": true,
@@ -240,40 +238,16 @@ $batResult = $db->rawQuery($batQuery);
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/covid-19/management/get-covid-19-sample-tat-details.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "labName",
-					"value": $("#labName").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "sampleReceivedDateAtLab",
-					"value": $("#sampleReceivedDateAtLab").val()
-				});
-				aoData.push({
-					"name": "sampleTestedDate",
-					"value": $("#sampleTestedDate").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/covid-19/management/get-covid-19-sample-tat-details.php", function () {
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					labName: $("#labName").val(),
+					sampleType: $("#sampleType").val(),
+					sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
+					sampleTestedDate: $("#sampleTestedDate").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

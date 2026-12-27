@@ -267,8 +267,6 @@ $state = $geolocationService->getProvinces("yes");
       ],
 
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
       "stateSave": true,
       "destroy": true,
       "retrieve": true,
@@ -303,40 +301,16 @@ $state = $geolocationService->getProvinces("yes");
       ],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "get-facility-details.php",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "state",
-          "value": $("#state").val()
-        });
-        aoData.push({
-          "name": "district",
-          "value": $("#district").val()
-        });
-        aoData.push({
-          "name": "facilityType",
-          "value": $("#facilityType").val()
-        });
-        aoData.push({
-          "name": "testType",
-          "value": $("#testType").val()
-        });
-        aoData.push({
-          "name": "activeFacility",
-          "value": $("#activeFacility").val()
-        });
-        aoData.push({
-          "name": "orphanFacility",
-          "value": $("#orphanFacility").is(':checked') ? 'yes' : ''
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("get-facility-details.php", function () {
+          return {
+              state: $("#state").val(),
+              district: $("#district").val(),
+              facilityType: $("#facilityType").val(),
+              testType: $("#testType").val(),
+              activeFacility: $("#activeFacility").val(),
+              orphanFacility: $("#orphanFacility").is(':checked') ? 'yes' : ''
+          };
+      })
     });
     $.unblockUI();
   });

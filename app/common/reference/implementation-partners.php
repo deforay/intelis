@@ -63,8 +63,6 @@ require_once APPLICATION_PATH . '/header.php';
 	$(document).ready(function () {
 		oTable = $('#partnerTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -79,16 +77,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/common/reference/get-implementation-partners-helper.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/common/reference/get-implementation-partners-helper.php")
 		});
 	});
 

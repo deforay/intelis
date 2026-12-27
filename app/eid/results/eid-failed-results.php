@@ -385,8 +385,6 @@ $sResult = $db->rawQuery($sQuery);
         $.blockUI();
         oTable = $('#eidFailedRequestDataTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave" : true,
             "retrieve": true,
             "columns": [{
@@ -447,61 +445,21 @@ $sResult = $db->rawQuery($sQuery);
             },
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/eid/results/get-failed-results.php",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#sampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "state",
-                    "value": $("#state").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#district").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#facilityName").val()
-                });
-                aoData.push({
-                    "name": "vlLab",
-                    "value": $("#vlLab").val()
-                });
-                aoData.push({
-                    "name": "sampleType",
-                    "value": $("#sampleType").val()
-                });
-                aoData.push({
-                    "name": "status",
-                    "value": $("#status").val()
-                });
-                aoData.push({
-                    "name": "childId",
-                    "value": $("#childId").val()
-                });
-                aoData.push({
-                    "name": "childName",
-                    "value": $("#childName").val()
-                });
-                aoData.push({
-                    "name": "motherId",
-                    "value": $("#motherId").val()
-                });
-                aoData.push({
-                    "name": "motherName",
-                    "value": $("#motherName").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("/eid/results/get-failed-results.php", function () {
+                return {
+                    sampleCollectionDate: $("#sampleCollectionDate").val(),
+                    state: $("#state").val(),
+                    district: $("#district").val(),
+                    facilityName: $("#facilityName").val(),
+                    vlLab: $("#vlLab").val(),
+                    sampleType: $("#sampleType").val(),
+                    status: $("#status").val(),
+                    childId: $("#childId").val(),
+                    childName: $("#childName").val(),
+                    motherId: $("#motherId").val(),
+                    motherName: $("#motherName").val()
+                };
+            })
         });
         $.unblockUI();
     }

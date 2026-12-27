@@ -391,8 +391,6 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -444,40 +442,16 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/tb/results/get-tb-result-status.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "sampleTestDate",
-					"value": $("#sampleTestDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "statusFilter",
-					"value": $("#statusFilter").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/tb/results/get-tb-result-status.php", function () {
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					sampleTestDate: $("#sampleTestDate").val(),
+					facilityName: $("#facilityName").val(),
+					sampleType: $("#sampleType").val(),
+					statusFilter: $("#statusFilter").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

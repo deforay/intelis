@@ -73,8 +73,6 @@ require_once APPLICATION_PATH . '/header.php';
 		$.blockUI();
 		oTable = $('#samRejReasonDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -95,16 +93,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-eid-sample-rejection-reasons-helper.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("get-eid-sample-rejection-reasons-helper.php")
 		});
 		$.unblockUI();
 	});
