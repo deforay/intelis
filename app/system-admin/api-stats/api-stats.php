@@ -79,7 +79,7 @@ require_once(APPLICATION_PATH . '/system-admin/admin-header.php');
 
   $(document).ready(function() {
     $.blockUI();
-    oTable = $('#apiStatsDataTable').dataTable({
+    oTable = $('#apiStatsDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,

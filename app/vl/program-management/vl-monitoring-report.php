@@ -199,7 +199,7 @@ $state = $geolocationService->getProvinces("yes");
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#vlMonitoringTable').dataTable({
+		oTable = $('#vlMonitoringTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -280,7 +280,7 @@ $state = $geolocationService->getProvinces("yes");
 	function searchVlRequestData() {
 		searchExecuted = true;
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
@@ -288,7 +288,7 @@ $state = $geolocationService->getProvinces("yes");
 		if (searchExecuted === false) {
 			searchVlRequestData();
 		}
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
 		IntelisExport.start("/vl/program-management/vl-monitoring-export-in-excel.php", {

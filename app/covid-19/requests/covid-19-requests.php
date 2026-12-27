@@ -615,13 +615,13 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	});
 
 	function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -797,12 +797,12 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function searchVlRequestData() {
 		searchExecuted = true;
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadVlRequestStateDistrict() {
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function toggleAllVisible() {
@@ -852,7 +852,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						$.unblockUI();
 					})
 					.always(function () {
-						oTable.fnDraw();
+						oTable.draw();
 						$.unblockUI();
 					});
 			}
@@ -862,7 +862,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function exportAllCovid19Requests() {
 		if (searchExecuted === false) {
 			searchExecuted = true;
-			oTable.fnDraw();
+			oTable.draw();
 		}
 		var requestSampleType = $('#requestSampleType').val();
 		// Runs in the background; progress shows in the navbar Exports menu and the

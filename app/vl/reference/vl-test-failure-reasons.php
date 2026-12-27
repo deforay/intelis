@@ -67,7 +67,7 @@ require_once APPLICATION_PATH . '/header.php';
     $(function() {});
     $(document).ready(function() {
         $.blockUI();
-        oTable = $('#vlTestFailureReasonDataTable').dataTable({
+        oTable = $('#vlTestFailureReasonDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -115,7 +115,7 @@ require_once APPLICATION_PATH . '/header.php';
                     function(data) {
                         if (data > 0) {
                             alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
-                            oTable.fnDraw();
+                            oTable.draw();
                         }
                     });
             } else {

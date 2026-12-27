@@ -1271,7 +1271,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         if (!fromBreakdown && counts && (overdueOnly ? counts.overdue : counts.total) === 0) { return; }
         qaMarkNode(node);
         qaSetOverdueOnly(!!overdueOnly);
-        if (qaTable) { qaTable.fnDraw(); }
+        if (qaTable) { qaTable.draw(); }
     }
 
     // ---------------------------------------------------------- overdue limit
@@ -1320,7 +1320,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         qaPaintOverdueLabels();
         qaLoadSummary();
         qaLoadBreakdown();
-        if (qaTable) { qaTable.fnDraw(); }
+        if (qaTable) { qaTable.draw(); }
     }
 
     function qaSetOverdueOnly(on) {
@@ -1345,7 +1345,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 
     function qaRenderBreakdown(rows) {
         if (qaBreakdownTable) {
-            qaBreakdownTable.fnDestroy();
+            qaBreakdownTable.destroy();
             qaBreakdownTable = null;
         }
         qaBreakdownLabels = {};
@@ -1354,7 +1354,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         $('#qaBreakdownGroupHeading').text(QA_GROUPING_LABELS[qaBreakdownBy] || '');
         $('#qaBreakdown tbody').empty();
 
-        qaBreakdownTable = $('#qaBreakdown').dataTable({
+        qaBreakdownTable = $('#qaBreakdown').DataTable({
             "bAutoWidth": false,
             "aaData": rows,
             "aoColumns": qaBreakdownColumns(),
@@ -1422,7 +1422,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     function qaClearGroup(redraw) {
         qaGroup = { by: '', key: 0, label: '' };
         $('#qaDrillChip').hide();
-        if (redraw && qaTable) { qaTable.fnDraw(); }
+        if (redraw && qaTable) { qaTable.draw(); }
     }
 
     // ------------------------------------------------------------------ grid
@@ -1554,7 +1554,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 
     function qaInitTable() {
         if (qaTable) { return qaTable; }
-        qaTable = $('#qaTable').dataTable({
+        qaTable = $('#qaTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -1882,7 +1882,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         qaClearGroup(false);
         qaLoadSummary();
         qaLoadBreakdown();
-        if (qaTable) { qaTable.fnDraw(); }
+        if (qaTable) { qaTable.draw(); }
     }
 
     function qaResetFilters() {
@@ -1971,7 +1971,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
             qaUpdateLockHint();
             // Which rows can be ticked and written about depends on the side,
             // so the page is redrawn where it is rather than sent back to page 1.
-            if (qaTable) { qaTable.fnDraw(false); }
+            if (qaTable) { qaTable.draw(false); }
         });
 
         $('#qaCascade').on('click', '.qa-card-main, .qa-part', function () {
@@ -1994,7 +1994,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 
         $('#qaOverdueOnly').on('change', function () {
             qaSetOverdueOnly(this.checked);
-            if (qaTable) { qaTable.fnDraw(); }
+            if (qaTable) { qaTable.draw(); }
         });
 
         $('#qaGroupBy').on('click', 'button', function () {

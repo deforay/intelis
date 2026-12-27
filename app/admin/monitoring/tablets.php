@@ -77,7 +77,7 @@ $text = static fn(mixed $value): string => htmlspecialchars((string) ($value ?? 
 </div>
 <script type="text/javascript">
     $(document).ready(function () {
-        $('#tabletsTable').dataTable({
+        $('#tabletsTable').DataTable({
             order: [[6, 'desc']],
             pageLength: 25,
             language: {

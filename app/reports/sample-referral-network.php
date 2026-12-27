@@ -1258,10 +1258,10 @@ $activeTests = TestsService::getActiveTests();
 
     function loadTable() {
         if (summaryTable) {
-            summaryTable.fnDraw();
+            summaryTable.draw();
             return;
         }
-        summaryTable = $('#referralSummaryTable').dataTable({
+        summaryTable = $('#referralSummaryTable').DataTable({
             bAutoWidth: false,
             bProcessing: true,
             bServerSide: true,

@@ -145,7 +145,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
         });
 
         // Initialize DataTable
-        oTable = $('#referralDataTable').dataTable({
+        oTable = $('#referralDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -265,7 +265,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
             if (response.status === 'success') {
                 alert(response.message);
                 clearSelection();
-                oTable.fnDraw();
+                oTable.draw();
             } else {
                 alert(response.message || "<?php echo _jsTranslate("An error occurred"); ?>");
             }

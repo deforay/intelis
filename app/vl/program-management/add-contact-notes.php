@@ -170,7 +170,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
       yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
     });
     <?php if (count($contact) > 0) { ?>
-      oTable = $('#contactNotesDetails').dataTable({
+      oTable = $('#contactNotesDetails').DataTable({
         "aaSorting": [
           [1, "desc"]
         ]

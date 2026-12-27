@@ -451,14 +451,14 @@ $stages = [
         }
         // The summary ignores the search box, so the list must too, or a
         // leftover search could hide the very samples counted. This redraws.
-        oTable.fnFilter('');
+        oTable.search('').draw();
         $('html, body').animate({ scrollTop: $('#sampleWiseReport').offset().top - 80 }, 200);
     });
 
     $(document).on('click', '#clinicDrill a', function () {
         applied.clinicId = '';
         $('#clinicDrill').hide();
-        oTable.fnDraw();
+        oTable.draw();
     });
 
     // The By Clinic and Trend tabs load when opened, and again after a Search.
@@ -577,7 +577,7 @@ $stages = [
     }
 
     function getSourcesOfRequestReport() {
-        oTable = $('#sampleWiseReport').dataTable({
+        oTable = $('#sampleWiseReport').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -644,7 +644,7 @@ $stages = [
         filterVersion++;
         loadBreakdown($('#sorTabs li.active a').attr('data-view'));
         if (oTable) {
-            oTable.fnDraw();
+            oTable.draw();
         } else {
             getSourcesOfRequestReport();
         }

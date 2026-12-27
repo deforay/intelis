@@ -115,7 +115,7 @@ require_once APPLICATION_PATH . '/header.php';
 
     $(document).ready(function() {
         $.blockUI();
-        oTable = $('#qcTestKitsDataTable').dataTable({
+        oTable = $('#qcTestKitsDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,

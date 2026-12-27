@@ -113,7 +113,7 @@ require_once APPLICATION_PATH . '/header.php';
 				});
 			}
 		});
-		//oTable.fnSetColumnVis(1, false);
+		//oTable.column(1).visible(false);
 
 		// Add event listener for opening and closing details
 		oTable.on('click', 'td.dt-control', function(e) {
@@ -143,7 +143,7 @@ require_once APPLICATION_PATH . '/header.php';
 					function(data) {
 						//console.log(data);
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 						}
 					});

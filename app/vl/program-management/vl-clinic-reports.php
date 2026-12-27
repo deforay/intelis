@@ -1417,7 +1417,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 	}
 
 	function highViralLoadReport() {
-		oTableViralLoad = $('#highViralLoadReportTable').dataTable({
+		oTableViralLoad = $('#highViralLoadReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1519,7 +1519,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 	}
 
 	function sampleRjtReport() {
-		oTableRjtReport = $('#sampleRjtReportTable').dataTable({
+		oTableRjtReport = $('#sampleRjtReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1615,7 +1615,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 
 	function notAvailReport() {
 
-		oTablenotAvailReport = $('#notAvailReportTable').dataTable({
+		oTablenotAvailReport = $('#notAvailReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1728,10 +1728,10 @@ $implementingPartnerList = $general->getImplementationPartners();
 			},
 				function (data) {
 					alert("<?php echo _jsTranslate("Status updated successfully"); ?>");
-					oTableViralLoad.fnDraw();
+					oTableViralLoad.draw();
 				});
 		} else {
-			oTableViralLoad.fnDraw();
+			oTableViralLoad.draw();
 		}
 	}
 

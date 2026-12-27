@@ -72,7 +72,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 	$(document).ready(function() {
 		$.blockUI();
-		oTable = $('#partnerTable').dataTable({
+		oTable = $('#partnerTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -124,7 +124,7 @@ require_once APPLICATION_PATH . '/header.php';
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _translate("Updated successfully", true); ?>");
 						}
 					});

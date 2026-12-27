@@ -83,7 +83,7 @@ $canEdit = !$general->isLISInstance()
 
 	$(document).ready(function () {
 		$.blockUI();
-		oTable = $('#correctiveActionTable').dataTable({
+		oTable = $('#correctiveActionTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

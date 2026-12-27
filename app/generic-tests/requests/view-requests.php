@@ -374,7 +374,7 @@ $sampleStatusData = $general->getSampleStatus();
 	});
 
 	function loadRequestData() {
-		oTable = $('#RequestDataTable').dataTable({
+		oTable = $('#RequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -474,11 +474,11 @@ $sampleStatusData = $general->getSampleStatus();
 
 	function searchVlRequestData() {
 		searchExecuted = true;
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function loadVlRequestStateDistrict() {
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function toggleTest(obj) {
@@ -545,7 +545,7 @@ $sampleStatusData = $general->getSampleStatus();
 							$("#checkTestsData").attr("checked", false);
 							$("#status").val('');
 							$("#status").prop('disabled', true);
-							oTable.fnDraw();
+							oTable.draw();
 							alert(data.message);
 						} else {
 							alert((data && data.message) || "<?= _jsTranslate('The change could not be saved.'); ?>");
@@ -562,7 +562,7 @@ $sampleStatusData = $general->getSampleStatus();
 	function exportTestRequests() {
 		if (searchExecuted === false) {
 			searchExecuted = true;
-			oTable.fnDraw();
+			oTable.draw();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
@@ -592,7 +592,7 @@ $sampleStatusData = $general->getSampleStatus();
 						$.unblockUI();
 					})
 					.always(function () {
-						oTable.fnDraw();
+						oTable.draw();
 						$.unblockUI();
 					});
 			}

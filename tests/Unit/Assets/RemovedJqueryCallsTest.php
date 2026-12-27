@@ -16,7 +16,25 @@ final class RemovedJqueryCallsTest extends TestCase
     private const CALL = '/(?<![\w$.])(?:(?:\$|jQuery)\.(?:trim|type|now)'
         . '|(?:\$|jQuery|[a-z])\.(?:parseJSON|isFunction|isArray|isNumeric|isWindow|camelCase|nodeName))\s*\(/';
 
+    /** The table calls from before DataTables 1.10. DataTables 2 has only the new ones. */
+    private const OLD_TABLE_CALL = '/\.dataTable\s*\(|\.fn(?:Settings|Draw|SetColumnVis|Destroy|Filter|PageChange'
+        . '|DisplayEnd|RecordsTotal|RecordsDisplay|AddData|ClearTable|DeleteRow|GetData|GetNodes|GetPosition|Update'
+        . '|Sort|SortListener|AdjustColumnSizing|Open|Close|IsOpen|VersionCheck)\b/';
+
     public function testNoPageOrScriptCallsAHelperThatJquery4Removed(): void
+    {
+        $advice = 'Use JSON.parse(), String(x ?? "").trim(), Array.isArray() or typeof.';
+        self::assertSame([], self::uses(self::CALL), $advice);
+    }
+
+    public function testNoPageOrScriptUsesTheOldTableCalls(): void
+    {
+        $advice = 'Use .DataTable({...}), .draw(), .column(n).visible(), .destroy() or .search().';
+        self::assertSame([], self::uses(self::OLD_TABLE_CALL), $advice);
+    }
+
+    /** @return list<string> */
+    private static function uses(string $pattern): array
     {
         $root = dirname(__DIR__, 3);
         $found = [];
@@ -25,12 +43,14 @@ final class RemovedJqueryCallsTest extends TestCase
             $folderFiles = new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS);
             $files = new RecursiveIteratorIterator($folderFiles);
             foreach ($files as $file) {
-                if (!in_array($file->getExtension(), ['php', 'js'], true)) {
+                // DataTables itself still has its old calls.
+                $name = $file->getFilename();
+                if (!in_array($file->getExtension(), ['php', 'js'], true) || str_contains($name, 'dataTables')) {
                     continue;
                 }
                 $read++;
                 foreach (file($file->getPathname()) ?: [] as $number => $line) {
-                    if (preg_match(self::CALL, $line, $call)) {
+                    if (preg_match($pattern, $line, $call)) {
                         $found[] = substr($file->getPathname(), strlen($root) + 1) . ':' . ($number + 1) . " $call[0]";
                     }
                 }
@@ -38,7 +58,7 @@ final class RemovedJqueryCallsTest extends TestCase
         }
 
         self::assertGreaterThan(500, $read);
-        self::assertSame([], $found, 'Use JSON.parse(), String(x ?? "").trim(), Array.isArray() or typeof.');
+        return $found;
     }
 
     /**

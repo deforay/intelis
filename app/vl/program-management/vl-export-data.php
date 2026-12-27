@@ -595,8 +595,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		});
 		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
-			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+			$("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+			if (oTable.column(colNo).visible()) {
 				$("#iCol" + colNo + "-sort").show();
 			} else {
 				$("#iCol" + colNo + "-sort").hide();
@@ -610,12 +610,12 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	});
 
 	function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -792,7 +792,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	function searchVlRequestData() {
 		searchExecuted = true;
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
@@ -800,7 +800,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		// No blocking overlay: progress shows in the export tray instead.
 		searchExecuted = true;
 		var withAlphaNum = null;
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background with a progress tray; the file downloads when ready,
 		// even if the user has moved on to another page by then.
 		IntelisExport.start('/vl/program-management/export-vl-results.php', {

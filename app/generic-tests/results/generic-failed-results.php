@@ -333,8 +333,8 @@ $state = $geolocationService->getProvinces("yes");
         });
         var i = '<?php echo _jsStringEscape($i); ?>';
         for (colNo = 0; colNo <= i; colNo++) {
-            $("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-            if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+            $("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+            if (oTable.column(colNo).visible()) {
                 $("#iCol" + colNo + "-sort").show();
             } else {
                 $("#iCol" + colNo + "-sort").hide();
@@ -357,14 +357,14 @@ $state = $geolocationService->getProvinces("yes");
     }
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = oTable.column(iCol).visible();
+        oTable.column(iCol).visible(bVis ? false : true);
     }
 
     function loadVlRequestData() {
         $.blockUI();
 
-        oTable = $('#genericFailedResultDataTable').dataTable({
+        oTable = $('#genericFailedResultDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -489,12 +489,12 @@ $state = $geolocationService->getProvinces("yes");
 
     function searchVlRequestData() {
         $.blockUI();
-        oTable.fnDraw();
+        oTable.draw();
         $.unblockUI();
     }
 
     function loadVlRequestStateDistrict() {
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function toggleTest(obj) {
@@ -564,7 +564,7 @@ $state = $geolocationService->getProvinces("yes");
                     $.unblockUI();
                     if (data > 0) {
                         alert("<?php echo _jsTranslate("Retest has been submitted"); ?>.");
-                        oTable.fnDraw();
+                        oTable.draw();
                         // Clear selectedTests and selectedTestsId arrays
                         selectedTests = [];
                         selectedTestsId = [];

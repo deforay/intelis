@@ -338,7 +338,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 
 	function loadStorageData() {
 		$.blockUI();
-		oTable = $('#storageDataTable').dataTable({
+		oTable = $('#storageDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -397,7 +397,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 
 	function loadStorageHistoryData() {
 		$.blockUI();
-		opTable = $('#storageHistoryDataTable').dataTable({
+		opTable = $('#storageHistoryDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -473,13 +473,13 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 
 	function searchVlRequestData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function searchPrintedVlRequestData() {
 		$.blockUI();
-		opTable.fnDraw();
+		opTable.draw();
 		$.unblockUI();
 	}
 

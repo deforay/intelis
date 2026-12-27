@@ -130,10 +130,10 @@ foreach ($syncedTypeResults as $synced) {
 									style="width:220px;" />
 							</td>
 							<td>
-								<button onclick="oTable.fnDraw();" value="Search" class="btn btn-primary btn-sm">
+								<button onclick="oTable.draw();" value="Search" class="btn btn-primary btn-sm">
 									<span><?php echo _translate("Search"); ?></span>
 								</button>
-								<button onclick="$('#dateRange,#apiToken,#transactionId').val('');$('#testType,#syncedType').val('').trigger('change');oTable.fnDraw();" class="btn btn-default btn-sm">
+								<button onclick="$('#dateRange,#apiToken,#transactionId').val('');$('#testType,#syncedType').val('').trigger('change');oTable.draw();" class="btn btn-default btn-sm">
 									<span><?php echo _translate("Reset"); ?></span>
 								</button>
 							</td>
@@ -220,7 +220,7 @@ foreach ($syncedTypeResults as $synced) {
 	});
 
 	function loadVlRequestData() {
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

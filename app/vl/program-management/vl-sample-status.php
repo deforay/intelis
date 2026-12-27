@@ -344,11 +344,11 @@ $batResult = $db->rawQuery($batQuery);
 
 	function reloadTATData() {
 		isTableLoading = true;
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function loadTATData() {
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -475,7 +475,7 @@ $batResult = $db->rawQuery($batQuery);
 				batchCode: $("#batchCode").val(),
 				sampleType: $("#sampleType").val(),
 				labName: $("#labName").val(),
-				sSearch: oTable.fnSettings().oPreviousSearch.sSearch,
+				sSearch: oTable.search(),
 				batchCodeLabel: $("#batchCode option:selected").text(),
 				sampleTypeLabel: $("#sampleType option:selected").text(),
 				labNameLabel: $("#labName option:selected").text(),

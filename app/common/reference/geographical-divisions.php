@@ -225,7 +225,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 	function refreshTable() {
 		if (oTable) {
-			oTable.fnDraw();
+			oTable.draw();
 		}
 	}
 
@@ -342,7 +342,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 		populateDistricts($provinceFilter.val(), $districtFilter.val());
 
-		oTable = $('#samTypDataTable').dataTable({
+		oTable = $('#samTypDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

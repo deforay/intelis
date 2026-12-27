@@ -442,11 +442,11 @@ $summary = $db->rawQueryOne(
                                     style="width:100%;max-width:220px;" />
                             </td>
                             <td>
-                                <button onclick="oTable.fnDraw();" class="btn btn-primary btn-sm">
+                                <button onclick="oTable.draw();" class="btn btn-primary btn-sm">
                                     <span><?= _htmlTranslate("Search"); ?></span>
                                 </button>
                                 <button
-                                    onclick="$('#dateRange,#instrument').val('');$('#eventType,#outcome').val('').trigger('change');oTable.fnDraw();"
+                                    onclick="$('#dateRange,#instrument').val('');$('#eventType,#outcome').val('').trigger('change');oTable.draw();"
                                     class="btn btn-default btn-sm">
                                     <span><?= _htmlTranslate("Reset"); ?></span>
                                 </button>
@@ -568,7 +568,7 @@ $summary = $db->rawQueryOne(
             eventType: $('#eventType').val(),
             outcome: $('#outcome').val(),
             instrument: $('#instrument').val(),
-            search: oTable ? oTable.fnSettings().oPreviousSearch.sSearch : ''
+            search: oTable ? oTable.search() : ''
         };
     }
 
@@ -911,7 +911,7 @@ $summary = $db->rawQueryOne(
     }
 
     function loadInterfaceActivity() {
-        oTable = $('#interfaceActivityTable').dataTable({
+        oTable = $('#interfaceActivityTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,

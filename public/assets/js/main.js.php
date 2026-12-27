@@ -1064,6 +1064,11 @@ $remoteURL = $general->getRemoteURL();
         return $(settings.nTable).hasClass('dt-count-later');
     }
 
+    // The number of the last row on this page.
+    function dtLastRow(settings) {
+        return new $.fn.dataTable.Api(settings).page.info().end;
+    }
+
     // The print checks read the total from the field named in the table's data-total-field.
     function dtTellTotal(settings, total) {
         $('#' + $(settings.nTable).data('total-field')).val(total);
@@ -1094,7 +1099,7 @@ $remoteURL = $general->getRemoteURL();
     function dtLeaveEmptyPage(settings) {
         var total = settings._iRecordsDisplay;
         if (!settings.totalText && total > 0 && settings._iDisplayStart >= total) {
-            settings.oInstance.fnPageChange('last');
+            new $.fn.dataTable.Api(settings).page('last').draw(false);
         }
     }
 
@@ -1110,7 +1115,7 @@ $remoteURL = $general->getRemoteURL();
         }
         text = text
             .replace(/_START_/g, settings._iDisplayStart + 1)
-            .replace(/_END_/g, settings.fnDisplayEnd())
+            .replace(/_END_/g, dtLastRow(settings))
             .replace(/_TOTAL_/g, settings.totalText);
         $.each(settings.aanFeatures.i || [], function(i, info) {
             $(info).text(text);
@@ -1128,12 +1133,12 @@ $remoteURL = $general->getRemoteURL();
         var counting = state.counting = { key: key };
         var failed = function() {
             if (state.counting === counting && state.uncounted === key && settings.totalText) {
-                if (settings._iDisplayStart > 0 && settings.fnDisplayEnd() <= settings._iDisplayStart) {
+                if (settings._iDisplayStart > 0 && dtLastRow(settings) <= settings._iDisplayStart) {
                     // An empty page past the last one: go back to the results.
-                    settings.oInstance.fnPageChange('previous');
+                    new $.fn.dataTable.Api(settings).page('previous').draw(false);
                     return;
                 }
-                settings.totalText = settings.fnDisplayEnd() + '+';
+                settings.totalText = dtLastRow(settings) + '+';
                 dtShowNoTotal(settings);
             }
         };
@@ -1280,14 +1285,14 @@ $remoteURL = $general->getRemoteURL();
     function removePrintedRows(unprinted, printed, ids, marked) {
         if (printed) {
             $('a[href="#printedData"]').off('shown.bs.tab.printed').one('shown.bs.tab.printed', function () {
-                dtForgetTotal(printed.fnSettings());
-                printed.fnDraw();
+                dtForgetTotal(printed.settings()[0]);
+                printed.draw();
             });
         }
         if (!unprinted) {
             return;
         }
-        var settings = unprinted.fnSettings();
+        var settings = unprinted.settings()[0];
         var boxes = $(settings.nTable).find('.checkRows');
         var done = boxes.filter(function () {
             return ids.indexOf(this.value) !== -1;
@@ -1297,7 +1302,7 @@ $remoteURL = $general->getRemoteURL();
         });
         if (ids.length === 0 || notMarked || done.length < ids.length || done.length === boxes.length || settings.rowsLoading) {
             dtForgetTotal(settings);
-            unprinted.fnDraw();
+            unprinted.draw();
             return;
         }
         // A single print of a ticked row: the click takes it out of the selection.

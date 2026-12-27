@@ -614,7 +614,7 @@ foreach ($rejectionTypeResult as $type) {
 	});
 
 	function highViralLoadReport() {
-				oTableViralLoad = $('#highViralLoadReportTable').dataTable({
+				oTableViralLoad = $('#highViralLoadReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -709,7 +709,7 @@ foreach ($rejectionTypeResult as $type) {
 	}
 
 	function sampleRjtReport() {
-				oTableRjtReport = $('#sampleRjtReportTable').dataTable({
+				oTableRjtReport = $('#sampleRjtReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -798,7 +798,7 @@ foreach ($rejectionTypeResult as $type) {
 	}
 
 	function notAvailReport() {
-				oTablenotAvailReport = $('#notAvailReportTable').dataTable({
+				oTablenotAvailReport = $('#notAvailReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

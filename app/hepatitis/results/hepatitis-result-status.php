@@ -373,7 +373,7 @@ foreach ($rejectionTypeResult as $type) {
 			colmun = 10;
 		<?php } ?>
 		$.blockUI();
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -474,7 +474,7 @@ foreach ($rejectionTypeResult as $type) {
 
 	function searchVlRequestData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
@@ -607,7 +607,7 @@ foreach ($rejectionTypeResult as $type) {
 								selectedTestsId = [];
 								$("#checkTestsData").attr("checked", false);
 								resetBulkActionForm();
-								oTable.fnDraw();
+								oTable.draw();
 								alert(data.message);
 							}
 						}).fail(function (xhr) {
@@ -651,7 +651,7 @@ foreach ($rejectionTypeResult as $type) {
 							$("#rejectReasonDiv").hide();
 							$("#statusDropDownId").val('');
 							$("#rejectionReason").val('');
-							oTable.fnDraw();
+							oTable.draw();
 							alert(data.message);
 						}
 					}).fail(function (xhr) {

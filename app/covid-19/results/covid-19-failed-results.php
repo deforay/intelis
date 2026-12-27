@@ -344,13 +344,13 @@ $sResult = $db->rawQuery($sQuery);
     }
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = oTable.column(iCol).visible();
+        oTable.column(iCol).visible(bVis ? false : true);
     }
 
     function loadVlRequestData() {
         $.blockUI();
-        oTable = $('#covid19FailedRequestDataTable').dataTable({
+        oTable = $('#covid19FailedRequestDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -461,12 +461,12 @@ $sResult = $db->rawQuery($sQuery);
 
     function searchVlRequestData() {
         $.blockUI();
-        oTable.fnDraw();
+        oTable.draw();
         $.unblockUI();
     }
 
     function loadVlRequestStateDistrict() {
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function toggleAllVisible() {
@@ -526,7 +526,7 @@ $sResult = $db->rawQuery($sQuery);
                     $.unblockUI();
                     if (data > 0) {
                         alert("<?php echo _jsTranslate("Selected Sample(s) ready for testing"); ?>");
-                        oTable.fnDraw();
+                        oTable.draw();
                         // Clear selectedTests and selectedTestsId arrays
                         selectedTests = [];
                         selectedTestsId = [];

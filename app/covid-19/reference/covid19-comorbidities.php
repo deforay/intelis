@@ -25,24 +25,6 @@ require_once APPLICATION_PATH . '/header.php';
 		<div class="row">
 			<div class="col-xs-12">
 				<div class="box">
-					<span style="display: none;position:absolute;z-index: 9999 !important;color:#000;padding:5px;margin-left: 325px;" id="showhide" class="">
-						<div class="row" style="background:#e0e0e0;padding: 15px;">
-							<div class="col-md-12">
-								<div class="col-md-4">
-									<input type="checkbox" onclick="fnShowHide(this.value);" value="0" id="iCol0" data-showhide="facility_code" class="showhideCheckBox" /> <label for="iCol0"><?php echo _translate("Facility Code"); ?></label>
-								</div>
-								<div class="col-md-4">
-									<input type="checkbox" onclick="fnShowHide(this.value);" value="1" id="iCol1" data-showhide="facility_name" class="showhideCheckBox" /> <label for="iCol1"><?php echo _translate("Facility Name"); ?></label>
-								</div>
-								<div class="col-md-4">
-									<input type="checkbox" onclick="fnShowHide(this.value);" value="2" id="iCol2" data-showhide="facility_type" class="showhideCheckBox" /> <label for="iCol2"><?php echo _translate("Facility Type"); ?></label>
-								</div>
-								<div class="col-md-4">
-									<input type="checkbox" onclick="fnShowHide(this.value);" value="3" id="iCol3" data-showhide="status" class="showhideCheckBox" /> <label for="iCol3"><?php echo _translate("Status"); ?></label> <br>
-								</div>
-							</div>
-						</div>
-					</span>
 					<div class="box-header with-border">
 						<?php if ($general->isSTSInstance()) { ?>
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_covid19_comorbidities', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
@@ -50,7 +32,6 @@ require_once APPLICATION_PATH . '/header.php';
 						if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
 							<a href="add-covid19-comorbidities.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 Comorbidity"); ?></a>
 						<?php } ?>
-						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
 					</div>
 					<!-- /.box-header -->
 					<div class="box-body">
@@ -87,7 +68,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 	$(document).ready(function() {
 		$.blockUI();
-		oTable = $('#comorbiditiesDataTable').dataTable({
+		oTable = $('#comorbiditiesDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -130,7 +111,7 @@ require_once APPLICATION_PATH . '/header.php';
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _jsTranslate("Updated successfully."); ?>");
 						}
 					});

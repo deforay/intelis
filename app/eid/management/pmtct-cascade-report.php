@@ -680,7 +680,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     function searchPmtctCascade() {
         loadPmtctSummary();
         if (pmtctTable) {
-            pmtctTable.fnDraw();
+            pmtctTable.draw();
         }
     }
 
@@ -841,7 +841,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     }
 
     function loadPmtctTable() {
-        pmtctTable = $('#pmtctTable').dataTable({
+        pmtctTable = $('#pmtctTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -1001,7 +1001,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                     ];
                 });
 
-                freshDrillTable().dataTable({
+                freshDrillTable().DataTable({
                     aaData: aaData,
                     aoColumns: [
                         { sTitle: "<?= _jsTranslate('Child ID'); ?>" },
@@ -1064,7 +1064,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                     ];
                 });
 
-                freshDrillTable().dataTable({
+                freshDrillTable().DataTable({
                     aaData: aaData,
                     aoColumns: [
                         { sTitle: "<?= _jsTranslate('Mother ID'); ?>" },

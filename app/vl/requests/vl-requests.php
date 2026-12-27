@@ -952,8 +952,8 @@ if ($formId == COUNTRY\CAMEROON) {
 		});
 		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
-			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+			$("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+			if (oTable.column(colNo).visible()) {
 				$("#iCol" + colNo + "-sort").show();
 			} else {
 				$("#iCol" + colNo + "-sort").hide();
@@ -1014,13 +1014,13 @@ function clearDataIssue() {
 }
 
 function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
 
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1260,12 +1260,12 @@ function fnShowHide(iCol) {
 	function searchVlRequestData() {
 		searchExecuted = true;
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadVlRequestStateDistrict() {
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function toggleTest(obj) {
@@ -1332,7 +1332,7 @@ function fnShowHide(iCol) {
 							$("#checkTestsData").attr("checked", false);
 							$("#status").val('');
 							$("#status").prop('disabled', true);
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _jsTranslate("Updated successfully."); ?>");
 						}
 					}).fail(function (xhr) {
@@ -1350,7 +1350,7 @@ function fnShowHide(iCol) {
 		// No blocking overlay: progress shows in the export tray instead.
 		if (searchExecuted === false) {
 			searchExecuted = true;
-			oTable.fnDraw();
+			oTable.draw();
 		}
 		// Runs in the background with a progress tray; the file downloads when ready,
 		// even if the user has moved on to another page by then.
@@ -1381,7 +1381,7 @@ function fnShowHide(iCol) {
 						$.unblockUI();
 					})
 					.always(function () {
-						oTable.fnDraw();
+						oTable.draw();
 						$.unblockUI();
 					});
 			}
@@ -1406,14 +1406,14 @@ function fnShowHide(iCol) {
 				if (data.error) {
 					alert(data.error);
 				}
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			})
 			.fail(function () {
 				$.unblockUI();
 			})
 			.always(function () {
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			});
 
@@ -1435,14 +1435,14 @@ function fnShowHide(iCol) {
 				if (data.error) {
 					alert(data.error);
 				}
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			})
 			.fail(function () {
 				$.unblockUI();
 			})
 			.always(function () {
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			});
 

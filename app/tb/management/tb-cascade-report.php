@@ -500,9 +500,9 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
 
     function searchCascade() {
         loadSummary();
-        if (perLabTable) { perLabTable.fnDraw(); }
-        if (referralMatrixTable) { referralMatrixTable.fnDraw(); }
-        if (detailTable) { detailTable.fnDraw(); }
+        if (perLabTable) { perLabTable.draw(); }
+        if (referralMatrixTable) { referralMatrixTable.draw(); }
+        if (detailTable) { detailTable.draw(); }
     }
 
     function fmtPct(num, denom) {
@@ -571,15 +571,15 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
             tbcRenderCascade('tbc', s);
 
             // Refresh any open drilldown panes against the new filter context
-            if (perLabTable) { perLabTable.fnDraw(); }
-            if (referralMatrixTable) { referralMatrixTable.fnDraw(); }
-            if (detailTable) { detailTable.fnDraw(); }
+            if (perLabTable) { perLabTable.draw(); }
+            if (referralMatrixTable) { referralMatrixTable.draw(); }
+            if (detailTable) { detailTable.draw(); }
         });
     }
 
     function ensurePerLabTable() {
         if (perLabTable) return;
-        perLabTable = $('#perLabTable').dataTable({
+        perLabTable = $('#perLabTable').DataTable({
             "bJQueryUI": false, "bAutoWidth": false, "bInfo": true, "iDisplayLength": 25,
             "bRetrieve": true, "bProcessing": true, "bServerSide": true,
             "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
@@ -594,7 +594,7 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
 
     function ensureReferralMatrixTable() {
         if (referralMatrixTable) return;
-        referralMatrixTable = $('#referralMatrixTable').dataTable({
+        referralMatrixTable = $('#referralMatrixTable').DataTable({
             "bJQueryUI": false, "bAutoWidth": false, "bInfo": true, "iDisplayLength": 25,
             "bRetrieve": true, "bProcessing": true, "bServerSide": true,
             "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
@@ -610,7 +610,7 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
 
     function ensureDetailTable() {
         if (detailTable) return;
-        detailTable = $('#detailTable').dataTable({
+        detailTable = $('#detailTable').DataTable({
             "bJQueryUI": false, "bAutoWidth": false, "bInfo": true, "iDisplayLength": 25,
             "bRetrieve": true, "bProcessing": true, "bServerSide": true,
             "sAjaxSource": "/tb/management/get-tb-cascade-report.php",

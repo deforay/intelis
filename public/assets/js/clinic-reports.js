@@ -126,8 +126,8 @@
             return;
         }
         var table = typeof tab.table === 'function' ? tab.table() : null;
-        if (table && typeof table.fnDraw === 'function') {
-            table.fnDraw();
+        if (table && typeof table.draw === 'function') {
+            table.draw();
         }
     }
 
@@ -564,7 +564,7 @@
         target.append($('<div class="table-responsive">').append(table));
 
         if ($.fn.dataTable) {
-            table.dataTable({
+            table.DataTable({
                 aaSorting: [[3, 'desc']],
                 iDisplayLength: 25,
                 bAutoWidth: false
