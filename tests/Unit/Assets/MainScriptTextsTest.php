@@ -6,13 +6,13 @@ namespace Tests\Unit\Assets;
 
 use PHPUnit\Framework\TestCase;
 
-/** main.js.php takes its translated texts from settings.js.php. A wrong name shows "undefined". */
+/** main.js takes its translated texts from settings.js.php. A wrong name shows "undefined". */
 final class MainScriptTextsTest extends TestCase
 {
     public function testEveryTextOfTheMainScriptIsInTheSettings(): void
     {
         $folder = dirname(__DIR__, 3) . '/public/assets/js/';
-        $main = (string) file_get_contents($folder . 'main.js.php');
+        $main = (string) file_get_contents($folder . 'main.js');
         $settings = (string) file_get_contents($folder . 'settings.js.php');
         $texts = substr($settings, (int) strpos($settings, "    'texts' => ["));
         preg_match_all("/^ {8}'(\w+)' => /m", $texts, $names);

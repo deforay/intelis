@@ -268,7 +268,7 @@
     }
 
     /* Folding, the summary and the Expand button are the shared FilterPanel in
-       main.js.php. */
+       main.js. */
     function updateSummaries(scope) {
         window.FilterPanel.refresh(scope.find('.filter-panel'));
     }
@@ -578,7 +578,7 @@
 
         renderSampleTesting: renderSampleTesting,
 
-        /* listRequest() of main.js.php. The table's own processing indicator is the
+        /* listRequest() of main.js. The table's own processing indicator is the
            loading state; this tracks the request so exports can wait on it. */
         listRequest: function (url, filters) {
             return listRequest(url, function () {

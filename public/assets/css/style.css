@@ -2081,7 +2081,7 @@ body:not(.sidebar-collapse) .sidebar-menu>li.vlsm-section-hidden {
     color: #b8c7ce;
 }
 
-/* A collapsed sidebar opens while the pointer is over it (main.js.php). It
+/* A collapsed sidebar opens while the pointer is over it (main.js). It
    opens over the page: the header and content keep their collapsed layout,
    so nothing moves. */
 body.sidebar-hover-open .content-wrapper,
@@ -2230,7 +2230,7 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
     /* Added shadow here too for consistency */
 }
 
-/* Collapsible filter panel (FilterPanel in main.js.php). Header row: title,
+/* Collapsible filter panel (FilterPanel in main.js). Header row: title,
    what the panel is filtered to, and the chevron. */
 .filter-panel-header {
     display: flex;
@@ -2444,7 +2444,7 @@ select,
     }
 }
 
-/* DataTables loading (main.js.php). DataTables' own "Loading" box is not
+/* DataTables loading (main.js). DataTables' own "Loading" box is not
    shown. A table that answers within 200 ms looks as it did before.
    - .dt-waiting: a table's first load. Its empty row is a grey line.
    - .dt-loading: a request still out after 200 ms. A table with no rows shows

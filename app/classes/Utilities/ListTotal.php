@@ -11,7 +11,7 @@ namespace App\Utilities;
  * The table asks for its page with "countLater". The answer then says in a header that
  * the total is still to come, and the table sends the same request again with
  * "countOnly", which counts and reads no rows. See "The total comes later" in
- * public/assets/js/main.js.php.
+ * public/assets/js/main.js.
  */
 final class ListTotal
 {

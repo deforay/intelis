@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What a print does to the "not yet printed" list (public/assets/js/main.js.php), run
+ * What a print does to the "not yet printed" list (public/assets/js/main.js), run
  * with Node's own test runner:
  *
  *   node --test tests/Unit/Assets/printed-rows.test.cjs
@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js.php'), 'utf8');
+const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js'), 'utf8');
 const start = page.indexOf('// Until the first page loads again');
 const end = page.indexOf('// The readable message of a failed AJAX call');
 assert.ok(start > 0 && end > start, 'the block is found');

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The search box of the server-side tables (public/assets/js/main.js.php), run with
+ * The search box of the server-side tables (public/assets/js/main.js), run with
  * Node's own test runner:
  *
  *   node --test tests/Unit/Assets/list-search.test.cjs
@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js.php'), 'utf8');
+const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js'), 'utf8');
 const start = page.indexOf('var DT_SEARCH_DELAY');
 const end = page.indexOf('// DataTables loading (styles in style.css)');
 assert.ok(start > 0 && end > start, 'the search block is found');
