@@ -544,8 +544,28 @@ function add_index_if_missing(
         );
         $db->rawQuery($withLengths);
         assert_no_errno($db, $withLengths);
+        text_index_notes("Index $index on $table uses the first 64 characters of a TEXT column: $withLengths");
     }
     return MIG_EXECUTED;
+}
+
+/**
+ * Keeps a note for each index that needed a length, until the progress bar is gone.
+ *
+ * With a note, adds it. Without one, returns the notes so far and forgets them.
+ *
+ * @return string[]
+ */
+function text_index_notes(?string $note = null): array
+{
+    static $notes = [];
+    if ($note !== null) {
+        $notes[] = $note;
+        return $notes;
+    }
+    $all = $notes;
+    $notes = [];
+    return $all;
 }
 
 /**
@@ -1409,6 +1429,9 @@ foreach ($versions as $version) {
                 }
                 $io->newLine();
                 $io->success("Migration to version $version completed.");
+                foreach (text_index_notes() as $note) {
+                    $io->note($note);
+                }
             }
         } finally {
             $db->rawQuery("SET FOREIGN_KEY_CHECKS = 1;");
