@@ -4699,7 +4699,8 @@ paths:
                         description: The testing lab that the user works for. Offer only this
                           lab for a new sample. A LIS sends its own lab for every user. An STS
                           sends the assigned lab of a lab user, and sends nothing for a user
-                          of a collection site or a lab user without an assigned lab.
+                          of a collection site or a lab user without an assigned lab. An
+                          integration account sees every lab, so it never gets this field.
               example:
                 status: 1
                 message: Success
