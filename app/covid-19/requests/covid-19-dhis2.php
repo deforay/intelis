@@ -102,7 +102,7 @@ $batResult = $db->rawQuery($batQuery);
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="15" class="dataTables_empty">Loading data from server</td>
+									<td colspan="15" class="dt-empty">Loading data from server</td>
 								</tr>
 							</tbody>
 						</table>

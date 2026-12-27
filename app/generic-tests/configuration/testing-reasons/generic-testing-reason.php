@@ -53,7 +53,7 @@ $title = _translate("Other Lab Tests Testing Reasons");
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="5" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+									<td colspan="5" class="dt-empty"><?php echo _translate("Loading data from server"); ?></td>
 								</tr>
 							</tbody>
 

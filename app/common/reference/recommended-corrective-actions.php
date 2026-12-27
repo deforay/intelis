@@ -61,7 +61,7 @@ $canEdit = !$general->isLISInstance()
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="3" class="dataTables_empty">
+									<td colspan="3" class="dt-empty">
 										<?php echo _translate("Loading data from server"); ?></td>
 								</tr>
 							</tbody>

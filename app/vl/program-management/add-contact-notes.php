@@ -139,7 +139,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
                     } else {
                       ?>
                       <tr>
-                        <td colspan="3" class="dataTables_empty">Loading data from server</td>
+                        <td colspan="3" class="dt-empty">Loading data from server</td>
                       </tr>
                     <?php } ?>
                   </tbody>
@@ -157,7 +157,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
 </div>
 <script src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <!-- DataTables -->
-<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.min.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script type="text/javascript">
   var oTable = null;

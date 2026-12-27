@@ -111,7 +111,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="8" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+                  <td colspan="8" class="dt-empty"><?php echo _translate("Loading data from server"); ?></td>
                 </tr>
               </tbody>
 

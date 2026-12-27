@@ -97,7 +97,7 @@
             return;
         }
         $.fn.dataTable.tables().forEach(function (table) {
-            if ($(table).closest('.dataTables_scrollBody').length) {
+            if ($(table).closest('.dt-scroll-body').length) {
                 $(table).DataTable().columns.adjust();
             }
         });

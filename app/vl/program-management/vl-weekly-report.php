@@ -185,7 +185,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                         </thead>
                         <tbody>
                           <tr>
-                            <td colspan="19" class="dataTables_empty">
+                            <td colspan="19" class="dt-empty">
                               <?php echo _translate("Loading data from server"); ?>
                             </td>
                           </tr>
@@ -280,7 +280,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                         </thead>
                         <tbody>
                           <tr>
-                            <td colspan="13" class="dataTables_empty">
+                            <td colspan="13" class="dt-empty">
                               <?php echo _translate("Loading data from server"); ?>
                             </td>
                           </tr>
@@ -510,7 +510,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
     IntelisExport.start("/vl/program-management/generate-vl-weekly-report-excel.php", {
         reportedDate: $("#sampleTestDate").val(),
         lab: ($("#lab").val() == null) ? '' : $("#lab").val().join(','),
-        searchData: $('.dataTables_filter input').val()
+        searchData: $('.dt-search input').val()
       }, <?= json_encode(_translate("VL Weekly Report")) ?>);
   }
 
@@ -526,7 +526,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
     IntelisExport.start("/vl/program-management/generate-vl-weekly-female-report-excel.php", {
         sample_test_date: $("#femaleSampleTestDate").val(),
         lab: (labTexts.length > 0) ? labTexts.join(',') : '',
-        searchData: $('.dataTables_filter input').val()
+        searchData: $('.dt-search input').val()
       }, <?= json_encode(_translate("VL Weekly Female Report")) ?>);
   }
 </script>

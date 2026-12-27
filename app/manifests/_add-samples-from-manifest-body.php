@@ -151,7 +151,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="<?php echo $columnCount; ?>" class="dataTables_empty" style="text-align:center;">
+									<td colspan="<?php echo $columnCount; ?>" class="dt-empty" style="text-align:center;">
 										<?php echo _translate("Please enter a valid Manifest Code to activate", true); ?>
 									</td>
 								</tr>

@@ -100,7 +100,7 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="<?= count($columns); ?>" class="dataTables_empty">
+                  <td colspan="<?= count($columns); ?>" class="dt-empty">
                     <?= _htmlTranslate("Loading data from server"); ?>
                   </td>
                 </tr>

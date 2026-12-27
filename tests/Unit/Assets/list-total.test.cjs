@@ -33,15 +33,14 @@ function list({ later = true } = {}) {
     const info = {};
     const settings = {};
     let draws = 0;
-    const lastRow = () => settings._iDisplayStart + settings.rows;
+    const lastRow = () => settings.displayStart + settings.rows;
     const footer = () => {
-        info.text = `${settings._iDisplayStart + 1} to ${lastRow()} of ${settings._iRecordsDisplay}`;
+        // Two totals that differ make the table say "filtered from".
+        assert.equal(settings.recordsTotal, settings.recordsDisplay);
+        info.text = `${settings.displayStart + 1} to ${lastRow()} of ${settings.recordsDisplay}`;
     };
-    settings.aoDrawCallback = [
-        { sName: 'information', fn: footer },
-        { sName: 'pagination', fn: () => { info.pages = settings._iRecordsDisplay; } },
-        { sName: 'user', fn: () => assert.fail('the total does not draw the page again') },
-    ];
+    const drawCallback = () => assert.fail('the total does not draw the page again');
+    settings.callbacks = { draw: [footer, () => { info.pages = settings.recordsDisplay; }, drawCallback] };
     const onDocument = { on: (name, fn) => { events[name] = fn; return onDocument; } };
     const $ = (target) => {
         if (target === document) {
@@ -50,7 +49,7 @@ function list({ later = true } = {}) {
         if (target === '#total') {
             return { val: (total) => { info.field = total; if (total !== '') { told.push(total); } } };
         }
-        if (target === '.dataTables_info') {
+        if (target === '.dt-info') {
             return { each: (fn) => fn.call(info) };
         }
         return target === info
@@ -63,12 +62,13 @@ function list({ later = true } = {}) {
     // Going to a page only shows once the list draws, without a new start at page 1.
     const page = (to) => ({ draw: (reset) => { assert.equal(reset, false); info.went = to; } });
     page.info = () => ({
-        start: settings._iDisplayStart, end: lastRow(), recordsDisplay: settings._iRecordsDisplay,
+        start: settings.displayStart, end: lastRow(), recordsDisplay: settings.recordsDisplay,
     });
     $.fn = {
         dataTable: {
             Api: function () {
                 this.page = page;
+                this.init = () => ({ drawCallback });
                 this.table = () => ({ node: () => 'the table', container: () => 'the wrapper' });
             },
         },
@@ -113,15 +113,15 @@ function list({ later = true } = {}) {
             if (late) {
                 return null;
             }
-            Object.assign(settings, { rows, _iDisplayStart: first, _iRecordsDisplay: json.iTotalDisplayRecords });
+            Object.assign(settings, { rows, displayStart: first, recordsTotal: json.iTotalRecords, recordsDisplay: json.iTotalDisplayRecords });
             footer();
             events['draw.dt']({}, settings);
             return { asked: request.countLater, again: request.countAgain, total: json.iTotalDisplayRecords, info: info.text };
         },
         reload: () => context.dtForgetTotal(settings),
         print(count) {
-            const before = (settings.printedRows || {})[settings._iDisplayStart] || 0;
-            settings.printedRows = { [settings._iDisplayStart]: before + count };
+            const before = (settings.printedRows || {})[settings.displayStart] || 0;
+            settings.printedRows = { [settings.displayStart]: before + count };
             context.dtCountAgain(settings, count);
         },
         counted(index, total) {

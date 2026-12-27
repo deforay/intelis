@@ -909,28 +909,31 @@ const checks = {
         assert.equal(tip.after, 'narrow');
     },
     'a list searches, sorts and changes pages, and leaves no measuring boxes': async page => {
-        await page.addScriptTag({ content: read('plugins/datatables/jquery.dataTables.min.js') });
-        const seen = await page.evaluate(() => {
-            const boxes = () => $('div:empty').length;
+        await page.addScriptTag({ content: read('plugins/datatables/dataTables.min.js') });
+        const seen = await page.evaluate(async () => {
+            // The sort arrows and one sizer belong to the list. Any other empty box is a leftover.
+            const boxes = () => $('div:empty').not('.dt-column-order, .dt-autosize').length;
             const before = boxes();
             const $table = $('<table id="list"><thead><tr><th>Code</th><th>Lab</th></tr></thead></table>').insertAfter('#field2');
             const rows = Array.from({ length: 25 }, (_, i) => [`S${String(i + 1).padStart(2, '0')}`, i % 2 ? 'North' : 'South']);
             // One column with a width and one without
             const list = $table.DataTable({ data: rows, columns: [{ width: '30%' }, { width: null }] });
+            // DataTables sorts and searches a moment after the click or the key
+            const drawn = act => new Promise(resolve => { list.one('draw', resolve); act(); });
             const first = () => $('#list tbody td').first().text();
             const steps = [first()];
             list.page('next').draw('page');
             steps.push(first());
-            $('#list th').first().trigger('click');
+            await drawn(() => $('#list th').first().trigger('click'));
             steps.push(first());
-            $('.dataTables_filter input').val('S07').trigger('input');
+            await drawn(() => $('.dt-search input').val('S07').trigger('input'));
             steps.push(first(), $('#list tbody tr').length);
             return { steps, left: boxes() - before };
         });
         assert.deepEqual(seen, { steps: ['S01', 'S11', 'S25', 'S07', 1], left: 0 });
     },
     'the heading of a sideways list fits its rows once the menu has slid away': async page => {
-        await page.addScriptTag({ content: read('plugins/datatables/jquery.dataTables.min.js') });
+        await page.addScriptTag({ content: read('plugins/datatables/dataTables.min.js') });
         await page.evaluate(() => {
             $('body').append('<div class="content-wrapper" style="width:700px;margin:0;transition:width .15s linear"><table id="wide" style="width:100%">'
                 + '<thead><tr><th>Code</th><th>Lab</th></tr></thead></table></div>');
@@ -938,7 +941,7 @@ const checks = {
         await page.addScriptTag({ content: read('js/page-frame.js') });
         const widths = await page.evaluate(async () => {
             const list = $('#wide').DataTable({ data: [['S01', 'North']], scrollX: true });
-            const both = () => ['Head', 'Body'].map(part => $(`.dataTables_scroll${part} table`).outerWidth());
+            const both = () => ['head', 'body'].map(part => $(`.dt-scroll-${part} table`).outerWidth());
             const steps = [both()];
             $('.content-wrapper').css('width', '900px');
             await new Promise(resolve => setTimeout(resolve, 500));

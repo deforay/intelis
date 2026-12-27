@@ -283,7 +283,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
         });
         rtCascadeFilters();
         rtTable.draw();
-        $('#rtTable .dataTables_empty').text(emptyMessage);
+        $('#rtTable .dt-empty').text(emptyMessage);
     }
 
     // One line over the rows the filters leave: how many, and where they ended.

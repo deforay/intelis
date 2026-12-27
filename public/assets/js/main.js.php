@@ -11,7 +11,7 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <script type="text/javascript" src="<?= _asset('/assets/js/toasts.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/mentat.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>

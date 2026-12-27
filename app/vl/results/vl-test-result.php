@@ -328,7 +328,7 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="12" class="dataTables_empty">
+									<td colspan="12" class="dt-empty">
 										<?php echo _translate("Loading data from server"); ?>
 									</td>
 								</tr>

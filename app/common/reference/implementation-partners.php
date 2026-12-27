@@ -39,7 +39,7 @@ require_once APPLICATION_PATH . '/header.php';
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="3" class="dataTables_empty">
+									<td colspan="3" class="dt-empty">
 										<?php echo _translate("Loading data from server"); ?>
 									</td>
 								</tr>

@@ -488,7 +488,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 												</thead>
 												<tbody>
 													<tr>
-														<td colspan="12" class="dataTables_empty">
+														<td colspan="12" class="dt-empty">
 															<?php echo _translate("Loading data from server"); ?>
 														</td>
 													</tr>
@@ -875,7 +875,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 												</thead>
 												<tbody>
 													<tr>
-														<td colspan="12" class="dataTables_empty">
+														<td colspan="12" class="dt-empty">
 															<?php echo _translate("Loading data from server"); ?>
 														</td>
 													</tr>

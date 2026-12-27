@@ -78,13 +78,21 @@ $(document).on('ajaxComplete', drawEditableBoxes);
 
 // Global DataTables defaults
 $.extend(true, $.fn.dataTable.defaults, {
-    "language": intelisSettings.texts.table,
+    // Screen readers read the pager from the same texts
+    "language": { ...intelisSettings.texts.table, aria: { paginate: intelisSettings.texts.table.paginate } },
     "lengthMenu": [
         [10, 25, 50, 100, 200, 250, 500],
         [10, 25, 50, 100, 200, 250, 500]
     ],
     "pageLength": 10
 });
+
+// DataTables lines numbers and dates up to the right on its own. Our pages choose for themselves.
+$.fn.dataTable.ext.type.className = {};
+
+// A list with its own ajax: { url: ... } sends it through jQuery too, so the session check, the
+// loading row and the failure row below also work there.
+$.fn.dataTable.util.ajax = $.ajax;
 
 // The search box of a table that asks the server waits until typing stops, or for
 // Enter. DataTables sends a search every 400 ms while someone types, and each one can
@@ -110,6 +118,14 @@ function dtFirstRow(settings) {
     return dtApi(settings).page.info().start;
 }
 
+// Most DataTables events reach the document. The start and end of loading and a new page
+// size reach only the table itself, so this puts the handler on every table.
+function onEveryTable(event, handler) {
+    $(document).on('preInit.dt', function(e, settings) {
+        $(dtNode(settings)).off(event + '.everyTable').on(event + '.everyTable', handler);
+    });
+}
+
 $(document).on('init.dt', function(e, settings) {
     var api = dtApi(settings);
     if (!api.page.info().serverSide) {
@@ -124,7 +140,7 @@ $(document).on('init.dt', function(e, settings) {
         }
     }
 
-    $('.dataTables_filter input', dtWrapper(settings)).off('.DT')
+    $('.dt-search input', dtWrapper(settings)).off('.DT')
         .on('input.dtTyped', function() {
             clearTimeout(timer);
             timer = setTimeout(search, DT_SEARCH_DELAY, this);
@@ -184,7 +200,7 @@ function dtClearLoading(settings) {
     $body.children('tr.dt-skel-hidden').removeClass('dt-skel-hidden').show();
 }
 
-$(document).on('processing.dt', function(e, settings, loading) {
+function dtShowLoading(e, settings, loading) {
     if (dtOwnLoading(settings)) {
         return;
     }
@@ -213,7 +229,7 @@ $(document).on('processing.dt', function(e, settings, loading) {
     var $body = $table.children('tbody');
     var $rows = $body.children('tr');
     var hasRows = $rows.length > 1 ||
-        ($rows.length === 1 && $rows.find('td.dataTables_empty').length === 0);
+        ($rows.length === 1 && $rows.find('td.dt-empty').length === 0);
     if (!hasRows && !state.loaded) {
         $wrapper.addClass('dt-waiting');
     }
@@ -234,6 +250,11 @@ $(document).on('processing.dt', function(e, settings, loading) {
         }
         $body.append(html);
     }, DT_LOADING_DELAY);
+}
+onEveryTable('processing.dt', dtShowLoading);
+// The first start of loading comes before the table has that handler.
+$(document).on('preInit.dt', function(e, settings) {
+    dtShowLoading(e, settings, true);
 });
 
 // A table whose request fails says so in its body and offers to try
@@ -360,7 +381,7 @@ function dtSessionExpired(xhr) {
 }
 
 function dtFailedRow(settings, xhr) {
-    var $td = $('<td class="dataTables_empty">').attr('colspan', dtVisibleColumns(settings));
+    var $td = $('<td class="dt-empty">').attr('colspan', dtVisibleColumns(settings));
     if (xhr && xhr.status === 403) {
         $td.text(intelisSettings.texts.noAccess);
     } else {
@@ -371,8 +392,8 @@ function dtFailedRow(settings, xhr) {
 }
 
 function dtShowFailure(settings, xhr) {
-    // DataTables 1.13 has no public call for this.
-    settings.oApi._fnProcessingDisplay(settings, false);
+    // Not processing(false): DataTables ignores it until the rows are drawn, and no rows come.
+    dtShowLoading(null, settings, false);
     $(dtNode(settings)).children('tbody').empty().append(dtFailedRow(settings, xhr));
 }
 
@@ -1065,10 +1086,12 @@ function dtShowTotal(settings, total) {
         total += count;
     });
     // DataTables has no public call that sets the total and leaves the rows alone.
-    settings._iRecordsTotal = settings._iRecordsDisplay = total;
-    $.each(settings.aoDrawCallback, function(i, callback) {
-        if (callback.sName === 'information' || callback.sName === 'pagination') {
-            callback.fn(settings);
+    settings.recordsTotal = settings.recordsDisplay = total;
+    var ofPage = dtApi(settings).init().drawCallback;
+    settings.callbacks.draw.forEach(function(redraw) {
+        // These write the text below the table and the page numbers.
+        if (redraw !== ofPage) {
+            redraw(settings);
         }
     });
     dtLeaveEmptyPage(settings);
@@ -1096,7 +1119,7 @@ function dtShowNoTotal(settings) {
         .replace(/_START_/g, dtFirstRow(settings) + 1)
         .replace(/_END_/g, dtLastRow(settings))
         .replace(/_TOTAL_/g, settings.totalText);
-    $('.dataTables_info', dtWrapper(settings)).each(function() {
+    $('.dt-info', dtWrapper(settings)).each(function() {
         $(this).text(text);
         if (counting) {
             $(this).append('<span class="dt-counting"><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
@@ -1242,13 +1265,14 @@ $(document).on('preXhr.dt', function (e, settings, request) {
         json.iTotalRecords = Number(json.iTotalRecords) + count;
         json.iTotalDisplayRecords = Number(json.iTotalDisplayRecords) + count;
     });
-}).on('length.dt', function (e, settings) {
+}).on('draw.dt', function (e, settings) {
+    settings.rowsLoading = false;
+});
+onEveryTable('length.dt', function (e, settings) {
     // The counts belong to pages of the old size.
     if (settings.printedRows) {
         dtApi(settings).page('first');
     }
-}).on('draw.dt', function (e, settings) {
-    settings.rowsLoading = false;
 });
 
 /**

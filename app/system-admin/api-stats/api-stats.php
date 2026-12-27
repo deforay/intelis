@@ -56,7 +56,7 @@ require_once(APPLICATION_PATH . '/system-admin/admin-header.php');
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="6" class="dataTables_empty">
+                  <td colspan="6" class="dt-empty">
                     <?php echo _translate("Loading data from server"); ?>
                   </td>
                 </tr>

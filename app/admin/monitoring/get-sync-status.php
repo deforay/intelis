@@ -427,7 +427,7 @@ foreach ($resultSet as $aRow) {
     }
 
 if ($rowsRendered === 0) {
-    echo '<tr><td colspan="' . $colspan . '" class="dataTables_empty">' . _translate("No data available") . '</td></tr>';
+    echo '<tr><td colspan="' . $colspan . '" class="dt-empty">' . _translate("No data available") . '</td></tr>';
 }
 
     echo ob_get_clean();

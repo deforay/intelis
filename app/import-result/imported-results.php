@@ -118,7 +118,7 @@ foreach ($rejectionTypeResult as $type) {
 
 ?>
 <style>
-	.dataTables_wrapper {
+	.dt-container {
 		position: relative;
 		clear: both;
 		overflow-x: visible !important;
@@ -510,7 +510,7 @@ foreach ($rejectionTypeResult as $type) {
 								</thead>
 								<tbody>
 									<tr>
-										<td colspan="11" class="dataTables_empty">Loading data from server</td>
+										<td colspan="11" class="dt-empty">Loading data from server</td>
 									</tr>
 								</tbody>
 							</table>

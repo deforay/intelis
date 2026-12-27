@@ -30,7 +30,7 @@ $rows = $labId > 0 ? $receipts->unsaved($labId, $testType, $general->labAdminSco
 
 if ($rows === []) { ?>
     <tr>
-        <td colspan="6" class="dataTables_empty">
+        <td colspan="6" class="dt-empty">
             <?= _translate("The lab has saved every request sent to it"); ?>
         </td>
     </tr>

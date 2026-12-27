@@ -93,7 +93,7 @@ require_once APPLICATION_PATH . '/header.php';
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="9" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+                                    <td colspan="9" class="dt-empty"><?php echo _translate("Loading data from server"); ?></td>
                                 </tr>
                             </tbody>
 

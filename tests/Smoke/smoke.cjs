@@ -39,7 +39,7 @@ const GRIDS = [
   ['Custom Tests', '/generic-tests/requests/view-requests.php'],
 ];
 
-const GRID_SELECTOR = '.dataTables_wrapper table.dataTable[id]';
+const GRID_SELECTOR = '.dt-container table.dataTable[id]';
 
 // The app log lines that a 403 writes: the access check's warning and the
 // error page's entry. They belong to the skip, not a failure.
@@ -66,7 +66,7 @@ function summarize(lines) {
 async function settledGrid(page, sel) {
   await sleep(300);
   await page.waitForFunction(s => {
-    const w = document.querySelector(s).closest('.dataTables_wrapper');
+    const w = document.querySelector(s).closest('.dt-container');
     return !w.classList.contains('dt-loading') && !w.classList.contains('dt-waiting');
   }, { timeout: TIMEOUT }, sel);
   return page.evaluate(s => {
@@ -158,7 +158,7 @@ async function firstVlSampleCode(page) {
   const found = await page.evaluate(s => {
     const table = document.querySelector(s);
     const row = table.querySelector('tbody tr');
-    if (!row || row.querySelector('.dataTables_empty')) {
+    if (!row || row.querySelector('.dt-empty')) {
       return { empty: true };
     }
     const headings = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());

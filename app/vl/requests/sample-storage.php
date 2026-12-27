@@ -337,7 +337,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 												&& strtolower((string) $vl['sample_status']) !== 'removed'
 												&& (int) $vl['history_id'] === ($latestHistoryId[$vl['unique_id']] ?? 0); ?>
 											<tr>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<?php echo $vl['sample_code'];
 
 													?>
@@ -345,16 +345,16 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 														id="sampleUniqueId<?= $i; ?>" class="form-control"
 														value="<?= _escapeRequestValue($vl['unique_id']); ?>" size="5" />
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<?php echo $vl['facility_name']; ?>
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<?php echo DateUtility::humanReadableDateFormat($vl['sample_collection_date'] ?? ''); ?>
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<?php echo $vl['patient_art_no']; ?>
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="hidden" name="storageId[<?= $i; ?>]" id="storageId<?= $i; ?>"
 														class="form-control" value="<?= htmlspecialchars((string) ($vl['freezer_id'] ?? '')); ?>"
 														size="5" />
@@ -364,11 +364,11 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 
 													<span id="currentStorage<?= $i; ?>"><?= htmlspecialchars($existingStorage); ?></span>
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="text" name="volume[<?= $i; ?>]" id="volume<?= $i; ?>"
 														class="form-control" size="2" />
 												</td>
-												<td class="dataTables_empty labCol">
+												<td class="dt-empty labCol">
 													<select type="text" name="lab[<?= $i; ?>]" id="lab[<?= $i; ?>]"
 														class="form-control labSelect" style="width:90px;"
 														onchange="getFreezers(this.value, 'freezer<?= _jsStringEscape($i); ?>');">
@@ -379,36 +379,36 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 														} ?>
 													</select>
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<select type="text" name="freezer[<?= $i; ?>]" id="freezer<?= $i; ?>"
 														class="form-control freezerSelect" style="width:90px;">
 														<!-- < ?= $general->generateSelectOptions($storageInfo, null, '-- Select --') ?> -->
 													</select>
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="text" name="rack[<?= $i; ?>]" id="rack<?= $i; ?>"
 														class="form-control" size="5" />
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="text" name="box[<?= $i; ?>]" id="box<?= $i; ?>"
 														class="form-control" size="5" />
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="text" name="position[<?= $i; ?>]" id="position<?= $i; ?>"
 														class="form-control" size="5" />
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="text" name="dateOut[<?= $i; ?>]" id="dateOut<?= $i; ?>"
 														class="form-control date" size="23" />
 												</td>
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<input type="text" name="comments[<?= $i; ?>]" id="comments<?= $i; ?>"
 														class="form-control" size="20" />
 												</td>
-												<!--	<td class="dataTables_empty">
+												<!--	<td class="dt-empty">
 													< ?php echo ucfirst($vl['sample_status']); ?>
 												</td>-->
-												<td class="dataTables_empty">
+												<td class="dt-empty">
 													<?php if ($canRemove) {
 														?>
 														<a href="#" class="btn btn-danger btn-xs"

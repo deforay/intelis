@@ -584,11 +584,11 @@ $state = $geolocationService->getProvinces("yes");
                             <thead>
                                 <tr>
                                     <th rowspan="2"><?= _translate('Facility'); ?></th>
-                                    <th colspan="4" class="text-center"
+                                    <th colspan="4" class="text-center" data-dt-order="disable"
                                         style="background-color: #f8f9fa; text-align: center">
                                         <?= _translate('Source of Samples'); ?>
                                     </th>
-                                    <th colspan="5" class="text-center"
+                                    <th colspan="5" class="text-center" data-dt-order="disable"
                                         style="background-color: #e3f2fd; text-align: center">
                                         <?= _translate('API/EMR Workflow'); ?>
                                     </th>

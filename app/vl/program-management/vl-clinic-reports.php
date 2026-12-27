@@ -401,7 +401,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 												</thead>
 												<tbody>
 													<tr>
-														<td colspan="7" class="dataTables_empty">
+														<td colspan="7" class="dt-empty">
 															<?php echo _translate("Loading data from server"); ?>
 														</td>
 													</tr>
@@ -857,7 +857,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 												</thead>
 												<tbody>
 													<tr>
-														<td colspan="6" class="dataTables_empty">
+														<td colspan="6" class="dt-empty">
 															<?php echo _translate("Loading data from server"); ?>
 														</td>
 													</tr>
@@ -1138,7 +1138,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 												</thead>
 												<tbody>
 													<tr>
-														<td colspan="4" class="dataTables_empty">
+														<td colspan="4" class="dt-empty">
 															<?php echo _translate("Loading data from server"); ?>
 														</td>
 													</tr>

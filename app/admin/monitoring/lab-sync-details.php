@@ -261,7 +261,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                             </thead>
                             <tbody id="syncStatusTable">
                                 <tr>
-                                    <td colspan="9" class="dataTables_empty">
+                                    <td colspan="9" class="dt-empty">
                                         <?php echo _translate("No data available"); ?>
                                     </td>
                                 </tr>
@@ -286,7 +286,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                             </thead>
                             <tbody id="syncFailures">
                                 <tr>
-                                    <td colspan="6" class="dataTables_empty">
+                                    <td colspan="6" class="dt-empty">
                                         <?php echo _translate("No data available"); ?>
                                     </td>
                                 </tr>

@@ -272,13 +272,10 @@ $tableResult = $db->rawQuery($sQuery);
             },
             "sorting": [1, "desc"],
             "footerCallback": function (row, data, start, end, display) {
-                let filter = $("#<?php echo _jsStringEscape($requestCountDataTable); ?>_filter .input-sm").val();
                 let page = 'all';
-                if (filter != '') {
+                if (this.api().search() !== '') {
                     page = 'current';
                 }
-                var api = this.api(),
-                    data;
                 calculateTableSummary(this, page);
 
             }
