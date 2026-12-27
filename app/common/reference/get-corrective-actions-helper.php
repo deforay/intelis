@@ -43,36 +43,14 @@ $sTable = $tableName;
 $sOrder = "";
 $sOrder = DataTableUtility::buildOrder($_POST, $aColumns) ?? '';
 
-$sWhere = "";
-if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
-    $searchArray = explode(" ", (string) $_POST['sSearch']);
-    $sWhereSub = "";
-    foreach ($searchArray as $search) {
-        if ($sWhereSub === "") {
-            $sWhereSub .= "(";
-        } else {
-            $sWhereSub .= " AND (";
-        }
-        $colSize = count($aColumns);
-
-        for ($i = 0; $i < $colSize; $i++) {
-            if ($i < $colSize - 1) {
-                $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape($search) . "%' OR ";
-            } else {
-                $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape($search) . "%' ";
-            }
-        }
-        $sWhereSub .= ")";
-    }
-    $sWhere .= $sWhereSub;
-}
+$sWhere = array_filter([$general->multipleColumnSearch($_POST['sSearch'] ?? '', $aColumns, true)]);
 
 $sQuery = "SELECT * FROM $tableName";
 if (isset($testType) && $testType != "") {
-    $sWhere .= "test_type = '" . $db->escape((string) $testType) . "'";
+    $sWhere[] = "test_type = '" . $db->escape((string) $testType) . "'";
 }
-if ($sWhere !== '' && $sWhere !== '0') {
-    $sQuery = "$sQuery WHERE $sWhere";
+if ($sWhere !== []) {
+    $sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
 }
 
 if (!empty($sOrder) && $sOrder !== '') {
