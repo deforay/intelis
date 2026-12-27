@@ -72,7 +72,7 @@ final class SignerSavePathsTest extends TestCase
         }
 
         self::assertStringContainsString(
-            "\$apiUsersLab = empty(\$user['testing_lab_id']) ? null : (int) \$user['testing_lab_id'];",
+            '$apiUsersLab = ApiUserScope::of($user, $apiUserFacilityMap)->signerLab();',
             $source
         );
         self::assertMatchesRegularExpression('/->withSignersInScope\([^;]*, \$apiUsersLab\);/', $source);

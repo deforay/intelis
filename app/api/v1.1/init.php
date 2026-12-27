@@ -124,10 +124,10 @@ try {
         $commonResultsList[$key]['show'] = ($result);
     }
     /* Lab Technician Details */
-    $userResult = $usersService->getActiveUsersInApiScope(
-        ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap((string) $user['user_id'])),
-        $updatedDateTime
-    );
+    $scope = ApiUserScope::of($user, $facilitiesService->getStoredFacilityMap((string) $user['user_id']));
+    $userResult = $usersService->getActiveUsersInApiScope($scope, $updatedDateTime);
+    // Another system gets every clinic and lab, also when its account has a map.
+    $mappedUserId = $scope->seesEverything() ? null : $user['user_id'];
     $labTechniciansList = [];
     $userList = [];
     foreach ($userResult as $row) {
@@ -144,14 +144,14 @@ try {
     $data = [];
     $data['formId'] = $formId;
     $data['activeModule'] = implode(",", $activeTests);
-    $data['facilitiesList'] = $general->getAppHealthFacilitiesAPI(null, $user['user_id'], false, 0, false, null, $updatedDateTime);
+    $data['facilitiesList'] = $general->getAppHealthFacilitiesAPI(null, $mappedUserId, false, 0, false, null, $updatedDateTime);
     $data['geoGraphicalDivision'] = $geolocationService->fetchActiveGeolocations("", "", "no", true, null, $updatedDateTime);
-    $data['healthFacilitiesList'] = $general->getAppHealthFacilitiesAPI(null, $user['user_id'], true, 1, false, implode(",", $activeTests), $updatedDateTime);
-    $data['testingLabsList'] = $general->getTestingLabsAPI(testType: null, user: $user['user_id'], onlyActive: false, module: false, activeModule: implode(",", $activeTests), updatedDateTime: $updatedDateTime);
+    $data['healthFacilitiesList'] = $general->getAppHealthFacilitiesAPI(null, $mappedUserId, true, 1, false, implode(",", $activeTests), $updatedDateTime);
+    $data['testingLabsList'] = $general->getTestingLabsAPI(testType: null, user: $mappedUserId, onlyActive: false, module: false, activeModule: implode(",", $activeTests), updatedDateTime: $updatedDateTime);
     /* Province Details */
-    $data['provinceList'] = $general->getProvinceDetailsApi($user['user_id'], true, $updatedDateTime);
+    $data['provinceList'] = $general->getProvinceDetailsApi($mappedUserId, true, $updatedDateTime);
     /* District Details */
-    $data['districtList'] = $general->getDistrictDetailsApi($user['user_id'], true, $updatedDateTime);
+    $data['districtList'] = $general->getDistrictDetailsApi($mappedUserId, true, $updatedDateTime);
     $data['implementingPartnerList'] = $implementingPartnerList;
     $data['fundingSourceList'] = $general->generateSelectOptionsAPI($fundingSourceList);
     $data['nationalityList'] = $nationalityList;

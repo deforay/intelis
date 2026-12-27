@@ -331,13 +331,14 @@ final class ApiUserScopeTest extends TestCase
     }
 
     /**
+     * @param array<string, string> $answers more of the sample
      * @return array<string, mixed> the answer for one sample of this clinic
      */
-    private static function saveAt(int $facility): array
+    private static function saveAt(int $facility, array $answers = []): array
     {
         $payload = self::drive('/api/v1.1/vl/save-request.php', [
             'appVersion' => '1.0',
-            'data' => [[
+            'data' => [$answers + [
                 'appSampleCode' => 'NEW-1', 'labId' => '5', 'facilityId' => (string) $facility,
                 'sampleCollectionDate' => '2026-08-01 09:00:00', 'instanceId' => 'test-instance',
                 'patientId' => 'P-1', 'artNo' => 'P-1',
@@ -363,6 +364,75 @@ final class ApiUserScopeTest extends TestCase
             [$answer['status'], $answer['action'], $answer['message']]
         );
         self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT vl_sample_id FROM form_vl') ?: []);
+    }
+
+    /** @return array<string, array{array{string, list<int>, ?int}, list<int>, list<int>}> */
+    public static function usersAndLists(): array
+    {
+        return [
+            'integration account' => [['yes', [], null], [1, 2], [5, 6]],
+            'integration account with facilities and a lab' => [['yes', [1, 5], 5], [1, 2], [5, 6]],
+            'facilities' => [['no', [1, 5], null], [1], [5]],
+        ];
+    }
+
+    /**
+     * @param array{string, list<int>, ?int} $user
+     * @param list<int> $clinics
+     * @param list<int> $labs
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('usersAndLists')]
+    public function testInitListsTheClinicsAndLabsInScope(array $user, array $clinics, array $labs): void
+    {
+        self::caller(...$user);
+        $db = LegacyAppHarness::db();
+        // Clinic 1 and lab 5 are in one province and its district, clinic 2 and lab 6 in another.
+        foreach ([[1, 'North', 0], [2, 'South', 0], [11, 'North A', 1], [22, 'South A', 2]] as [$id, $name, $parent]) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => $name, 'geo_parent' => (string) $parent, 'geo_status' => 'active',
+            ]);
+        }
+        $db->rawQuery('UPDATE facility_details SET facility_state_id = IF(facility_id IN (1, 5), 1, 2)');
+        $db->rawQuery('UPDATE facility_details SET facility_district_id = facility_state_id * 11');
+        foreach ([1, 2] as $clinic) {
+            $db->insert('health_facilities', ['facility_id' => $clinic, 'test_type' => 'vl']);
+        }
+        foreach ([5, 6] as $lab) {
+            $db->insert('testing_labs', ['facility_id' => $lab, 'test_type' => 'vl']);
+        }
+
+        $data = self::drive('/api/v1.1/init.php', ['appVersion' => '1.0'])['data'];
+
+        $ids = static fn(string $list, string $key): array => array_map(intval(...), array_column($data[$list], $key));
+        self::assertSame($clinics, $ids('healthFacilitiesList', 'facility_id'));
+        self::assertSame($clinics, $ids('facilitiesList', 'facility_id'));
+        self::assertSame($labs, $ids('testingLabsList', 'value'));
+        self::assertSame($clinics, $ids('provinceList', 'value'), 'clinic 1 is in province 1');
+        self::assertSame(array_map(fn(int $id): int => $id * 11, $clinics), $ids('districtList', 'value'));
+        self::assertArrayNotHasKey('ownLabId', $data);
+    }
+
+    /** @return array<string, array{array{string, list<int>, ?int}, ?string}> */
+    public static function usersAndSigners(): array
+    {
+        return [
+            'integration account with a lab' => [['yes', [], 5], 'lab-6-user'],
+            "a lab's user" => [['no', [], 5], null],
+        ];
+    }
+
+    /** @param array{string, list<int>, ?int} $user */
+    #[RunInSeparateProcess]
+    #[DataProvider('usersAndSigners')]
+    public function testOnlyALabsUserIsHeldToTheSignersOfThatLab(array $user, ?string $savedSigner): void
+    {
+        self::caller(...$user);
+
+        self::saveAt(5, ['testedBy' => 'lab-6-user']);
+
+        $saved = LegacyAppHarness::db()->rawQuery('SELECT tested_by FROM form_vl');
+        self::assertSame([$savedSigner], array_column($saved, 'tested_by'));
     }
 
     #[RunInSeparateProcess]

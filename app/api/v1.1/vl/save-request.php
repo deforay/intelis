@@ -10,6 +10,7 @@ use const SAMPLE_STATUS\REJECTED;
 use JsonMachine\Items;
 use App\Services\VlService;
 use App\Services\ApiService;
+use App\Services\ApiUserScope;
 use App\Services\UsersService;
 use App\Utilities\ReleasedResult;
 use App\Utilities\SavedResultGuard;
@@ -106,8 +107,8 @@ try {
     $authToken = ApiService::extractBearerToken($request);
     $user = $usersService->findUserByApiToken($authToken);
     // The client's own lab, to hold the signers it names to: see withSignersInScope().
-    $apiUsersLab = empty($user['testing_lab_id']) ? null : (int) $user['testing_lab_id'];
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
+    $apiUsersLab = ApiUserScope::of($user, $apiUserFacilityMap)->signerLab();
     $roleUser = $usersService->getUserRole($user['user_id']);
     $recordsRequestsOnly = SavedResultGuard::recordsRequestsOnly($user);
     $responseData = [];
