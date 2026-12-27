@@ -161,8 +161,6 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
 
     oTable = $('#userListTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
       "stateSave": true,
       "retrieve": true,
       "columns": [{
@@ -197,28 +195,13 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
       ],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "/users/get-user-details.php",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "accessType",
-          "value": chips.access()
-        });
-        aoData.push({
-          "name": "role",
-          "value": $("#role").val()
-        });
-        aoData.push({
-          "name": "status",
-          "value": chips.status()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("/users/get-user-details.php", function () {
+          return {
+              accessType: chips.access(),
+              role: $("#role").val(),
+              status: chips.status()
+          };
+      })
     });
   });
 

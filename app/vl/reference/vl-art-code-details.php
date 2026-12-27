@@ -70,8 +70,6 @@ require_once APPLICATION_PATH . '/header.php';
 		$.blockUI();
 		oTable = $('#comorbiditiesDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -99,16 +97,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/reference/get-vl-art-code-details-helper.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/vl/reference/get-vl-art-code-details-helper.php")
 		});
 		$.unblockUI();
 	});

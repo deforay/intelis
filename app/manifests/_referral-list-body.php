@@ -147,8 +147,6 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
         // Initialize DataTable
         oTable = $('#referralDataTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             "stateSave": true,
             "retrieve": true,
             "columns": [{
@@ -176,16 +174,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
             ],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "<?php echo _jsStringEscape(htmlspecialchars($ajaxSource)); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo _jsStringEscape(htmlspecialchars($ajaxSource)); ?>")
         });
 
         $.unblockUI();

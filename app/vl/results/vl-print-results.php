@@ -1047,8 +1047,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		}
 		unprintedTable = $('#unprintedDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			//"retrieve": true,
@@ -1126,82 +1124,26 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/results/get-results-for-print.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "state",
-					"value": $("#state").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "patientId",
-					"value": $("#patientId").val()
-				});
-				aoData.push({
-					"name": "patientName",
-					"value": $("#patientName").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facility").val()
-				});
-				aoData.push({
-					"name": "vlLab",
-					"value": $("#labId").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "vlPrint",
-					"value": 'not-print'
-				});
-				aoData.push({
-					"name": "gender",
-					"value": $("#gender").val()
-				});
-				aoData.push({
-					"name": "sampleTestDate",
-					"value": $("#sampleTestDate").val()
-				});
-				aoData.push({
-					"name": "sampleReceivedDate",
-					"value": $("#sampleReceivedDate").val()
-				});
-				aoData.push({
-					"name": "fundingSource",
-					"value": $("#fundingSource").val()
-				});
-				aoData.push({
-					"name": "implementingPartner",
-					"value": $("#implementingPartner").val()
-				});
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": function (json) {
-						fnCallback(json);
-					}
-				});
-			}
+			"ajax": listRequest("/vl/results/get-results-for-print.php", function () {
+				return {
+					state: $("#state").val(),
+					district: $("#district").val(),
+					patientId: $("#patientId").val(),
+					patientName: $("#patientName").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					facilityName: $("#facility").val(),
+					vlLab: $("#labId").val(),
+					sampleType: $("#sampleType").val(),
+					vlPrint: 'not-print',
+					gender: $("#gender").val(),
+					sampleTestDate: $("#sampleTestDate").val(),
+					sampleReceivedDate: $("#sampleReceivedDate").val(),
+					fundingSource: $("#fundingSource").val(),
+					implementingPartner: $("#implementingPartner").val(),
+					batchCode: $("#batchCode").val(),
+					manifestCode: $("#manifestCode").val()
+				};
+			})
 		});
 	}
 
@@ -1216,8 +1158,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		}
 		printedTable = $('#printedDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			//"retrieve": true,
@@ -1295,83 +1235,26 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/results/get-results-for-print.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "state",
-					"value": $("#printState").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#printDistrict").val()
-				});
-				aoData.push({
-					"name": "patientId",
-					"value": $("#printPatientId").val()
-				});
-				aoData.push({
-					"name": "patientName",
-					"value": $("#printPatientName").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#printSampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#printFacility").val()
-				});
-				aoData.push({
-					"name": "vlLab",
-					"value": $("#printLabId").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#printSampleType").val()
-				});
-				aoData.push({
-					"name": "vlPrint",
-					"value": 'print'
-				});
-				aoData.push({
-					"name": "gender",
-					"value": $("#printGender").val()
-				});
-				aoData.push({
-					"name": "sampleTestDate",
-					"value": $("#printSampleTestDate").val()
-				});
-				aoData.push({
-					"name": "sampleReceivedDate",
-					"value": $("#printSampleReceivedDate").val()
-				});
-				aoData.push({
-					"name": "fundingSource",
-					"value": $("#printFundingSource").val()
-				});
-				aoData.push({
-					"name": "implementingPartner",
-					"value": $("#printImplementingPartner").val()
-				});
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#printBatchCode").val()
-				});
-				aoData.push({
-					"name": "manifestCode",
-					"value": $("#printManifestCode").val()
-				});
-				
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": function (json) {
-						fnCallback(json);
-					}
-				});
-			}
+			"ajax": listRequest("/vl/results/get-results-for-print.php", function () {
+				return {
+					state: $("#printState").val(),
+					district: $("#printDistrict").val(),
+					patientId: $("#printPatientId").val(),
+					patientName: $("#printPatientName").val(),
+					sampleCollectionDate: $("#printSampleCollectionDate").val(),
+					facilityName: $("#printFacility").val(),
+					vlLab: $("#printLabId").val(),
+					sampleType: $("#printSampleType").val(),
+					vlPrint: 'print',
+					gender: $("#printGender").val(),
+					sampleTestDate: $("#printSampleTestDate").val(),
+					sampleReceivedDate: $("#printSampleReceivedDate").val(),
+					fundingSource: $("#printFundingSource").val(),
+					implementingPartner: $("#printImplementingPartner").val(),
+					batchCode: $("#printBatchCode").val(),
+					manifestCode: $("#printManifestCode").val()
+				};
+			})
 		});
 	}
 

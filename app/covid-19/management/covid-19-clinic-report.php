@@ -562,8 +562,6 @@ $state = $geolocationService->getProvinces("yes");
 	function highViralLoadReport() {
 				oTableViralLoad = $('#highViralLoadReportTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -603,50 +601,23 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-positive-covid-19-result-details.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "hvlBatchCode",
-					"value": $("#hvlBatchCode").val()
-				});
-				aoData.push({
-					"name": "hvlSampleTestDate",
-					"value": $("#hvlSampleTestDate").val()
-				});
-				aoData.push({
-					"name": "state",
-					"value": $("#state").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "hvlFacilityName",
-					"value": $("#hvlFacilityName").val()
-				});
-				aoData.push({
-					"name": "hvlSampleType",
-					"value": $("#hvlSampleType").val()
-				});
-				/* aoData.push({
-					"name": "hvlContactStatus",
-					"value": $("#hvlContactStatus").val()
-				}); */
-				aoData.push({
-					"name": "hvlGender",
-					"value": $("#hvlGender").val()
-				});
-				ClinicReports.serverData(sSource, aoData, fnCallback);
-			}
+			"ajax": ClinicReports.listRequest("get-positive-covid-19-result-details.php", function () {
+				return {
+					hvlBatchCode: $("#hvlBatchCode").val(),
+					hvlSampleTestDate: $("#hvlSampleTestDate").val(),
+					state: $("#state").val(),
+					district: $("#district").val(),
+					hvlFacilityName: $("#hvlFacilityName").val(),
+					hvlSampleType: $("#hvlSampleType").val(),
+					hvlGender: $("#hvlGender").val()
+				};
+			})
 		});
 	}
 
 	function sampleRjtReport() {
 				oTableRjtReport = $('#sampleRjtReportTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -682,50 +653,24 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-sample-rejection-report.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "rjtBatchCode",
-					"value": $("#rjtBatchCode").val()
-				});
-				aoData.push({
-					"name": "rjtSampleCollectionDate",
-					"value": $("#rjtSampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "rjtState",
-					"value": $("#rjtState").val()
-				});
-				aoData.push({
-					"name": "rjtDistrict",
-					"value": $("#rjtDistrict").val()
-				});
-				aoData.push({
-					"name": "rjtFacilityName",
-					"value": $("#rjtFacilityName").val()
-				});
-				aoData.push({
-					"name": "rjtSampleType",
-					"value": $("#rjtSampleType").val()
-				});
-				aoData.push({
-					"name": "rjtGender",
-					"value": $("#rjtGender").val()
-				});
-				aoData.push({
-					"name": "sampleRejectionReason",
-					"value": $("#sampleRejectionReason").val()
-				});
-				ClinicReports.serverData(sSource, aoData, fnCallback);
-			}
+			"ajax": ClinicReports.listRequest("get-sample-rejection-report.php", function () {
+				return {
+					rjtBatchCode: $("#rjtBatchCode").val(),
+					rjtSampleCollectionDate: $("#rjtSampleCollectionDate").val(),
+					rjtState: $("#rjtState").val(),
+					rjtDistrict: $("#rjtDistrict").val(),
+					rjtFacilityName: $("#rjtFacilityName").val(),
+					rjtSampleType: $("#rjtSampleType").val(),
+					rjtGender: $("#rjtGender").val(),
+					sampleRejectionReason: $("#sampleRejectionReason").val()
+				};
+			})
 		});
 	}
 
 	function notAvailReport() {
 				oTablenotAvailReport = $('#notAvailReportTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -761,38 +706,17 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "get-result-not-available.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "noResultBatchCode",
-					"value": $("#noResultBatchCode").val()
-				});
-				aoData.push({
-					"name": "noResultSampleTestDate",
-					"value": $("#noResultSampleTestDate").val()
-				});
-				aoData.push({
-					"name": "noResultState",
-					"value": $("#noResultState").val()
-				});
-				aoData.push({
-					"name": "noResultDistrict",
-					"value": $("#noResultDistrict").val()
-				});
-				aoData.push({
-					"name": "noResultFacilityName",
-					"value": $("#noResultFacilityName").val()
-				});
-				aoData.push({
-					"name": "noResultSampleType",
-					"value": $("#noResultSampleType").val()
-				});
-				aoData.push({
-					"name": "noResultGender",
-					"value": $("#noResultGender").val()
-				});
-				ClinicReports.serverData(sSource, aoData, fnCallback);
-			}
+			"ajax": ClinicReports.listRequest("get-result-not-available.php", function () {
+				return {
+					noResultBatchCode: $("#noResultBatchCode").val(),
+					noResultSampleTestDate: $("#noResultSampleTestDate").val(),
+					noResultState: $("#noResultState").val(),
+					noResultDistrict: $("#noResultDistrict").val(),
+					noResultFacilityName: $("#noResultFacilityName").val(),
+					noResultSampleType: $("#noResultSampleType").val(),
+					noResultGender: $("#noResultGender").val()
+				};
+			})
 		});
 	}
 

@@ -843,23 +843,13 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     function loadPmtctTable() {
         pmtctTable = $('#pmtctTable').DataTable({
             "autoWidth": false,
-            "info": true,
             "pageLength": 25,
             "retrieve": true,
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/eid/management/get-pmtct-cascade-report.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({ "name": "action", "value": "linked" });
-                $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            },
+            "ajax": listRequest("/eid/management/get-pmtct-cascade-report.php", function () {
+                return $.extend({ action: "linked" }, readFilters());
+            }),
             "order": [[7, "desc"]]
         });
     }

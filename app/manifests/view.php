@@ -101,8 +101,6 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 
 		oTable = $('#specimenReferralManifestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"pageLength": 100,
 			// "stateSave": true,
 			"retrieve": true,
@@ -141,20 +139,11 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 			},
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/manifests/get-manifests.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "module",
-					"value": <?= _jsEscape((string) ($_GET['t'] ?? '')); ?>
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/manifests/get-manifests.php", function () {
+				return {
+					module: <?= _jsEscape((string) ($_GET['t'] ?? '')); ?>
+				};
+			})
 		});
 		$.unblockUI();
 	});

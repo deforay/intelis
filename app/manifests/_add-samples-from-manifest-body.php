@@ -185,8 +185,6 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 		oTable = $('#manifestDataTable').DataTable({
 			"pageLength": 200,
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"destroy": true,
 			"stateSave": false,
 			"retrieve": false,
@@ -201,20 +199,11 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 			"drawCallback": function () { },
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "<?php echo _jsStringEscape(htmlspecialchars($gridHelperUrl)); ?>",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("<?php echo _jsStringEscape(htmlspecialchars($gridHelperUrl)); ?>", function () {
+				return {
+					manifestCode: $("#manifestCode").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

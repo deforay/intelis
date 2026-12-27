@@ -71,8 +71,6 @@ require_once APPLICATION_PATH . '/header.php';
         $.blockUI();
         oTable = $('#qcTestKitsDataTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             "stateSave": true,
             "retrieve": true,
             "columns": [{
@@ -96,16 +94,7 @@ require_once APPLICATION_PATH . '/header.php';
             ],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "get-covid19-qc-test-kits-helper.php",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("get-covid19-qc-test-kits-helper.php")
         });
         $.unblockUI();
     });

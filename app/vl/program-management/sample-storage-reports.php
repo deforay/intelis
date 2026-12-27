@@ -340,8 +340,6 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 		$.blockUI();
 		oTable = $('#storageDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -369,27 +367,12 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/program-management/get-storage-report-details.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "reportType",
-					"value": 'storageData'
-				});
-
-				aoData.push({
-					"name": "freezerId",
-					"value": $("#freezerId").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": function (json) {
-						fnCallback(json);
-					}
-				});
-			}
+			"ajax": listRequest("/vl/program-management/get-storage-report-details.php", function () {
+				return {
+					reportType: 'storageData',
+					freezerId: $("#freezerId").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}
@@ -398,8 +381,6 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 		$.blockUI();
 		opTable = $('#storageHistoryDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -440,31 +421,13 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/program-management/get-storage-report-details.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "reportType",
-					"value": 'historyData'
-				});
-				aoData.push({
-					"name": "sampleCode",
-					"value": $("#sampleCode").val()
-				});
-				aoData.push({
-					"name": "labId",
-					"value": $("#testingLab").val()
-				});
-
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": function (json) {
-						fnCallback(json);
-					}
-				});
-			}
+			"ajax": listRequest("/vl/program-management/get-storage-report-details.php", function () {
+				return {
+					reportType: 'historyData',
+					sampleCode: $("#sampleCode").val(),
+					labId: $("#testingLab").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

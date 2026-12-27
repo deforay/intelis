@@ -646,8 +646,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         $.blockUI();
         oTable = $('#vlRequestDataTables').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave": true,
             "pageLength": 100,
             "retrieve": true,
@@ -733,66 +731,22 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             },
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/eid/results/get-results-for-print.php",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "state",
-                    "value": $("#state").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#district").val()
-                });
-                aoData.push({
-                    "name": "childId",
-                    "value": $("#childId").val()
-                });
-                aoData.push({
-                    "name": "childName",
-                    "value": $("#childName").val()
-                });
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#sampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#facility").val()
-                });
-                aoData.push({
-                    "name": "labId",
-                    "value": $("#labId").val()
-                });
-                aoData.push({
-                    "name": "vlPrint",
-                    "value": 'not-print'
-                });
-                aoData.push({
-                    "name": "sampleTestDate",
-                    "value": $("#sampleTestDate").val()
-                });
-                aoData.push({
-                    "name": "sampleReceivedDate",
-                    "value": $("#sampleReceivedDate").val()
-                });
-                aoData.push({
-                    "name": "batchCode",
-                    "value": $("#batchCode").val()
-                });
-                aoData.push({
-                    "name": "manifestCode",
-                    "value": $("#manifestCode").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": function(json) {
-                        fnCallback(json);
-                    }
-                });
-            }
+            "ajax": listRequest("/eid/results/get-results-for-print.php", function () {
+                return {
+                    state: $("#state").val(),
+                    district: $("#district").val(),
+                    childId: $("#childId").val(),
+                    childName: $("#childName").val(),
+                    sampleCollectionDate: $("#sampleCollectionDate").val(),
+                    facilityName: $("#facility").val(),
+                    labId: $("#labId").val(),
+                    vlPrint: 'not-print',
+                    sampleTestDate: $("#sampleTestDate").val(),
+                    sampleReceivedDate: $("#sampleReceivedDate").val(),
+                    batchCode: $("#batchCode").val(),
+                    manifestCode: $("#manifestCode").val()
+                };
+            })
         });
         $.unblockUI();
     }
@@ -801,8 +755,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         $.blockUI();
         opTable = $('#printedVlRequestDataTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave" : true,
             "pageLength": 100,
             "retrieve": true,
@@ -887,71 +839,23 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             },
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/eid/results/get-results-for-print.php",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "state",
-                    "value": $("#printState").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#printDistrict").val()
-                });
-                aoData.push({
-                    "name": "childId",
-                    "value": $("#printChildId").val()
-                });
-                aoData.push({
-                    "name": "childName",
-                    "value": $("#printChildName").val()
-                });
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#printSampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#printFacility").val()
-                });
-                aoData.push({
-                    "name": "labId",
-                    "value": $("#printLabId").val()
-                });
-                aoData.push({
-                    "name": "vlPrint",
-                    "value": 'print'
-                });
-
-                aoData.push({
-                    "name": "sampleTestDate",
-                    "value": $("#printSampleTestDate").val()
-                });
-                aoData.push({
-                    "name": "sampleReceivedDate",
-                    "value": $("#printSampleReceivedDate").val()
-                });
-                aoData.push({
-                    "name": "batchCode",
-                    "value": $("#printBatchCode").val()
-                });
-                aoData.push({
-                    "name": "manifestCode",
-                    "value": $("#printManifestCode").val()
-                });
-                aoData.push({
-                    "name": "status",
-                    "value": "result"
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": function(json) {
-                        fnCallback(json);
-                    }
-                });
-            }
+            "ajax": listRequest("/eid/results/get-results-for-print.php", function () {
+                return {
+                    state: $("#printState").val(),
+                    district: $("#printDistrict").val(),
+                    childId: $("#printChildId").val(),
+                    childName: $("#printChildName").val(),
+                    sampleCollectionDate: $("#printSampleCollectionDate").val(),
+                    facilityName: $("#printFacility").val(),
+                    labId: $("#printLabId").val(),
+                    vlPrint: 'print',
+                    sampleTestDate: $("#printSampleTestDate").val(),
+                    sampleReceivedDate: $("#printSampleReceivedDate").val(),
+                    batchCode: $("#printBatchCode").val(),
+                    manifestCode: $("#printManifestCode").val(),
+                    status: "result"
+                };
+            })
         });
         $.unblockUI();
     }

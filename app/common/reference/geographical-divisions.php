@@ -344,8 +344,6 @@ require_once APPLICATION_PATH . '/header.php';
 
 		oTable = $('#samTypDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -372,9 +370,9 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/common/reference/get-geographical-divisions-helper.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
+			"ajax": function (request, show) {
+				var fields = listFields(request);
+				fields.push({
 					"name": "statusFilter",
 					"value": $("#statusFilter").val()
 				}, {
@@ -396,10 +394,10 @@ require_once APPLICATION_PATH . '/header.php';
 				$.ajax({
 					"dataType": 'json',
 					"type": "POST",
-					"url": sSource,
-					"data": aoData,
+					"url": "/common/reference/get-geographical-divisions-helper.php",
+					"data": fields,
 					"success": function (data) {
-						fnCallback(data);
+						show(data);
 						highlightOrphanRows();
 					},
 					"error": function () {

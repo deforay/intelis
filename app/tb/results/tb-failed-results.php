@@ -350,8 +350,6 @@ $sResult = $db->rawQuery($sQuery);
         $.blockUI();
         oTable = $('#tbFailedRequestDataTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave" : true,
             "retrieve": true,
             "columns": [{
@@ -404,57 +402,20 @@ $sResult = $db->rawQuery($sQuery);
             },
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/tb/results/get-failed-results.php",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#sampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "state",
-                    "value": $("#state").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#district").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#facilityName").val()
-                });
-                aoData.push({
-                    "name": "vlLab",
-                    "value": $("#vlLab").val()
-                });
-                aoData.push({
-                    "name": "sampleType",
-                    "value": $("#sampleType").val()
-                });
-                aoData.push({
-                    "name": "status",
-                    "value": $("#status").val()
-                });
-                aoData.push({
-                    "name": "patientId",
-                    "value": $("#patientId").val()
-                });
-                aoData.push({
-                    "name": "patientName",
-                    "value": $("#patientName").val()
-                });
-                aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("/tb/results/get-failed-results.php", function () {
+                return {
+                    sampleCollectionDate: $("#sampleCollectionDate").val(),
+                    state: $("#state").val(),
+                    district: $("#district").val(),
+                    facilityName: $("#facilityName").val(),
+                    vlLab: $("#vlLab").val(),
+                    sampleType: $("#sampleType").val(),
+                    status: $("#status").val(),
+                    patientId: $("#patientId").val(),
+                    patientName: $("#patientName").val(),
+                    manifestCode: $("#manifestCode").val()
+                };
+            })
         });
         $.unblockUI();
     }

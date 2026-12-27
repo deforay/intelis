@@ -328,8 +328,6 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
         $.blockUI();
         oTable = $('#vlRequestDataTable').DataTable({
             "autoWidth": false,
-            "info": true,
-            "scrollCollapse": true,
             //"stateSave" : true,
             "pageLength": 100,
             "retrieve": true,
@@ -370,45 +368,17 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
             ],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/tb/results/tb-samples-for-manual-result-entry.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "batchCode",
-                    "value": $("#batchCode").val()
-                });
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#sampleCollectionDate").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#facilityName").val()
-                });
-                aoData.push({
-                    "name": "vlLab",
-                    "value": $("#vlLab").val()
-                });
-                aoData.push({
-                    "name": "status",
-                    "value": $("#status").val()
-                });
-
-                aoData.push({
-                    "name": "from",
-                    "value": "enterresult"
-                });
-                aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("/tb/results/tb-samples-for-manual-result-entry.php", function () {
+                return {
+                    batchCode: $("#batchCode").val(),
+                    sampleCollectionDate: $("#sampleCollectionDate").val(),
+                    facilityName: $("#facilityName").val(),
+                    vlLab: $("#vlLab").val(),
+                    status: $("#status").val(),
+                    from: "enterresult",
+                    manifestCode: $("#manifestCode").val()
+                };
+            })
         });
         $.unblockUI();
     }

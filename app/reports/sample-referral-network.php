@@ -1265,26 +1265,10 @@ $activeTests = TestsService::getActiveTests();
             autoWidth: false,
             processing: true,
             serverSide: true,
-            sAjaxSource: '/reports/get-referral-summary.php',
             order: [
                 [5, 'desc']
             ],
-            fnServerData: function(sSource, aoData, fnCallback) {
-                var f = filterPayload();
-                Object.keys(f).forEach(function(k) {
-                    aoData.push({
-                        name: k,
-                        value: f[k]
-                    });
-                });
-                $.ajax({
-                    dataType: 'json',
-                    type: 'POST',
-                    url: sSource,
-                    data: aoData,
-                    success: fnCallback
-                });
-            }
+            ajax: listRequest('/reports/get-referral-summary.php', filterPayload)
         });
     }
 

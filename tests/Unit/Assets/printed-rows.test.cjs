@@ -75,15 +75,15 @@ function list() {
         /** The first row asked of the server, and the total the pager then shows. */
         goTo(first, total) {
             settings._iDisplayStart = first;
-            const request = { iDisplayStart: first, iDisplayLength: 10 };
+            const request = { start: first, length: 10 };
             events['preXhr.dt']({}, settings, request);
             const answer = { iTotalRecords: String(total), iTotalDisplayRecords: String(total) };
             events['xhr.dt']({}, settings, answer);
             // Two totals that differ make the table say "filtered from".
             assert.equal(answer.iTotalRecords, answer.iTotalDisplayRecords);
             events['draw.dt']({}, settings);
-            state.asked = request.iDisplayLength;
-            return [request.iDisplayStart, Number(answer.iTotalDisplayRecords)];
+            state.asked = request.length;
+            return [request.start, Number(answer.iTotalDisplayRecords)];
         },
     });
 }

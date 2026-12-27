@@ -1262,28 +1262,27 @@ $exitLabels = [
         }
         sfSamplesTable = $('#sfSamplesTable').DataTable({
             "autoWidth": false,
-            "info": true,
             "retrieve": true,
             "columns": columns,
             "order": [],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/reports/get-sample-ageing.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
+            "ajax": function (request, show) {
+                var fields = listFields(request);
                 if (!sfDrillSel) { return; }
-                aoData.push({ "name": "section", "value": "samples" });
+                fields.push({ "name": "section", "value": "samples" });
                 var p = sfDrillParams();
                 Object.keys(p).forEach(function (k) {
-                    aoData.push({ "name": k, "value": p[k] });
+                    fields.push({ "name": k, "value": p[k] });
                 });
                 sfProgress(1);
                 $.ajax({
                     "dataType": 'json',
                     "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
+                    "url": "/reports/get-sample-ageing.php",
+                    "data": fields,
                     "complete": function () { sfProgress(-1); },
-                    "success": fnCallback
+                    "success": show
                 });
             }
         });

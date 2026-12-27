@@ -473,8 +473,6 @@ $state = $geolocationService->getProvinces("yes");
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"pageLength": 100,
 			"retrieve": true,
@@ -533,108 +531,33 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/generic-tests/program-management/get-data-export.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "batchCode",
-					"value": $("#batchCode").val()
-				});
-				aoData.push({
-					"name": "sampleCollectionDate",
-					"value": $("#sampleCollectionDate").val()
-				});
-				aoData.push({
-					"name": "requestCreatedDatetime",
-					"value": $("#requestCreatedDatetime").val()
-				});
-				aoData.push({
-					"name": "sampleTestDate",
-					"value": $("#sampleTestDate").val()
-				});
-				aoData.push({
-					"name": "sampleReceivedDate",
-					"value": $("#sampleReceivedDate").val()
-				});
-				aoData.push({
-					"name": "printDate",
-					"value": $("#printDate").val()
-				});
-				aoData.push({
-					"name": "state",
-					"value": $("#state").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "facilityName",
-					"value": $("#facilityName").val()
-				});
-				aoData.push({
-					"name": "vlLab",
-					"value": $("#vlLab").val()
-				});
-				aoData.push({
-					"name": "sampleType",
-					"value": $("#sampleType").val()
-				});
-				aoData.push({
-					"name": "vLoad",
-					"value": $("#vLoad").val()
-				});
-				aoData.push({
-					"name": "status",
-					"value": ($("#status").val() || []).join(',')
-				});
-				aoData.push({
-					"name": "gender",
-					"value": $("#gender").val()
-				});
-				aoData.push({
-					"name": "communitySample",
-					"value": $("#communitySample").val()
-				});
-				aoData.push({
-					"name": "showReordSample",
-					"value": $("#showReordSample").val()
-				});
-				aoData.push({
-					"name": "patientPregnant",
-					"value": $("#patientPregnant").val()
-				});
-				aoData.push({
-					"name": "breastFeeding",
-					"value": $("#breastFeeding").val()
-				});
-				aoData.push({
-					"name": "fundingSource",
-					"value": $("#fundingSource").val()
-				});
-				aoData.push({
-					"name": "implementingPartner",
-					"value": $("#implementingPartner").val()
-				});
-				aoData.push({
-					"name": "patientId",
-					"value": $("#patientId").val()
-				});
-				aoData.push({
-					"name": "patientName",
-					"value": $("#patientName").val()
-				});
-				aoData.push({
-					"name": "manifestCode",
-					"value": $("#manifestCode").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/generic-tests/program-management/get-data-export.php", function () {
+				return {
+					batchCode: $("#batchCode").val(),
+					sampleCollectionDate: $("#sampleCollectionDate").val(),
+					requestCreatedDatetime: $("#requestCreatedDatetime").val(),
+					sampleTestDate: $("#sampleTestDate").val(),
+					sampleReceivedDate: $("#sampleReceivedDate").val(),
+					printDate: $("#printDate").val(),
+					state: $("#state").val(),
+					district: $("#district").val(),
+					facilityName: $("#facilityName").val(),
+					vlLab: $("#vlLab").val(),
+					sampleType: $("#sampleType").val(),
+					vLoad: $("#vLoad").val(),
+					status: ($("#status").val() || []).join(','),
+					gender: $("#gender").val(),
+					communitySample: $("#communitySample").val(),
+					showReordSample: $("#showReordSample").val(),
+					patientPregnant: $("#patientPregnant").val(),
+					breastFeeding: $("#breastFeeding").val(),
+					fundingSource: $("#fundingSource").val(),
+					implementingPartner: $("#implementingPartner").val(),
+					patientId: $("#patientId").val(),
+					patientName: $("#patientName").val(),
+					manifestCode: $("#manifestCode").val()
+				};
+			})
 		});
 		$.unblockUI();
 	}

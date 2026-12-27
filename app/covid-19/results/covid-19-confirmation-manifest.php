@@ -81,8 +81,6 @@ use App\Services\CommonService;
 	$(document).ready(function () {
 		oTable = $('#covid19ManifestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			//"destroy": true,
 			"retrieve": true,
@@ -104,16 +102,7 @@ use App\Services\CommonService;
 			"drawCallback": function () { },
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/covid-19/results/get-confirm-manifest-in-grid-helper.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/covid-19/results/get-confirm-manifest-in-grid-helper.php")
 		});
 	});
 </script>

@@ -76,8 +76,6 @@ $title = _translate("Other Lab Tests Testing Reasons");
 		$.blockUI();
 		oTable = $('#partnerTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"stateSave": true,
 			"retrieve": true,
 			"columns": [{
@@ -103,16 +101,7 @@ $title = _translate("Other Lab Tests Testing Reasons");
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/generic-tests/configuration/testing-reasons/get-testing-reason-helper.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/generic-tests/configuration/testing-reasons/get-testing-reason-helper.php")
 		});
 		$.unblockUI();
 	});

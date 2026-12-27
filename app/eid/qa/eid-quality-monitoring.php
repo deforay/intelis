@@ -1556,28 +1556,15 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
         if (qaTable) { return qaTable; }
         qaTable = $('#qaTable').DataTable({
             "autoWidth": false,
-            "info": true,
             "retrieve": true,
             "columns": qaColumnDefs(),
             "order": [],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": QA_URL,
             "language": { "zeroRecords": QA_LABELS.noData },
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                aoData.push({ "name": "section", "value": "samples" });
-                var params = qaGridParams();
-                Object.keys(params).forEach(function (name) {
-                    aoData.push({ "name": name, "value": params[name] });
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            },
+            "ajax": listRequest(QA_URL, function () {
+                return $.extend({ section: "samples" }, qaGridParams());
+            }),
             // Every row carries its record id, including the rows with no
             // checkbox, so a note cell can be repainted wherever it is.
             "rowCallback": function (nRow, aData) {

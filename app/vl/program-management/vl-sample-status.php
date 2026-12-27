@@ -350,8 +350,6 @@ $batResult = $db->rawQuery($batQuery);
 	function loadTATData() {
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			"pageLength": 10,
 			"retrieve": true,
 			"columns": [{
@@ -391,29 +389,29 @@ $batResult = $db->rawQuery($batQuery);
 			],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/vl/program-management/get-vl-sample-tat-details.php",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
+			"ajax": function (request, show) {
+				var fields = listFields(request);
+				fields.push({
 					"name": "batchCode",
 					"value": $("#batchCode").val()
 				});
-				aoData.push({
+				fields.push({
 					"name": "sampleCollectionDate",
 					"value": $("#sampleCollectionDate").val()
 				});
-				aoData.push({
+				fields.push({
 					"name": "labName",
 					"value": $("#labName").val()
 				});
-				aoData.push({
+				fields.push({
 					"name": "sampleType",
 					"value": $("#sampleType").val()
 				});
-				aoData.push({
+				fields.push({
 					"name": "sampleReceivedDateAtLab",
 					"value": $("#sampleReceivedDateAtLab").val()
 				});
-				aoData.push({
+				fields.push({
 					"name": "sampleTestedDate",
 					"value": $("#sampleTestedDate").val()
 				});
@@ -423,10 +421,10 @@ $batResult = $db->rawQuery($batQuery);
 				currentTableRequest = $.ajax({
 					"dataType": 'json',
 					"type": "POST",
-					"url": sSource,
-					"data": aoData,
+					"url": "/vl/program-management/get-vl-sample-tat-details.php",
+					"data": fields,
 					"success": function(json) {
-						fnCallback(json);
+						show(json);
 						isTableLoading = false;
 						currentTableRequest = null;
 

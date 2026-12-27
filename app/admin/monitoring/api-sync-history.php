@@ -222,8 +222,6 @@ foreach ($syncedTypeResults as $synced) {
 	function loadVlRequestData() {
 		oTable = $('#vlRequestDataTable').DataTable({
 			"autoWidth": false,
-			"info": true,
-			"scrollCollapse": true,
 			//"stateSave" : true,
 			"retrieve": true,
 			"columns": [{
@@ -245,36 +243,15 @@ foreach ($syncedTypeResults as $synced) {
 			"order": [5, "desc"],
 			"processing": true,
 			"serverSide": true,
-			"sAjaxSource": "/admin/monitoring/get-api-sync-history-list.php",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "dateRange",
-					"value": $("#dateRange").val()
-				});
-				aoData.push({
-					"name": "testType",
-					"value": $("#testType").val()
-				});
-				aoData.push({
-					"name": "syncedType",
-					"value": $("#syncedType").val()
-				});
-				aoData.push({
-					"name": "apiToken",
-					"value": $("#apiToken").val()
-				});
-				aoData.push({
-					"name": "transactionId",
-					"value": $("#transactionId").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("/admin/monitoring/get-api-sync-history-list.php", function () {
+				return {
+					dateRange: $("#dateRange").val(),
+					testType: $("#testType").val(),
+					syncedType: $("#syncedType").val(),
+					apiToken: $("#apiToken").val(),
+					transactionId: $("#transactionId").val()
+				};
+			})
 		});
 	}
 </script>

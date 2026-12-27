@@ -164,8 +164,6 @@ if ($activeModules !== []) {
 
     oTable = $('#roleDataTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
 
       "retrieve": true,
       "columns": [{
@@ -192,28 +190,13 @@ if ($activeModules !== []) {
       ],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "/roles/get-role-details.php",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "accessType",
-          "value": chips.access()
-        });
-        aoData.push({
-          "name": "status",
-          "value": chips.status()
-        });
-        aoData.push({
-          "name": "permission",
-          "value": $("#permission").val()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("/roles/get-role-details.php", function () {
+          return {
+              accessType: chips.access(),
+              status: chips.status(),
+              permission: $("#permission").val()
+          };
+      })
     });
   });
 

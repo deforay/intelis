@@ -105,8 +105,6 @@ $sResult = $db->rawQuery($sQuery);
     $.blockUI();
     oTable = $('#userLoginHistoryDataTable').DataTable({
       "autoWidth": false,
-      "info": true,
-      "scrollCollapse": true,
 
       "retrieve": true,
       "columns": [{
@@ -133,24 +131,12 @@ $sResult = $db->rawQuery($sQuery);
       ],
       "processing": true,
       "serverSide": true,
-      "sAjaxSource": "get-user-login-history-details.php",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "userDate",
-          "value": $("#userDate").val()
-        });
-        aoData.push({
-          "name": "loginId",
-          "value": $("#loginId").val()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": fnCallback
-        });
-      }
+      "ajax": listRequest("get-user-login-history-details.php", function () {
+          return {
+              userDate: $("#userDate").val(),
+              loginId: $("#loginId").val()
+          };
+      })
     });
     $.unblockUI();
   }

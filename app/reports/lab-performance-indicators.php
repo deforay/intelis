@@ -1198,7 +1198,6 @@ $testingLabs = $facilitiesService->getTestingLabs();
         }
         patientsTable = $('#patientsTable').DataTable({
             "autoWidth": false,
-            "info": true,
             "retrieve": true,
             "columns": [
                 { "className": "center", "orderable": false },
@@ -1210,20 +1209,20 @@ $testingLabs = $facilitiesService->getTestingLabs();
             "order": [],
             "processing": true,
             "serverSide": true,
-            "sAjaxSource": "/reports/get-lab-performance-indicators.php",
-            "fnServerData": function (sSource, aoData, fnCallback) {
+            "ajax": function (request, show) {
+                var fields = listFields(request);
                 lpiSetCards(LPI_PATIENT_CARDS, lpiSkelBar('lpi-skel-value'));
-                aoData.push({ "name": "section", "value": "patients" });
+                fields.push({ "name": "section", "value": "patients" });
                 var f = lpiFilters();
                 Object.keys(f).forEach(function (k) {
-                    aoData.push({ "name": k, "value": f[k] });
+                    fields.push({ "name": k, "value": f[k] });
                 });
                 lpiProgress(1);
                 $.ajax({
                     "dataType": 'json',
                     "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
+                    "url": "/reports/get-lab-performance-indicators.php",
+                    "data": fields,
                     "complete": function () {
                         lpiProgress(-1);
                     },
@@ -1239,7 +1238,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
                         } else {
                             lpiSetCards(LPI_PATIENT_CARDS, '--');
                         }
-                        fnCallback(json);
+                        show(json);
                     },
                     "error": function () {
                         lpiSetCards(LPI_PATIENT_CARDS, '--');
