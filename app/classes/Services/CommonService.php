@@ -1352,6 +1352,22 @@ final class CommonService
     }
 
     /**
+     * getOwnLabId() for the API, which has no session: the lab of the install on a
+     * LIS, the assigned lab of a lab user on an STS, and null for everyone else.
+     *
+     * @param array<string, mixed> $user with access_type and testing_lab_id
+     */
+    public function labOfUser(array $user): ?int
+    {
+        if ($this->isLISInstance()) {
+            $labId = $this->getSystemConfig('sc_testing_lab_id');
+        } elseif ($this->isSTSInstance() && ($user['access_type'] ?? null) === 'testing-lab') {
+            $labId = $user['testing_lab_id'] ?? null;
+        }
+        return ((int) ($labId ?? 0)) ?: null;
+    }
+
+    /**
      * A cloud-LIS operator, not the super-admin, with no testing lab assigned.
      *
      * They work as no lab, so no lab's samples, manifests or referrals are

@@ -8,6 +8,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\AppTabletService;
 use App\Services\CommonService;
+use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -285,6 +286,26 @@ final class ApiInitEndpointTest extends TestCase
         LegacyAppHarness::db()->rawQuery('DROP TABLE app_phones');
 
         self::assertNull($this->phoneId(['installationId' => self::INSTALLATION]));
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserOfAnStsIsToldTheirLab(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        $db->rawQuery('UPDATE user_details SET testing_lab_id = 77');
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+
+        self::assertSame(77, $this->init()['data']['ownLabId'] ?? null);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAUserWithoutALabSeesNoChange(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+
+        self::assertArrayNotHasKey('ownLabId', $this->init()['data']);
     }
 
     /** @param array<string, mixed> $body */
