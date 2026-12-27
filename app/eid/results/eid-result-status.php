@@ -329,7 +329,7 @@ foreach ($rejectionTypeResult as $type) {
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="12" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+									<td colspan="12" class="dt-empty"><?php echo _translate("Loading data from server"); ?></td>
 								</tr>
 							</tbody>
 						</table>

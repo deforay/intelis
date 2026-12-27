@@ -475,7 +475,7 @@ $summary = $db->rawQueryOne(
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="8" class="dataTables_empty">
+                                    <td colspan="8" class="dt-empty">
                                         <?= _htmlTranslate("Loading data from server"); ?>
                                     </td>
                                 </tr>
@@ -595,7 +595,7 @@ $summary = $db->rawQueryOne(
         var request = ++iaTestsRequest;
         var filters = iaTestsFilters();
         $('#testsByTypeTable tbody').html(
-            '<tr><td colspan="5" class="dataTables_empty"><?= _jsTranslate("Loading data from server"); ?></td></tr>'
+            '<tr><td colspan="5" class="dt-empty"><?= _jsTranslate("Loading data from server"); ?></td></tr>'
         );
         // A list opened from the earlier figures no longer matches them.
         iaSamplesRequest++;
@@ -652,7 +652,7 @@ $summary = $db->rawQueryOne(
         }
         var message = error || "<?= _jsTranslate('No tests in the selected range'); ?>";
         $('#testsByTypeTable tbody').html(rows.length ? typeRows
-            : '<tr><td colspan="5" class="dataTables_empty">' + iaEscape(message) + '</td></tr>');
+            : '<tr><td colspan="5" class="dt-empty">' + iaEscape(message) + '</td></tr>');
 
         iaRenderDetail(rows.map(function (r) {
             return [
@@ -782,7 +782,7 @@ $summary = $db->rawQueryOne(
         iaCascadeFilters();
 
         iaDetailTable.draw();
-        $('#testsDetailTable .dataTables_empty').text(emptyMessage);
+        $('#testsDetailTable .dt-empty').text(emptyMessage);
     }
 
     var IA_OUTCOMES = {
@@ -821,7 +821,7 @@ $summary = $db->rawQueryOne(
             });
         }
         iaSamplesTable.clear().draw();
-        $('#iaSamplesTable .dataTables_empty').text("<?= _jsTranslate('Loading data from server'); ?>");
+        $('#iaSamplesTable .dt-empty').text("<?= _jsTranslate('Loading data from server'); ?>");
         $('html, body').animate({ scrollTop: $('#iaSamples').offset().top - 60 }, 200);
 
         var data = $.extend({}, iaTestsShown, {
@@ -837,7 +837,7 @@ $summary = $db->rawQueryOne(
                     return;
                 }
                 if (!response || response.error) {
-                    $('#iaSamplesTable .dataTables_empty').text(
+                    $('#iaSamplesTable .dt-empty').text(
                         (response && response.error) || "<?= _jsTranslate('Unable to load the samples'); ?>"
                     );
                     return;
@@ -853,7 +853,7 @@ $summary = $db->rawQueryOne(
             })
             .fail(function () {
                 if (request === iaSamplesRequest) {
-                    $('#iaSamplesTable .dataTables_empty').text("<?= _jsTranslate('Unable to load the samples'); ?>");
+                    $('#iaSamplesTable .dt-empty').text("<?= _jsTranslate('Unable to load the samples'); ?>");
                 }
             });
     }

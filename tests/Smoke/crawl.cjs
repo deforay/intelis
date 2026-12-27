@@ -54,7 +54,7 @@ async function settle(page) {
   const open = [];
   await page.waitForNetworkIdle({ idleTime: 400, timeout: TIMEOUT }).catch(() => open.push('A request'));
   await page.waitForFunction(
-    () => !document.querySelector('.dataTables_wrapper.dt-loading, .dataTables_wrapper.dt-waiting'),
+    () => !document.querySelector('.dt-container.dt-loading, .dt-container.dt-waiting'),
     { timeout: TIMEOUT }
   ).catch(() => open.push('A list'));
   return open;

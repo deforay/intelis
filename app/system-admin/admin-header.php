@@ -52,7 +52,7 @@ $skin = "skin-blue";
 
 	<script type="text/javascript" src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<style>
-		.dataTables_wrapper {
+		.dt-container {
 			position: relative;
 			clear: both;
 			overflow-x: scroll !important;

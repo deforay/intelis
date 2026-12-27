@@ -170,7 +170,7 @@ foreach ($syncedTypeResults as $synced) {
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="7" class="dataTables_empty">
+									<td colspan="7" class="dt-empty">
 										<?php echo _translate("Loading data from server"); ?>
 									</td>
 								</tr>

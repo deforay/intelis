@@ -55,7 +55,7 @@ use App\Services\CommonService;
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="5" class="dataTables_empty" style="text-align:center;">Loading data
+									<td colspan="5" class="dt-empty" style="text-align:center;">Loading data
 										from server</td>
 								</tr>
 							</tbody>

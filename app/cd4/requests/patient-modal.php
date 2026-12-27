@@ -204,7 +204,7 @@ $pResult = $db->get("form_cd4 vl", 25, "fd.facility_id,
 </div>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
-<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.min.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script>
 	$(document).ready(function () {

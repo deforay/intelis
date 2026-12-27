@@ -222,7 +222,7 @@ $state = $geolocationService->getProvinces("yes");
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="6" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+                  <td colspan="6" class="dt-empty"><?php echo _translate("Loading data from server"); ?></td>
                 </tr>
               </tbody>
 

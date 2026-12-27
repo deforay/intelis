@@ -79,7 +79,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="6" class="dataTables_empty">Loading data from server</td>
+									<td colspan="6" class="dt-empty">Loading data from server</td>
 								</tr>
 							</tbody>
 						</table>

@@ -106,7 +106,7 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 <script src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <!-- DataTables -->
-<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.min.js') ?>"></script>
 <script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <?php require_once APPLICATION_PATH . '/includes/_form-checks.php'; ?>
 <script type="text/javascript">

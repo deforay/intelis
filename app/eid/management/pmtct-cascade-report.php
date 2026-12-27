@@ -612,7 +612,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="21" class="dataTables_empty">
+                                    <td colspan="21" class="dt-empty">
                                         <?= _htmlTranslate("Loading data from server"); ?>
                                     </td>
                                 </tr>

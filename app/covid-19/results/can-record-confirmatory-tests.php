@@ -229,7 +229,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="10" class="dataTables_empty">Loading data from server</td>
+									<td colspan="10" class="dt-empty">Loading data from server</td>
 								</tr>
 							</tbody>
 						</table>

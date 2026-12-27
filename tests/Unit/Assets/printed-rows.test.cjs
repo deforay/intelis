@@ -44,6 +44,11 @@ function list() {
         closest: () => ({ remove: () => ids.forEach((id) => rows.delete(id)) }),
     });
     const onDocument = { on: (name, fn) => { events[name] = fn; return onDocument; } };
+    const onTable = {
+        find: () => boxes([...rows]),
+        off: () => onTable,
+        on: (name, fn) => { events[name.replace('.everyTable', '')] = fn; return onTable; },
+    };
     const onTab = {
         off: (name) => { delete tab[name]; return onTab; },
         one: (name, fn) => { tab[name] = fn; return onTab; },
@@ -53,7 +58,7 @@ function list() {
         if (target === document) {
             return onDocument;
         }
-        return target === table ? { find: () => boxes([...rows]) } : onTab;
+        return target === table ? onTable : onTab;
     };
     $.each = each;
     const page = (to) => { assert.equal(to, 'first'); state.first = 0; };
@@ -77,6 +82,7 @@ function list() {
         dtForgetTotal: (table) => { state[table === settings ? 'forgot' : 'printedForgot'] = true; },
     });
     vm.runInContext(source, context);
+    events['preInit.dt']({}, settings);
     context.showChangedResults = (message, codes, advice, open) => state.warnings.push({ message, codes, open });
 
     const unprinted = { settings: () => [settings], draw: () => { state.reloads++; } };

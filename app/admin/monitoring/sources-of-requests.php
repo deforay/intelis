@@ -276,7 +276,7 @@ $stages = [
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="9" class="dataTables_empty"><?= _htmlTranslate("Loading data from server"); ?></td>
+                                    <td colspan="9" class="dt-empty"><?= _htmlTranslate("Loading data from server"); ?></td>
                                 </tr>
                             </tbody>
                         </table>

@@ -488,7 +488,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="15" class="dataTables_empty">
+									<td colspan="15" class="dt-empty">
 										<?php echo _translate("Loading data from server"); ?>
 									</td>
 								</tr>

@@ -34,7 +34,7 @@ require_once APPLICATION_PATH . '/header.php';
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="2" class="dataTables_empty">Loading data from server</td>
+                  <td colspan="2" class="dt-empty">Loading data from server</td>
                 </tr>
               </tbody>
             </table>

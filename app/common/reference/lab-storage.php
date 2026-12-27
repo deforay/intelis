@@ -50,7 +50,7 @@ $general = ContainerRegistry::get(CommonService::class);
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="2" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+									<td colspan="2" class="dt-empty"><?php echo _translate("Loading data from server"); ?></td>
 								</tr>
 							</tbody>
 

@@ -255,7 +255,7 @@ $sampleStatusData = $general->getSampleStatus();
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="16" class="dataTables_empty">
+									<td colspan="16" class="dt-empty">
 										<?php echo _translate("Loading data from server"); ?>
 									</td>
 								</tr>

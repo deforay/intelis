@@ -1863,16 +1863,31 @@ select[readonly] {
     pointer-events: none;
 }
 
-.dataTables_empty {
+.dt-empty {
     text-align: center;
 }
 
-.dataTables_wrapper {
+.dt-container {
     position: relative;
     clear: both;
     overflow-x: scroll !important;
     overflow-y: visible !important;
     padding: 15px 0 !important;
+}
+
+/* The table and its page numbers reach the edges of the card. */
+div.dt-container div.dt-layout-row {
+    margin: 8px 0;
+}
+
+div.dt-container div.dt-layout-row div.dt-layout-cell {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Light stripes. DataTables draws them darker. */
+table.table.dataTable.table-striped > tbody > tr:nth-of-type(2n+1) > * {
+    box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.023);
 }
 
 /* Allow long translated sidebar labels to wrap instead of being clipped.
@@ -2453,7 +2468,7 @@ select,
    - html.dt-booting: before the page's tables start, an empty row is a grey
      line, not its "Loading data from server" text (header.php).
    A card inside the empty row (class dt-zero-state) always shows. */
-.dataTables_wrapper div.dataTables_processing {
+.dt-container div.dt-processing {
     display: none !important;
 }
 
@@ -2461,7 +2476,7 @@ table.dataTable > thead {
     position: relative;
 }
 
-.dataTables_wrapper.dt-loading table.dataTable > thead::after {
+.dt-container.dt-loading table.dataTable > thead::after {
     content: "";
     position: absolute;
     left: 0;
@@ -2475,11 +2490,11 @@ table.dataTable > thead {
 }
 
 /* Scrolling tables repeat the header inside the body: one bar is enough. */
-.dataTables_wrapper.dt-loading .dataTables_scrollBody table.dataTable > thead::after {
+.dt-container.dt-loading .dt-scroll-body table.dataTable > thead::after {
     display: none;
 }
 
-.dataTables_wrapper.dt-loading table.dataTable > tbody > tr:not(.dt-skel) {
+.dt-container.dt-loading table.dataTable > tbody > tr:not(.dt-skel) {
     opacity: 0.45;
     transition: opacity 0.15s;
 }
@@ -2503,15 +2518,15 @@ table.dataTable > tbody > tr.dt-skel > td {
    whole, and an empty row then shows its text, so .dt-skel-line above stays
    in a rule of its own. */
 
-.dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state)),
-html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state)) {
+.dt-container.dt-waiting table.dataTable > tbody > tr > td.dt-empty:not(:has(.dt-zero-state)),
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dt-empty:not(:has(.dt-zero-state)) {
     font-size: 0;
     color: transparent;
     padding: 12px 8px;
 }
 
-.dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after,
-html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after {
+.dt-container.dt-waiting table.dataTable > tbody > tr > td.dt-empty:not(:has(.dt-zero-state))::after,
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dt-empty:not(:has(.dt-zero-state))::after {
     content: "";
     display: block;
     width: 60%;
@@ -2544,10 +2559,10 @@ table.dataTable > tbody > tr.dt-error a.dt-retry {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dataTables_wrapper.dt-loading table.dataTable > thead::after,
+    .dt-container.dt-loading table.dataTable > thead::after,
     .dt-skel-line,
-    .dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty::after,
-    html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty::after {
+    .dt-container.dt-waiting table.dataTable > tbody > tr > td.dt-empty::after,
+    html.dt-booting table:not(.dataTable) > tbody > tr > td.dt-empty::after {
         animation-duration: 3s;
     }
 }
@@ -3198,11 +3213,11 @@ input.date-entry-invalid:focus {
 }
 
 /* A list that shows its rows before its total: "Showing 1 to 100 · counting total..." */
-.dataTables_info .dt-counting {
+.dt-info .dt-counting {
     color: #666;
 }
 
-.dataTables_info .dt-counting::before {
+.dt-info .dt-counting::before {
     content: "\00b7";
     margin: 0 6px;
 }

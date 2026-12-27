@@ -397,7 +397,7 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="10" class="dataTables_empty"><?= _htmlTranslate("Loading data from server"); ?></td>
+                                    <td colspan="10" class="dt-empty"><?= _htmlTranslate("Loading data from server"); ?></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -429,7 +429,7 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="7" class="dataTables_empty"><?= _htmlTranslate("Loading data from server"); ?></td>
+                                    <td colspan="7" class="dt-empty"><?= _htmlTranslate("Loading data from server"); ?></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -469,7 +469,7 @@ require_once __DIR__ . '/_tb-cascade-funnel.php';
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="12" class="dataTables_empty"><?= _htmlTranslate("Loading data from server"); ?></td>
+                                    <td colspan="12" class="dt-empty"><?= _htmlTranslate("Loading data from server"); ?></td>
                                 </tr>
                             </tbody>
                         </table>

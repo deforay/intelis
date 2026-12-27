@@ -582,7 +582,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                                     </thead>
                                     <tbody id="syncStatusTable">
                                         <tr>
-                                            <td colspan="<?= $syncColspan; ?>" class="dataTables_empty center">
+                                            <td colspan="<?= $syncColspan; ?>" class="dt-empty center">
                                                 <i class="fa fa-spinner fa-spin"></i>
                                                 <?= _translate("Loading data..."); ?>
                                             </td>
@@ -804,7 +804,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 return;
             }
             let facilityId = $(this).attr('data-facilityId');
-            if (facilityId && !$(this).hasClass('dataTables_empty')) {
+            if (facilityId && !$(this).hasClass('dt-empty')) {
                 let link = "/admin/monitoring/lab-sync-details.php?labId=" + facilityId;
                 window.open(link, '_blank');
             }
