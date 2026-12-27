@@ -169,33 +169,6 @@ $state = $geolocationService->getProvinces("yes");
       </div>
       <div class="col-xs-12">
         <div class="box">
-          <span
-            style="display: none;position:absolute;z-index: 9999 !important;color:#000;padding:5px;margin-left: 325px;"
-            id="showhide" class="">
-            <div class="row" style="background:#e0e0e0;padding: 15px;">
-              <div class="col-md-12">
-                <div class="col-md-4">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="0" id="iCol0"
-                    data-showhide="facility_code" class="showhideCheckBox" /> <label
-                    for="iCol0"><?php echo _translate("Facility Code"); ?></label>
-                </div>
-                <div class="col-md-4">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="1" id="iCol1"
-                    data-showhide="facility_name" class="showhideCheckBox" /> <label
-                    for="iCol1"><?php echo _translate("Facility Name"); ?></label>
-                </div>
-                <div class="col-md-4">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="2" id="iCol2"
-                    data-showhide="facility_type" class="showhideCheckBox" /> <label
-                    for="iCol2"><?php echo _translate("Facility Type"); ?></label>
-                </div>
-                <div class="col-md-4">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="5" id="iCol3" data-showhide="status"
-                    class="showhideCheckBox" /> <label for="iCol3"><?php echo _translate("Status"); ?></label> <br>
-                </div>
-              </div>
-            </div>
-          </span>
           <div class="box-header with-border">
             <div class="action-bar">
 
@@ -287,7 +260,7 @@ $state = $geolocationService->getProvinces("yes");
     $("#district").mentat({
       placeholder: "<?php echo _jsTranslate("Select District"); ?>"
     });
-    oTable = $('#facilityDataTable').dataTable({
+    oTable = $('#facilityDataTable').DataTable({
       "lengthMenu": [
         [10, 25, 50, 100, 200, 250, 500, -1],
         [10, 25, 50, 100, 200, 250, 500, "All"]
@@ -371,12 +344,12 @@ $state = $geolocationService->getProvinces("yes");
 
   function searchResultData() {
     $.blockUI();
-    oTable.fnDraw();
+    oTable.draw();
     $.unblockUI();
   }
 
   function loadVlRequestStateDistrict() {
-    oTable.fnDraw();
+    oTable.draw();
   }
 
   function checkFacilityType() {
@@ -391,7 +364,7 @@ $state = $geolocationService->getProvinces("yes");
 
   function exportInexcel() {
 
-    oTable.fnDraw();
+    oTable.draw();
     // Runs in the background; progress shows in the navbar Exports menu and the
     // file downloads when ready, even if the user has moved to another page.
     IntelisExport.start("/facilities/facility-export-in-excel.php", {

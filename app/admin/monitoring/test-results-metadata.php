@@ -240,7 +240,7 @@ $activeTests = TestsService::getActiveTests();
     function getMetaResultDataReport() {
 
         $.blockUI();
-        oTable = $('#testResultReport').dataTable({
+        oTable = $('#testResultReport').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -332,7 +332,7 @@ $activeTests = TestsService::getActiveTests();
     function searchRequestData() {
 
         $.blockUI();
-        oTable.fnDraw();
+        oTable.draw();
         $.unblockUI();
 
     }

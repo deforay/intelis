@@ -52,7 +52,7 @@ require_once APPLICATION_PATH . '/header.php';
   var oTable = null;
   $(document).ready(function() {
     $.blockUI();
-    oTable = $('#resultEmailConfigDataTable').dataTable({
+    oTable = $('#resultEmailConfigDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,

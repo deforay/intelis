@@ -1193,10 +1193,10 @@ $testingLabs = $facilitiesService->getTestingLabs();
     function lpiLoadPatients() {
         if (patientsTable !== null) {
             $('#patientsTable tbody').html(lpiSkelRows(5, 5));
-            patientsTable.fnDraw();
+            patientsTable.draw();
             return;
         }
-        patientsTable = $('#patientsTable').dataTable({
+        patientsTable = $('#patientsTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,

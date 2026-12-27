@@ -138,8 +138,8 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
                alert("<?= _translate("Unable to generate download", true); ?>");
             } else {
                $.unblockUI();
-               //oTable.fnDraw();
-               //opTable.fnDraw();
+               //oTable.draw();
+               //opTable.draw();
                //window.open('/download.php?f=' + data, '_blank');
                const link = document.createElement('a');
                link.href = '/download.php?f=' + data;

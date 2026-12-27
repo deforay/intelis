@@ -389,7 +389,7 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -485,7 +485,7 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 
 	function searchVlRequestData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
@@ -619,7 +619,7 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 								selectedTestsId = [];
 								$("#checkTestsData").attr("checked", false);
 								resetBulkActionForm();
-								oTable.fnDraw();
+								oTable.draw();
 								alert(data.message);
 							}
 						}).fail(function (xhr) {
@@ -665,7 +665,7 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 							$("#rejectReasonDiv").hide();
 							$("#statusDropDownId").val('');
 							$("#rejectionReason").val('');
-							oTable.fnDraw();
+							oTable.draw();
 							alert(data.message);
 						}
 					}).fail(function (xhr) {

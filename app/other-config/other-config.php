@@ -53,7 +53,7 @@ require_once APPLICATION_PATH . '/header.php';
   var oTable = null;
   $(document).ready(function() {
     $.blockUI();
-    oTable = $('#otherConfigDataTable').dataTable({
+    oTable = $('#otherConfigDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,

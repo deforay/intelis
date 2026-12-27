@@ -169,7 +169,7 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 				.done(function (response) {
 					if (response.status === 'success') {
 						$('#rejectSampleModal').modal('hide');
-						oTable.fnDraw();
+						oTable.draw();
 					} else {
 						showError(response.message);
 					}

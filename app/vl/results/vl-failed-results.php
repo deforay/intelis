@@ -389,8 +389,8 @@ $state = $geolocationService->getProvinces("yes");
         });
         var i = '<?php echo _jsStringEscape($i); ?>';
         for (colNo = 0; colNo <= i; colNo++) {
-            $("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-            if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+            $("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+            if (oTable.column(colNo).visible()) {
                 $("#iCol" + colNo + "-sort").show();
             } else {
                 $("#iCol" + colNo + "-sort").hide();
@@ -413,13 +413,13 @@ $state = $geolocationService->getProvinces("yes");
     }
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = oTable.column(iCol).visible();
+        oTable.column(iCol).visible(bVis ? false : true);
     }
 
     function loadVlRequestData() {
 
-        oTable = $('#vlFailedResultDataTable').dataTable({
+        oTable = $('#vlFailedResultDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -543,12 +543,12 @@ $state = $geolocationService->getProvinces("yes");
 
     function searchVlRequestData() {
         $.blockUI();
-        oTable.fnDraw();
+        oTable.draw();
         $.unblockUI();
     }
 
     function loadVlRequestStateDistrict() {
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function toggleTest(obj) {
@@ -608,7 +608,7 @@ $state = $geolocationService->getProvinces("yes");
                     $.unblockUI();
                     if (data > 0) {
                         alert("<?php echo _jsTranslate("Retest has been submitted"); ?>.");
-                        oTable.fnDraw();
+                        oTable.draw();
                         // Clear selectedTests and selectedTestsId arrays
                         selectedTests = [];
                         selectedTestsId = [];
@@ -644,7 +644,7 @@ $state = $geolocationService->getProvinces("yes");
                 var moved = parseInt(data, 10);
                 if (moved > 0) {
                     alert(moved + " <?php echo _jsTranslate("sample(s) moved to Accepted"); ?>.");
-                    oTable.fnDraw();
+                    oTable.draw();
                     selectedTests = [];
                     selectedTestsId = [];
                     $(".retest-btn, .accept-btn").hide();

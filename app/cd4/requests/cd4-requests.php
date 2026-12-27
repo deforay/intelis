@@ -763,8 +763,8 @@ foreach ($sourceOfRequests as $value => $displayText) {
 		});
 		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
-			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+			$("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+			if (oTable.column(colNo).visible()) {
 				$("#iCol" + colNo + "-sort").show();
 			} else {
 				$("#iCol" + colNo + "-sort").hide();
@@ -776,13 +776,13 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	});
 
 	function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#cd4RequestDataTable').dataTable({
+		oTable = $('#cd4RequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1000,12 +1000,12 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function searchVlRequestData() {
 		searchExecuted = true;
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadVlRequestStateDistrict() {
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function toggleTest(obj) {
@@ -1072,7 +1072,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							$("#checkTestsData").attr("checked", false);
 							$("#status").val('');
 							$("#status").prop('disabled', true);
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _jsTranslate("Updated successfully."); ?>");
 						}
 					}).fail(function (xhr) {
@@ -1088,7 +1088,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function exportTestRequests() {
 		if (searchExecuted === false) {
 			searchExecuted = true;
-			oTable.fnDraw();
+			oTable.draw();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
@@ -1119,7 +1119,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							$.unblockUI();
 						})
 						.always(function () {
-							oTable.fnDraw();
+							oTable.draw();
 							$.unblockUI();
 						});
 				}
@@ -1144,14 +1144,14 @@ foreach ($sourceOfRequests as $value => $displayText) {
 				if (data.error) {
 					alert(data.error);
 				}
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			})
 			.fail(function () {
 				$.unblockUI();
 			})
 			.always(function () {
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			});
 
@@ -1173,14 +1173,14 @@ foreach ($sourceOfRequests as $value => $displayText) {
 				if (data.error) {
 					alert(data.error);
 				}
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			})
 			.fail(function () {
 				$.unblockUI();
 			})
 			.always(function () {
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			});
 

@@ -183,13 +183,13 @@ $batResult = $db->rawQuery($batQuery);
 
 	function searchVlTATData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadVlTATData() {
 		$.blockUI();
-		oTable = $('#cd4RequestDataTable').dataTable({
+		oTable = $('#cd4RequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -260,7 +260,7 @@ $batResult = $db->rawQuery($batQuery);
 	}
 
 	function cd4ExportTAT() {
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
 		IntelisExport.start("/cd4/management/cd4-export-tat.php", {

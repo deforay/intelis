@@ -146,7 +146,7 @@ if ($activeModules !== []) {
     var chips = ListChips('#listChips', function () {
       var hint = accessHints[chips.access()] || '';
       $('#listChipsHint').text(hint).toggle(hint !== '');
-      oTable.fnDraw();
+      oTable.draw();
     });
 
     var $btn = $('[data-target="#advanceFilter"]');
@@ -162,7 +162,7 @@ if ($activeModules !== []) {
       allowClear: true
     });
 
-    oTable = $('#roleDataTable').dataTable({
+    oTable = $('#roleDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,
@@ -220,7 +220,7 @@ if ($activeModules !== []) {
 
   function searchResultData() {
     $.blockUI();
-    oTable.fnDraw();
+    oTable.draw();
     $.unblockUI();
   }
 </script>

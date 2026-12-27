@@ -91,7 +91,7 @@ final class ResultPrintFailureTest extends TestCase
                         self::assertStringContainsString("$(\"#checked$rows\").val('');", $post, basename($file));
                     }
                 }
-                self::assertDoesNotMatchRegularExpression('/fnDraw\(|printedResults\(/', $post, basename($file));
+                self::assertDoesNotMatchRegularExpression('/\.draw\(|printedResults\(/', $post, basename($file));
             }
         }
         self::assertSame(14, $prints, 'one print and one bulk print for each test');

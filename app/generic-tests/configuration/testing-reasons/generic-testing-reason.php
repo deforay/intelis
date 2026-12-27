@@ -74,7 +74,7 @@ $title = _translate("Other Lab Tests Testing Reasons");
 
 	$(document).ready(function() {
 		$.blockUI();
-		oTable = $('#partnerTable').dataTable({
+		oTable = $('#partnerTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -128,7 +128,7 @@ $title = _translate("Other Lab Tests Testing Reasons");
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _translate("Updated successfully", true); ?>");
 						}
 					});

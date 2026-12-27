@@ -179,10 +179,10 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 	function loadRequestData() {
 		$.blockUI();
 		if (oTable) {
-			$("#manifestDataTable").dataTable().fnDestroy();
+			$("#manifestDataTable").DataTable().destroy();
 		}
 
-		oTable = $('#manifestDataTable').dataTable({
+		oTable = $('#manifestDataTable').DataTable({
 			"bJQueryUI": false,
 			"iDisplayLength": 200,
 			"bAutoWidth": false,
@@ -251,7 +251,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 					alert("<?php echo _translate("Samples from this Manifest have been activated", true); ?>");
 				}
 				$('.activateSample').hide();
-				oTable.fnDraw();
+				oTable.draw();
 				$.unblockUI();
 			}).fail(function (xhr) {
 				$.unblockUI();

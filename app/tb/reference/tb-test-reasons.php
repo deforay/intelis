@@ -67,7 +67,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 	$(document).ready(function() {
 		$.blockUI();
-		oTable = $('#testReasonDataTable').dataTable({
+		oTable = $('#testReasonDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -110,7 +110,7 @@ require_once APPLICATION_PATH . '/header.php';
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 						}
 					});

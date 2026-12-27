@@ -141,7 +141,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
     var chips = ListChips('#listChips', function () {
       var hint = accessHints[chips.access()] || '';
       $('#listChipsHint').text(hint).toggle(hint !== '');
-      oTable.fnDraw();
+      oTable.draw();
     });
     <?php if ($preselectedRole > 0): ?>
       $('#advanceFilter').addClass('in');
@@ -159,7 +159,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
       placeholder: "<?php echo _jsTranslate("Select Role"); ?>"
     });
 
-    oTable = $('#userListTable').dataTable({
+    oTable = $('#userListTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,
@@ -225,7 +225,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
 
   function searchResultData() {
     $.blockUI();
-    oTable.fnDraw();
+    oTable.draw();
     $.unblockUI();
   }
 </script>

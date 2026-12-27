@@ -992,8 +992,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 		if (printedTable) {
 			for (colNo = 0; colNo <= i; colNo++) {
-				$("#printiCol" + colNo).attr("checked", printedTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-				if (printedTable.fnSettings().aoColumns[colNo].bVisible) {
+				$("#printiCol" + colNo).attr("checked", printedTable.column(parseInt(colNo)).visible());
+				if (printedTable.column(colNo).visible()) {
 					$("#printiCol" + colNo + "-sort").show();
 				} else {
 					$("#printiCol" + colNo + "-sort").hide();
@@ -1008,8 +1008,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 		if (unprintedTable) {
 			for (colNo = 0; colNo <= i; colNo++) {
-				$("#iCol" + colNo).attr("checked", unprintedTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-				if (unprintedTable.fnSettings().aoColumns[colNo].bVisible) {
+				$("#iCol" + colNo).attr("checked", unprintedTable.column(parseInt(colNo)).visible());
+				if (unprintedTable.column(colNo).visible()) {
 					$("#iCol" + colNo + "-sort").show();
 				} else {
 					$("#iCol" + colNo + "-sort").hide();
@@ -1029,23 +1029,23 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	}
 
 	function fnShowHide(iCol) {
-		var bVis = unprintedTable.fnSettings().aoColumns[iCol].bVisible;
-		unprintedTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = unprintedTable.column(iCol).visible();
+		unprintedTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function printfnShowHide(iCol) {
-		var bVis = printedTable.fnSettings().aoColumns[iCol].bVisible;
-		printedTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = printedTable.column(iCol).visible();
+		printedTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function unprintedResults() {
 
 		// Built once. Building it again with columns hidden sorts by the wrong column.
 		if (unprintedTable) {
-			unprintedTable.fnDraw();
+			unprintedTable.draw();
 			return;
 		}
-		unprintedTable = $('#unprintedDataTable').dataTable({
+		unprintedTable = $('#unprintedDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1211,11 +1211,11 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		// Built once. Building it again with columns hidden sorts by the wrong column.
 		if (printedTable) {
 			// A print may have added results since the last count.
-			dtForgetTotal(printedTable.fnSettings());
-			printedTable.fnDraw();
+			dtForgetTotal(printedTable.settings()[0]);
+			printedTable.draw();
 			return;
 		}
-		printedTable = $('#printedDataTable').dataTable({
+		printedTable = $('#printedDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1379,13 +1379,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 	function searchVlRequestData() {
 		$.blockUI();
-		unprintedTable.fnDraw();
+		unprintedTable.draw();
 		$.unblockUI();
 	}
 
 	function searchPrintedVlRequestData() {
 		$.blockUI();
-		printedTable.fnDraw();
+		printedTable.draw();
 		$.unblockUI();
 	}
 

@@ -391,8 +391,8 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 		});
 		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
-			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+			$("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+			if (oTable.column(colNo).visible()) {
 				$("#iCol" + colNo + "-sort").show();
 			} else {
 				$("#iCol" + colNo + "-sort").hide();
@@ -401,12 +401,12 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 	});
 
 	function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -513,7 +513,7 @@ if (str_contains((string) $httpReferer, "update-vl-test-result.php") || str_cont
 	}
 
 	function searchVlRequestData() {
-		oTable.fnDraw();
+		oTable.draw();
 		document.cookie = "collectionDate=" + $("#sampleCollectionDate").val();
 		document.cookie = "batchCode=" + $("#batchCode").val();
 		document.cookie = "sampleType=" + $("#sampleType").val();

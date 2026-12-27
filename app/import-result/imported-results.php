@@ -818,12 +818,12 @@ foreach ($rejectionTypeResult as $type) {
 				showTemporaryMessage(successMsg, 'success');
 			} else {
 				alert("<?= _translate('Something went wrong! Please try again', true); ?>");
-				oTable.fnDraw();
+				oTable.draw();
 			}
 		}).fail(function () {
 			$.unblockUI();
 			alert("<?= _translate('Network error. Please try again', true); ?>");
-			oTable.fnDraw();
+			oTable.draw();
 		});
 	}
 
@@ -973,7 +973,7 @@ foreach ($rejectionTypeResult as $type) {
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#importedResultsTable').dataTable({
+		oTable = $('#importedResultsTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -1030,9 +1030,7 @@ foreach ($rejectionTypeResult as $type) {
 				[10, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, "All"]
 			],
 			"fnDrawCallback": function () {
-				var oSettings = this.fnSettings();
-				var iTotalRecords = oSettings.fnRecordsTotal();
-				if (iTotalRecords == 0) {
+				if (this.api().page.info().recordsTotal == 0) {
 					window.location.href = "/import-result/imported-statistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
 				}
 
@@ -1210,7 +1208,7 @@ foreach ($rejectionTypeResult as $type) {
 						if (data == 'imported-statistics.php') {
 							window.location.href = "/import-result/imported-statistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
 						}
-						oTable.fnDraw();
+						oTable.draw();
 						selectedTests = [];
 						selectedTestsIdValue = [];
 						$("#checkedTests").val('');
@@ -1222,7 +1220,7 @@ foreach ($rejectionTypeResult as $type) {
 					});
 
 			} else {
-				oTable.fnDraw();
+				oTable.draw();
 			}
 		} else {
 			alert("<?= _translate("Please ensure you have updated the status and the approved by and reviewed by and tested by field", true); ?>");
@@ -1247,7 +1245,7 @@ foreach ($rejectionTypeResult as $type) {
 				},
 					function (data) {
 						convertSearchResultToPdf('');
-						oTable.fnDraw();
+						oTable.draw();
 						selectedTests = [];
 						selectedTestsId = [];
 						$("#checkedTests").val('');
@@ -1258,7 +1256,7 @@ foreach ($rejectionTypeResult as $type) {
 					});
 				$.unblockUI();
 			} else {
-				oTable.fnDraw();
+				oTable.draw();
 			}
 		} else {
 			alert("<?= _translate("Please select result status", true); ?>");
@@ -1372,7 +1370,7 @@ foreach ($rejectionTypeResult as $type) {
 
 	function sampleToControlAlert(number) {
 		alert("<?= _translate("Maximum number of controls allowed as per the instrument configuration", true); ?> : " + number);
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function hideReasonDiv(id) {
@@ -1412,7 +1410,7 @@ foreach ($rejectionTypeResult as $type) {
 			$.blockUI();
 			$.post("/import-result/update-all-sample-status.php", {},
 				function (data) {
-					oTable.fnDraw();
+					oTable.draw();
 					$.unblockUI();
 					// Samples whose result did not come through in the file are
 					// left where they are, and named so they can be looked at.
@@ -1425,7 +1423,7 @@ foreach ($rejectionTypeResult as $type) {
 				});
 
 		} else {
-			oTable.fnDraw();
+			oTable.draw();
 		}
 	}
 </script>

@@ -35,12 +35,11 @@ function list({ later = true } = {}) {
         nTable: {},
         oLanguage: { sInfo: '_START_ to _END_ of _TOTAL_' },
         aanFeatures: { i: [info] },
-        oInstance: { fnPageChange: (to) => { info.went = to; } },
         iDraw: 0,
-        fnDisplayEnd: () => settings._iDisplayStart + settings.rows,
     };
+    const lastRow = () => settings._iDisplayStart + settings.rows;
     const footer = () => {
-        info.text = `${settings._iDisplayStart + 1} to ${settings.fnDisplayEnd()} of ${settings._iRecordsDisplay}`;
+        info.text = `${settings._iDisplayStart + 1} to ${lastRow()} of ${settings._iRecordsDisplay}`;
     };
     settings.aoDrawCallback = [
         { sName: 'information', fn: footer },
@@ -62,6 +61,10 @@ function list({ later = true } = {}) {
             }
             : { hasClass: () => later, data: () => 'total' };
     };
+    // Going to a page only shows once the list draws, without a new start at page 1.
+    const page = (to) => ({ draw: (reset) => { assert.equal(reset, false); info.went = to; } });
+    page.info = () => ({ end: lastRow() });
+    $.fn = { dataTable: { Api: function () { this.page = page; } } };
     $.each = (all, fn) => Object.entries(all).forEach(([key, value]) => fn(key, value));
     $.ajax = (options) => {
         const request = { data: options.data, always: [] };

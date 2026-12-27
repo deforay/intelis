@@ -62,8 +62,8 @@ function list() {
     vm.runInContext(source, context);
     context.showChangedResults = (message, codes, advice, open) => state.warnings.push({ message, codes, open });
 
-    const unprinted = { fnSettings: () => settings, fnDraw: () => { state.reloads++; } };
-    const printed = { fnSettings: () => ({}), fnDraw: () => { state.printedReloads++; } };
+    const unprinted = { settings: () => [settings], draw: () => { state.reloads++; } };
+    const printed = { settings: () => [{}], draw: () => { state.printedReloads++; } };
     return Object.assign(state, {
         settings,
         print: (...ids) => context.removePrintedRows(unprinted, printed, ids, ids),

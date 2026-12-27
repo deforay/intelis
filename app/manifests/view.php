@@ -99,7 +99,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 	$(function () { });
 	$(document).ready(function () {
 
-		oTable = $('#specimenReferralManifestDataTable').dataTable({
+		oTable = $('#specimenReferralManifestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

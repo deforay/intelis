@@ -103,7 +103,7 @@ $sResult = $db->rawQuery($sQuery);
 
   function loadUserLoginRequestData() {
     $.blockUI();
-    oTable = $('#userLoginHistoryDataTable').dataTable({
+    oTable = $('#userLoginHistoryDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,
@@ -158,7 +158,7 @@ $sResult = $db->rawQuery($sQuery);
 
   function searchVlRequestData() {
     $.blockUI();
-    oTable.fnDraw();
+    oTable.draw();
     $.unblockUI();
   }
 

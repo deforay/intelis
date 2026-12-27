@@ -383,8 +383,8 @@ $state = $geolocationService->getProvinces("yes");
 		});
 		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
-			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+			$("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+			if (oTable.column(colNo).visible()) {
 				$("#iCol" + colNo + "-sort").show();
 			} else {
 				$("#iCol" + colNo + "-sort").hide();
@@ -397,13 +397,13 @@ $state = $geolocationService->getProvinces("yes");
 	});
 
 	function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -550,14 +550,14 @@ $state = $geolocationService->getProvinces("yes");
 			return false;
 		}
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function exportInexcel(fileName) {
 		searchExecuted = true;
 		var withAlphaNum = null;
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
 		IntelisExport.start(fileName, {

@@ -180,13 +180,13 @@ $batResult = $db->rawQuery($batQuery);
 
 	function searchTbTATData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadTbTATData() {
 		$.blockUI();
-		oTable = $('#tbRequestDataTable').dataTable({
+		oTable = $('#tbRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -257,7 +257,7 @@ $batResult = $db->rawQuery($batQuery);
 	}
 
 	function tbExportTAT() {
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
 		IntelisExport.start("/tb/management/tb-export-tat.php", {

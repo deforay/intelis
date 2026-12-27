@@ -510,7 +510,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 
 	function loadVlRequestData() {
 		$.blockUI();
-		oTable = $('#genericApproveResultsDataTable').dataTable({
+		oTable = $('#genericApproveResultsDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -610,7 +610,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 
 	function searchVlRequestData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
@@ -744,7 +744,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 								selectedTestsId = [];
 								$("#checkTestsData").attr("checked", false);
 								resetBulkActionForm();
-								oTable.fnDraw();
+								oTable.draw();
 								alert(data.message);
 							} else {
 								$.unblockUI();
@@ -794,7 +794,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 							$("#rejectReasonDiv").hide();
 							$("#statusDropDownId").val('');
 							$("#rejectionReason").val('');
-							oTable.fnDraw();
+							oTable.draw();
 							alert(data.message);
 						} else {
 							$.unblockUI();

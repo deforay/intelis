@@ -211,13 +211,13 @@ $batResult = $db->rawQuery($batQuery);
 	function reloadTATData() {
 		searchExecuted = true;
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadTATData() {
 		$.blockUI();
-		oTable = $('#eidRequestDataTable').dataTable({
+		oTable = $('#eidRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -304,7 +304,7 @@ $batResult = $db->rawQuery($batQuery);
 		if (searchExecuted === false) {
 			searchResultData();
 		}
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
 		IntelisExport.start("/eid/management/eid-export-tat.php", {

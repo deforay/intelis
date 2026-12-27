@@ -79,7 +79,7 @@ use App\Services\CommonService;
 <script type="text/javascript">
 	var oTable = null;
 	$(document).ready(function () {
-		oTable = $('#covid19ManifestDataTable').dataTable({
+		oTable = $('#covid19ManifestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

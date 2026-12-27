@@ -71,7 +71,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
 	$(document).ready(function() {
 		$.blockUI();
-		oTable = $('#labStorageTable').dataTable({
+		oTable = $('#labStorageTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -120,7 +120,7 @@ $general = ContainerRegistry::get(CommonService::class);
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _translate("Updated successfully", true); ?>");
 						}
 					});

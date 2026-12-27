@@ -197,13 +197,13 @@ $batResult = $db->rawQuery($batQuery);
 
 	function searchVlTATData() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadVlTATData() {
 		$.blockUI();
-		oTable = $('#covid19RequestDataTable').dataTable({
+		oTable = $('#covid19RequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -280,7 +280,7 @@ $batResult = $db->rawQuery($batQuery);
 	}
 
 	function covid19ExportTAT() {
-		oTable.fnDraw();
+		oTable.draw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
 		IntelisExport.start("/covid-19/management/covid-19-export-tat.php", {

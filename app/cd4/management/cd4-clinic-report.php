@@ -553,7 +553,7 @@ $state = $geolocationService->getProvinces("yes");
 	});
 
 	function cd4Below200Report() {
-				oTableCd4Below200 = $('#cd4Below200ReportTable').dataTable({
+				oTableCd4Below200 = $('#cd4Below200ReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -637,7 +637,7 @@ $state = $geolocationService->getProvinces("yes");
 	}
 
 	function sampleRjtReport() {
-				oTableRjtReport = $('#sampleRjtReportTable').dataTable({
+				oTableRjtReport = $('#sampleRjtReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -714,7 +714,7 @@ $state = $geolocationService->getProvinces("yes");
 	}
 
 	function notAvailReport() {
-				oTablenotAvailReport = $('#notAvailReportTable').dataTable({
+				oTablenotAvailReport = $('#notAvailReportTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,

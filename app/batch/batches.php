@@ -146,7 +146,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
 		});
 
-		oTable = $('#batchCodeDataTable').dataTable({
+		oTable = $('#batchCodeDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -240,14 +240,14 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					if (toastMessage) {
 						toast.info(toastMessage);
 					}
-					oTable.fnDraw();
+					oTable.draw();
 				});
 		}
 	}
 
 	function getBatchForm(obj) {
 		if (obj.value != "") {
-			oTable.fnDraw();
+			oTable.draw();
 		}
 	}
 </script>

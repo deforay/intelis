@@ -729,12 +729,12 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	}
 
 	function fnShowHide(iCol) {
-		var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-		oTable.fnSetColumnVis(iCol, bVis ? false : true);
+		var bVis = oTable.column(iCol).visible();
+		oTable.column(iCol).visible(bVis ? false : true);
 	}
 
 	function loadVlRequestData() {
-		oTable = $('#vlRequestDataTable').dataTable({
+		oTable = $('#vlRequestDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -941,12 +941,12 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function searchVlRequestData() {
 		$.blockUI();
 		searchExecuted = true;
-		oTable.fnDraw();
+		oTable.draw();
 		$.unblockUI();
 	}
 
 	function loadVlRequestStateDistrict() {
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function toggleAllVisible() {
@@ -995,7 +995,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						$.unblockUI();
 					})
 					.always(function () {
-						oTable.fnDraw();
+						oTable.draw();
 						$.unblockUI();
 					});
 			}
@@ -1005,7 +1005,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function exportAllEidRequests() {
 		if (searchExecuted === false) {
 			searchExecuted = true;
-			oTable.fnDraw();
+			oTable.draw();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.

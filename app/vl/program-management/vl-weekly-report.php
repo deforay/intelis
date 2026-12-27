@@ -330,8 +330,8 @@ $facilityResult = $db->rawQuery($facilityQuery);
   });
 
   function loadDataTable() {
-    if (oTable != null) oTable.fnDestroy();
-    oTable = $('#vlWeeklyReportDataTable').dataTable({
+    if (oTable != null) oTable.destroy();
+    oTable = $('#vlWeeklyReportDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,
@@ -437,8 +437,8 @@ $facilityResult = $db->rawQuery($facilityQuery);
   }
 
   function loadFemaleDataTable() {
-    if (oTableFemale != null) oTableFemale.fnDestroy();
-    oTableFemale = $('#vlWeeklyFemaleReportDataTable').dataTable({
+    if (oTableFemale != null) oTableFemale.destroy();
+    oTableFemale = $('#vlWeeklyFemaleReportDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,

@@ -68,7 +68,7 @@ require_once APPLICATION_PATH . '/header.php';
 	$(function() {});
 	$(document).ready(function() {
 		$.blockUI();
-		oTable = $('#comorbiditiesDataTable').dataTable({
+		oTable = $('#comorbiditiesDataTable').DataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -132,7 +132,7 @@ require_once APPLICATION_PATH . '/header.php';
 			"<?php echo _jsTranslate("Group"); ?> \"" + artCode + "\" <?php echo _jsTranslate("with"); ?> \"" + targetLabel + "\" <?php echo _jsTranslate("when reporting"); ?>?";
 
 		if (!confirm(msg)) {
-			oTable.fnDraw();
+			oTable.draw();
 			return;
 		}
 
@@ -142,15 +142,15 @@ require_once APPLICATION_PATH . '/header.php';
 			},
 			function(data) {
 				if (data !== "") {
-					oTable.fnDraw();
+					oTable.draw();
 					alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 				} else {
 					alert("<?php echo _jsTranslate("Unable to update the mapping. Please try again."); ?>");
-					oTable.fnDraw();
+					oTable.draw();
 				}
 			}).fail(function() {
 			alert("<?php echo _jsTranslate("Unable to update the mapping. Please try again."); ?>");
-			oTable.fnDraw();
+			oTable.draw();
 		});
 	}
 
@@ -164,7 +164,7 @@ require_once APPLICATION_PATH . '/header.php';
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 						}
 					});

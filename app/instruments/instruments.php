@@ -72,7 +72,7 @@ require_once APPLICATION_PATH . '/header.php';
 <script type="text/javascript">
   var oTable = null;
   $(document).ready(function () {
-    oTable = $('#importConfigDataTable').dataTable({
+    oTable = $('#importConfigDataTable').DataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,

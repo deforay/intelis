@@ -358,7 +358,7 @@
         section.append($('<div class="table-responsive">').append(table));
 
         if ($.fn.dataTable) {
-            table.dataTable({
+            table.DataTable({
                 aaSorting: [[2, 'desc']],
                 iDisplayLength: 25,
                 bAutoWidth: false
@@ -471,7 +471,7 @@
         table.append(body);
         wrap.append($('<div class="table-responsive">').append(table));
         if ($.fn.dataTable) {
-            table.dataTable({
+            table.DataTable({
                 aaSorting: [[2, 'desc']],
                 iDisplayLength: 10,
                 bAutoWidth: false

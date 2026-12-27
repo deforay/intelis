@@ -530,16 +530,16 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             loadPrintedVlRequestData();
 
             /*Hide Province, District Columns */
-            //var bVisCol = opTable.fnSettings().aoColumns[9].bVisible;
-            //  opTable.fnSetColumnVis(9, false);
-            //var bVisCol = opTable.fnSettings().aoColumns[10].bVisible;
-            //  opTable.fnSetColumnVis(10, false);
-            //var bVisCol = opTable.fnSettings().aoColumns[13].bVisible;
-            // opTable.fnSetColumnVis(13, false);
+            //var bVisCol = opTable.column(9).visible();
+            //  opTable.column(9).visible(false);
+            //var bVisCol = opTable.column(10).visible();
+            //  opTable.column(10).visible(false);
+            //var bVisCol = opTable.column(13).visible();
+            // opTable.column(13).visible(false);
 
             for (colNo = 0; colNo <= i; colNo++) {
-                $("#printiCol" + colNo).attr("checked", opTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-                if (opTable.fnSettings().aoColumns[colNo].bVisible) {
+                $("#printiCol" + colNo).attr("checked", opTable.column(parseInt(colNo)).visible());
+                if (opTable.column(colNo).visible()) {
                     $("#printiCol" + colNo + "-sort").show();
                 } else {
                     $("#printiCol" + colNo + "-sort").hide();
@@ -613,8 +613,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             $(this).fadeOut('slow')
         });
         for (colNo = 0; colNo <= i; colNo++) {
-            $("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-            if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+            $("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+            if (oTable.column(colNo).visible()) {
                 $("#iCol" + colNo + "-sort").show();
             } else {
                 $("#iCol" + colNo + "-sort").hide();
@@ -633,18 +633,18 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     }
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = oTable.column(iCol).visible();
+        oTable.column(iCol).visible(bVis ? false : true);
     }
 
     function printfnShowHide(iCol) {
-        var bVis = opTable.fnSettings().aoColumns[iCol].bVisible;
-        opTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = opTable.column(iCol).visible();
+        opTable.column(iCol).visible(bVis ? false : true);
     }
 
     function loadVlRequestData() {
         $.blockUI();
-        oTable = $('#vlRequestDataTables').dataTable({
+        oTable = $('#vlRequestDataTables').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -800,7 +800,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
     function loadPrintedVlRequestData() {
         $.blockUI();
-        opTable = $('#printedVlRequestDataTable').dataTable({
+        opTable = $('#printedVlRequestDataTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -960,13 +960,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
     function searchVlRequestData() {
         $.blockUI();
-        oTable.fnDraw();
+        oTable.draw();
         $.unblockUI();
     }
 
     function searchPrintedVlRequestData() {
         $.blockUI();
-        opTable.fnDraw();
+        opTable.draw();
         $.unblockUI();
     }
 

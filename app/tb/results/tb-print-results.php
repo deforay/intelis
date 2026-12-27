@@ -456,8 +456,8 @@ $state = $geolocationService->getProvinces("yes");
             loadPrintedVlRequestData();
 
             for (colNo = 0; colNo <= i; colNo++) {
-                $("#printiCol" + colNo).attr("checked", opTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-                if (opTable.fnSettings().aoColumns[colNo].bVisible) {
+                $("#printiCol" + colNo).attr("checked", opTable.column(parseInt(colNo)).visible());
+                if (opTable.column(colNo).visible()) {
                     $("#printiCol" + colNo + "-sort").show();
                 } else {
                     $("#printiCol" + colNo + "-sort").hide();
@@ -514,8 +514,8 @@ $state = $geolocationService->getProvinces("yes");
             $(this).fadeOut('slow')
         });
         for (colNo = 0; colNo <= i; colNo++) {
-            $("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-            if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+            $("#iCol" + colNo).attr("checked", oTable.column(parseInt(colNo)).visible());
+            if (oTable.column(colNo).visible()) {
                 $("#iCol" + colNo + "-sort").show();
             } else {
                 $("#iCol" + colNo + "-sort").hide();
@@ -524,18 +524,18 @@ $state = $geolocationService->getProvinces("yes");
     });
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = oTable.column(iCol).visible();
+        oTable.column(iCol).visible(bVis ? false : true);
     }
 
     function printfnShowHide(iCol) {
-        var bVis = opTable.fnSettings().aoColumns[iCol].bVisible;
-        opTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var bVis = opTable.column(iCol).visible();
+        opTable.column(iCol).visible(bVis ? false : true);
     }
 
     function loadVlRequestData() {
         $.blockUI();
-        oTable = $('#notPrintedTable').dataTable({
+        oTable = $('#notPrintedTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -671,7 +671,7 @@ $state = $geolocationService->getProvinces("yes");
 
     function loadPrintedVlRequestData() {
         $.blockUI();
-        opTable = $('#alreadyPrintedTable').dataTable({
+        opTable = $('#alreadyPrintedTable').DataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bInfo": true,
@@ -807,13 +807,13 @@ $state = $geolocationService->getProvinces("yes");
 
     function searchVlRequestData() {
         $.blockUI();
-        oTable.fnDraw();
+        oTable.draw();
         $.unblockUI();
     }
 
     function searchPrintedVlRequestData() {
         $.blockUI();
-        opTable.fnDraw();
+        opTable.draw();
         $.unblockUI();
     }
 

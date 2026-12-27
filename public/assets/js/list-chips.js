@@ -3,7 +3,7 @@
  *
  * Each group is one choice: All / Cloud LIS / STS, and All / Active / Inactive.
  *
- *   var chips = ListChips('#listChips', function () { oTable.fnDraw(); });
+ *   var chips = ListChips('#listChips', function () { oTable.draw(); });
  *   chips.access();  // '', 'testing-lab' or 'collection-site'
  *   chips.status();  // '', 'active' or 'inactive'
  */

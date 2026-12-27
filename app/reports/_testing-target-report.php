@@ -156,7 +156,7 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
       }
     });
 
-    targetTable = $('#targetTable').dataTable({
+    targetTable = $('#targetTable').DataTable({
       "bAutoWidth": false,
       "bInfo": true,
       "iDisplayLength": 25,
@@ -185,7 +185,7 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
   });
 
   function searchTargets() {
-    targetTable.fnDraw();
+    targetTable.draw();
   }
 
   function exportTargets() {
