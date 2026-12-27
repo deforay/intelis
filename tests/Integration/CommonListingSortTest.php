@@ -95,4 +95,44 @@ final class CommonListingSortTest extends TestCase
         self::assertIsArray($json, "Page did not return JSON: $body");
         self::assertArrayHasKey('aaData', $json, $body);
     }
+
+    /** @return iterable<string, array{string, string, array<string, string>, string}> */
+    public static function searches(): iterable
+    {
+        $lists = [
+            'corrective actions of one test' => [
+                '/common/reference/get-corrective-actions-helper.php',
+                "INSERT INTO r_recommended_corrective_actions (recommended_corrective_action_name, test_type, status)
+                 VALUES ('Repeat with a new sample', 'vl', 'active'), ('Repeat with a new sample', 'eid', 'active'),
+                    ('Repeat the test', 'vl', 'inactive'), ('Repeat the test', 'eid', 'inactive')",
+                ['testType' => 'vl'],
+            ],
+            'VL results, joined with the instruments' => [
+                '/vl/reference/get-vl-results-helper.php',
+                "INSERT INTO r_vl_results (result, status) VALUES ('Repeat with a new sample', 'active'),
+                    ('Repeat the test', 'inactive')",
+                [],
+            ],
+        ];
+        foreach ($lists as $name => [$page, $rows, $post]) {
+            yield "$name, by name" => [$page, $rows, $post + ['sSearch' => 'new sample'], 'Repeat with a new sample'];
+            yield "$name, by status" => [$page, $rows, $post + ['sSearch' => 'inactive'], 'Repeat the test'];
+        }
+    }
+
+    /** @param array<string, string> $post */
+    #[RunInSeparateProcess]
+    #[DataProvider('searches')]
+    public function testASearchListsTheRowsThatMatch(string $page, string $rows, array $post, string $found): void
+    {
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ListingSortProbe::tablesFor($page));
+        LegacyAppHarness::withSession(['roleId' => 1]);
+        $db->rawQuery($rows);
+
+        [$json, $body] = ListingSortProbe::post($page, $post);
+
+        self::assertIsArray($json, "Page did not return JSON: $body");
+        self::assertSame(1, (int) $json['iTotalRecords'], $body);
+        self::assertStringContainsString($found, $body);
+    }
 }

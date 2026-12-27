@@ -16,7 +16,7 @@ $tableName = "r_vl_results";
 $primaryKey = "result_id";
 
 
-$aColumns = ['result', 'status'];
+$aColumns = ['r.result', 'r.status'];
 $orderColumns = ['', 'result', 'status', ''];
 
 /* Indexed column (used for fast and accurate table cardinality) */
