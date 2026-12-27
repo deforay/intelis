@@ -19,10 +19,7 @@ const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/
 const start = page.indexOf('// The total comes later: a table');
 const end = page.indexOf('// Until the first page loads again');
 assert.ok(start > 0 && end > start, 'the block is found');
-const source = page.slice(start, end).replace(
-    '<?= _jsEscape(htmlspecialchars(_translate("counting total..."))); ?>',
-    "'counting total...'"
-);
+const source = page.slice(start, end);
 
 function list({ later = true } = {}) {
     const events = {};
@@ -76,7 +73,13 @@ function list({ later = true } = {}) {
         counts.push(request);
         return chain;
     };
-    const context = vm.createContext({ $, document, dtState: () => state });
+    const context = vm.createContext({
+        $,
+        document,
+        dtState: () => state,
+        htmlText: (text) => text,
+        intelisSettings: { texts: { countingTotal: 'counting total...' } },
+    });
     vm.runInContext(source, context);
 
     return {

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Assets;
+
+use PHPUnit\Framework\TestCase;
+
+/** main.js.php takes its translated texts from settings.js.php. A wrong name shows "undefined". */
+final class MainScriptTextsTest extends TestCase
+{
+    public function testEveryTextOfTheMainScriptIsInTheSettings(): void
+    {
+        $folder = dirname(__DIR__, 3) . '/public/assets/js/';
+        $main = (string) file_get_contents($folder . 'main.js.php');
+        $settings = (string) file_get_contents($folder . 'settings.js.php');
+        $texts = substr($settings, (int) strpos($settings, "    'texts' => ["));
+        preg_match_all("/^ {8}'(\w+)' => /m", $texts, $names);
+        preg_match_all('/\bintelisSettings\.texts\.(\w+)/', $main, $used);
+
+        self::assertGreaterThan(50, count($names[1]));
+        self::assertSame([], array_values(array_diff($used[1], $names[1])), 'texts that do not exist');
+        self::assertSame([], array_values(array_diff($names[1], $used[1])), 'texts that nothing uses');
+        // Every value goes through _translate(), also in the groups for the libraries.
+        preg_match_all("/=> (?!\[|_translate\(|'[^'\w]*(?:_MENU_ )?' \. _translate\().*/", $texts, $plain);
+        self::assertSame([], $plain[0], 'texts that are not translated');
+        self::assertDoesNotMatchRegularExpression('/_(js)?[tT]ranslate\(/', $main);
+    }
+}

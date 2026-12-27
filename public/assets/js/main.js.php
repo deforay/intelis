@@ -12,19 +12,14 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
     src="<?= _asset('/assets/js/toasts.js') ?>"></script>
 <script type="text/javascript">
     // The toast's built-in titles are English. A caller that passes no title gets these.
-    toast.closeLabel = "<?= _jsTranslate('Close'); ?>";
-    toast.defaultTitles = {
-        success: "<?= _jsTranslate('Success'); ?>",
-        error: "<?= _jsTranslate('Error'); ?>",
-        warning: "<?= _jsTranslate('Warning'); ?>",
-        info: "<?= _jsTranslate('Info'); ?>"
-    };
+    toast.closeLabel = intelisSettings.texts.close;
+    toast.defaultTitles = intelisSettings.texts.toastTitles;
 </script>
 <script type="text/javascript" src="<?= _asset('/assets/js/mentat.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/ui-controls.js') ?>"></script>
 <script type="text/javascript">
-    showModal.closeLabel = "<?= _jsTranslate('Close'); ?>";
-    showModal.pageLabel = "<?= _jsTranslate('Details'); ?>";
+    showModal.closeLabel = intelisSettings.texts.close;
+    showModal.pageLabel = intelisSettings.texts.details;
 </script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
@@ -98,19 +93,7 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/dualbox.min.js') ?>"></script>
 <script type="text/javascript">
-    $.extend($.fn.dualbox.texts, {
-        available: "<?= _jsTranslate('Available'); ?>",
-        selected: "<?= _jsTranslate('Selected'); ?>",
-        search: "<?= _jsTranslate('Search'); ?>",
-        rightSelected: "<?= _jsTranslate('Add'); ?>",
-        rightAll: "<?= _jsTranslate('Add all'); ?>",
-        leftSelected: "<?= _jsTranslate('Remove'); ?>",
-        leftAll: "<?= _jsTranslate('Remove all'); ?>",
-        undo: "<?= _jsTranslate('Undo'); ?>",
-        redo: "<?= _jsTranslate('Redo'); ?>",
-        availableCount: "<?= _jsTranslate('%s available'); ?>",
-        selectedCount: "<?= _jsTranslate('%s selected'); ?>",
-    });
+    $.extend($.fn.dualbox.texts, intelisSettings.texts.dualbox);
 </script>
 
 <?php
@@ -129,26 +112,13 @@ $remoteURL = $general->getRemoteURL();
     let stsURL = intelisSettings.stsURL;
     window.csrf_token = intelisSettings.csrfToken;
 
-    $.fn.mentat.texts({
-        noResults: "<?= _jsTranslate('No results found'); ?>",
-        searching: "<?= _jsTranslate('Searching...'); ?>",
-        loadingMore: "<?= _jsTranslate('Loading more results...'); ?>",
-        errorLoading: "<?= _jsTranslate('The results could not be loaded'); ?>",
-        inputTooShort: "<?= _jsTranslate('Type one or more characters to search'); ?>",
-        search: "<?= _jsTranslate('Search'); ?>",
-        removeItem: "<?= _jsTranslate('Remove'); ?>",
-        removeAllItems: "<?= _jsTranslate('Clear'); ?>",
-        useTyped: "<?= _jsTranslate('Use %s'); ?>",
-        orSelect: "<?= _jsTranslate('Or select'); ?>",
-        selected: "<?= _jsTranslate('%s selected'); ?>",
-        selectAll: "<?= _jsTranslate('Select all'); ?>"
-    });
+    $.fn.mentat.texts(intelisSettings.texts.mentat);
 
     // A field with data-editable takes a typed value or a preset, such as a result.
     // A select holds its presets. A text field gets them later, with .mentat('presets', list).
     // Some fields arrive later, with the answer of a request.
     function drawEditableBoxes() {
-        const hint = "<?= _jsTranslate('Type or select'); ?>";
+        const hint = intelisSettings.texts.typeOrSelect;
         $('input[data-editable]:not(.mentat-editable)').mentat({ presets: [], placeholder: hint });
         $('select[data-editable]').each(function() {
             // The blank option can hold a hint of its own.
@@ -161,23 +131,7 @@ $remoteURL = $general->getRemoteURL();
 
     // Global DataTables defaults
     $.extend(true, $.fn.dataTable.defaults, {
-        "language": {
-            "lengthMenu": "_MENU_ <?= _jsTranslate("records per page"); ?>",
-            "zeroRecords": "<?= _jsTranslate("No records found"); ?>",
-            "emptyTable": "<?= _jsTranslate("No data available in table"); ?>",
-            "info": "<?= _jsTranslate("Showing _START_ to _END_ of _TOTAL_ entries"); ?>",
-            "infoEmpty": "<?= _jsTranslate("Showing 0 to 0 of 0 entries"); ?>",
-            "infoFiltered": "(<?= _jsTranslate("filtered from _MAX_ total entries"); ?>)",
-            "search": "<?= _jsTranslate("Search"); ?>:",
-            "paginate": {
-                "first": "<?= _jsTranslate("First"); ?>",
-                "last": "<?= _jsTranslate("Last"); ?>",
-                "next": "<?= _jsTranslate("Next"); ?>",
-                "previous": "<?= _jsTranslate("Previous"); ?>"
-            },
-            "processing": "<?= _jsTranslate("Loading Table Data..."); ?>",
-            "loadingRecords": "<?= _jsTranslate("Loading..."); ?>"
-        },
+        "language": intelisSettings.texts.table,
         "lengthMenu": [
             [10, 25, 50, 100, 200, 250, 500],
             [10, 25, 50, 100, 200, 250, 500]
@@ -445,10 +399,10 @@ $remoteURL = $general->getRemoteURL();
     function dtFailedRow(settings, xhr) {
         var $td = $('<td class="dataTables_empty">').attr('colspan', dtVisibleColumns(settings));
         if (xhr && xhr.status === 403) {
-            $td.text("<?= _jsTranslate("You do not have access to this data."); ?>");
+            $td.text(intelisSettings.texts.noAccess);
         } else {
-            $td.text("<?= _jsTranslate("Could not load the data."); ?> ");
-            $('<a href="#" class="dt-retry">').text("<?= _jsTranslate("Try again"); ?>").appendTo($td);
+            $td.text(intelisSettings.texts.notLoaded + ' ');
+            $('<a href="#" class="dt-retry">').text(intelisSettings.texts.tryAgain).appendTo($td);
         }
         return $('<tr class="dt-error">').append($td);
     }
@@ -494,9 +448,19 @@ $remoteURL = $general->getRemoteURL();
         alert(message);
     };
 
+    // A text as HTML, for the places that build their HTML as a string.
+    function htmlText(text) {
+        return $('<div>').text(text).html();
+    }
+
+    // What the page says while a sync runs.
+    function syncMessage(text) {
+        return '<h3>' + htmlText(text) + '<br>' + htmlText(intelisSettings.texts.pleaseWait) + '</h3>';
+    }
+
     // The "Please wait" card of $.blockUI()
-    BlockBlock.defaults.message = '<?= _jsTranslate("Please wait..."); ?>';
-    BlockBlock.defaults.slowMessage = '<?= _jsTranslate("This takes longer than usual. The work continues."); ?>';
+    BlockBlock.defaults.message = intelisSettings.texts.pleaseWait;
+    BlockBlock.defaults.slowMessage = intelisSettings.texts.longerThanUsual;
 
     $.ajaxSetup({
         beforeSend: function(xhr, settings) {
@@ -633,7 +597,7 @@ $remoteURL = $general->getRemoteURL();
     function verifyManifest(testType) {
         let manifestCode = $("#manifestCode").val().trim();
         if (!manifestCode) {
-            alert("<?= _jsTranslate('Please enter the Sample Manifest Code'); ?>");
+            alert(intelisSettings.texts.enterManifestCode);
             return;
         }
 
@@ -649,7 +613,7 @@ $remoteURL = $general->getRemoteURL();
                 try {
                     if (typeof data === 'string') data = data.trim();
                     if (!data) {
-                        toast.error("<?= _jsTranslate('Unable to verify manifest'); ?>", '', MANIFEST_ERROR_TOAST_MS);
+                        toast.error(intelisSettings.texts.manifestNotVerified, '', MANIFEST_ERROR_TOAST_MS);
                         if (typeof reportError === 'function') {
                             reportError('Unable to verify manifest: ' + manifestCode + ' (empty response)', { type: 'sync_error' });
                         }
@@ -675,16 +639,16 @@ $remoteURL = $general->getRemoteURL();
                             let moduleName = String(response.manifestPage.label || '');
                             let thisModule = $('#manifestCode').data('module-label');
                             let $message = $('<span></span>').append(
-                                document.createTextNode("<?= _jsTranslate('Manifest'); ?>" + ' ' + manifestCode + ' ' + "<?= _jsTranslate('is a manifest for'); ?>" + ' '),
+                                document.createTextNode(intelisSettings.texts.manifest + ' ' + manifestCode + ' ' + intelisSettings.texts.isManifestFor + ' '),
                                 $('<strong></strong>').text(moduleName),
                                 document.createTextNode('. ' + (thisModule
-                                    ? "<?= _jsTranslate('This page only adds samples from %s manifests.'); ?>".replace('%s', thisModule) + ' '
+                                    ? intelisSettings.texts.pageAddsOnly.replace('%s', thisModule) + ' '
                                     : '')),
                                 $('<br>'),
                                 $('<a></a>')
                                     .attr('href', encodeURI(response.manifestPage.url))
                                     .css({'pointer-events': 'auto', 'text-decoration': 'underline'})
-                                    .text("<?= _jsTranslate('Open Add Samples from Manifest for'); ?>" + ' ' + moduleName)
+                                    .text(intelisSettings.texts.openAddSamplesFor + ' ' + moduleName)
                             );
                             toast.error($message, '', MANIFEST_ERROR_TOAST_MS);
                             $('.activateSample').hide();
@@ -692,21 +656,21 @@ $remoteURL = $general->getRemoteURL();
                             return;
                         }
                         if (response.status === 'not-found') {
-                            toast.error("<?= _jsTranslate('No manifest found with code'); ?>" + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
+                            toast.error(intelisSettings.texts.noManifestWithCode + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
                             $('.activateSample').hide();
                             $('#sampleId').val('');
                             return;
                         }
                         if (response.status === 'wrong-lab') {
                             let otherLab = response.labName ? (' (' + response.labName + ')') : '';
-                            toast.error("<?= _jsTranslate('Manifest'); ?>" + ' ' + manifestCode + ' ' + "<?= _jsTranslate('is registered to a different testing lab and cannot be activated here'); ?>" + otherLab + '.', '', MANIFEST_ERROR_TOAST_MS);
+                            toast.error(intelisSettings.texts.manifest + ' ' + manifestCode + ' ' + intelisSettings.texts.manifestOfOtherLab + otherLab + '.', '', MANIFEST_ERROR_TOAST_MS);
                             $('.activateSample').hide();
                             $('#sampleId').val('');
                             return;
                         }
                         if (response.status === 'match') {
                             $('.activateSample').show();
-                            toast.success("<?= _jsTranslate('Samples loaded successfully for manifest'); ?>" + ' ' + manifestCode);
+                            toast.success(intelisSettings.texts.manifestLoaded + ' ' + manifestCode);
                             loadRequestData(); // init once or reload
                             return;
                         }
@@ -720,7 +684,7 @@ $remoteURL = $general->getRemoteURL();
                     }
                 } catch (e) {
                     console.error(e);
-                    toast.error("<?= _jsTranslate('Some error occurred while processing the manifest'); ?>", '', MANIFEST_ERROR_TOAST_MS);
+                    toast.error(intelisSettings.texts.manifestError, '', MANIFEST_ERROR_TOAST_MS);
                     if (typeof reportError === 'function') {
                         reportError(e, { type: 'sync_error', context: 'verifyManifest for ' + manifestCode });
                     }
@@ -731,7 +695,7 @@ $remoteURL = $general->getRemoteURL();
         ).fail(function(xhr) {
             // Without this the overlay stayed up for good on any server error.
             $.unblockUI();
-            toast.error(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to verify manifest'); ?>"), '', MANIFEST_ERROR_TOAST_MS);
+            toast.error(ajaxErrorMessage(xhr, intelisSettings.texts.manifestNotVerified), '', MANIFEST_ERROR_TOAST_MS);
             $('.activateSample').hide();
             $('#sampleId').val('');
         });
@@ -752,7 +716,7 @@ $remoteURL = $general->getRemoteURL();
                     try {
 
                         if (!data) {
-                            toast.error("<?= _jsTranslate('Unable to sync manifest'); ?>" + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
+                            toast.error(intelisSettings.texts.manifestNotSynced + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
                             if (typeof reportError === 'function') {
                                 reportError('Unable to sync manifest: ' + manifestCode + ' (empty response from STS)', { type: 'sync_error' });
                             }
@@ -764,7 +728,7 @@ $remoteURL = $general->getRemoteURL();
                         try {
                             parsed = JSON.parse(data);
                         } catch (err) {
-                            toast.error("<?= _jsTranslate('Invalid server response while processing manifest'); ?>" + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
+                            toast.error(intelisSettings.texts.manifestBadAnswer + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
                             if (typeof reportError === 'function') {
                                 reportError(err, { type: 'sync_error', context: 'Invalid server response for manifest ' + manifestCode + '\nServer response: ' + String(data).substring(0, 2000) });
                             }
@@ -776,20 +740,20 @@ $remoteURL = $general->getRemoteURL();
                             parsed == null ||
                             (typeof parsed === 'object' && Object.keys(parsed).length === 0)
                         ) {
-                            toast.error("<?= _jsTranslate('Could not retrieve samples for manifest'); ?>" + ' ' + manifestCode + '. ' + "<?= _jsTranslate('Please try again or contact support'); ?>", '', MANIFEST_ERROR_TOAST_MS);
+                            toast.error(intelisSettings.texts.manifestNoSamples + ' ' + manifestCode + '. ' + intelisSettings.texts.tryAgainOrSupport, '', MANIFEST_ERROR_TOAST_MS);
                             if (typeof reportError === 'function') {
                                 reportError('Unable to find or sync samples from manifest: ' + manifestCode, { type: 'sync_error', context: 'Parsed value: ' + JSON.stringify(parsed) });
                             }
                             $('.activateSample').hide();
                             $('#sampleId').val('');
                         } else {
-                            toast.success("<?= _jsTranslate('Samples synced successfully from STS for manifest'); ?>" + ' ' + manifestCode);
+                            toast.success(intelisSettings.texts.manifestSynced + ' ' + manifestCode);
                             $('.activateSample').show();
                             $('#sampleId').val(data);
                         }
                         loadRequestData();
                     } catch (e) {
-                        toast.error("<?= _jsTranslate("Some error occurred while processing the manifest"); ?>" + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
+                        toast.error(intelisSettings.texts.manifestError + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
                         if (typeof reportError === 'function') {
                             reportError(e, { type: 'sync_error', context: 'syncManifestFromSTS for ' + manifestCode });
                         }
@@ -801,13 +765,13 @@ $remoteURL = $general->getRemoteURL();
                     // Without this the overlay stayed up for good on any server error.
                     $.unblockUI();
                     toast.error(xhr.status === 503
-                        ? "<?= _jsTranslate('Another sync with the STS is running. Try again in a minute.'); ?>"
-                        : "<?= _jsTranslate('Unable to sync manifest'); ?>" + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
+                        ? intelisSettings.texts.otherSyncRunning
+                        : intelisSettings.texts.manifestNotSynced + ' ' + manifestCode, '', MANIFEST_ERROR_TOAST_MS);
                     $('.activateSample').hide();
                     $('#sampleId').val('');
                 });
         } else {
-            alert("<?= _jsTranslate("Please enter a valid Sample Manifest Code"); ?>");
+            alert(intelisSettings.texts.enterValidManifestCode);
         }
     }
 
@@ -820,13 +784,13 @@ $remoteURL = $general->getRemoteURL();
 
         function receiveMetaData() {
             if (!navigator.onLine) {
-                alert("<?= _jsTranslate("Please connect to internet to sync with STS"); ?>");
+                alert(intelisSettings.texts.connectToSync);
                 return false;
             }
 
             if (remoteSync) {
                 $.blockUI({
-                    message: "<h3><?= _jsTranslate("Receiving Metadata from STS"); ?><br><?= _jsTranslate("Please wait..."); ?></h3>"
+                    message: syncMessage(intelisSettings.texts.receivingMetadata)
                 });
                 $.ajax({
                         url: "/tasks/remote/sts-metadata-receiver.php",
@@ -837,7 +801,7 @@ $remoteURL = $general->getRemoteURL();
                     })
                     .fail(function() {
                         $.unblockUI();
-                        alert("<?= _jsTranslate("Unable to do STS Sync. Please contact technical team for assistance."); ?>");
+                        alert(intelisSettings.texts.syncFailed);
                     })
                     .always(function() {
                         sendLabMetaData();
@@ -847,13 +811,13 @@ $remoteURL = $general->getRemoteURL();
 
         function sendLabMetaData() {
             if (!navigator.onLine) {
-                alert("<?= _jsTranslate("Please connect to internet to sync with STS"); ?>");
+                alert(intelisSettings.texts.connectToSync);
                 return false;
             }
 
             if (remoteSync) {
                 $.blockUI({
-                    message: "<h3><?= _jsTranslate("Sending Lab Metadata"); ?><br><?= _jsTranslate("Please wait..."); ?></h3>"
+                    message: syncMessage(intelisSettings.texts.sendingMetadata)
                 });
                 $.ajax({
                         url: "/tasks/remote/lab-metadata-sender.php",
@@ -864,7 +828,7 @@ $remoteURL = $general->getRemoteURL();
                     })
                     .fail(function() {
                         $.unblockUI();
-                        alert("<?= _jsTranslate("Unable to do STS Sync. Please contact technical team for assistance."); ?>");
+                        alert(intelisSettings.texts.syncFailed);
                     })
                     .always(function() {
                         sendTestResults();
@@ -875,7 +839,7 @@ $remoteURL = $general->getRemoteURL();
         function sendTestResults() {
 
             $.blockUI({
-                message: "<h3><?= _jsTranslate("Sending Test Results"); ?><br><?= _jsTranslate("Please wait..."); ?></h3>"
+                message: syncMessage(intelisSettings.texts.sendingResults)
             });
 
             if (remoteSync) {
@@ -888,7 +852,7 @@ $remoteURL = $general->getRemoteURL();
                     })
                     .fail(function() {
                         $.unblockUI();
-                        alert("<?= _jsTranslate("Unable to do STS Sync. Please contact technical team for assistance."); ?>");
+                        alert(intelisSettings.texts.syncFailed);
                     })
                     .always(function() {
                         receiveTestRequests();
@@ -899,7 +863,7 @@ $remoteURL = $general->getRemoteURL();
 
         function receiveTestRequests() {
             $.blockUI({
-                message: "<h3><?= _jsTranslate("Receiving Test Requests"); ?><br><?= _jsTranslate("Please wait..."); ?></h3>"
+                message: syncMessage(intelisSettings.texts.receivingRequests)
             });
 
             if (remoteSync) {
@@ -913,8 +877,8 @@ $remoteURL = $general->getRemoteURL();
                     .fail(function(xhr) {
                         $.unblockUI();
                         alert(xhr.status === 503
-                            ? "<?= _jsTranslate("Another sync with the STS is running. Try again in a minute."); ?>"
-                            : "<?= _jsTranslate("Unable to do STS Sync. Please contact technical team for assistance."); ?>");
+                            ? intelisSettings.texts.otherSyncRunning
+                            : intelisSettings.texts.syncFailed);
                     });
             }
         }
@@ -948,7 +912,7 @@ $remoteURL = $general->getRemoteURL();
                         success: function(data) {
                             $('.is-remote-server-reachable').fadeIn(1000)
                                 .css('color', '#4dbc3c')
-                                .attr('title', <?= json_encode(_translate('STS server is reachable'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
+                                .attr('title', intelisSettings.texts.stsReachable);
                             if (window.IntelisNotices) {
                                 IntelisNotices.remove('sts-unreachable');
                             }
@@ -956,13 +920,13 @@ $remoteURL = $general->getRemoteURL();
                         error: function() {
                             $('.is-remote-server-reachable').fadeIn(1000)
                                 .css('color', 'red')
-                                .attr('title', <?= json_encode(_translate('STS server is unreachable'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
+                                .attr('title', intelisSettings.texts.stsUnreachable);
                             if (window.IntelisNotices) {
                                 IntelisNotices.add({
                                     id: 'sts-unreachable',
                                     level: 'warning',
-                                    title: <?= json_encode(_translate('STS server is unreachable'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
-                                    text: <?= json_encode(_translate('Samples and results will sync when the connection comes back.'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
+                                    title: intelisSettings.texts.stsUnreachable,
+                                    text: intelisSettings.texts.syncsLater
                                 });
                             }
                         }
@@ -987,7 +951,7 @@ $remoteURL = $general->getRemoteURL();
                     },
                     function(data) {
                         $.unblockUI();
-                        alert("<?= _jsTranslate("Thank you.Your message has been submitted."); ?>");
+                        alert(intelisSettings.texts.messageSent);
                     });
             });
         } else {
@@ -998,7 +962,7 @@ $remoteURL = $general->getRemoteURL();
                 },
                 function(data) {
                     $.unblockUI();
-                    alert("<?= _jsTranslate("Thank you.Your message has been submitted."); ?>");
+                    alert(intelisSettings.texts.messageSent);
                 });
         }
     }
@@ -1052,8 +1016,8 @@ $remoteURL = $general->getRemoteURL();
     function blockForPdf() {
         $.blockUI({
             message: '<h3><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
-                + <?= _jsEscape(htmlspecialchars(_translate("Preparing the PDF"))); ?> + '...</h3><p>'
-                + <?= _jsEscape(htmlspecialchars(_translate("It opens in a new tab when it is ready."))); ?> + '</p>'
+                + htmlText(intelisSettings.texts.preparingPdf) + '...</h3><p>'
+                + htmlText(intelisSettings.texts.pdfOpensInTab) + '</p>'
         });
     }
 
@@ -1177,7 +1141,7 @@ $remoteURL = $general->getRemoteURL();
             $(info).text(text);
             if (counting) {
                 $(info).append('<span class="dt-counting"><span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span> '
-                    + <?= _jsEscape(htmlspecialchars(_translate("counting total..."))); ?> + '</span>');
+                    + htmlText(intelisSettings.texts.countingTotal) + '</span>');
             }
         });
     }
@@ -1388,10 +1352,10 @@ $remoteURL = $general->getRemoteURL();
         }
         showChangedResults(
             open
-                ? "<?= _jsTranslate("These results changed while the PDF was being made. Do not use their pages in the PDF, because they show the old results."); ?>"
-                : "<?= _jsTranslate("The PDF was not opened, because these results changed while it was being made."); ?>",
+                ? intelisSettings.texts.changedInPdf
+                : intelisSettings.texts.pdfNotOpened,
             answer.changed,
-            "<?= _jsTranslate("Please print them again. A result that is not on the list may be waiting for approval."); ?>",
+            intelisSettings.texts.printAgain,
             open
         );
     }
@@ -1408,10 +1372,10 @@ $remoteURL = $general->getRemoteURL();
         codes.forEach(function (code) {
             $('<li>').text(code).appendTo(popUp.find('ul'));
         });
-        popUp.find('button').text("<?= _jsTranslate("Close"); ?>");
+        popUp.find('button').text(intelisSettings.texts.close);
         if (open) {
             $('<button type="button" class="btn btn-primary" data-dismiss="modal">')
-                .text("<?= _jsTranslate("Open the PDF"); ?>")
+                .text(intelisSettings.texts.openPdf)
                 .on('click', open)
                 .appendTo(popUp.find('.modal-footer'));
         }
@@ -1438,7 +1402,7 @@ $remoteURL = $general->getRemoteURL();
                 return bond._id;
             },
             ajax: {
-                placeholder: "<?= _jsTranslate("Type one or more characters to search"); ?>",
+                placeholder: intelisSettings.texts.typeToSearch,
                 url: "/includes/get-data-list-for-generic.php",
                 dataType: 'json',
                 delay: 250,
@@ -1471,7 +1435,7 @@ $remoteURL = $general->getRemoteURL();
             url: '/includes/purge-cache.php',
             cache: false,
             success: function(data) {
-                toast.success("<?= _jsTranslate("Cache cleared successfully"); ?>");
+                toast.success(intelisSettings.texts.cacheCleared);
             },
             error: function() {
                 console.error("An error occurred while clearing the cache.");
@@ -1487,7 +1451,7 @@ $remoteURL = $general->getRemoteURL();
                 },
                 function(data) {
                     $.unblockUI();
-                    toast.success("<?= _jsTranslate("Synced successfully"); ?>");
+                    toast.success(intelisSettings.texts.synced);
                 });
         }
         $.unblockUI();
@@ -1505,14 +1469,14 @@ $remoteURL = $general->getRemoteURL();
                 },
                 function(data) {
                     if (data == "1") {
-                        alert("<?= _jsTranslate("Sample Collection date cannot be in the future"); ?>")
+                        alert(intelisSettings.texts.collectionInFuture)
                         return false;
                     } else {
                         var diff = (new Date(cDate).getTime() - new Date().getTime()) / 1000;
                         diff = diff / (60 * 60 * 24 * 10 * 3);
                         var diffMonths = Math.abs(Math.round(diff));
                         if (diffMonths > 6) {
-                            $('.expiredCollectionDate').html("<?= _jsTranslate("Sample Collection Date is over 6 months old"); ?>");
+                            $('.expiredCollectionDate').html(intelisSettings.texts.collectionTooOld);
                             $('.expiredCollectionDate').show();
                         } else {
                             $('.expiredCollectionDate').hide();
@@ -1587,12 +1551,12 @@ $remoteURL = $general->getRemoteURL();
             var artInitiationDate = dayjs(artInitiationDateInput, globalDayjsDateFormat);
 
             if (!dob.isValid() || !artInitiationDate.isValid()) {
-                alert("<?= _jsTranslate('Invalid date format. Please check the input dates.'); ?>");
+                alert(intelisSettings.texts.invalidDates);
                 return;
             }
 
             if (artInitiationDate.isBefore(dob)) {
-                alert("<?= _jsTranslate('ART Initiation Date cannot be earlier than Patient Date of Birth'); ?>");
+                alert(intelisSettings.texts.artBeforeBirth);
                 $("#dateOfArtInitiation").val("");
             }
         }
@@ -1841,7 +1805,7 @@ $remoteURL = $general->getRemoteURL();
                             .appendTo(summary);
                         if (canSearch && clearable(controls)) {
                             $('<span class="filter-panel-chip-remove" role="button" tabindex="0">&times;</span>')
-                                .attr('title', "<?= _jsTranslate("Remove filter"); ?>")
+                                .attr('title', intelisSettings.texts.removeFilter)
                                 .appendTo(chip);
                         }
                     });
@@ -1883,11 +1847,11 @@ $remoteURL = $general->getRemoteURL();
             if (!panel.children('.filter-panel-header').length) {
                 const title = $('<h3 class="box-title">')
                     .append('<em class="fa-solid fa-filter"></em> ')
-                    .append(document.createTextNode("<?= _jsTranslate("Filters"); ?>"))
+                    .append(document.createTextNode(intelisSettings.texts.filters))
                     .append(' ')
-                    .append($('<span class="filter-panel-count">').attr('title', "<?= _jsTranslate("Filters applied"); ?>"));
+                    .append($('<span class="filter-panel-count">').attr('title', intelisSettings.texts.filtersApplied));
                 const toggleButton = $('<button type="button" class="btn btn-box-tool filter-panel-toggle"><em class="fa fa-minus"></em></button>')
-                    .attr('title', "<?= _jsTranslate("Show or hide filters"); ?>");
+                    .attr('title', intelisSettings.texts.showHideFilters);
                 $('<div class="box-header with-border filter-panel-header">')
                     .append(title)
                     .append('<span class="filter-panel-summary"></span>')
@@ -1897,7 +1861,7 @@ $remoteURL = $general->getRemoteURL();
             const actions = panel.find('.filter-actions').first();
             if (actions.length && !actions.find('.filter-expand').length) {
                 $('<button type="button" class="filter-expand btn btn-default btn-sm"><em class="fa-solid fa-filter"></em> </button>')
-                    .append(document.createTextNode("<?= _jsTranslate("Expand Filters"); ?>"))
+                    .append(document.createTextNode(intelisSettings.texts.expandFilters))
                     .prependTo(actions)
                     .after(' ');
             }
@@ -1987,10 +1951,10 @@ $remoteURL = $general->getRemoteURL();
             return;
         }
         const $info = $('<i class="fa-solid fa-circle-info" data-toggle="tooltip" data-placement="bottom"></i>')
-            .attr('title', "<?= _jsTranslate('The form shows the next free Sample ID. If another sample is saved first, this sample gets the next ID after it. Use the Sample ID shown after saving.'); ?>")
+            .attr('title', intelisSettings.texts.sampleIdNote)
             .css('cursor', 'help');
         const $note = $('<div id="sampleCodePreviewNote" class="help-block" style="font-size:11px;margin:2px 0 0;"></div>')
-            .text("<?= _jsTranslate('This Sample ID can change when you save.'); ?> ")
+            .text(intelisSettings.texts.sampleIdCanChange + ' ')
             .append($info);
         $code.after($note);
         $info.tooltip();
@@ -2186,9 +2150,9 @@ $remoteURL = $general->getRemoteURL();
                     '</div>'
                 );
                 // Set as text, so a translation never changes the markup.
-                $bar.find('.sidebar-spotlight-btn').attr('title', "<?= _jsTranslate('Quick Search (Ctrl+K)'); ?>")
-                    .find('span').text("<?= _jsTranslate('Search'); ?>");
-                $bar.find('.vlsm-sidebar-allbtn').attr('title', "<?= _jsTranslate('Collapse all'); ?>");
+                $bar.find('.sidebar-spotlight-btn').attr('title', intelisSettings.texts.quickSearch)
+                    .find('span').text(intelisSettings.texts.search);
+                $bar.find('.vlsm-sidebar-allbtn').attr('title', intelisSettings.texts.collapseAll);
                 $('.main-sidebar').prepend($bar);
 
                 $bar.find('.vlsm-sidebar-allbtn').on('click', function (e) {
@@ -2200,7 +2164,7 @@ $remoteURL = $general->getRemoteURL();
                         stored[$h.attr('data-section')] = !anyOpen;
                     });
                     save();
-                    $(this).attr('title', anyOpen ? "<?= _jsTranslate('Expand all'); ?>" : "<?= _jsTranslate('Collapse all'); ?>")
+                    $(this).attr('title', anyOpen ? intelisSettings.texts.expandAll : intelisSettings.texts.collapseAll)
                         .find('i')
                         .toggleClass('fa-angle-double-up', !anyOpen)
                         .toggleClass('fa-angle-double-down', anyOpen);
@@ -2404,7 +2368,7 @@ $remoteURL = $general->getRemoteURL();
                 },
                 success: function(response) {
                     if (!response.isValid) {
-                        toast.error("<?= _jsTranslate("Invalid phone number. Please enter full phone number with the proper country code"); ?>");
+                        toast.error(intelisSettings.texts.invalidPhone);
                     }
                 },
                 error: function() {
@@ -2445,7 +2409,7 @@ $remoteURL = $general->getRemoteURL();
 
             if (patientId.length < minLength) {
                 $(".lengthErr").remove();
-                var txt = "<?= _jsTranslate('Please enter minimum length for Patient Id : '); ?>" + minLength;
+                var txt = intelisSettings.texts.patientIdLength + minLength;
                 $(this).parent().append('<span class="lengthErr" style="color:red;">' + txt + '</span>');
             } else {
                 $(".lengthErr").remove();
