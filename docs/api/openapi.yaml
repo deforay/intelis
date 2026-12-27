@@ -4694,6 +4694,12 @@ paths:
                         description: The number of this installation of InteLIS Mobile, which
                           it puts into its sample codes. Sent only when the request body has a
                           valid installationId.
+                      ownLabId:
+                        type: integer
+                        description: The testing lab that the user works for. Offer only this
+                          lab for a new sample. A LIS sends its own lab for every user. An STS
+                          sends the assigned lab of a lab user, and sends nothing for a user
+                          of a collection site or a lab user without an assigned lab.
               example:
                 status: 1
                 message: Success

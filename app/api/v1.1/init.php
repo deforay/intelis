@@ -159,6 +159,12 @@ try {
     $data['userList'] = $userList;
     $data['sampleStatusList'] = $general->generateSelectOptionsAPI($statusList);
 
+    // The app offers a lab user this lab only. The list has every lab, so that old samples keep their lab.
+    $ownLabId = $general->labOfUser($user);
+    if ($ownLabId !== null) {
+        $data['ownLabId'] = $ownLabId;
+    }
+
     // Without a number the app makes a longer code, so a failure here must not stop the sync.
     try {
         $tabletId = ContainerRegistry::get(AppTabletService::class)
