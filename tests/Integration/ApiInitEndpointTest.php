@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\HttpHandlers\LegacyRequestHandler;
+use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\AppTabletService;
 use App\Services\CommonService;
+use App\Services\UsersService;
 use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Factory\StreamFactory;
 use Tests\Support\LegacyAppHarness;
@@ -157,6 +160,14 @@ final class ApiInitEndpointTest extends TestCase
             ->withHeader('deviceId', 'the-tablet')
             ->withBody((new StreamFactory())->createStream($body));
 
+        // The handler loads a page once per process. A second call needs a plain require.
+        if (in_array((string) realpath(ROOT_PATH . '/app/api/v1.1/init.php'), get_included_files(), true)) {
+            AppRegistry::set('request', $request);
+            ob_start();
+            require ROOT_PATH . '/app/api/v1.1/init.php';
+            return json_decode((string) ob_get_clean(), true, 512, JSON_THROW_ON_ERROR);
+        }
+
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
 
         return json_decode((string) $handler->handle($request)->getBody(), true, 512, JSON_THROW_ON_ERROR);
@@ -286,6 +297,95 @@ final class ApiInitEndpointTest extends TestCase
         LegacyAppHarness::db()->rawQuery('DROP TABLE app_phones');
 
         self::assertNull($this->phoneId(['installationId' => self::INSTALLATION]));
+    }
+
+    /** @return array<string, mixed> */
+    private function lists(?string $version = null, array $more = []): array
+    {
+        $body = $more + [
+            'installationId' => self::INSTALLATION,
+            'lists' => ['facilitiesList', 'vl', 'unknown', 5],
+            'listsVersion' => $version,
+        ];
+        $payload = $this->init((string) json_encode($body));
+        self::assertSame(1, $payload['status'], (string) json_encode($payload));
+        return $payload['data'];
+    }
+
+    #[RunInSeparateProcess]
+    public function testAClientGetsOnlyTheListsThatItNames(): void
+    {
+        $data = $this->lists();
+
+        self::assertEqualsCanonicalizing(
+            ['formId', 'activeModule', 'ownLabId', 'phoneId', 'facilitiesList', 'vl', 'listsVersion'],
+            array_keys($data + ['ownLabId' => null])
+        );
+        self::assertCount(2, $data['facilitiesList']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAClientWithTheSameListsGetsNoLists(): void
+    {
+        $version = $this->lists()['listsVersion'];
+
+        self::assertSame(
+            ['phoneId' => 2, 'listsUnchanged' => true, 'listsVersion' => $version],
+            $this->lists($version, ['installationId' => self::OTHER_INSTALLATION]),
+            'the number of the tablet is not part of the version'
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testAVersionCoversTheCompleteListsAlsoWithALatestDateTime(): void
+    {
+        $later = ['latestDateTime' => '2030-01-01 00:00:00'];
+        $saved = $this->lists(null, $later);
+        self::assertCount(2, $saved['facilitiesList']);
+        LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE facility_id = 2');
+
+        $data = $this->lists($saved['listsVersion'], $later);
+
+        self::assertArrayNotHasKey('listsUnchanged', $data);
+        self::assertCount(1, $data['facilitiesList']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAChangedClinicSendsTheListsAgain(): void
+    {
+        $version = $this->lists()['listsVersion'];
+        LegacyAppHarness::db()->rawQuery("UPDATE facility_details SET status = 'inactive' WHERE facility_id = 2");
+
+        $data = $this->lists($version);
+
+        self::assertArrayNotHasKey('listsUnchanged', $data);
+        self::assertNotSame($version, $data['listsVersion']);
+        self::assertSame(['active', 'inactive'], array_column($data['facilitiesList'], 'status'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnotherLabOfTheUserSendsTheListsAgain(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        $db->rawQuery('UPDATE user_details SET testing_lab_id = 76');
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $version = $this->lists()['listsVersion'];
+        $db->rawQuery('UPDATE user_details SET testing_lab_id = 77');
+        // The service keeps the user for one request. This is a new one.
+        (new ReflectionProperty(UsersService::class, 'lastTokenUser'))
+            ->setValue(ContainerRegistry::get(UsersService::class), null);
+
+        $data = $this->lists($version);
+
+        self::assertArrayNotHasKey('listsUnchanged', $data);
+        self::assertSame(77, $data['ownLabId']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAClientThatNamesNoListsSeesNoVersion(): void
+    {
+        self::assertArrayNotHasKey('listsVersion', $this->init()['data']);
     }
 
     #[RunInSeparateProcess]

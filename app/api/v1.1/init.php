@@ -68,6 +68,13 @@ try {
     $usersService->saveUserAttributes($userAttributes, $user['user_id']);
 
     $updatedDateTime = $input['latestDateTime'] ?? null;
+    // A client can name the lists that it uses. Without names it gets every list.
+    $wantedLists = is_array($input['lists'] ?? null) ? array_filter($input['lists'], is_string(...)) : null;
+    if ($wantedLists !== null) {
+        // The version must cover the complete lists. A list of changes does not show a removed item.
+        $updatedDateTime = null;
+    }
+    $wants = static fn(string $list): bool => $wantedLists === null || in_array($list, $wantedLists, true);
     /* Status name list */
     $statusList = [];
     $tsQuery = "SELECT status_id, status_name
@@ -144,14 +151,41 @@ try {
     $data = [];
     $data['formId'] = $formId;
     $data['activeModule'] = implode(",", $activeTests);
-    $data['facilitiesList'] = $general->getAppHealthFacilitiesAPI(null, $mappedUserId, false, 0, false, null, $updatedDateTime);
-    $data['geoGraphicalDivision'] = $geolocationService->fetchActiveGeolocations("", "", "no", true, null, $updatedDateTime);
-    $data['healthFacilitiesList'] = $general->getAppHealthFacilitiesAPI(null, $mappedUserId, true, 1, false, implode(",", $activeTests), $updatedDateTime);
+    // These lists are slow or big on a national server.
+    if ($wants('facilitiesList')) {
+        $data['facilitiesList'] = $general->getAppHealthFacilitiesAPI(
+            user: $mappedUserId,
+            updatedDateTime: $updatedDateTime
+        );
+    }
+    if ($wants('geoGraphicalDivision')) {
+        $data['geoGraphicalDivision'] = $geolocationService->fetchActiveGeolocations(
+            "",
+            "",
+            "no",
+            true,
+            null,
+            $updatedDateTime
+        );
+    }
+    if ($wants('healthFacilitiesList')) {
+        $data['healthFacilitiesList'] = $general->getAppHealthFacilitiesAPI(
+            user: $mappedUserId,
+            onlyActive: true,
+            facilityType: 1,
+            activeModule: implode(",", $activeTests),
+            updatedDateTime: $updatedDateTime
+        );
+    }
     $data['testingLabsList'] = $general->getTestingLabsAPI(testType: null, user: $mappedUserId, onlyActive: false, module: false, activeModule: implode(",", $activeTests), updatedDateTime: $updatedDateTime);
     /* Province Details */
-    $data['provinceList'] = $general->getProvinceDetailsApi($mappedUserId, true, $updatedDateTime);
+    if ($wants('provinceList')) {
+        $data['provinceList'] = $general->getProvinceDetailsApi($mappedUserId, true, $updatedDateTime);
+    }
     /* District Details */
-    $data['districtList'] = $general->getDistrictDetailsApi($mappedUserId, true, $updatedDateTime);
+    if ($wants('districtList')) {
+        $data['districtList'] = $general->getDistrictDetailsApi($mappedUserId, true, $updatedDateTime);
+    }
     $data['implementingPartnerList'] = $implementingPartnerList;
     $data['fundingSourceList'] = $general->generateSelectOptionsAPI($fundingSourceList);
     $data['nationalityList'] = $nationalityList;
@@ -480,6 +514,17 @@ try {
     //     $data['genericTests']['statusFilterList'] = $statusFilterList;
     //     $status = true;
     // }
+
+    if ($wantedLists !== null) {
+        $always = ['formId', 'activeModule', 'ownLabId', 'phoneId'];
+        $data = array_intersect_key($data, array_flip([...$always, ...$wantedLists]));
+        // The number of the tablet is not a list, so it does not count for the version.
+        $listsVersion = hash('sha256', (string) JsonUtility::encodeUtf8Json(array_diff_key($data, ['phoneId' => 0])));
+        if (($input['listsVersion'] ?? null) === $listsVersion) {
+            $data = array_intersect_key($data, ['phoneId' => 0]) + ['listsUnchanged' => true];
+        }
+        $data['listsVersion'] = $listsVersion;
+    }
 
     $payload = [
         'status' => 1,

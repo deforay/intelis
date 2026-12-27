@@ -4727,6 +4727,19 @@ paths:
                   pattern: "^[A-Za-z0-9-]{16,64}$"
                   description: Only for InteLIS Mobile. The ID that the app makes for itself
                     when it is installed. The answer then has a phoneId.
+                lists:
+                  type: array
+                  items:
+                    type: string
+                  description: The names of the lists to send, such as "facilitiesList" or
+                    "vl". The answer then has only these lists, formId, activeModule, ownLabId,
+                    phoneId and listsVersion. The lists are complete, and latestDateTime has no
+                    effect. Without it, the answer has every list.
+                listsVersion:
+                  type: string
+                  description: The listsVersion of the lists that you saved. Send the same
+                    "lists" with it. If nothing changed, the answer has listsUnchanged and no
+                    lists.
             example: {}
       responses:
         '401':
@@ -4757,6 +4770,14 @@ paths:
                         description: The number of this installation of InteLIS Mobile, which
                           it puts into its sample codes. Sent only when the request body has a
                           valid installationId.
+                      listsVersion:
+                        type: string
+                        description: Identifies the content of the lists in this answer. Save it
+                          with the lists. Sent only when the request body has "lists".
+                      listsUnchanged:
+                        type: boolean
+                        description: True when the lists are the same as the listsVersion of the
+                          request. The answer then has no lists. Keep the saved ones.
                       ownLabId:
                         type: integer
                         description: The testing lab that the user works for. Offer only this
