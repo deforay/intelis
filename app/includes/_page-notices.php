@@ -9,7 +9,7 @@
 // serious first, so they never stack or hide behind the fixed navbar.
 //
 // A page script can add one later with IntelisNotices.add({...}), and take it
-// away with IntelisNotices.remove(id). main.js.php does that for the STS check.
+// away with IntelisNotices.remove(id). main.js does that for the STS check.
 //
 // Where: a notice that explains the page in front of you (no lab, a password
 // to change, training mode) is "everywhere" and shows on every page. The rest

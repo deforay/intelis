@@ -10,7 +10,7 @@
  * controls and the page scripts -- is identical across modules.
  *
  * The flow itself lives elsewhere and is shared already:
- *   verifyManifest()/syncManifestFromSTS()  -> public/assets/js/main.js.php
+ *   verifyManifest()/syncManifestFromSTS()  -> public/assets/js/main.js
  *   verify.php                      -> this folder
  *   get-manifest-in-grid-helper.php              -> per module (grid data source)
  *   activate-samples-from-manifest.php       -> this folder (one shared handler;

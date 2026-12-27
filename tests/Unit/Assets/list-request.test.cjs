@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What a list asks its page for (public/assets/js/main.js.php), run with Node's own
+ * What a list asks its page for (public/assets/js/main.js), run with Node's own
  * test runner:
  *
  *   node --test tests/Unit/Assets/list-request.test.cjs
@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js.php'), 'utf8');
+const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/main.js'), 'utf8');
 const start = page.indexOf('// What a list asks its page for');
 const end = page.indexOf('// The total comes later: a table');
 assert.ok(start > 0 && end > start, 'the block is found');

@@ -2,9 +2,8 @@
 
 // The session's settings for the browser scripts, as one object:
 // window.intelisSettings. main.js.php prints it before any script that reads
-// it, so plain .js files (dates.js, date-entry.js) take their date formats and
-// messages from here instead of being PHP templates. main.js.php takes its texts
-// from here too.
+// it, so plain .js files (main.js, dates.js, date-entry.js) take their date formats and
+// messages from here instead of being PHP templates.
 
 use App\Utilities\DateUtility;
 use App\Services\CommonService;
@@ -20,6 +19,8 @@ $systemService = ContainerRegistry::get(SystemService::class);
 $intelisSettings = [
     'csrfToken' => $_SESSION['csrf_token'] ?? '',
     'stsURL' => (string) $general->getRemoteURL(),
+    // Whether this is a lab that syncs with an STS
+    'remoteSync' => !empty($general->getRemoteURL()) && $general->isLISInstance(),
     'timezone' => $_SESSION['APP_TIMEZONE'] ?? 'UTC',
     'formId' => (string) ($_SESSION['formId'] ?? $general->getGlobalConfig('vl_form')),
     'dates' => [
@@ -28,6 +29,7 @@ $intelisSettings = [
         // The formats and mask of the date fields, from the session.
         'dayjsFormat' => $_SESSION['dayjsDateFieldFormat'] ?? 'DD-MMM-YYYY',
         'pickerFormat' => $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy',
+        'rangeFormat' => $_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY',
         'mask' => $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999',
         'yearRange' => DateUtility::getYearMinus(100) . ':' . DateUtility::getCurrentYear(),
         'messages' => [
@@ -86,7 +88,14 @@ $intelisSettings = [
             'testedBeforeCollection' => _translate('Sample Testing Date cannot be earlier than Sample Collection Date'),
         ],
     ],
-    // The texts of main.js.php and of the libraries it starts
+    // What the page itself set before it included the footer
+    'page' => [
+        'provinces' => is_string($province ?? null) ? $province : '',
+        'facilities' => is_string($facility ?? null) ? $facility : '',
+        'countryCode' => (string) ($countryCode ?? ''),
+        'minPatientIdLength' => (int) ($minPatientIdLength ?? 0),
+    ],
+    // The texts of main.js and of the libraries it starts
     'texts' => [
         // The title of a toast that names none (toasts.js)
         'toastTitles' => [

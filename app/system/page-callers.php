@@ -160,7 +160,7 @@ return [
         '/admin/monitoring/lis-command-history.php',
     ],
     '/api/version.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/assets/js/clinic-reports.js' => [
         '/cd4/management/cd4-clinic-report.php',
@@ -246,6 +246,9 @@ return [
     '/assets/js/list-chips.js' => [
         '/roles/roles.php',
         '/users/users.php',
+    ],
+    '/assets/js/main.js' => [
+        '/assets/js/main.js.php',
     ],
     '/assets/js/main.js.php' => [
         '/footer.php',
@@ -600,13 +603,13 @@ return [
         '/cd4/results/cd4-result-status.php',
     ],
     '/common/date-validation.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/common/export-job-status.php' => [
         '/assets/js/export-jobs.js',
     ],
     '/common/force-metadata-sync.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/common/get-by-district-id.php' => [
         '/admin/api-dashboard/api-dashboard.php',
@@ -1351,7 +1354,7 @@ return [
     ],
     '/download.php' => [
         '/assets/js/export-jobs.js',
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
         '/assets/js/patient-timeline.js',
         '/cd4/results/email-results-confirm.php',
         '/covid-19/results/email-results-confirm.php',
@@ -3134,7 +3137,7 @@ return [
         '/users/edit-user.php',
     ],
     '/includes/get-data-list-for-generic.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
         '/eid/requests/forms/add-cameroon.php',
         '/eid/requests/forms/add-drc.php',
         '/eid/requests/forms/edit-cameroon.php',
@@ -3171,10 +3174,10 @@ return [
         '/generic-tests/requests/_request-form-body.php',
     ],
     '/includes/purge-cache.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/includes/session-heartbeat.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/includes/smart-date-format.php' => [
         '/assets/js/smart-date-format.js.php',
@@ -3191,7 +3194,7 @@ return [
         '/vl/program-management/vl-sample-status.php',
     ],
     '/includes/validate-phone-number.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/includes/write-samples-storage-template.php' => [
         '/vl/requests/upload-storage.php',
@@ -3245,7 +3248,7 @@ return [
         '/login/login.php',
     ],
     '/login/login.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
         '/login/login-process.php',
     ],
     '/login/logout.php' => [
@@ -3339,7 +3342,7 @@ return [
         '/manifests/view.php',
     ],
     '/manifests/verify.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/manifests/view.php' => [
         '/manifests/add-helper.php',
@@ -3571,7 +3574,7 @@ return [
         '/footer.php',
     ],
     '/support/save-screenshot.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/system-admin/admin-footer.php' => [
         '/system-admin/api-stats/api-stats.php',
@@ -3647,19 +3650,19 @@ return [
         '/system-admin/admin-header.php',
     ],
     '/tasks/archive-audit-tables.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/tasks/remote/get-last-sts-sync-datetime.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/tasks/remote/lab-metadata-sender.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/tasks/remote/requests-receiver.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
     ],
     '/tasks/remote/results-sender.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
         '/cd4/requests/cd4-requests.php',
         '/covid-19/requests/covid-19-requests.php',
         '/eid/requests/eid-requests.php',
@@ -3670,7 +3673,7 @@ return [
         '/vl/requests/vl-requests.php',
     ],
     '/tasks/remote/sts-metadata-receiver.php' => [
-        '/assets/js/main.js.php',
+        '/assets/js/main.js',
         '/setup/index.php',
     ],
     '/tb/management/_tb-cascade-funnel.php' => [

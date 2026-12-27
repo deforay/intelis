@@ -15,7 +15,7 @@ namespace App\Utilities;
  * removes control and invisible formatting characters, and trims the ends.
  * Letters in any script, accents and punctuation are kept.
  *
- * Pages do the same as text is typed or pasted (main.js.php, inputs marked
+ * Pages do the same as text is typed or pasted (main.js, inputs marked
  * data-clean="single-line"). The page matters: the request sanitizer deletes
  * a non-breaking space outright, which joins "Lab Manager" into
  * "LabManager" before this class sees it.

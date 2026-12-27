@@ -102,7 +102,7 @@ test('no result page offers a patient search', () => {
 });
 
 const isAnotherPatient = sourceOf(
-    fs.readFileSync(path.join(root, 'public/assets/js/main.js.php'), 'utf8'),
+    fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8'),
     'isAnotherPatient'
 );
 

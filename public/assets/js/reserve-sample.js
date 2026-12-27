@@ -64,7 +64,7 @@
             root.generateSampleCode();
             root.alert(options.message);
         }).fail(function (xhr) {
-            // The session ended: main.js.php is opening the login page.
+            // The session ended: main.js is opening the login page.
             if (xhr && (xhr.status === 401 || xhr.status === 440)) {
                 return;
             }
