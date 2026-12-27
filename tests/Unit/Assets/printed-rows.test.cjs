@@ -19,7 +19,10 @@ const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/
 const start = page.indexOf('// Until the first page loads again');
 const end = page.indexOf('// The readable message of a failed AJAX call');
 assert.ok(start > 0 && end > start, 'the block is found');
-const source = page.slice(start, end);
+// dtApi() and the helpers that read the table through it
+const helpers = page.slice(page.indexOf('// DataTables hands its settings'), page.indexOf("$(document).on('init.dt'"));
+assert.match(helpers, /function dtFirstRow/);
+const source = helpers + page.slice(start, end);
 
 /** A list of ten results a page: 11 to 20 are on the page shown. */
 function list() {
@@ -31,7 +34,9 @@ function list() {
         rows.add(String(id));
     }
     const state = { rows, reloads: 0, printedReloads: 0, unticked: [], ticked: new Set(), warnings: [], opened: [] };
-    const settings = { nTable: {}, _iDisplayStart: 10 };
+    const settings = {};
+    const table = {};
+    state.first = 10;
     const boxes = (ids) => ({
         length: ids.length,
         filter: (by) => boxes(ids.filter((id) => (by === ':checked' ? state.ticked.has(id) : by.call({ value: id })))),
@@ -48,9 +53,19 @@ function list() {
         if (target === document) {
             return onDocument;
         }
-        return target === settings.nTable ? { find: () => boxes([...rows]) } : onTab;
+        return target === table ? { find: () => boxes([...rows]) } : onTab;
     };
     $.each = each;
+    const page = (to) => { assert.equal(to, 'first'); state.first = 0; };
+    page.info = () => ({ start: state.first });
+    $.fn = {
+        dataTable: {
+            Api: function () {
+                this.page = page;
+                this.table = () => ({ node: () => table });
+            },
+        },
+    };
     const context = vm.createContext({
         $,
         window: { open: (url) => state.opened.push(url) },
@@ -76,7 +91,7 @@ function list() {
         openPrintedTab: () => Object.values(tab).forEach((fn) => fn()),
         /** The first row asked of the server, and the total the pager then shows. */
         goTo(first, total) {
-            settings._iDisplayStart = first;
+            state.first = first;
             const request = { start: first, length: 10 };
             events['preXhr.dt']({}, settings, request);
             const answer = { iTotalRecords: String(total), iTotalDisplayRecords: String(total) };
@@ -125,10 +140,10 @@ test('no result is skipped on the way back, and the first page starts the count 
 test('a new page size after a print starts at the first page', () => {
     const results = list();
     results.fire('length.dt');
-    assert.equal(results.settings._iDisplayStart, 10);
+    assert.equal(results.first, 10);
     results.print('12');
     results.fire('length.dt');
-    assert.equal(results.settings._iDisplayStart, 0);
+    assert.equal(results.first, 0);
 });
 
 test('the list reloads when the page cannot tell what is left', () => {

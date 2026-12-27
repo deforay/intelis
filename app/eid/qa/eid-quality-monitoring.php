@@ -1584,8 +1584,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     }
 
     function qaCacheRows(settings) {
-        (settings.aoData || []).forEach(function (entry) {
-            var row = entry._aData;
+        dtApi(settings).rows().data().each(function (row) {
             if (row && row.recordId) { qaRowCache[row.recordId] = row; }
         });
     }

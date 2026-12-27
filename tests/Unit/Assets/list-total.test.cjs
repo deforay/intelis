@@ -19,7 +19,10 @@ const page = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/
 const start = page.indexOf('// The total comes later: a table');
 const end = page.indexOf('// Until the first page loads again');
 assert.ok(start > 0 && end > start, 'the block is found');
-const source = page.slice(start, end);
+// dtApi() and the helpers that read the table through it
+const helpers = page.slice(page.indexOf('// DataTables hands its settings'), page.indexOf("$(document).on('init.dt'"));
+assert.match(helpers, /function dtFirstRow/);
+const source = helpers + page.slice(start, end);
 
 function list({ later = true } = {}) {
     const events = {};
@@ -28,12 +31,8 @@ function list({ later = true } = {}) {
     const counts = [];
     const told = [];
     const info = {};
-    const settings = {
-        nTable: {},
-        oLanguage: { sInfo: '_START_ to _END_ of _TOTAL_' },
-        aanFeatures: { i: [info] },
-        iDraw: 0,
-    };
+    const settings = {};
+    let draws = 0;
     const lastRow = () => settings._iDisplayStart + settings.rows;
     const footer = () => {
         info.text = `${settings._iDisplayStart + 1} to ${lastRow()} of ${settings._iRecordsDisplay}`;
@@ -51,6 +50,9 @@ function list({ later = true } = {}) {
         if (target === '#total') {
             return { val: (total) => { info.field = total; if (total !== '') { told.push(total); } } };
         }
+        if (target === '.dataTables_info') {
+            return { each: (fn) => fn.call(info) };
+        }
         return target === info
             ? {
                 text: (text) => { info.text = text; },
@@ -60,8 +62,17 @@ function list({ later = true } = {}) {
     };
     // Going to a page only shows once the list draws, without a new start at page 1.
     const page = (to) => ({ draw: (reset) => { assert.equal(reset, false); info.went = to; } });
-    page.info = () => ({ end: lastRow() });
-    $.fn = { dataTable: { Api: function () { this.page = page; } } };
+    page.info = () => ({
+        start: settings._iDisplayStart, end: lastRow(), recordsDisplay: settings._iRecordsDisplay,
+    });
+    $.fn = {
+        dataTable: {
+            Api: function () {
+                this.page = page;
+                this.table = () => ({ node: () => 'the table', container: () => 'the wrapper' });
+            },
+        },
+    };
     $.each = (all, fn) => Object.entries(all).forEach(([key, value]) => fn(key, value));
     $.ajax = (options) => {
         const request = { data: options.data, always: [] };
@@ -78,7 +89,9 @@ function list({ later = true } = {}) {
         document,
         dtState: () => state,
         htmlText: (text) => text,
-        intelisSettings: { texts: { countingTotal: 'counting total...' } },
+        intelisSettings: {
+            texts: { countingTotal: 'counting total...', table: { info: '_START_ to _END_ of _TOTAL_' } },
+        },
     });
     vm.runInContext(source, context);
 
@@ -88,14 +101,14 @@ function list({ later = true } = {}) {
         info,
         /** The answer to a page of ten rows, as the server sends it. */
         load(first, rows, { filter = '', header = 'later', total = 0, late = false } = {}) {
-            settings.iDraw++;
-            const request = { start: first, length: 10 };
+            draws++;
+            const request = { draw: draws, start: first, length: 10 };
             events['preXhr.dt']({}, settings, request);
             state.xhr = {
                 dtRequest: { url: '/list', data: `sEcho=${first}&iDisplayStart=${first}&lab=3&sSearch=${filter}` },
                 getResponseHeader: () => header,
             };
-            const json = { sEcho: String(settings.iDraw - (late ? 1 : 0)), iTotalRecords: total, iTotalDisplayRecords: total, aaData: Array(rows).fill([]) };
+            const json = { sEcho: String(draws - (late ? 1 : 0)), iTotalRecords: total, iTotalDisplayRecords: total, aaData: Array(rows).fill([]) };
             events['xhr.dt']({}, settings, json);
             if (late) {
                 return null;

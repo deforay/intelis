@@ -41,6 +41,8 @@ function table({ serverSide = true } = {}) {
     $.fn = {
         dataTable: {
             Api: function () {
+                this.page = { info: () => ({ serverSide }) };
+                this.table = () => ({ container: () => 'the wrapper' });
                 this.search = (text) => {
                     if (text === undefined) {
                         return shown;
@@ -57,7 +59,7 @@ function table({ serverSide = true } = {}) {
         setTimeout: (fn, wait, ...args) => { timers.set(nextTimer, { at: now + wait, fn, args }); return nextTimer++; },
         clearTimeout: (id) => timers.delete(id),
     }));
-    init({}, { oFeatures: { bServerSide: serverSide }, nTableWrapper: {} });
+    init({}, {});
 
     return {
         searches,
