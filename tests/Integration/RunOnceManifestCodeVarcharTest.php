@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -36,23 +37,31 @@ final class RunOnceManifestCodeVarcharTest extends TestCase
         }
     }
 
-    public function testATextColumnBecomesVarcharWithItsCodesIndexAndCollation(): void
-    {
-        $before = $this->column('form_vl');
-        $this->makeText('utf8mb4_unicode_ci');
+    #[TestWith(['form_vl', 'form_eid', 'form_cd4'])]
+    #[TestWith(['form_eid', 'form_vl', 'form_cd4'])]
+    #[TestWith(['form_cd4', 'form_vl', 'form_eid'])]
+    public function testATextColumnBecomesVarcharWithItsCodesIndexAndCollation(
+        string $table,
+        string ...$alreadyRight
+    ): void {
+        $before = array_map($this->column(...), $alreadyRight);
+        $this->makeText($table, 'utf8mb4_unicode_ci');
         $code = str_repeat('é', 64);
-        $this->addSample($code);
+        $this->addSample($table, $code);
 
         $run = $this->runScript();
 
         self::assertSame(0, $run['exit'], $run['output']);
-        self::assertSame(['varchar(64)', 'utf8mb4_unicode_ci', 'YES'], $this->column('form_eid'));
-        self::assertSame($before, $this->column('form_vl'), 'a table that was right is not touched');
-        self::assertStringNotContainsString('form_vl', $run['output']);
-        self::assertSame([$code], $this->codes());
+        self::assertSame(['varchar(64)', 'utf8mb4_unicode_ci', 'YES'], $this->column($table));
+        self::assertSame($before, array_map($this->column(...), $alreadyRight));
+        foreach ($alreadyRight as $other) {
+            self::assertStringNotContainsString($other, $run['output'], 'a table that was right is not touched');
+        }
+        self::assertSame([$code], $this->codes($table));
         $index = LegacyAppHarness::db()->rawQuery(
             "SELECT SUB_PART FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
-                AND TABLE_NAME = 'form_eid' AND COLUMN_NAME = 'sample_package_code'"
+                AND TABLE_NAME = ? AND COLUMN_NAME = 'sample_package_code'",
+            [$table]
         );
         self::assertSame([null], array_column($index, 'SUB_PART'), 'one index, on the whole column as in init.sql');
         self::assertSame(1, $this->timesLogged());
@@ -60,41 +69,43 @@ final class RunOnceManifestCodeVarcharTest extends TestCase
 
     public function testACodeThatDoesNotFitIsKeptAndTheScriptRunsAgain(): void
     {
-        $this->makeText('utf8mb4_general_ci');
+        $this->makeText('form_eid', 'utf8mb4_general_ci');
         $code = str_repeat('A', 65);
-        $this->addSample($code);
+        $this->addSample('form_eid', $code);
 
         $run = $this->runScript();
 
         self::assertSame(1, $run['exit'], $run['output']);
         self::assertStringContainsString('form_eid.sample_package_code stays TEXT', $run['output']);
         self::assertSame('text', $this->column('form_eid')[0]);
-        self::assertSame([$code], $this->codes());
+        self::assertSame([$code], $this->codes('form_eid'));
         self::assertSame(0, $this->timesLogged(), 'the next upgrade tries again');
     }
 
-    private function makeText(string $collation): void
+    private function makeText(string $table, string $collation): void
     {
         LegacyAppHarness::db()->rawQuery(
-            "ALTER TABLE form_eid DROP INDEX sample_package_code,
+            "ALTER TABLE $table DROP INDEX sample_package_code,
                 MODIFY sample_package_code TEXT CHARACTER SET utf8mb4 COLLATE $collation NULL DEFAULT NULL,
                 ADD INDEX sample_package_code (sample_package_code(64))"
         );
     }
 
-    private function addSample(string $code): void
+    private function addSample(string $table, string $code): void
     {
-        LegacyAppHarness::db()->rawQuery(
-            'INSERT INTO form_eid (sample_package_code, sample_collection_date) VALUES (?, NOW())',
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("INSERT INTO r_sample_status (status_id, status_name) VALUES (6, 'Registered')");
+        $db->rawQuery(
+            "INSERT INTO $table (sample_package_code, sample_collection_date, result_status) VALUES (?, NOW(), 6)",
             [$code]
         );
     }
 
     /** @return list<string> */
-    private function codes(): array
+    private function codes(string $table): array
     {
         return array_column(
-            LegacyAppHarness::db()->rawQuery('SELECT sample_package_code FROM form_eid'),
+            LegacyAppHarness::db()->rawQuery("SELECT sample_package_code FROM $table"),
             'sample_package_code'
         );
     }
