@@ -124,14 +124,23 @@ final class CommonServiceOwnLabIdTest extends TestCase
     public function testTheUserRowGivesTheLabWithoutASession(): void
     {
         $lab = fn(string $type, array $user): ?int => $this->service($type, null, null)->labOfUser($user);
-        $labUser = ['access_type' => 'testing-lab', 'testing_lab_id' => '9'];
+        $labUser = ['access_type' => 'testing-lab', 'testing_lab_id' => '9', 'api_integration_account' => 'no'];
 
         self::assertSame(9, $lab('stsmode', $labUser));
         self::assertNull($lab('stsmode', ['testing_lab_id' => null] + $labUser));
         self::assertNull($lab('stsmode', ['testing_lab_id' => 0] + $labUser));
         self::assertNull($lab('stsmode', ['access_type' => 'collection-site'] + $labUser));
         self::assertSame(42, $lab('lismode', $labUser));
-        self::assertSame(42, $lab('lismode', ['access_type' => 'collection-site', 'testing_lab_id' => null]));
+        $clinicUser = ['access_type' => 'collection-site', 'testing_lab_id' => null] + $labUser;
+        self::assertSame(42, $lab('lismode', $clinicUser));
         self::assertNull($lab('standalone', $labUser));
+    }
+
+    public function testAnIntegrationAccountWorksForNoLab(): void
+    {
+        $account = ['access_type' => 'testing-lab', 'testing_lab_id' => '9', 'api_integration_account' => 'yes'];
+
+        self::assertNull($this->service('stsmode', null, null)->labOfUser($account));
+        self::assertNull($this->service('lismode', null, null)->labOfUser($account));
     }
 }

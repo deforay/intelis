@@ -1353,12 +1353,16 @@ final class CommonService
 
     /**
      * getOwnLabId() for the API, which has no session: the lab of the install on a
-     * LIS, the assigned lab of a lab user on an STS, and null for everyone else.
+     * LIS, the assigned lab of a lab user on an STS, and null for everyone else. An
+     * integration account sees every lab, so it works for none.
      *
-     * @param array<string, mixed> $user with access_type and testing_lab_id
+     * @param array<string, mixed> $user from UsersService::findUserByApiToken()
      */
     public function labOfUser(array $user): ?int
     {
+        if (UsersService::isIntegrationAccount($user)) {
+            return null;
+        }
         if ($this->isLISInstance()) {
             $labId = $this->getSystemConfig('sc_testing_lab_id');
         } elseif ($this->isSTSInstance() && ($user['access_type'] ?? null) === 'testing-lab') {

@@ -291,21 +291,32 @@ final class ApiInitEndpointTest extends TestCase
     #[RunInSeparateProcess]
     public function testALabUserOfAnStsIsToldTheirLab(): void
     {
-        $db = LegacyAppHarness::db();
-        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
-        $db->rawQuery('UPDATE user_details SET testing_lab_id = 77');
-        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        self::assertSame(77, $this->dataForAnSts('testing_lab_id = 77')['ownLabId'] ?? null);
+    }
 
-        self::assertSame(77, $this->init()['data']['ownLabId'] ?? null);
+    #[RunInSeparateProcess]
+    public function testAnIntegrationAccountIsNeverGivenOneLab(): void
+    {
+        $data = $this->dataForAnSts("testing_lab_id = 77, api_integration_account = 'yes'");
+
+        self::assertArrayNotHasKey('ownLabId', $data);
     }
 
     #[RunInSeparateProcess]
     public function testAUserWithoutALabSeesNoChange(): void
     {
-        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        self::assertArrayNotHasKey('ownLabId', $this->dataForAnSts('testing_lab_id = NULL'));
+    }
+
+    /** @return array<string, mixed> */
+    private function dataForAnSts(string $userSettings): array
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        $db->rawQuery("UPDATE user_details SET $userSettings");
         ContainerRegistry::get(FileCacheUtility::class)->clear();
 
-        self::assertArrayNotHasKey('ownLabId', $this->init()['data']);
+        return $this->init()['data'];
     }
 
     /** @param array<string, mixed> $body */
