@@ -266,44 +266,43 @@ $state = $geolocationService->getProvinces("yes");
         [10, 25, 50, 100, 200, 250, 500, "All"]
       ],
 
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
-      "bStateSave": true,
-      "bDestroy": true,
-      "bRetrieve": true,
-      "iDisplayLength": 25,
-      "aaSorting": [
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
+      "stateSave": true,
+      "destroy": true,
+      "retrieve": true,
+      "pageLength": 25,
+      "order": [
         [5, "asc"],
         [1, "asc"]
       ],
-      "aoColumns": [{
-        "sClass": "center"
+      "columns": [{
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
         <?php if (_isAllowed("/facilities/edit-facility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?> {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         <?php } ?>
       ],
-      "bProcessing": true,
-      "bServerSide": true,
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "get-facility-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({

@@ -912,26 +912,25 @@ $summary = $db->rawQueryOne(
 
     function loadInterfaceActivity() {
         oTable = $('#interfaceActivityTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            "bRetrieve": true,
-            "aoColumns": [
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" },
-                { "sClass": "center" }
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            "retrieve": true,
+            "columns": [
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" },
+                { "className": "center" }
             ],
-            "aaSorting": [
+            "order": [
                 [0, "desc"]
             ],
-            "bProcessing": true,
-            "bServerSide": true,
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/reports/get-interface-machine-activity.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "dateRange", "value": $("#dateRange").val() });

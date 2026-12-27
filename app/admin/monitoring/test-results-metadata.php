@@ -241,63 +241,62 @@ $activeTests = TestsService::getActiveTests();
 
         $.blockUI();
         oTable = $('#testResultReport').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            //"bStateSave" : true,
-            "bRetrieve": true,
-            "aoColumns": [{
-                    "sClass": "center"
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            //"stateSave" : true,
+            "retrieve": true,
+            "columns": [{
+                    "className": "center"
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center",
+                    "className": "center",
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center"
+                    "className": "center"
                 }
             ],
-            "aaSorting": [14, "desc"],
-            "bProcessing": true,
-            "bServerSide": true,
+            "order": [14, "desc"],
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/admin/monitoring/get-test-results-report.php",
             "fnServerData": function(sSource, aoData, fnCallback) {
                 aoData.push({

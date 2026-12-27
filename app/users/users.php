@@ -160,44 +160,43 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
     });
 
     oTable = $('#userListTable').DataTable({
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
-      "bStateSave": true,
-      "bRetrieve": true,
-      "aoColumns": [{
-        "sClass": "center"
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
+      "stateSave": true,
+      "retrieve": true,
+      "columns": [{
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
       <?php if ($showAccess): ?> {
-          "sClass": "center"
+          "className": "center"
         },
       <?php endif; ?>
       {
-        "sClass": "center"
+        "className": "center"
       },
       <?php if ($showAccess): ?> {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
       <?php endif; ?>
       {
-        "sClass": "center"
+        "className": "center"
       },
         <?php if (_isAllowed("/users/edit-user.php")) { ?> {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         <?php } ?>
       ],
-      "aaSorting": [
+      "order": [
         [0, "asc"]
       ],
-      "bProcessing": true,
-      "bServerSide": true,
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "/users/get-user-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({

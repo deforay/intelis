@@ -195,7 +195,7 @@ $pResult = $db->get("form_eid vl", 25, "fd.facility_id,
 <script>
 	$(document).ready(function () {
 		$('#patientModalDataTable').DataTable({
-			"aaSorting": [
+			"order": [
 				[1, 'asc'],
 				[6, 'desc']
 			]

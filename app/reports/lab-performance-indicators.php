@@ -1197,20 +1197,19 @@ $testingLabs = $facilitiesService->getTestingLabs();
             return;
         }
         patientsTable = $('#patientsTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bRetrieve": true,
-            "aoColumns": [
-                { "sClass": "center", "bSortable": false },
-                { "sClass": "center", "bSortable": false },
-                { "sClass": "center", "bSortable": false },
-                { "sClass": "center", "bSortable": false },
-                { "sClass": "center", "bSortable": false }
+            "autoWidth": false,
+            "info": true,
+            "retrieve": true,
+            "columns": [
+                { "className": "center", "orderable": false },
+                { "className": "center", "orderable": false },
+                { "className": "center", "orderable": false },
+                { "className": "center", "orderable": false },
+                { "className": "center", "orderable": false }
             ],
-            "aaSorting": [],
-            "bProcessing": true,
-            "bServerSide": true,
+            "order": [],
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/reports/get-lab-performance-indicators.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 lpiSetCards(LPI_PATIENT_CARDS, lpiSkelBar('lpi-skel-value'));

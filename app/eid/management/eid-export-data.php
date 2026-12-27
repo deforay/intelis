@@ -428,63 +428,62 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if ($formId != COUNTRY\DRC) { ?>
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?>
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php
 				if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center"
+						"className": "center"
 					},';
 				}
 				?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#vlRequestDataTable thead th[data-name="sample_code"]').index(), "asc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/eid/management/get-data-export.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 

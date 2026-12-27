@@ -374,52 +374,51 @@ foreach ($rejectionTypeResult as $type) {
 		<?php } ?>
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center",
-					"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+					"className": "center",
+					"orderable": false
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"fnDrawCallback": function() {
+			"drawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -428,8 +427,8 @@ foreach ($rejectionTypeResult as $type) {
 					}
 				}
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/hepatitis/results/get-hepatitis-result-status.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({

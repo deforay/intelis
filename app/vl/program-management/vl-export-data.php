@@ -616,78 +616,77 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 	function loadVlRequestData() {
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				}, <?php
 					if (!$general->isStandaloneInstance()) {
 					?> {
-						"sClass": "center"
+						"className": "center"
 					}, <?php
 					} ?> {
-						"sClass": "center"
+						"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center"
+						"className": "center"
 
 					},';
 				} ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center"
+						"className": "center"
 
 					},';
 				} ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				}
 			],
-			"aaSorting": [
+			"order": [
 				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/program-management/get-data-export.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({

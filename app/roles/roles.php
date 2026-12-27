@@ -163,36 +163,35 @@ if ($activeModules !== []) {
     });
 
     oTable = $('#roleDataTable').DataTable({
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
 
-      "bRetrieve": true,
-      "aoColumns": [{
-        "sClass": "center"
+      "retrieve": true,
+      "columns": [{
+        "className": "center"
       },
       <?php if ($showAccess): ?> {
-          "sClass": "center"
+          "className": "center"
         },
       <?php endif; ?>
       {
-        "sClass": "center"
+        "className": "center"
       },
       {
-        "sClass": "center"
+        "className": "center"
       },
         <?php if (_isAllowed("/roles/edit-role.php")) { ?> {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         <?php } ?>
       ],
-      "aaSorting": [
+      "order": [
         [0, "asc"]
       ],
-      "bProcessing": true,
-      "bServerSide": true,
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "/roles/get-role-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({

@@ -1021,70 +1021,69 @@ function fnShowHide(iCol) {
 	function loadVlRequestData() {
 
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [
 
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php
 				if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center",
-						"bVisible": false
+						"className": "center",
+						"visible": false
 					},
 					{
-						"sClass": "center",
-						"bVisible": false
+						"className": "center",
+						"visible": false
 					},';
 				}
 				?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (_isAllowed("/vl/requests/edit-vl-request.php") && !$hidesrcofreq) { ?> {
-						"sClass": "center",
-						"bSortable": false
+						"className": "center",
+						"orderable": false
 					},
 				<?php } ?>
 			],
@@ -1093,7 +1092,7 @@ function fnShowHide(iCol) {
 			"order": [
 				[<?= $lastModifiedColumnPosition; ?>, "desc"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -1105,8 +1104,8 @@ function fnShowHide(iCol) {
 					contentAsHTML: true
 				});
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/requests/get-request-list.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

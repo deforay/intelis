@@ -842,13 +842,12 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
 
     function loadPmtctTable() {
         pmtctTable = $('#pmtctTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "iDisplayLength": 25,
-            "bRetrieve": true,
-            "bProcessing": true,
-            "bServerSide": true,
+            "autoWidth": false,
+            "info": true,
+            "pageLength": 25,
+            "retrieve": true,
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/eid/management/get-pmtct-cascade-report.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "action", "value": "linked" });
@@ -861,7 +860,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                     "success": fnCallback
                 });
             },
-            "aaSorting": [[7, "desc"]]
+            "order": [[7, "desc"]]
         });
     }
 
@@ -1002,26 +1001,26 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                 });
 
                 freshDrillTable().DataTable({
-                    aaData: aaData,
-                    aoColumns: [
-                        { sTitle: "<?= _jsTranslate('Child ID'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Sex'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Child DOB'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Mother ID'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Positive EID Tests'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Latest Positive Date'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Mother VL Tests'); ?>" },
-                        { sTitle: "<?= _jsTranslate('High VL Tests'); ?>" },
-                        { sTitle: "<?= _jsTranslate('First High VL Date'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Mother Latest VL'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Pregnant at Latest VL'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Breastfeeding at Latest VL'); ?>" },
-                        { sTitle: "<?= _jsTranslate('High VL During Pregnancy'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Actions'); ?>", bSortable: false }
+                    data: aaData,
+                    columns: [
+                        { title: "<?= _jsTranslate('Child ID'); ?>" },
+                        { title: "<?= _jsTranslate('Sex'); ?>" },
+                        { title: "<?= _jsTranslate('Child DOB'); ?>" },
+                        { title: "<?= _jsTranslate('Mother ID'); ?>" },
+                        { title: "<?= _jsTranslate('Positive EID Tests'); ?>" },
+                        { title: "<?= _jsTranslate('Latest Positive Date'); ?>" },
+                        { title: "<?= _jsTranslate('Mother VL Tests'); ?>" },
+                        { title: "<?= _jsTranslate('High VL Tests'); ?>" },
+                        { title: "<?= _jsTranslate('First High VL Date'); ?>" },
+                        { title: "<?= _jsTranslate('Mother Latest VL'); ?>" },
+                        { title: "<?= _jsTranslate('Pregnant at Latest VL'); ?>" },
+                        { title: "<?= _jsTranslate('Breastfeeding at Latest VL'); ?>" },
+                        { title: "<?= _jsTranslate('High VL During Pregnancy'); ?>" },
+                        { title: "<?= _jsTranslate('Actions'); ?>", orderable: false }
                     ],
-                    bDestroy: true,
-                    bAutoWidth: false,
-                    iDisplayLength: 25
+                    destroy: true,
+                    autoWidth: false,
+                    pageLength: 25
                 });
                 $('#pmtctDrillModal').modal('show');
             });
@@ -1065,22 +1064,22 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                 });
 
                 freshDrillTable().DataTable({
-                    aaData: aaData,
-                    aoColumns: [
-                        { sTitle: "<?= _jsTranslate('Mother ID'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Children (in period)'); ?>" },
-                        { sTitle: "<?= _jsTranslate('HIV-Positive Children'); ?>" },
-                        { sTitle: "<?= _jsTranslate('VL Tests'); ?>" },
-                        { sTitle: "<?= _jsTranslate('High VL Tests'); ?>" },
-                        { sTitle: "<?= _jsTranslate('First High VL Date'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Latest VL'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Pregnant at Latest VL'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Breastfeeding at Latest VL'); ?>" },
-                        { sTitle: "<?= _jsTranslate('Actions'); ?>", bSortable: false }
+                    data: aaData,
+                    columns: [
+                        { title: "<?= _jsTranslate('Mother ID'); ?>" },
+                        { title: "<?= _jsTranslate('Children (in period)'); ?>" },
+                        { title: "<?= _jsTranslate('HIV-Positive Children'); ?>" },
+                        { title: "<?= _jsTranslate('VL Tests'); ?>" },
+                        { title: "<?= _jsTranslate('High VL Tests'); ?>" },
+                        { title: "<?= _jsTranslate('First High VL Date'); ?>" },
+                        { title: "<?= _jsTranslate('Latest VL'); ?>" },
+                        { title: "<?= _jsTranslate('Pregnant at Latest VL'); ?>" },
+                        { title: "<?= _jsTranslate('Breastfeeding at Latest VL'); ?>" },
+                        { title: "<?= _jsTranslate('Actions'); ?>", orderable: false }
                     ],
-                    bDestroy: true,
-                    bAutoWidth: false,
-                    iDisplayLength: 25
+                    destroy: true,
+                    autoWidth: false,
+                    pageLength: 25
                 });
                 $('#pmtctDrillModal').modal('show');
             });

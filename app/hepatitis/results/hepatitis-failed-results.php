@@ -369,51 +369,50 @@ $sResult = $db->rawQuery($sQuery);
     function loadVlRequestData() {
         $.blockUI();
         oTable = $('#hepatitisFailedRequestDataTable').DataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bInfo": true,
-            "bScrollCollapse": true,
-            //"bStateSave" : true,
-            "bRetrieve": true,
-            "aoColumns": [{
-                    "sClass": "center",
-                    "bSortable": false
+            "autoWidth": false,
+            "info": true,
+            "scrollCollapse": true,
+            //"stateSave" : true,
+            "retrieve": true,
+            "columns": [{
+                    "className": "center",
+                    "orderable": false
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 <?php if (!$general->isStandaloneInstance()) { ?> {
-                        "sClass": "center"
+                        "className": "center"
                     },
                 <?php } ?> {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 }, {
-                    "sClass": "center"
+                    "className": "center"
                 },
                 {
-                    "sClass": "center",
-                    "bSortable": false
+                    "className": "center",
+                    "orderable": false
                 },
             ],
-            "aaSorting": [
+            "order": [
                 [<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"]
             ],
-            "fnDrawCallback": function() {
+            "drawCallback": function() {
                 var checkBoxes = document.getElementsByName("chk[]");
                 len = checkBoxes.length;
                 for (c = 0; c < len; c++) {
@@ -422,8 +421,8 @@ $sResult = $db->rawQuery($sQuery);
                     }
                 }
             },
-            "bProcessing": true,
-            "bServerSide": true,
+            "processing": true,
+            "serverSide": true,
             "sAjaxSource": "/hepatitis/results/get-failed-results.php",
             "fnServerData": function(sSource, aoData, fnCallback) {
 

@@ -783,59 +783,58 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#cd4RequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [
 
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-							"sClass": "center"
+							"className": "center"
 						},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (_isAllowed("/cd4/requests/cd4-edit-request.php") && !$hidesrcofreq) { ?> {
-							"sClass": "center",
-							"bSortable": false
+							"className": "center",
+							"orderable": false
 						},
 				<?php } ?>
 			],
@@ -844,7 +843,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 			"order": [
 				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -856,8 +855,8 @@ foreach ($sourceOfRequests as $value => $displayText) {
 					contentAsHTML: true
 				});
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/cd4/requests/get-request-list.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

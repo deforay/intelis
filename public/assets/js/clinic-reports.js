@@ -565,9 +565,9 @@
 
         if ($.fn.dataTable) {
             table.DataTable({
-                aaSorting: [[3, 'desc']],
-                iDisplayLength: 25,
-                bAutoWidth: false
+                order: [[3, 'desc']],
+                pageLength: 25,
+                autoWidth: false
             });
         }
     }

@@ -974,62 +974,61 @@ foreach ($rejectionTypeResult as $type) {
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#importedResultsTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center",
-				"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"retrieve": true,
+			"columns": [{
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center sampleType",
-				"bSortable": false
+				"className": "center sampleType",
+				"orderable": false
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center sampleType",
-				"bSortable": false
+				"className": "center sampleType",
+				"orderable": false
 			},
 			],
-			"iDisplayLength": -1,
+			"pageLength": -1,
 			"lengthMenu": [
 				[10, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, -1],
 				[10, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, "All"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				if (this.api().page.info().recordsTotal == 0) {
 					window.location.href = "/import-result/imported-statistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
 				}
@@ -1040,8 +1039,8 @@ foreach ($rejectionTypeResult as $type) {
 					refreshAllDateGapIndicators();
 				}, 100);
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/import-result/get-imported-results.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

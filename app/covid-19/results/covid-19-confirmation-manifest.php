@@ -80,31 +80,30 @@ use App\Services\CommonService;
 	var oTable = null;
 	$(document).ready(function () {
 		oTable = $('#covid19ManifestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			"bStateSave": true,
-			//"bDestroy": true,
-			"bRetrieve": true,
-			"aoColumns": [{
-				"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			"stateSave": true,
+			//"destroy": true,
+			"retrieve": true,
+			"columns": [{
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center"
+				"className": "center"
 			}, {
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			}],
-			"aaSorting": [
+			"order": [
 				[1, "desc"]
 			],
-			"fnDrawCallback": function () { },
-			"bProcessing": true,
-			"bServerSide": true,
+			"drawCallback": function () { },
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/covid-19/results/get-confirm-manifest-in-grid-helper.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				$.ajax({

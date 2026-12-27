@@ -332,85 +332,84 @@ $facilityResult = $db->rawQuery($facilityQuery);
   function loadDataTable() {
     if (oTable != null) oTable.destroy();
     oTable = $('#vlWeeklyReportDataTable').DataTable({
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
-      "iDisplayLength": 10,
-      "bRetrieve": true,
-      "aoColumns": [{
-          "sClass": "center"
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
+      "pageLength": 10,
+      "retrieve": true,
+      "columns": [{
+          "className": "center"
         },
         {
-          "sClass": "center"
+          "className": "center"
         },
-        // {"sClass":"center"},
+        // {"className":"center"},
         {
-          "sClass": "center",
-          "bSortable": false
-        },
-        {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
+        },
+        {
+          "className": "center",
+          "orderable": false
         }
       ],
-      "aaSorting": [
+      "order": [
         [2, "asc"]
       ],
-      "bProcessing": true,
-      "bServerSide": true,
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "/vl/program-management/get-vl-weekly-report.php",
       "fnServerData": function(sSource, aoData, fnCallback) {
         aoData.push({
@@ -439,69 +438,68 @@ $facilityResult = $db->rawQuery($facilityQuery);
   function loadFemaleDataTable() {
     if (oTableFemale != null) oTableFemale.destroy();
     oTableFemale = $('#vlWeeklyFemaleReportDataTable').DataTable({
-      "bJQueryUI": false,
-      "bAutoWidth": false,
-      "bInfo": true,
-      "bScrollCollapse": true,
-      "iDisplayLength": 10,
-      "bRetrieve": true,
-      "aoColumns": [{
-          "sClass": "center"
+      "autoWidth": false,
+      "info": true,
+      "scrollCollapse": true,
+      "pageLength": 10,
+      "retrieve": true,
+      "columns": [{
+          "className": "center"
         },
         {
-          "sClass": "center"
+          "className": "center"
         },
         {
-          "sClass": "center"
+          "className": "center"
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
         {
-          "sClass": "center",
-          "bSortable": false
+          "className": "center",
+          "orderable": false
         },
       ],
-      //"aaSorting": [[ 0, "asc" ]],
-      "bProcessing": true,
-      "bServerSide": true,
+      //"order": [[ 0, "asc" ]],
+      "processing": true,
+      "serverSide": true,
       "sAjaxSource": "get-vl-weekly-female-report.php",
       "fnServerData": function(sSource, aoData, fnCallback) {
         aoData.push({

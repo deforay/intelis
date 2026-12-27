@@ -1046,76 +1046,75 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			return;
 		}
 		unprintedTable = $('#unprintedDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			//"bRetrieve": true,
-			"bDestroy": true,
-			"aoColumns": [{
-				"sClass": "center",
-				"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			//"retrieve": true,
+			"destroy": true,
+			"columns": [{
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-				"sClass": "center",
-				"bVisible": false
+				"className": "center",
+				"visible": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php
 				if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center",
-						"bVisible": false
+						"className": "center",
+						"visible": false
 					},';
 				}
 				?> {
-				"sClass": "center",
-				"bVisible": false
+				"className": "center",
+				"visible": false
 			},
 			{
-				"sClass": "center",
-				"bVisible": false
+				"className": "center",
+				"visible": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#unprintedDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				let checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -1125,8 +1124,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 				}
 				initResultTooltips();
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/results/get-results-for-print.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
@@ -1216,76 +1215,75 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			return;
 		}
 		printedTable = $('#printedDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"iDisplayLength": 100,
-			//"bRetrieve": true,
-			"bDestroy": true,
-			"aoColumns": [{
-				"sClass": "center",
-				"bSortable": false
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"pageLength": 100,
+			//"retrieve": true,
+			"destroy": true,
+			"columns": [{
+				"className": "center",
+				"orderable": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php } ?> {
-				"sClass": "center",
-				"bVisible": false
+				"className": "center",
+				"visible": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 				<?php
 				if ($formId == COUNTRY\CAMEROON) {
 					echo '{
-						"sClass": "center",
-						"bVisible": false
+						"className": "center",
+						"visible": false
 					},';
 				}
 				?> {
-				"sClass": "center",
-				"bVisible": false
+				"className": "center",
+				"visible": false
 			},
 			{
-				"sClass": "center",
-				"bVisible": false
+				"className": "center",
+				"visible": false
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center"
+				"className": "center"
 			},
 			{
-				"sClass": "center",
-				"bSortable": false
+				"className": "center",
+				"orderable": false
 			},
 			],
-			"aaSorting": [
+			"order": [
 				[$('#printedDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
-			"fnDrawCallback": function () {
+			"drawCallback": function () {
 				let checkBoxes = document.getElementsByName("chkPrinted[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -1295,8 +1293,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 				}
 				initResultTooltips();
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/vl/results/get-results-for-print.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({

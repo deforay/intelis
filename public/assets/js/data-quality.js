@@ -359,9 +359,9 @@
 
         if ($.fn.dataTable) {
             table.DataTable({
-                aaSorting: [[2, 'desc']],
-                iDisplayLength: 25,
-                bAutoWidth: false
+                order: [[2, 'desc']],
+                pageLength: 25,
+                autoWidth: false
             });
         }
         return section;
@@ -472,9 +472,9 @@
         wrap.append($('<div class="table-responsive">').append(table));
         if ($.fn.dataTable) {
             table.DataTable({
-                aaSorting: [[2, 'desc']],
-                iDisplayLength: 10,
-                bAutoWidth: false
+                order: [[2, 'desc']],
+                pageLength: 10,
+                autoWidth: false
             });
         }
         return wrap;

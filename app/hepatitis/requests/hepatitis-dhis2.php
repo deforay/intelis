@@ -473,51 +473,50 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	function loadVlRequestData() {
 		$.blockUI();
 		oTable = $('#vlRequestDataTable').DataTable({
-			"bJQueryUI": false,
-			"bAutoWidth": false,
-			"bInfo": true,
-			"bScrollCollapse": true,
-			//"bStateSave" : true,
-			"bRetrieve": true,
-			"aoColumns": [{
-					"sClass": "center"
+			"autoWidth": false,
+			"info": true,
+			"scrollCollapse": true,
+			//"stateSave" : true,
+			"retrieve": true,
+			"columns": [{
+					"className": "center"
 				},
 				<?php if (!$general->isStandaloneInstance()) { ?> {
-						"sClass": "center"
+						"className": "center"
 					},
 				<?php } ?> {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				}, {
-					"sClass": "center"
+					"className": "center"
 				},
 				<?php if (_isAllowed("/hepatitis/requests/hepatitis-edit-request.php")) { ?> {
-						"sClass": "center",
-						"bSortable": false
+						"className": "center",
+						"orderable": false
 					},
 				<?php } ?>
 			],
-			"aaSorting": [
+			"order": [
 				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 11 : 10 ?>, "desc"]
 			],
-			"fnDrawCallback": function() {
+			"drawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
 				len = checkBoxes.length;
 				for (c = 0; c < len; c++) {
@@ -529,8 +528,8 @@ foreach ($sourceOfRequests as $value => $displayText) {
 					contentAsHTML: true
 				});
 			},
-			"bProcessing": true,
-			"bServerSide": true,
+			"processing": true,
+			"serverSide": true,
 			"sAjaxSource": "/hepatitis/requests/get-request-list.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
