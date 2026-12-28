@@ -2245,8 +2245,17 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
     /* Added shadow here too for consistency */
 }
 
-/* Collapsible filter panel (FilterPanel in main.js). Header row: title,
-   what the panel is filtered to, and the chevron. */
+/* Collapsible filter panel (FilterPanel in main.js). A card holds the
+   header row (title, what the panel is filtered to, and the chevron) and,
+   when open, the controls. */
+.filter-panel-card {
+    margin: 10px;
+    border: 1px solid #d5dbe1;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
 .filter-panel-header {
     display: flex;
     align-items: center;
@@ -2262,12 +2271,29 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
     font-weight: 600;
 }
 
-.filter-panel-header .box-tools.pull-right {
-    position: static;
-    float: none;
+.box-header.filter-panel-header {
+    border-radius: 5px;
+    background: #f4f7f9;
+}
+
+.box-header.filter-panel-header:hover {
+    background: #eaf1f6;
+}
+
+.filter-panel:not(.filter-panel-collapsed) .filter-panel-header {
+    border-bottom: 1px solid #d5dbe1;
+    border-radius: 5px 5px 0 0;
+}
+
+.filter-panel-header .filter-panel-toggle {
     flex: 0 0 auto;
-    margin: 0 0 0 auto;
-    padding: 0;
+    margin-left: auto;
+    color: #3c8dbc;
+    font-size: 14px;
+}
+
+.filter-panel-header:hover .filter-panel-toggle {
+    color: #23527c;
 }
 
 .filter-panel-summary {
