@@ -196,8 +196,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <h4 class="box-title"><?= _translate("Infant and Mother's Health Information"); ?></h4>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
-                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
+                                        placeholder="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>"
+                                        title="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em

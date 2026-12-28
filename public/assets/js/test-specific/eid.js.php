@@ -41,7 +41,7 @@
         patientSearchTimeout = setTimeout(function() {
             patientSearchTimeout = null;
 
-            $("#showEmptyResult").hide();
+            $("#showEmptyResultMother").hide();
             if (String(patientCode ?? '').trim() != '') {
                 $.post("/eid/requests/search-patients.php", {
                         motherNo: String(patientCode ?? '').trim()

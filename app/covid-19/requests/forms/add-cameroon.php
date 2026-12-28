@@ -886,7 +886,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
         $("#patientGender").val(patientArray['gender']);
         $("#ageInYears").val(patientArray['age']);
-        $("#patientDob").val(patientArray['dob']);
+        $("#dob").val(patientArray['dob']);
         $("#patientId").val(patientArray['patient_id']);
         $("#patientPassportNumber").val(patientArray['patient_passport_number']);
         $("#patientAddress").text(patientArray['patient_address']);

@@ -153,8 +153,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <h3 class="box-title"><?= _translate("Section 2: Mother/Guardian Information"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
-                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
+                                        placeholder="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>"
+                                        title="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
@@ -851,6 +851,24 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         $.unblockUI();
     }
 
+
+    // Fills the form with the child picked in the search.
+    function setPatientDetails(pDetails) {
+        const child = JSON.parse(pDetails);
+        const valueOf = (key) => String(child[key] ?? '').trim();
+
+        // Blank values too: nothing of the child picked before may stay
+        $("#childId").val(valueOf('child_id'));
+        $("#childName").val(valueOf('name'));
+        $("#childGender").val(valueOf('gender'));
+        setPickedChildAge(valueOf('dob'), valueOf('age'));
+        $("#mothersId").val(valueOf('mother_id'));
+        $("#mothersName").val(valueOf('mother_name'));
+        // The search does not give the surname
+        $("#mothersSurname").val('');
+        $("#caretakerPhoneNumber").val(valueOf('caretaker_no'));
+        $("#caretakerAddress").val(valueOf('caretaker_address'));
+    }
 
     function validateNow() {
         $.blockUI();

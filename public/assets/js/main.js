@@ -1675,12 +1675,25 @@ function showPatientIfKnown(check, input, query) {
 }
 
 /*
+ * Enter in the patient search box of a request form runs the search, as the
+ * button beside the box does.
+ */
+$(document).on('keydown', '#artPatientNo, #childIdNo, #matherNo', function(event) {
+    const button = $(this).siblings('a[onclick^="showPatientList"]').first();
+    if (event.key === 'Enter' && button.length) {
+        event.preventDefault();
+        button.trigger('click');
+    }
+});
+
+/*
  * For an edit form with a patient search: whether the picked patient is another one than
  * the patient whose details the form holds. The ID box alone cannot tell: the user can
  * type the new ID first, and then pick that patient in the pop-up.
+ * idBox is the form's patient ID box, such as '#childId' on the EID forms.
  */
-function isAnotherPatient(pickedId) {
-    const box = $('#artNo');
+function isAnotherPatient(pickedId, idBox = '#artNo') {
+    const box = $(idBox);
     const picked = String(pickedId ?? '').trim();
     const held = String(box.data('heldPatient') ?? box.prop('defaultValue') ?? '').trim();
     box.data('heldPatient', picked);

@@ -82,6 +82,9 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 				<div class="box">
 					<!-- /.box-header -->
 					<div class="box-body">
+						<p class="text-info">
+							<?= _translate("Click Select to fill in the form with this patient's details."); ?>
+						</p>
 						<table aria-describedby="table" id="patientModalDataTable"
 							class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
@@ -123,9 +126,9 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 									?>
 
 									<tr>
-										<td><input type="radio" id="patient<?php echo $patient['covid19_id']; ?>"
-												name="patient" value='<?= _escapeRequestValue($patientDetails); ?>'
-												onclick="getPatientDetails(this.value);"></td>
+										<td><button type="button" class="btn btn-primary btn-sm"
+												data-patient='<?= _escapeRequestValue($patientDetails); ?>'
+												onclick="getPatientDetails(this.getAttribute('data-patient'));"><?= _translate("Select"); ?></button></td>
 										<td>
 											<?= _escapeRequestValue($patient['patient_id']); ?>
 										</td>
@@ -173,6 +176,9 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 			"order": [
 				[1, 'asc'],
 				[6, 'desc']
+			],
+			"columnDefs": [
+				{ "orderable": false, "targets": 0 }
 			]
 		});
 	});

@@ -108,6 +108,9 @@ $pResult = $db->get("form_cd4 vl", 25, "fd.facility_id,
 				<div class="box">
 					<!-- /.box-header -->
 					<div class="box-body">
+						<p class="text-info">
+							<?= _translate("Click Select to fill in the form with this patient's details."); ?>
+						</p>
 						<table aria-describedby="table" id="patientModalDataTable"
 							class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
@@ -156,9 +159,9 @@ $pResult = $db->get("form_cd4 vl", 25, "fd.facility_id,
 
 									<tr>
 										<td>
-											<input type="radio" id="patient<?php echo $patient['cd4_id']; ?>"
-												name="patient" value='<?= _escapeRequestValue($patientDetails); ?>'
-												onclick="getPatientDetails(this.value);">
+											<button type="button" class="btn btn-primary btn-sm"
+												data-patient='<?= _escapeRequestValue($patientDetails); ?>'
+												onclick="getPatientDetails(this.getAttribute('data-patient'));"><?= _translate("Select"); ?></button>
 										</td>
 										<td>
 											<?= _escapeRequestValue($patient['patient_art_no']); ?>
@@ -212,6 +215,9 @@ $pResult = $db->get("form_cd4 vl", 25, "fd.facility_id,
 			"order": [
 				[1, 'asc'],
 				[6, 'desc']
+			],
+			"columnDefs": [
+				{ "orderable": false, "targets": 0 }
 			]
 		});
 

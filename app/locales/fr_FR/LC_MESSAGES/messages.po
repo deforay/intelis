@@ -27707,9 +27707,20 @@ msgstr "Informations sur la santé du nourrisson et de la mère"
 #: app/eid/requests/forms/edit-cameroon.php:387
 #: app/eid/requests/forms/edit-png.php:213
 #: app/eid/requests/forms/edit-rwanda.php:294
-msgid "Enter Infant Identification Number or Mother Name"
+msgid "Enter Mother ART Number or Mother Name"
+msgstr "Saisissez le numéro ART ou le nom de la mère"
+
+#: app/eid/requests/patient-modal.php
+msgid "Click Select to fill in the form with this child's details."
 msgstr ""
-"Saisissez le numéro d'identification du nourrisson ou le nom de la mère"
+"Cliquez sur Sélectionner pour remplir le formulaire avec les informations de "
+"cet enfant."
+
+#: app/vl/requests/patient-modal.php
+msgid "Click Select to fill in the form with this patient's details."
+msgstr ""
+"Cliquez sur Sélectionner pour remplir le formulaire avec les informations de "
+"ce patient."
 
 #: app/eid/requests/forms/add-burkina-faso.php:204
 #: app/eid/requests/forms/add-cameroon.php:344
