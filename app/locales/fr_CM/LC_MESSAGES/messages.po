@@ -45875,6 +45875,10 @@ msgstr "Afficher ou masquer les filtres"
 msgid "Expand Filters"
 msgstr "Déplier les filtres"
 
+#: public/assets/js/settings.js.php:214
+msgid "Collapse Filters"
+msgstr "Replier les filtres"
+
 #: public/assets/js/main.js.php:1226
 msgid ""
 "The form shows the next free Sample ID. If another sample is saved first, "

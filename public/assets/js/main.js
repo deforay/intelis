@@ -1799,6 +1799,14 @@ window.FilterPanel = (function() {
         });
     }
 
+    // The chevron points down when the panel can open, up when it can close
+    function showState(panel, collapsed) {
+        const text = collapsed ? intelisSettings.texts.expandFilters : intelisSettings.texts.collapseFilters;
+        panel.find('.filter-panel-toggle').first()
+            .attr({ title: text, 'aria-label': text, 'aria-expanded': String(!collapsed) })
+            .find('em').toggleClass('fa-chevron-up', !collapsed).toggleClass('fa-chevron-down', collapsed);
+    }
+
     function toggle(panel, collapsed) {
         panel = $(panel).first();
         if (!panel.length) {
@@ -1808,8 +1816,7 @@ window.FilterPanel = (function() {
             collapsed = !panel.hasClass('filter-panel-collapsed');
         }
         panel.toggleClass('filter-panel-collapsed', collapsed);
-        panel.find('.filter-panel-toggle em').first()
-            .toggleClass('fa-minus', !collapsed).toggleClass('fa-plus', collapsed);
+        showState(panel, collapsed);
         if (collapsed) {
             refresh(panel);
             body(panel).slideUp(150);
@@ -1833,13 +1840,16 @@ window.FilterPanel = (function() {
                 .append(document.createTextNode(intelisSettings.texts.filters))
                 .append(' ')
                 .append($('<span class="filter-panel-count">').attr('title', intelisSettings.texts.filtersApplied));
-            const toggleButton = $('<button type="button" class="btn btn-box-tool filter-panel-toggle"><em class="fa fa-minus"></em></button>')
-                .attr('title', intelisSettings.texts.showHideFilters);
-            $('<div class="box-header with-border filter-panel-header">')
+            const header = $('<div class="box-header filter-panel-header">')
                 .append(title)
                 .append('<span class="filter-panel-summary"></span>')
-                .append($('<div class="box-tools pull-right">').append(toggleButton))
+                .append('<button type="button" class="btn btn-box-tool filter-panel-toggle"><em class="fa-solid" aria-hidden="true"></em></button>')
                 .prependTo(panel);
+            // Header and controls share one card. The native append() moves
+            // them; jQuery's would run any script inside the controls again.
+            const card = $('<div class="filter-panel-card">').insertBefore(header);
+            const controls = header.next('.filter-panel-body');
+            card[0].append(header[0], ...controls.get());
         }
         const actions = panel.find('.filter-actions').first();
         if (actions.length && !actions.find('.filter-expand').length) {
@@ -1850,8 +1860,8 @@ window.FilterPanel = (function() {
         }
         if (panel.hasClass('filter-panel-collapsed')) {
             body(panel).hide();
-            panel.find('.filter-panel-toggle em').first().removeClass('fa-minus').addClass('fa-plus');
         }
+        showState(panel, panel.hasClass('filter-panel-collapsed'));
         // style.css hid the folded body until now; from here hide() and the
         // slides decide.
         panel.addClass('filter-panel-ready');
@@ -1901,8 +1911,18 @@ window.FilterPanel = (function() {
     $(document).on('click', '.filter-panel .filter-expand', function() {
         toggle($(this).closest('.filter-panel'), false);
     });
+    // Search sits below the controls, so the page is often scrolled down when it
+    // is clicked. Once the controls fold, that same position is far down the
+    // results: go back up to the panel if its top has left the screen.
     $(document).on('click', '.filter-panel .filter-search', function() {
-        toggle($(this).closest('.filter-panel'), true);
+        const panel = $(this).closest('.filter-panel');
+        toggle(panel, true);
+        body(panel).promise().done(function() {
+            const top = panel[0].getBoundingClientRect().top;
+            if (top < 0) {
+                window.scrollTo({ top: window.scrollY + top - 10, behavior: 'smooth' });
+            }
+        });
     });
 
     return {
