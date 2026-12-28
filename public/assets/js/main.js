@@ -1682,7 +1682,7 @@ function isAnotherPatient(pickedId) {
  *       <button class="filter-keep">            same, for non-export buttons
  *
  * Collapsed, the other buttons in the bar hide (there is nothing to search
- * or reset) and an "Expand Filters" button appears. The header shows what
+ * or reset); a click on the header opens it again. The header shows what
  * the panel is filtered to. Add "filter-panel-collapsed" to the panel to
  * start folded. A page that sets filters without a change event can call
  * FilterPanel.refresh(panel); FilterPanel.collapse(panel) folds it from code.
@@ -1804,6 +1804,7 @@ window.FilterPanel = (function() {
         const text = collapsed ? intelisSettings.texts.expandFilters : intelisSettings.texts.collapseFilters;
         panel.find('.filter-panel-toggle').first()
             .attr({ title: text, 'aria-label': text, 'aria-expanded': String(!collapsed) })
+            .find('.filter-panel-hint').text(text).end()
             .find('em').toggleClass('fa-chevron-up', !collapsed).toggleClass('fa-chevron-down', collapsed);
     }
 
@@ -1843,7 +1844,7 @@ window.FilterPanel = (function() {
             const header = $('<div class="box-header filter-panel-header">')
                 .append(title)
                 .append('<span class="filter-panel-summary"></span>')
-                .append('<button type="button" class="btn btn-box-tool filter-panel-toggle"><em class="fa-solid" aria-hidden="true"></em></button>')
+                .append('<button type="button" class="btn btn-box-tool filter-panel-toggle"><span class="filter-panel-hint"></span> <em class="fa-solid" aria-hidden="true"></em></button>')
                 .prependTo(panel);
             // Header and controls share one card. The native append() moves
             // them; jQuery's would run any script inside the controls again.
@@ -1851,13 +1852,10 @@ window.FilterPanel = (function() {
             const controls = header.next('.filter-panel-body');
             card[0].append(header[0], ...controls.get());
         }
-        const actions = panel.find('.filter-actions').first();
-        if (actions.length && !actions.find('.filter-expand').length) {
-            $('<button type="button" class="filter-expand btn btn-default btn-sm"><em class="fa-solid fa-filter"></em> </button>')
-                .append(document.createTextNode(intelisSettings.texts.expandFilters))
-                .prependTo(actions)
-                .after(' ');
-        }
+        // A bar with only Search and Reset has nothing to show while folded
+        panel.find('.filter-actions').each(function() {
+            $(this).toggleClass('filter-actions-fold', !$(this).find('.filter-export, .filter-keep').length);
+        });
         if (panel.hasClass('filter-panel-collapsed')) {
             body(panel).hide();
         }
@@ -1907,9 +1905,6 @@ window.FilterPanel = (function() {
     });
     $(document).on('click', '.filter-panel-header', function() {
         toggle($(this).closest('.filter-panel'));
-    });
-    $(document).on('click', '.filter-panel .filter-expand', function() {
-        toggle($(this).closest('.filter-panel'), false);
     });
     // Search sits below the controls, so the page is often scrolled down when it
     // is clicked. Once the controls fold, that same position is far down the

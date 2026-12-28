@@ -210,8 +210,8 @@ $intelisSettings = [
         'removeFilter' => _translate('Remove filter'),
         'filters' => _translate('Filters'),
         'filtersApplied' => _translate('Filters applied'),
-        'expandFilters' => _translate('Expand Filters'),
-        'collapseFilters' => _translate('Collapse Filters'),
+        'expandFilters' => _translate('Click to expand filters'),
+        'collapseFilters' => _translate('Click to collapse filters'),
         'sampleIdNote' => _translate(
             'The form shows the next free Sample ID. If another sample is saved first, this sample gets the next ID after it. Use the Sample ID shown after saving.'
         ),
