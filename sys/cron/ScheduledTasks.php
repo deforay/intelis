@@ -6,6 +6,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\SchedulerHeartbeat;
+use App\Utilities\SchedulerPace;
 use App\Utilities\TaskRunRecords;
 
 require_once __DIR__ . '/../../bootstrap.php';
@@ -29,6 +30,23 @@ $schedule = new Schedule();
 # not count as the scheduler running.
 if (!defined('SCHEDULED_TASKS_READ_ONLY')) {
     touch(VAR_PATH . DIRECTORY_SEPARATOR . SchedulerHeartbeat::HEARTBEAT_FILE);
+
+    # A training or test copy runs its tasks less often.
+    $wait = SchedulerPace::secondsToWait(
+        SchedulerPace::isProduction(SYSTEM_CONFIG),
+        array_slice($_SERVER['argv'] ?? [], 1),
+        new DateTimeImmutable()
+    );
+    if ($wait === null) {
+        return $schedule;
+    }
+    if ($wait > 0) {
+        sleep($wait);
+        # cron.sh looked for the pause of an upgrade before the wait.
+        if (SchedulerHeartbeat::isPaused(VAR_PATH)) {
+            return $schedule;
+        }
+    }
 }
 
 /**

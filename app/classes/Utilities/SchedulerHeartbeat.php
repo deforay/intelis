@@ -34,8 +34,7 @@ final class SchedulerHeartbeat
     {
         $now ??= time();
 
-        $paused = @filemtime($varPath . DIRECTORY_SEPARATOR . self::PAUSE_FILE);
-        if ($paused !== false && $now - $paused < self::MAX_PAUSE_MINUTES * 60) {
+        if (self::isPaused($varPath, $now)) {
             return null;
         }
 
@@ -47,5 +46,14 @@ final class SchedulerHeartbeat
         $minutes = intdiv(max(0, $now - $lastRun), 60);
 
         return $minutes >= self::STALE_AFTER_MINUTES ? $minutes : null;
+    }
+
+    /** Whether an upgrade holds the scheduled tasks back, by the same rule as cron.sh. */
+    public static function isPaused(string $varPath, ?int $now = null): bool
+    {
+        clearstatcache(true, $varPath . DIRECTORY_SEPARATOR . self::PAUSE_FILE);
+        $paused = @filemtime($varPath . DIRECTORY_SEPARATOR . self::PAUSE_FILE);
+
+        return $paused !== false && ($now ?? time()) - $paused < self::MAX_PAUSE_MINUTES * 60;
     }
 }

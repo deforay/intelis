@@ -319,6 +319,21 @@ Le planificateur met à jour `var/.cron_heartbeat` à chaque exécution. Tant qu
 `var/cron-paused` existe et date de moins de 30 minutes, `cron.sh` n'exécute
 aucune tâche.
 
+#### Copies de formation et de test
+
+Sur une copie de formation ou de test, définissez ceci dans
+`configs/config.production.php` :
+
+```php
+$systemConfig['production'] = false;
+```
+
+La copie exécute alors ses tâches toutes les 5 minutes au lieu de chaque minute.
+Elle les démarre avec 30 secondes de retard, pour que le système de production
+du même serveur passe en premier. Les sauvegardes et les tâches de nuit
+s'exécutent toujours. Ne définissez pas ceci sur un système utilisé par un
+laboratoire. Sans ce paramètre, un système est un système de production.
+
 ### Autres minuteries
 
 Celles-ci s'exécutent en dehors du planificateur.
