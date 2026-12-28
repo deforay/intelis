@@ -41,8 +41,9 @@ final class GlobalConfigSaveTest extends TestCase
         }
         LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             's_vlsm_instance', 'system_config', 'global_config', 'facility_details', 'roles', 'user_details',
-            'activity_log',
-        ]);
+            'activity_log', 's_app_menu', 's_available_country_forms', 'privileges', 'roles_privileges_map',
+            'track_api_requests', 's_lis_remote_commands', 'testing_labs',
+        ], ['modules' => ['vl' => true, 'eid' => true, 'covid19' => true, 'hepatitis' => true]]);
         LegacyAppHarness::seedDefaults('global_config');
         LegacyAppHarness::db()->rawQuery(
             'UPDATE global_config SET updated_datetime = ?, updated_by = ?',
@@ -180,6 +181,72 @@ final class GlobalConfigSaveTest extends TestCase
             // Shown only on a server that has them.
             'generic_sample_expiry_after_days', 'vl_suppression_target',
         ], array_values(array_diff(array_unique($fields[1]), $known)));
+    }
+
+    /** @return array<string, array{int, array<string, string>}> the vl_form value, and the choices that the page shows */
+    public static function qrCodeChoices(): array
+    {
+        return [
+            'the form that prints a code on each report' => [7, [
+                'vl_report_qr_code' => 'yes', 'eid_report_qr_code' => 'no',
+                'covid19_report_qr_code' => 'no', 'hepatitis_report_qr_code' => 'no',
+            ]],
+            'another form' => [3, ['covid19_report_qr_code' => 'no']],
+        ];
+    }
+
+    /** @param array<string, string> $expected */
+    #[DataProvider('qrCodeChoices')]
+    public function testThePageShowsTheQrCodeChoicesThatTheFormUses(int $form, array $expected): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [$form]);
+        $db->rawQuery("UPDATE global_config SET value = 'no' WHERE name LIKE '%\\_report\\_qr\\_code'");
+        $db->rawQuery("UPDATE global_config SET value = 'yes' WHERE name = 'vl_report_qr_code'");
+        $db->rawQuery("UPDATE global_config SET value = '' WHERE name = 'eid_report_qr_code'");
+
+        // The footer loads the shared scripts from WEB_ROOT, which is empty in tests.
+        if (!is_dir(WEB_ROOT . '/assets/js')) {
+            mkdir(WEB_ROOT . '/assets/js', 0777, true);
+        }
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+
+        $page = LegacyAppHarness::runPageInProcess('/global-config/edit-global-config.php', [], [
+            'userId' => 'saver', 'accessType' => 'testing-lab',
+            'privileges' => ['/global-config/edit-global-config.php' => '/global-config/edit-global-config.php'],
+        ]);
+
+        self::assertSame(200, $page['status'], substr(strip_tags($page['body']), -600));
+        preg_match_all(
+            '/<select id="(\w+_report_qr_code)" name="\1".*?<option value="(\w+)" selected>/s',
+            $page['body'],
+            $shown
+        );
+        self::assertSame($expected, array_combine($shown[1], $shown[2]));
+    }
+
+    public function testTheCd4SettingsHoldTheChoiceWhenVlIsOff(): void
+    {
+        $page = (string) file_get_contents(APPLICATION_PATH . '/global-config/edit-global-config.php');
+        $cd4 = substr($page, (int) strpos($page, '_translate("CD4 Settings")'));
+
+        self::assertMatchesRegularExpression(
+            "/if \\(\\\$qrCodeOnReports && empty\\(SYSTEM_CONFIG\\['modules'\\]\\['vl'\\]\\)\\) \\{\s+"
+            . "\\\$showQrCodeChoice\\('vl_report_qr_code'/",
+            $cd4
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testAQrCodeChoiceIsSaved(): void
+    {
+        $this->save(['vl_report_qr_code' => 'no', 'eid_report_qr_code' => 'yes']);
+
+        self::assertSame(['no', 'saver'], $this->setting('vl_report_qr_code'));
+        self::assertSame(['yes', 'saver'], $this->setting('eid_report_qr_code'));
+        self::assertSame('nobody', $this->setting('hepatitis_report_qr_code')[1]);
     }
 
     #[RunInSeparateProcess]
