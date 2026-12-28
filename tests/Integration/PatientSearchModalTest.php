@@ -138,6 +138,6 @@ final class PatientSearchModalTest extends TestCase
 
         self::assertStringContainsString('Asha&#039; onmouseover=&#039;x&#039;&gt;&lt;b&gt;bold', $page);
         self::assertStringNotContainsString("<b>bold", $page, 'the name cell is text');
-        self::assertStringNotContainsString("' onmouseover='x'", $page, 'the radio value stays one attribute');
+        self::assertStringNotContainsString("' onmouseover='x'", $page, 'the patient details stay one attribute');
     }
 }

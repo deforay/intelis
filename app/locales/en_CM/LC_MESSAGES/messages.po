@@ -26983,7 +26983,15 @@ msgstr ""
 msgid "Enter Infant Identification Number or Child Name"
 msgstr ""
 
-msgid "Enter Infant Identification Number or Mother Name"
+msgid "Enter Mother ART Number or Mother Name"
+msgstr ""
+
+#: app/eid/requests/patient-modal.php
+msgid "Click Select to fill in the form with this child's details."
+msgstr ""
+
+#: app/vl/requests/patient-modal.php
+msgid "Click Select to fill in the form with this patient's details."
 msgstr ""
 
 msgid "Enter Patient Identifier"

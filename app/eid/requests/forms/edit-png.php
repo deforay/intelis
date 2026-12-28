@@ -210,8 +210,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <h3 class="box-title"><?= _translate("Section 2: Mother/Guardian Information"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
-                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
-                                        title="<?= _htmlTranslate('Enter ART number or patient name'); ?>" />&nbsp;&nbsp;
+                                        placeholder="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>"
+                                        title="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
@@ -1066,6 +1066,43 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         $.unblockUI();
     }
 
+
+    // Fills the form with the child picked in the search.
+    function setPatientDetails(pDetails) {
+        const child = JSON.parse(pDetails);
+        const valueOf = (key) => String(child[key] ?? '').trim();
+        const fill = (selector, value) => {
+            if (value !== '') {
+                $(selector).val(value);
+            }
+        };
+
+        // Nothing of the earlier child may stay behind when another child is picked
+        if (isAnotherPatient(child['child_id'], '#childId')) {
+            $("#childId, #childName, #childGender, #childDob, #childAge").val('');
+            $("#mothersId, #mothersName, #mothersSurname, #caretakerPhoneNumber, #caretakerAddress").val('');
+            $("#previousSampleCode, #clinicalAssessment").val('');
+            $("#mothersHIVStatus, #motherArtStatus, #motherRegimen, #startedArtDate, #motherMtctRisk").val('');
+            $('input[name="motherTreatment[]"]').prop('checked', false);
+            $("#modeOfDeliveryOther, #infantArtStatusOther").val('');
+            $("#modeOfDelivery, #infantArtStatus").val('').trigger('change');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $("#rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+            $("#pcrTestPerformedBefore, #previousPCRTestDate, #pcrTestReason").val('');
+        }
+
+        fill("#childId", valueOf('child_id'));
+        fill("#childName", valueOf('name'));
+        fill("#childGender", valueOf('gender'));
+        // An age without a date of birth never replaces the date of birth of the same child
+        if (valueOf('dob') !== '' || (valueOf('age') !== '' && $("#childDob").val() === '')) {
+            setPickedChildAge(valueOf('dob'), valueOf('age'));
+        }
+        fill("#mothersId", valueOf('mother_id'));
+        fill("#mothersName", valueOf('mother_name'));
+        fill("#caretakerPhoneNumber", valueOf('caretaker_no'));
+        fill("#caretakerAddress", valueOf('caretaker_address'));
+    }
 
     function validateNow() {
         $("#provinceCode").val($("#province").find(":selected").attr("data-code"));

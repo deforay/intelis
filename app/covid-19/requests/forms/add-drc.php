@@ -1154,7 +1154,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
         $("#patientGender").val(patientArray['gender']);
         $("#patientAge").val(patientArray['age']);
-        $("#patientDob").val(patientArray['dob']);
+        $("#dob").val(patientArray['dob']);
         $("#patientId").val(patientArray['patient_id']);
         $("#patientAddress").text(patientArray['patient_address']);
         $("#patientNationality").val(patientArray['patient_nationality']).trigger('change');

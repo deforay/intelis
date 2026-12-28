@@ -209,8 +209,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 													name="matherNo"
 													id="matherNo"
 													class="form-control"
-													placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
-													title="<?= _htmlTranslate('Enter ART number or patient name'); ?>"
+													placeholder="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>"
+													title="<?= _htmlTranslate('Enter Mother ART Number or Mother Name'); ?>"
 												/>
 												&nbsp;&nbsp;
 												<a

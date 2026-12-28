@@ -194,6 +194,9 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
             mask: () => set,
             filter: () => set,
             attr: () => set,
+            // No field here was loaded with a value of its own.
+            prop: (name, value) => (value === undefined ? undefined : set),
+            trigger: () => set,
             off(event) {
                 ids.forEach((id) => {
                     if (pickers[id]) {
@@ -510,6 +513,10 @@ test('EID forms work the age out for a new date of birth or collection date', ()
     }
 });
 
+// main.js tells the edit forms whether the picked child is another one.
+const isAnotherPatient = fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8')
+    .match(/^function isAnotherPatient\([\s\S]*?\n\}/m)[0];
+
 // Each EID form's own setPatientDetails(), which fills the form with a child from the patient list.
 const pickers = ['requests', 'results'].flatMap((kind) => {
     const folder = path.join(root, `app/eid/${kind}/forms`);
@@ -532,9 +539,10 @@ for (const [name, picker] of pickers) {
         };
         const names = Object.keys(details);
         const env = eidForm({
-            sampleCollectionDate: '20-Sep-2020 10:00', ...Object.fromEntries(names.map((id) => [id, ''])),
+            childId: '', sampleCollectionDate: '20-Sep-2020 10:00', ...Object.fromEntries(names.map((id) => [id, ''])),
         });
         env.context.setTimeout = () => {};
+        vm.runInContext(isAnotherPatient, env.context);
         vm.runInContext(picker, env.context);
         const first = {
             child_id: 'A', name: 'First', dob: '01-Jan-2020', age: 2, gender: 'male', mother_id: 'M', mother_name: 'Mum',

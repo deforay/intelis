@@ -113,6 +113,7 @@ function filledIn(file, saved, patient) {
         'input[name="breastfeeding"]': ['#breastfeedingYes', '#breastfeedingNo'],
         'input[name="patientPregnant"]': ['#pregYes', '#pregNo'],
         'input[name="isPatientNew"]': ['#isPatientNewYes', '#isPatientNewNo'],
+        'input[name="motherTreatment[]"]': ['#motherTreatment'],
     };
     const state = { ...saved };
     const $ = (selector) => {
@@ -137,6 +138,10 @@ function filledIn(file, saved, patient) {
         return chain;
     };
     const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, console });
+    context.setPickedChildAge = (dob, age) => {
+        state['#childDob'] = dob;
+        state['#childAge'] = age;
+    };
     context.hideFemaleSection = () => { state.femaleSection = 'hidden'; };
     vm.runInContext(isAnotherPatient, context);
     vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
@@ -293,5 +298,182 @@ for (const file of phpFiles(path.join(root, 'app/vl/requests/forms'))) {
     test(`${path.relative(root, file)} takes the sex of the picked patient`, () => {
         const state = filledIn(path.relative(root, file), { '#gender': 'male' }, { patient_art_no: 'B', gender: 'female' });
         assert.equal(state['#gender'], 'female');
+    });
+}
+
+// Every EID form with a search button has to take the child that is picked.
+const eidForms = phpFiles(path.join(root, 'app/eid/requests/forms'))
+    .filter((file) => /showPatientList/.test(fs.readFileSync(file, 'utf8')))
+    .map((file) => path.relative(root, file));
+
+test('every EID form with a child search fills in the picked child', () => {
+    assert.ok(eidForms.length >= 4, `only ${eidForms.length} forms found`);
+    assert.deepEqual(eidForms.filter((file) => !sourceOf(fs.readFileSync(path.join(root, file), 'utf8'))), []);
+});
+
+const pickedChild = {
+    child_id: 'C-2', name: 'New Child ', gender: 'female', dob: '01-Mar-2026', age: '3', mother_id: 'M-2',
+    mother_name: 'New Mother', caretaker_no: '222', caretaker_address: 'New Street',
+};
+
+for (const country of ['rwanda', 'png']) {
+    const addForm = `app/eid/requests/forms/add-${country}.php`;
+    const childEditForm = `app/eid/requests/forms/edit-${country}.php`;
+    const page = fs.readFileSync(path.join(root, childEditForm), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+
+    // What the form holds about the child and the mother; the rest is about the sample, the clinic or the lab.
+    const aboutTheChild = [
+        'childId', 'childName', 'childGender', 'childDob', 'childAge', 'mothersId', 'mothersName', 'mothersSurname',
+        'caretakerPhoneNumber', 'caretakerAddress', 'previousSampleCode', 'clinicalAssessment', 'mothersHIVStatus',
+        'motherArtStatus', 'motherRegimen', 'startedArtDate', 'motherMtctRisk', 'modeOfDelivery', 'modeOfDeliveryOther',
+        'infantArtStatus', 'infantArtStatusOther', 'hasInfantStoppedBreastfeeding', 'ageBreastfeedingStopped',
+        'rapidTestPerformed', 'rapidtestDate', 'rapidTestResult', 'pcrTestPerformedBefore', 'previousPCRTestDate',
+        'pcrTestReason',
+    ].filter((id) => page.includes(`id="${id}"`)).map((id) => `#${id}`);
+    const earlier = {
+        ...Object.fromEntries(aboutTheChild.map((id) => [id, 'old'])),
+        '#childId': 'C-1', '#motherTreatment': true, '#sampleCollectionDate': '01-Jun-2026', '#encryptPII': 'yes',
+    };
+
+    for (const file of [addForm, childEditForm]) {
+        test(`${file} takes the details of the picked child`, () => {
+            const state = filledIn(file, {}, pickedChild);
+            const expected = {
+                '#childId': 'C-2', '#childName': 'New Child', '#childGender': 'female', '#childDob': '01-Mar-2026',
+                '#childAge': '3', '#mothersId': 'M-2', '#caretakerPhoneNumber': '222', '#caretakerAddress': 'New Street',
+                ...(country === 'png' ? { '#mothersName': 'New Mother' } : {}),
+            };
+            for (const [id, value] of Object.entries(expected)) {
+                assert.equal(state[id], value, id);
+            }
+        });
+
+        test(`${file} fills only fields that it has`, () => {
+            const form = fs.readFileSync(path.join(root, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+            const ids = sourceOf(form).match(/#[A-Za-z]\w*/g);
+            assert.deepEqual(ids.filter((id) => !form.includes(`id="${id.slice(1)}"`)), []);
+        });
+    }
+
+    test(`${addForm} keeps nothing of the child picked before`, () => {
+        const state = filledIn(addForm, {}, [pickedChild, { child_id: 'C-3' }]);
+        assert.equal(state['#childId'], 'C-3');
+        for (const id of ['#childName', '#childGender', '#childDob', '#childAge', '#mothersId',
+            '#caretakerPhoneNumber', '#caretakerAddress']) {
+            assert.equal(state[id], '', id);
+        }
+    });
+
+    test(`${childEditForm} leaves nothing of the earlier child`, () => {
+        // The second time, the new ID was typed before the pick
+        for (const start of [earlier, { ...earlier, '#childId': 'C-2', '#childId as loaded': 'C-1' }]) {
+            const state = filledIn(childEditForm, start, { child_id: 'C-2' });
+            assert.equal(state['#childId'], 'C-2');
+            for (const id of aboutTheChild.filter((id) => id !== '#childId')) {
+                assert.equal(state[id], '', id);
+            }
+            assert.equal(state['#motherTreatment'], false);
+            assert.equal(state['#sampleCollectionDate'], '01-Jun-2026');
+            assert.equal(state['#encryptPII'], 'yes');
+        }
+    });
+
+    test(`${childEditForm} keeps what the search does not know about the same child`, () => {
+        const state = filledIn(childEditForm, earlier, { child_id: 'C-1', name: 'Same Child', age: '2' });
+        assert.equal(state['#childName'], 'Same Child');
+        for (const id of aboutTheChild.filter((id) => !['#childId', '#childName'].includes(id))) {
+            assert.equal(state[id], 'old', id);
+        }
+        assert.equal(state['#motherTreatment'], true);
+    });
+}
+
+test('the mother search box of every EID form asks for the mother', () => {
+    const boxes = phpFiles(path.join(root, 'app/eid/requests/forms')).flatMap((file) => {
+        const box = fs.readFileSync(file, 'utf8').match(/id="matherNo"[\s\S]*?\/>/);
+        return box ? [[path.basename(file), box[0]]] : [];
+    });
+    assert.ok(boxes.length >= 13, `only ${boxes.length} boxes found`);
+    assert.deepEqual(boxes.filter(([, box]) => /Infant|Child|patient/i.test(box)).map(([file]) => file), []);
+});
+
+// Every page of the app with a patient search button
+const searchPages = phpFiles(path.join(root, 'app'))
+    .map((file) => [path.relative(root, file), fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '')])
+    .filter(([, page]) => /onclick="showPatientList/.test(page));
+
+test('Enter in a patient search box finds the button beside it, on every form', () => {
+    assert.ok(searchPages.length >= 41, `only ${searchPages.length} pages found`);
+    for (const [name, page] of searchPages) {
+        const ids = [...page.matchAll(/id="(artPatientNo|childIdNo|matherNo)"/g)].map(([, id]) => id);
+        const buttons = page.match(/onclick="showPatientList/g);
+        assert.equal(ids.length, buttons.length, `${name}: a box for each button`);
+        for (const id of ids) {
+            // The block that holds the box holds its button, before or after it, and no other
+            const at = page.indexOf(`id="${id}"`);
+            const block = page.slice(page.lastIndexOf('<div', at), page.indexOf('</div', at));
+            assert.equal((block.match(/<a\b[^>]*onclick="showPatientList/g) ?? []).length, 1, `${name} ${id}`);
+        }
+    }
+});
+
+test('Enter runs the search, and other keys and boxes without a button do nothing', () => {
+    const script = fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8');
+    const source = script.match(/\$\(document\)\.on\('keydown', '#artPatientNo, #childIdNo, #matherNo'[\s\S]*?\n\}\);/)[0];
+    const press = (key, buttons) => {
+        const calls = [];
+        let handler;
+        const button = { length: buttons, trigger: (name) => calls.push(name) };
+        const $ = (target) => (target === 'document'
+            ? { on: (event, boxes, fn) => { handler = fn; } }
+            : { siblings: () => ({ first: () => button }) });
+        vm.runInContext(source, vm.createContext({ $, document: 'document' }));
+        handler.call({}, { key, preventDefault: () => calls.push('prevented') });
+        return calls;
+    };
+    assert.deepEqual(press('Enter', 1), ['prevented', 'click']);
+    assert.deepEqual(press('a', 1), []);
+    assert.deepEqual(press('Enter', 0), []);
+});
+
+test('every patient pop-up has a Select button on each row, and says what it does', () => {
+    const popups = fs.readdirSync(path.join(root, 'app'))
+        .map((module) => path.join(root, 'app', module, 'requests/patient-modal.php'))
+        .filter((file) => fs.existsSync(file));
+    assert.ok(popups.length >= 6, `only ${popups.length} pop-ups found`);
+    for (const file of popups) {
+        const page = fs.readFileSync(file, 'utf8');
+        const name = path.relative(root, file);
+        assert.doesNotMatch(page, /type="radio"/, name);
+        assert.match(page, /<button type="button"[^>]*\s+data-patient='<\?= _escapeRequestValue\(\$patientDetails\); \?>'/, name);
+        assert.match(page, /Click Select to fill in the form with this (child|patient)'s details\./, name);
+    }
+});
+
+const covidForms = phpFiles(path.join(root, 'app/covid-19/requests/forms'))
+    .filter((file) => sourceOf(fs.readFileSync(file, 'utf8')))
+    .map((file) => path.relative(root, file));
+
+test('the COVID-19 forms with a patient search are found', () => {
+    assert.ok(covidForms.length >= 8, `only ${covidForms.length} forms found`);
+});
+
+for (const file of covidForms) {
+    test(`${file} takes the date of birth of the picked patient`, () => {
+        assert.match(fs.readFileSync(path.join(root, file), 'utf8'), /id="dob"/);
+        const source = sourceOf(fs.readFileSync(path.join(root, file), 'utf8'));
+        const filled = {};
+        const $ = (selector) => new Proxy({}, {
+            get: (_, method) => (...args) => {
+                if (method === 'val' && args.length) {
+                    filled[selector] = args[0];
+                }
+                return $(selector);
+            },
+        });
+        const context = vm.createContext({ $, setTimeout() {}, console });
+        vm.runInContext(source, context);
+        context.setPatientDetails(JSON.stringify({ patient_id: 'P-1', dob: '15-Nov-1975', age: 51 }));
+        assert.equal(filled['#dob'], '15-Nov-1975');
     });
 }
