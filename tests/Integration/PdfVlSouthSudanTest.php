@@ -81,7 +81,7 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression($expected, self::pageText($this->vlPdf('1'), 1));
     }
 
-    /** @return array<string, array<int, ?string>> the platform, stored log, result, print and import file */
+    /** @return array<string, array<int, ?string>> the platform, stored log, result, print, import file and instrument ID */
     public static function alinityResults(): array
     {
         $below = '/: +Below Detection Level\s+Log Value +: +0\s+Clinical Interpretation +: +Low Viral Load/';
@@ -92,6 +92,10 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
             'a count below the limit' => ['Abbott Alinity M', '2.54', '350', $below],
             'an Alinity named Abbott' => [
                 'Abbott', null, 'HIV-1 Not Detected', $below, 'abbott-alinity-m.php',
+            ],
+            'an instrument matched by name alone' => [
+                'Abbott', null, 'Target Not Detected', '/: +Target Not Detected\s+Clinical Interpretation/',
+                'abbott-alinity-m.php', null,
             ],
             'the limit itself' => ['Abbott Alinity M', '2.6', '400', '/: +400\s+Log Value +: +2\.6\s/'],
             'another platform' => [
@@ -108,9 +112,13 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         ?string $log,
         string $result,
         string $expected,
-        ?string $importFile = null
+        ?string $importFile = null,
+        ?string $instrumentId = 'range-2'
     ): void {
-        $this->formReady(['result' => $result, 'result_value_log' => $log, 'instrument_id' => 'range-2']);
+        $this->formReady([
+            'result' => $result, 'result_value_log' => $log, 'instrument_id' => $instrumentId,
+            'vl_test_platform' => $platform,
+        ]);
         LegacyAppHarness::db()->insert('instruments', [
             'instrument_id' => 'range-2', 'machine_name' => $platform, 'lower_limit' => 400,
             'higher_limit' => 10000000, 'status' => 'active', 'import_machine_file_name' => $importFile,
