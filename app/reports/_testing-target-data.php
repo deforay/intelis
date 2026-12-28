@@ -20,6 +20,9 @@ $_POST = _sanitizeInput($request->getParsedBody());
 // is checked here.
 _requirePrivilege($reportPage);
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 $targetKind ??= TestingTargetReportService::KIND_TESTS;

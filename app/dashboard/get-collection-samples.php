@@ -2,6 +2,7 @@
 
 use App\Registries\AppRegistry;
 use App\Services\TestsService;
+use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
 use App\Registries\ContainerRegistry;
@@ -10,10 +11,16 @@ use App\Utilities\SampleCountUtility;
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
+
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
 
 
 if (!empty($_POST['sampleCollectionDate'])) {
@@ -47,6 +54,13 @@ $collectionQuery = "SELECT COUNT(vl.unique_id) as total,
                     AND " . SampleCountUtility::countableWhere('vl');
 if (count($facilities) > 0) {
     $collectionQuery .= " AND f.facility_name IN (" . implode(",", $facilities) . ")";
+}
+// The same samples as the table beside it: the user's facilities and lab only.
+if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
+    $collectionQuery .= " AND vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
+}
+if ($labScope = $general->labScopeWhere('vl')) {
+    $collectionQuery .= " AND $labScope";
 }
 $collectionQuery .= "  GROUP BY vl.facility_id ORDER BY total DESC";
 // die($collectionQuery);
