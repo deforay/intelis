@@ -59,7 +59,7 @@ if ($general->isSTSInstance()) {
 	}
 }
 
-$systemDisplayName = (SYSTEM_CONFIG['instance-name'] != null || SYSTEM_CONFIG['instance-name'] != '') ? SYSTEM_CONFIG['instance-name'] : $systemDisplayName;
+$systemDisplayName = (SYSTEM_CONFIG['instance-name'] ?? '') ?: $systemDisplayName;
 
 
 /** @var Psr\Http\Message\ServerRequestInterface $request */
