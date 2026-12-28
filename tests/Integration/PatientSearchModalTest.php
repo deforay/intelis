@@ -189,6 +189,37 @@ final class PatientSearchModalTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function modulesWithNamesInParts(): iterable
+    {
+        yield 'vl' => ['vl'];
+        yield 'cd4' => ['cd4'];
+    }
+
+    /** A short search can match the encrypted text by chance. The row it finds has to be readable. */
+    #[DataProvider('modulesWithNamesInParts')]
+    #[RunInSeparateProcess]
+    public function testTheSearchGivesTheReadableDetailsOfAnEncryptedPatient(string $module): void
+    {
+        $details = ['patient_art_no' => 'ART-7', 'patient_first_name' => 'Ada', 'patient_last_name' => 'Lovelace'];
+        $saved = array_map(
+            static fn(string $text): string => (string) CommonService::crypto('encrypt', $text, self::KEY),
+            $details
+        );
+        $page = html_entity_decode($this->search(
+            $module,
+            substr($saved['patient_art_no'], 0, 12),
+            extraRow: $saved + ['is_encrypted' => 'yes', 'result_status' => 6]
+        ), ENT_QUOTES);
+
+        self::assertStringContainsString('"name":"Ada Lovelace"', $page);
+        self::assertStringContainsString('"patient_art_no":"ART-7"', $page);
+        self::assertStringContainsString('"is_encrypted":"yes"', $page);
+        foreach ($saved as $text) {
+            self::assertStringNotContainsString($text, $page);
+        }
+    }
+
     #[RunInSeparateProcess]
     public function testTheEidSearchDoesNotSwitchOffTheEncryptAnswer(): void
     {
