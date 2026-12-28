@@ -51,8 +51,30 @@ $systemService = ContainerRegistry::get(SystemService::class);
 
 $currentDateTime = DateUtility::getCurrentDateTime();
 
+// Settings read before and after the save, so the activity log lists what changed.
+$readSettings = static fn(): array => array_column($db->rawQuery("SELECT `name`, `value` FROM global_config") ?: [], 'value', 'name');
+$activityBefore = $readSettings();
+
+// An update changes existing rows only. A setting without a row goes on this list, so its change is not lost silently.
+$notSaved = [];
+// MySQL compares the names without their case, so "Logo" is "logo" here too.
+$existing = array_change_key_case($activityBefore);
+
 // Writes one setting by name. A stamped write also records who changed it and when.
-$saveSetting = static function (string $name, mixed $value, bool $stamp = true) use ($db, $currentDateTime): void {
+$saveSetting = static function (
+    string $name,
+    mixed $value,
+    bool $stamp = true
+) use (
+    $db,
+    $currentDateTime,
+    $existing,
+    &$notSaved
+): void {
+    if (!array_key_exists(strtolower($name), $existing)) {
+        $notSaved[] = $name;
+        return;
+    }
     $data = ['value' => $value];
     if ($stamp) {
         $data['updated_datetime'] = $currentDateTime;
@@ -65,9 +87,11 @@ $saveSetting = static function (string $name, mixed $value, bool $stamp = true) 
     $db->update('global_config', $data);
 };
 
-// Settings read before and after the save, so the activity log lists what changed.
-$readSettings = static fn(): array => array_column($db->rawQuery("SELECT `name`, `value` FROM global_config") ?: [], 'value', 'name');
-$activityBefore = $readSettings();
+// The form also sends these. They are not settings with this name.
+$notSettings = [
+    'csrf_token', 'configSearch', 'contentFormat', 'removedLogoImage',
+    'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
+];
 
 // unset global config cache so that it can be reloaded with new values
 // this is set in CommonService::getGlobalConfig()
@@ -161,11 +185,10 @@ if (
 }
 
 unset($_POST['reportFormat']);
-unset($_SESSION['APP_LOCALE']);
 // A setting can show or hide a page in the menu, which the session keeps.
 unset($_SESSION['menuItems']);
 foreach ($_POST as $fieldName => $fieldValue) {
-    if ($fieldName != 'removedLogoImage') {
+    if (!in_array($fieldName, $notSettings, true)) {
         if ($fieldName == 'r_mandatory_fields') {
             $fieldValue = implode(',', $fieldValue);
         }
@@ -208,6 +231,12 @@ if (isset($_POST['covid19PositiveConfirmatoryTestsRequiredByCentralLab']) && tri
 }
 
 $_SESSION['alertMsg'] = _translate("Configuration updated successfully");
+if ($notSaved !== []) {
+    $_SESSION['alertMsg'] = sprintf(
+        _translate("Configuration updated, except these settings. They are missing from the database: %s"),
+        implode(', ', $notSaved)
+    );
+}
 
 // Several modules share a display name ("Minimum Patient ID Length"), so a
 // module's own setting is labelled with the module.
@@ -239,4 +268,6 @@ $general->activityLog('general-config-update', 'Updated general settings', 'gene
     ],
     'reason' => 'Changes how results or sample codes are handled',
 ]);
+// The next page reads the language again. The message above still needs it.
+unset($_SESSION['APP_LOCALE']);
 header("Location:/global-config/edit-global-config.php");

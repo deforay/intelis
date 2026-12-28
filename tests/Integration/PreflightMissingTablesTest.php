@@ -238,6 +238,37 @@ final class PreflightMissingTablesTest extends TestCase
         $this->assertFalse($present('form_generic'), 'The removed module has no request table at all.');
     }
 
+    /** The settings page cannot save a setting without a row, so the check names it. */
+    public function testTheCheckNamesTheSettingsThatAreAbsent(): void
+    {
+        $db = self::$db;
+        $db->rawQuery('CREATE TABLE system_config (`name` VARCHAR(50), `value` VARCHAR(50))');
+        $db->rawQuery("INSERT INTO system_config VALUES ('sc_version', '5.9.44')");
+        $db->rawQuery('CREATE TABLE global_config (`name` VARCHAR(50))');
+        $db->rawQuery("INSERT INTO global_config VALUES ('Logo'), ('own_setting')");
+        $row = static fn(string $label, string $name, string $value): string
+            => "('$label','$name','$value',NULL,'general','no','2025-11-18 13:16:51',NULL,'active')";
+        $seed = 'INSERT INTO `global_config` VALUES '
+            . $row('Logo', 'logo', "a (''b'',''not_a_setting'',''c''), \\' d")
+            . ',' . $row("Lab\\'s (new)", 'absent_setting', '') . ";\n";
+
+        try {
+            [$out] = $this->check($seed);
+            $this->assertMatchesRegularExpression('/WARN\s+Settings\s+1 setting\(s\)/', $out, $out);
+            $this->assertStringContainsString('absent_setting', $out);
+            $this->assertStringNotContainsString('not_a_setting', $out);
+
+            $db->rawQuery("INSERT INTO global_config VALUES ('absent_setting')");
+            [$out] = $this->check($seed);
+            $this->assertMatchesRegularExpression('/PASS\s+Settings/', $out, $out);
+
+            [$out] = $this->check('');
+            $this->assertMatchesRegularExpression('/SKIP\s+Settings/', $out, $out);
+        } finally {
+            $db->rawQuery('DROP TABLE system_config, global_config');
+        }
+    }
+
     /** The seed as it stands for all three modules plus one seeded table. */
     private function seed(): string
     {

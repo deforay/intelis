@@ -8,6 +8,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\PatientKeyService;
+use App\Utilities\TranslationCatalog;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +71,7 @@ final class GlobalConfigSaveTest extends TestCase
             'r_mandatory_fields' => ['art_no', 'sample_code'],
         ]);
 
+        self::assertSame('Configuration updated successfully', $_SESSION['alertMsg']);
         self::assertSame(['250', 'saver'], $this->setting('vl_monthly_target'));
         self::assertSame(['art_no,sample_code', 'saver'], $this->setting('r_mandatory_fields'));
         self::assertSame(['old-logo.png', 'nobody'], $this->setting('logo'));
@@ -118,6 +120,66 @@ final class GlobalConfigSaveTest extends TestCase
             $this->setting('covid19_positive_confirmatory_tests_required_by_central_lab')
         );
         self::assertSame(['old-logo.png', 'nobody'], $this->setting('logo'));
+    }
+
+    /** An update changes existing rows only, so the page used to report success for a lost change. */
+    #[RunInSeparateProcess]
+    public function testASaveNamesTheSettingsThatTheServerDoesNotHave(): void
+    {
+        LegacyAppHarness::db()->rawQuery("DELETE FROM global_config WHERE name IN ('vl_auto_approve_api_results',
+            'report_format', 'covid19_positive_confirmatory_tests_required_by_central_lab')");
+
+        $this->save([
+            'vl_auto_approve_api_results' => 'yes', 'vl_monthly_target' => '250',
+            'reportFormat' => ['test_type' => ['vl'], 'old_template' => ['a.pdf'], 'header_margin' => ['20']],
+            'csrf_token' => 'x', 'configSearch' => '', 'contentFormat' => '', 'removedLogoImage' => '',
+            'covid19PositiveConfirmatoryTestsRequiredByCentralLab' => 'yes',
+        ]);
+
+        self::assertSame(
+            'Configuration updated, except these settings. They are missing from the database: '
+                . 'report_format, vl_auto_approve_api_results, '
+                . 'covid19_positive_confirmatory_tests_required_by_central_lab',
+            $_SESSION['alertMsg']
+        );
+        self::assertSame('250', $this->setting('vl_monthly_target')[0]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testASettingWithAnotherCaseInItsNameIsSaved(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE global_config SET name = 'VL_Monthly_Target' WHERE name = 'vl_monthly_target'"
+        );
+
+        $this->save(['vl_monthly_target' => '250']);
+
+        self::assertSame('Configuration updated successfully', $_SESSION['alertMsg']);
+        self::assertSame(['250', 'saver'], $this->setting('vl_monthly_target'));
+    }
+
+    /** A translation that is marked for a check, or old, is in the .po file but not in the catalogue. */
+    public function testTheWarningIsTranslated(): void
+    {
+        $text = 'Configuration updated, except these settings. They are missing from the database: %s';
+        foreach (['fr_FR', 'fr_CM'] as $locale) {
+            self::assertStringEndsWith('%s', TranslationCatalog::get($locale)[$text] ?? '', $locale);
+        }
+    }
+
+    /** Each field of the page needs a row, or its change is lost. */
+    public function testEachFieldOfThePageHasASetting(): void
+    {
+        $page = (string) file_get_contents(APPLICATION_PATH . '/global-config/edit-global-config.php');
+        preg_match_all('/\\sname="([A-Za-z0-9_]+)(?:\[\])?"/', $page, $fields);
+        $known = array_column(LegacyAppHarness::db()->rawQuery('SELECT name FROM global_config'), 'name');
+
+        self::assertEqualsCanonicalizing([
+            'configSearch', 'contentFormat', 'csrf_token', 'removedLogoImage',
+            'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
+            // Shown only on a server that has them.
+            'generic_sample_expiry_after_days', 'vl_suppression_target',
+        ], array_values(array_diff(array_unique($fields[1]), $known)));
     }
 
     #[RunInSeparateProcess]

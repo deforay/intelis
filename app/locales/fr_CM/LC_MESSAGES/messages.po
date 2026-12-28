@@ -48827,6 +48827,9 @@ msgstr "Impossible d'enregistrer la modification. Réessayez."
 msgid "Tablet not found"
 msgstr "Tablette introuvable"
 
+msgid "Configuration updated, except these settings. They are missing from the database: %s"
+msgstr "La configuration a été mise à jour, sauf ces paramètres. Ils manquent dans la base de données : %s"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
