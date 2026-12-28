@@ -655,7 +655,7 @@ $stages = [
 
     function getSourceRequest(testType) {
         $("#originalSourceOfRequest").empty();
-        $.post("/admin/monitoring/get-source-request-list.php", {
+        latestOnly("sources", $.post("/admin/monitoring/get-source-request-list.php", {
             testType
         }, function (data) {
             // All sources by default: the report compares them, so it must not
@@ -663,7 +663,7 @@ $stages = [
             $("#originalSourceOfRequest").html(data).val('');
             FilterPanel.refresh($('.filter-panel'));
             searchRequestData();
-        });
+        }));
     }
 </script>
 <?php

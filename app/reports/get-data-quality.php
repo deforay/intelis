@@ -4,6 +4,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
+use App\Utilities\WebSession;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
@@ -32,6 +33,8 @@ try {
 
     switch ($filters['action'] ?? '') {
         case 'summary':
+            // This only reads the session. Letting it go keeps the user's other pages from waiting.
+            session_write_close();
             $summary = DataQualityReportUtility::summary($testType, $filters, $db, $general);
             $summary['period'] = DateUtility::humanReadableDateFormat($summary['startDate'])
                 . ' - ' . DateUtility::humanReadableDateFormat($summary['endDate']);
@@ -39,7 +42,10 @@ try {
             break;
 
         case 'samples':
-            $samples = iterator_to_array(DataQualityReportUtility::samples($testType, $filters, $db, $general), false);
+            $samples = WebSession::released(static fn(): array => iterator_to_array(
+                DataQualityReportUtility::samples($testType, $filters, $db, $general),
+                false
+            ));
             // The export of this listing (export-data-quality.php) sizes its
             // job from this: a count below the limit is exact, one at the
             // limit only says "at least", so it is not kept.

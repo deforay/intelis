@@ -89,6 +89,9 @@ if ($dateRange !== '') {
     // Keyed per module -- VL, CD4 and TB rejection reports all used to share one
     // session key, so exporting from one could hand back another module's rows.
     $_SESSION['vlRejectedSamplesQuery'] = ['query' => $vlQuery, 'params' => $queryParams];
+
+    // The session is saved. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
     $tableResult = $db->rawQuery($vlQuery, $queryParams);
 
     foreach ($tableResult as $tableRow) {

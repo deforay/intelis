@@ -8,6 +8,9 @@ use App\Registries\ContainerRegistry;
 // AJAX requests skip the page ACL, so this checks the report's own privilege.
 _requirePrivilege('/admin/monitoring/sources-of-requests.php');
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 

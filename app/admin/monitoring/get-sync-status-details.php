@@ -114,6 +114,9 @@ $_SESSION['labSyncStatusDetails'] = [
     'testName' => $testName,
 ];
 
+// The session is saved. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 $rResult = $db->rawQuery($sQuery, $params);
 foreach ($rResult as $aRow) { ?>
     <tr data-facilityId="<?= base64_encode((string) $aRow['facility_id']); ?>"

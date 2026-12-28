@@ -24,6 +24,9 @@ try {
     // privilege is checked here.
     _requirePrivilege('/admin/monitoring/activity-log.php');
 
+    // This only reads the session. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
+
     $pageSize = (int) ($_POST['pageSize'] ?? 25);
     if ($pageSize < 1 || $pageSize > 200) {
         $pageSize = 25;

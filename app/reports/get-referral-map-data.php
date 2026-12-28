@@ -25,6 +25,9 @@ try {
     // privilege is checked here.
     _requirePrivilege('/reports/sample-referral-network.php');
 
+    // This only reads the session. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
+
     $filters = [
         'testTypes' => array_filter((array) ($_POST['testType'] ?? [])),
         'dateRange' => $_POST['dateRange'] ?? '',

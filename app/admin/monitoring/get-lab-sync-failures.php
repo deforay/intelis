@@ -18,6 +18,9 @@ $receipts = ContainerRegistry::get(RequestReceiptsService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 $testType = (string) ($_POST['testType'] ?? 'vl');
 if (!in_array($testType, TestsService::getActiveTests(), true)) {
     $testType = 'vl';

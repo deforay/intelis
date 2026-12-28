@@ -39,6 +39,13 @@ try {
     $filters = $sampleFlow->resolveFilters($_POST);
 
     $section = (string) ($_POST['section'] ?? '');
+
+    // Only the samples list saves to the session, its total, and it lets the session go itself.
+    // The other sections only read it. Letting it go keeps the user's other pages from waiting.
+    if ($section !== 'samples') {
+        session_write_close();
+    }
+
     $stage = (string) ($_POST['stage'] ?? '');
     $groupBy = (string) ($_POST['groupBy'] ?? '');
     $groupKey = (string) ($_POST['groupKey'] ?? '');

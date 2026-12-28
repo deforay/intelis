@@ -64,6 +64,9 @@ if (!empty($_POST['sampleCollectionDate'])) {
     $sWhere[] = SampleCountUtility::countableWhere('vl');
     $vlQuery = $vlQuery . ' where ' . implode(' AND ', $sWhere) . " group by vl.reason_for_sample_rejection,vl.lab_id,vl.facility_id";
     $_SESSION['eidRejectedSamples'] = $vlQuery;
+
+    // The session is saved. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
     // echo $vlQuery; die;
 
     $tableResult = $db->rawQuery($vlQuery);

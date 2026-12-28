@@ -40,6 +40,13 @@ try {
     $filters = $qaService->resolveFilters($_POST);
 
     $section = (string) ($_POST['section'] ?? '');
+
+    // Only the samples list saves to the session, its total, and it lets the session go itself.
+    // The other sections only read it. Letting it go keeps the user's other pages from waiting.
+    if ($section !== 'samples') {
+        session_write_close();
+    }
+
     // The cascade card whose samples are listed or exported.
     $node = (string) ($_POST['node'] ?? '');
     if (in_array($section, ['samples', 'export'], true) && !isset(QualityMonitoringService::CASCADE[$node])) {

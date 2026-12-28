@@ -22,6 +22,9 @@ try {
     // privilege is checked here.
     _requirePrivilege('/reports/interface-machine-activity.php');
 
+    // This only reads the session. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
+
     /** @var LabPerformanceIndicatorsService $indicators */
     $indicators = ContainerRegistry::get(LabPerformanceIndicatorsService::class);
 

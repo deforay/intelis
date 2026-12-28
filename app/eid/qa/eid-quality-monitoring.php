@@ -1197,7 +1197,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     // ---------------------------------------------------------------- cascade
 
     function qaLoadSummary() {
-        $.ajax({
+        latestOnly('summary', $.ajax({
             url: QA_URL,
             type: 'POST',
             dataType: 'json',
@@ -1214,7 +1214,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
                 });
                 qaPaintFlowBar();
             }
-        });
+        }));
     }
 
     // How the total splits between the stages, as one bar and a share per
@@ -1331,7 +1331,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     // -------------------------------------------------------------- breakdown
 
     function qaLoadBreakdown() {
-        $.ajax({
+        latestOnly('breakdown', $.ajax({
             url: QA_URL,
             type: 'POST',
             dataType: 'json',
@@ -1340,7 +1340,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
                 if (!json || json.error || !json.breakdown) { return; }
                 qaRenderBreakdown(json.breakdown);
             }
-        });
+        }));
     }
 
     function qaRenderBreakdown(rows) {

@@ -14,6 +14,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 if (isset($_GET['code'])) {
     // testType carries a table name into the query, so only a test type's own
     // table may be named; any other value finds no sample codes.

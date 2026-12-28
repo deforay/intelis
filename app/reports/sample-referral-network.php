@@ -1012,7 +1012,7 @@ $activeTests = TestsService::getActiveTests();
         if (forceRefresh) {
             payload.refresh = 'true';
         }
-        return $.post('/reports/get-referral-map-data.php', payload, function(resp) {
+        return latestOnly('map', $.post('/reports/get-referral-map-data.php', payload, function(resp) {
             markerLayer.clearLayers();
             flowLayer.clearLayers();
             mapNodesById = {};
@@ -1251,7 +1251,10 @@ $activeTests = TestsService::getActiveTests();
             }
             // Set the initial folded/revealed state for the resulting zoom.
             applyZoomMode();
-        }, 'json').fail(function() {
+        }, 'json')).fail(function(xhr, status) {
+            if (status === 'abort') {
+                return;
+            }
             $('#mapNote').html('<?= _translate("Unable to load the referral map data.", true); ?>').show();
         });
     }

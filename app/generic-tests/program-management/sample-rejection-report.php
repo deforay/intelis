@@ -159,7 +159,7 @@ $sampleTypeDetails = $genericService->getGenericSampleTypes();
 
 	function searchResultData() {
 		$.blockUI();
-		$.post("/generic-tests/program-management/get-rejection-result.php", {
+		latestOnly("rejections", $.post("/generic-tests/program-management/get-rejection-result.php", {
 				sampleCollectionDate: $("#sampleCollectionDate").val(),
 				labName: $("#labName").val(),
 				clinicName: $("#clinicName").val(),
@@ -169,7 +169,7 @@ $sampleTypeDetails = $genericService->getGenericSampleTypes();
 				if (data != '') {
 					$("#pieChartDiv").html(data);
 				}
-			});
+			}));
 		$.unblockUI();
 	}
 
