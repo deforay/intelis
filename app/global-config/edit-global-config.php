@@ -53,6 +53,28 @@ $localeLists = $general->getLocaleList((int) ($arr['vl_form'] ?? 0));
 $facilityReportFormat = (array) json_decode((string) $arr['report_format']);
 $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 
+// A row with the Yes/No choice for the QR code on printed results. A report without a saved
+// choice prints no code.
+$showQrCodeChoice = static function (string $setting, string $label) use ($arr): void {
+	$chosen = ($arr[$setting] ?? '') === 'yes' ? 'yes' : 'no'; ?>
+	<div class="row">
+		<div class="col-md-6">
+			<div class="form-group">
+				<label for="<?= $setting; ?>" class="col-lg-4 control-label"><?= $label; ?></label>
+				<div class="col-lg-4">
+					<select id="<?= $setting; ?>" name="<?= $setting; ?>" class="form-control readPage"
+						title="<?= $label; ?>">
+						<option value="yes" <?= $chosen === 'yes' ? 'selected' : ''; ?>><?= _translate("Yes"); ?></option>
+						<option value="no" <?= $chosen === 'no' ? 'selected' : ''; ?>><?= _translate("No"); ?></option>
+					</select>
+				</div>
+			</div>
+		</div>
+	</div>
+<?php };
+// Only this form prints a code on these reports.
+$qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
+
 ?>
 <style>
 	.select2-selection__choice {
@@ -1354,6 +1376,10 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 										</div>
 
 
+										<?php if ($qrCodeOnReports) {
+											$showQrCodeChoice('vl_report_qr_code', _htmlTranslate("QR Code on VL and CD4 Reports"));
+										} ?>
+
 										<div class="row">
 											<div class="col-md-6">
 												<div class="form-group">
@@ -1585,6 +1611,10 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 											<?php } ?>
 										</div>
 
+										<?php if ($qrCodeOnReports) {
+											$showQrCodeChoice('eid_report_qr_code', _htmlTranslate("QR Code on EID Reports"));
+										} ?>
+
 										<div class="row">
 											<div class="col-md-6">
 												<div class="form-group">
@@ -1798,6 +1828,8 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 											<?php } ?>
 										</div>
 
+										<?php $showQrCodeChoice('covid19_report_qr_code', _htmlTranslate("QR Code on COVID-19 Reports")); ?>
+
 										<div class="row">
 											<div class="col-md-6">
 												<div class="form-group">
@@ -1987,6 +2019,10 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 											<?php } ?>
 										</div>
 
+
+										<?php if ($qrCodeOnReports) {
+											$showQrCodeChoice('hepatitis_report_qr_code', _htmlTranslate("QR Code on Hepatitis Reports"));
+										} ?>
 
 										<div class="row">
 											<div class="col-md-6">
@@ -2227,6 +2263,11 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 										<h3 class="panel-title"><?php echo _translate("CD4 Settings"); ?></h3>
 									</div>
 									<div class="panel-body">
+										<?php // Its choice is in the VL settings, when they are on the page.
+										if ($qrCodeOnReports && empty(SYSTEM_CONFIG['modules']['vl'])) {
+											$showQrCodeChoice('vl_report_qr_code', _htmlTranslate("QR Code on VL and CD4 Reports"));
+										} ?>
+
 										<div class="row">
 											<div class="col-md-12">
 												<div class="form-group">

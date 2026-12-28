@@ -48849,6 +48849,22 @@ msgstr "La configuration a été mise à jour, sauf ces paramètres. Ils manquen
 msgid "The connection to the server was lost. Your entries are still on this page. Check your connection, then click Save again."
 msgstr "La connexion au serveur a été perdue. Vos saisies sont toujours sur cette page. Vérifiez votre connexion, puis cliquez à nouveau sur Enregistrer."
 
+#: app/global-config/edit-global-config.php
+msgid "QR Code on VL and CD4 Reports"
+msgstr "Code QR sur les rapports de charge virale et CD4"
+
+#: app/global-config/edit-global-config.php
+msgid "QR Code on EID Reports"
+msgstr "Code QR sur les rapports EID"
+
+#: app/global-config/edit-global-config.php
+msgid "QR Code on COVID-19 Reports"
+msgstr "Code QR sur les rapports COVID-19"
+
+#: app/global-config/edit-global-config.php
+msgid "QR Code on Hepatitis Reports"
+msgstr "Code QR sur les rapports d'hépatite"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
