@@ -194,7 +194,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                         <td style="width:35%"><input type="text" value="<?= _escapeRequestValue($eidInfo['caretaker_phone_number'] ?? null); ?>" class="form-control" id="caretakerPhoneNumber" name="caretakerPhoneNumber" placeholder="<?= _htmlTranslate("Caretaker Phone Number"); ?>" title="Caretaker Phone Number" style="width:100%;" /></td>
 
                                         <th style="width:15%" scope="row" class="labels"><?= _translate("Infant caretaker address"); ?></th>
-                                        <td style="width:35%"><textarea class="form-control " id="caretakerAddress" name="caretakerAddress" placeholder="<?= _htmlTranslate("Caretaker Address"); ?>" title="Caretaker Address" style="width:100%;"><?php echo $eidInfo['caretaker_address'] ?? null; ?></textarea></td>
+                                        <td style="width:35%"><textarea class="form-control " id="caretakerAddress" name="caretakerAddress" placeholder="<?= _htmlTranslate("Caretaker Address"); ?>" title="Caretaker Address" style="width:100%;"><?= _escapeRequestValue($eidInfo['caretaker_address'] ?? null); ?></textarea></td>
                                     </tr>
                                 </table>
                                 <br>
@@ -561,30 +561,36 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
     }
 
     function setPatientDetails(pDetails) {
-        var patientArray = JSON.parse(pDetails);
-        $("#childId").val(patientArray['child_id']);
-        $("#childName").val(patientArray['name']);
-        $("#childGender").val(patientArray['gender']);
-        setPickedChildAge(patientArray['dob'], patientArray['age']);
-        $("#mothersId").val(patientArray['mother_id']);
-        const childId = String(patientArray['child_id'] ?? '').trim();
-        // Two records without an ID cannot be told apart, so they count as two children
-        const anotherChild = isAnotherPatient(childId, '#childId') || childId === '';
+        const child = JSON.parse(pDetails);
+        const valueOf = (key) => String(child[key] ?? '').trim();
         // The same child keeps what is on the form when the record has nothing
+        const fill = (selector, value) => {
+            if (value !== '') {
+                $(selector).val(value);
+            }
+        };
+        // Two records without an ID cannot be told apart, so they count as two children
+        const anotherChild = isAnotherPatient(valueOf('child_id'), '#childId') || valueOf('child_id') === '';
         if (anotherChild) {
-            $("#mothersName, #mothersDob, #motherAgeInYears").val('');
+            $("#childId, #childName, #childGender, #mothersId, #mothersName, #mothersDob, #motherAgeInYears").val('');
+            $("#caretakerPhoneNumber, #caretakerAddress").val('');
         }
-        const motherName = String(patientArray['mother_name'] ?? '').trim();
-        if (motherName !== '') {
-            $("#mothersName").val(motherName);
+        fill("#childId", valueOf('child_id'));
+        fill("#childName", valueOf('name'));
+        fill("#childGender", valueOf('gender'));
+        // An age without a date of birth never replaces the date of birth of the same child
+        if (anotherChild || valueOf('dob') !== '' || (valueOf('age') !== '' && $("#childDob").val() === '')) {
+            setPickedChildAge(valueOf('dob'), valueOf('age'));
         }
-        const motherDob = String(patientArray['mother_dob'] ?? '').trim();
+        fill("#mothersId", valueOf('mother_id'));
+        fill("#mothersName", valueOf('mother_name'));
+        const motherDob = valueOf('mother_dob');
         if (motherDob !== '') {
             // The change also fills in the mother's age
             $("#mothersDob").val(motherDob).trigger('change');
         }
-        $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
-        $("#caretakerAddress").val(patientArray['caretaker_address'] || '');
+        fill("#caretakerPhoneNumber", valueOf('caretaker_no'));
+        fill("#caretakerAddress", valueOf('caretaker_address'));
     }
 
 

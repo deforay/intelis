@@ -66,6 +66,8 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
             result,
             request_created_datetime");
 
+$key = (string) $general->getGlobalConfig('key');
+
 ?>
 <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 <link rel="stylesheet" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
@@ -149,6 +151,11 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
 								<?php
 								$artNoList = [];
 								foreach ($pResult as $patient) {
+									if ($patient['is_encrypted'] === 'yes') {
+										foreach (['patient_art_no', 'patient_first_name', 'patient_last_name'] as $column) {
+											$patient[$column] = $general->crypto('decrypt', $patient[$column], $key);
+										}
+									}
 									$value = $patient['patient_art_no'] . strtolower((string) $patient['patient_first_name']) . strtolower((string) $patient['patient_last_name']) . $patient['patient_age_in_years'] . strtolower((string) $patient['patient_gender']) . strtolower((string) $patient['facility_name']);
 									//if (!in_array($value, $artNoList)) {
 									$artNoList[] = $value;

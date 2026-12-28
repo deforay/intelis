@@ -479,6 +479,30 @@ for (const file of [burkinaChildAdd, burkinaChildEdit]) {
     });
 }
 
+test(`${burkinaChildEdit} keeps the saved details that the record of the same child lacks`, () => {
+    const start = {
+        '#childId': 'C-1', '#childName': 'Old Child', '#childGender': 'male', '#childDob': '01-Mar-2026', '#childAge': '9',
+        '#mothersId': 'M-1', '#caretakerPhoneNumber': '111', '#caretakerAddress': 'Old Street',
+    };
+    const same = filledIn(burkinaChildEdit, start, { child_id: 'C-1', name: ' ', age: '4' });
+    const another = filledIn(burkinaChildEdit, start, { child_id: 'C-2', name: ' ' });
+    for (const id of Object.keys(start)) {
+        assert.equal(same[id], start[id], id);
+        assert.equal(another[id], id === '#childId' ? 'C-2' : '', id);
+    }
+    // What the record has replaces what is on the form
+    const newer = filledIn(burkinaChildEdit, start, { ...pickedChild, child_id: 'C-1' });
+    assert.deepEqual([newer['#childName'], newer['#childDob'], newer['#mothersId'], newer['#caretakerAddress']],
+        ['New Child', '01-Mar-2026', 'M-2', 'New Street']);
+});
+
+test('the Burkina Faso EID pages escape the address of the caretaker', () => {
+    for (const file of [burkinaChildEdit, 'app/eid/results/forms/update-burkina-faso-result.php']) {
+        const page = fs.readFileSync(path.join(root, file), 'utf8');
+        assert.match(page, /<\?= _escapeRequestValue\(\$eidInfo\['caretaker_address'\] \?\? null\); \?><\/textarea>/, file);
+    }
+});
+
 test(`${burkinaChildEdit} clears the saved mother's name for another child only`, () => {
     const start = { '#childId': 'C-1', '#mothersName': 'Old Mother' };
     const pick = (from, child) => filledIn(burkinaChildEdit, from, child)['#mothersName'];

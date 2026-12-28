@@ -191,7 +191,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     <td style="width:35%"><input type="text" value="<?= _escapeRequestValue($eidInfo['caretaker_phone_number'] ?? null); ?>" class="form-control" id="caretakerPhoneNumber" name="caretakerPhoneNumber" placeholder="<?= _htmlTranslate("Caretaker Phone Number"); ?>" title="Caretaker Phone Number" style="width:100%;" /></td>
 
                                     <th style="width:15%" scope="row" class="labels"><?= _translate("Infant caretaker address"); ?></th>
-                                    <td style="width:35%"><textarea class="form-control " id="caretakerAddress" name="caretakerAddress" placeholder="<?= _htmlTranslate("Caretaker Address"); ?>" title="Caretaker Address" style="width:100%;"><?php echo $eidInfo['caretaker_address'] ?? null; ?></textarea></td>
+                                    <td style="width:35%"><textarea class="form-control " id="caretakerAddress" name="caretakerAddress" placeholder="<?= _htmlTranslate("Caretaker Address"); ?>" title="Caretaker Address" style="width:100%;"><?= _escapeRequestValue($eidInfo['caretaker_address'] ?? null); ?></textarea></td>
                                 </tr>
                             </table>
                             <br>
