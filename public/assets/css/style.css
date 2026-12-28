@@ -2296,6 +2296,23 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
     color: #23527c;
 }
 
+.filter-panel-hint {
+    margin-right: 4px;
+    color: #72777c;
+    font-size: 12px;
+}
+
+.filter-panel-header:hover .filter-panel-hint {
+    color: inherit;
+}
+
+/* On a phone the arrow alone leaves room for the filters */
+@media (max-width: 767px) {
+    .filter-panel-hint {
+        display: none;
+    }
+}
+
 .filter-panel-summary {
     display: none;
     flex: 1 1 0;
@@ -2405,15 +2422,10 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
 }
 
 /* Folded, there is nothing to search or reset; Export (and anything marked
-   filter-keep) acts on the results on screen and stays, beside the button that
-   brings the filters back. */
-.filter-panel.filter-panel-collapsed .filter-actions .btn:not(.filter-export):not(.filter-keep):not(.filter-expand),
-.filter-panel .filter-actions .filter-expand {
+   filter-keep) acts on the results on screen and stays. */
+.filter-panel.filter-panel-collapsed .filter-actions-fold,
+.filter-panel.filter-panel-collapsed .filter-actions .btn:not(.filter-export):not(.filter-keep) {
     display: none;
-}
-
-.filter-panel.filter-panel-collapsed .filter-actions .filter-expand {
-    display: inline-block;
 }
 
 /* Add smooth transition */

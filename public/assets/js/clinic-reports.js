@@ -267,7 +267,7 @@
         }
     }
 
-    /* Folding, the summary and the Expand button are the shared FilterPanel in
+    /* Folding, the summary and the arrow are the shared FilterPanel in
        main.js. */
     function updateSummaries(scope) {
         window.FilterPanel.refresh(scope.find('.filter-panel'));

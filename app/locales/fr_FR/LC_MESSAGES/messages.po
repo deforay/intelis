@@ -45876,12 +45876,12 @@ msgid "Show or hide filters"
 msgstr "Afficher ou masquer les filtres"
 
 #: public/assets/js/main.js.php:1139
-msgid "Expand Filters"
-msgstr "Déplier les filtres"
+msgid "Click to expand filters"
+msgstr "Cliquez pour déplier les filtres"
 
 #: public/assets/js/settings.js.php:214
-msgid "Collapse Filters"
-msgstr "Replier les filtres"
+msgid "Click to collapse filters"
+msgstr "Cliquez pour replier les filtres"
 
 #: public/assets/js/main.js.php:1226
 msgid ""
