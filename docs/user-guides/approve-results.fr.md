@@ -18,6 +18,12 @@ importés depuis un fichier peuvent aussi être acceptés sur l'écran **Résult
 importés** pendant l'import. Les résultats transmis par l'outil d'interface peuvent être
 approuvés automatiquement, si le laboratoire est configuré ainsi.
 
+Un résultat de charge virale ou d'EID envoyé par InteLIS Mobile est accepté
+aussitôt lorsque l'utilisateur connecté sélectionne son propre nom sous
+**Approved By** et a la permission de gérer le statut des résultats. Tout autre
+résultat de l'application attend son approbation, sauf si le laboratoire
+approuve ces résultats automatiquement.
+
 Les étapes utilisent le menu **CHARGE VIRALE DU VIH**. Chaque autre test a les
 mêmes entrées dans son propre menu, par exemple **DIAGNOSTIC PRÉCOCE DU
 NOURRISSON (EID) → Gestion des résultats des tests**.
