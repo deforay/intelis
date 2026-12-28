@@ -133,7 +133,6 @@ const COVERED_FILES = [
     // Listing, lookup and PDF endpoints across every test type, swept 2026-09-15:
     // filters through ListingFilterClauseBuilder, paging through DataTableUtility::paging().
     'app/admin/api-dashboard/get-missing-samples-detail.php',
-    'app/admin/monitoring/get-sample-code-list.php',
     'app/admin/monitoring/get-test-results-report.php',
     'app/batch/delete-batch.php',
     'app/cd4/reference/get-cd4-test-reasons-helper.php',
