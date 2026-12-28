@@ -665,6 +665,29 @@ if ($scVersion === null) {
     );
 } else {
     check('Schema version', PF_OK, "sc_version {$scVersion}");
+
+    // The settings page changes existing rows only. A missing setting can never be saved there.
+    try {
+        $settings = $pdo->query('SELECT LOWER(`name`) FROM global_config')->fetchAll(PDO::FETCH_COLUMN);
+        $expected = pf_parse_init_settings($root . '/sql/init.sql');
+        $missingSettings = array_diff($expected, $settings);
+        if ($expected === []) {
+            check('Settings', PF_SKIP, 'sql/init.sql has no readable list of settings');
+        } elseif ($missingSettings !== []) {
+            check(
+                'Settings',
+                PF_WARN,
+                count($missingSettings) . ' setting(s) of a new installation are absent here: '
+                    . implode(', ', $missingSettings)
+                    . "\n  the General Configuration page cannot save them"
+                    . "\n  send this output to the InteLIS support team",
+            );
+        } else {
+            check('Settings', PF_OK, 'every setting of a new installation is present');
+        }
+    } catch (PDOException) {
+        // Without the table, the missing table check below says so.
+    }
 }
 
 // The app's version and the schema's version are bumped together by policy, so a
@@ -1222,6 +1245,35 @@ function pf_parse_init_seeded(string $path): array
     fclose($handle);
 
     return $seeded;
+}
+
+/**
+ * The names of the settings that a new installation starts with, in lower case.
+ *
+ * @return list<string>
+ */
+function pf_parse_init_settings(string $path): array
+{
+    $handle = @fopen($path, 'r');
+    if ($handle === false) {
+        return [];
+    }
+
+    $names = [];
+    while (($line = fgets($handle)) !== false) {
+        if (!str_starts_with($line, 'INSERT INTO `global_config` VALUES ')) {
+            continue;
+        }
+        // The first value of a row is the label, the second is the name. Whole rows are matched,
+        // so a bracket or a quote inside a value does not start a new one.
+        $value = "(?:NULL|-?[0-9.]+|'(?:[^'\\\\]|\\\\.|'')*+')";
+        preg_match_all("/\\({$value},'([^'\\\\]+)'(?:,{$value})*+\\)[,;]/s", $line, $rows);
+        array_push($names, ...array_map(strtolower(...), $rows[1]));
+    }
+
+    fclose($handle);
+
+    return $names;
 }
 
 /**

@@ -2399,40 +2399,15 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														class="col-lg-2 control-label"><?php echo _translate("Sample ID"); ?><br><?php echo _translate("Format"); ?>
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
-														<?php
-														$sPrefixMMYY = 'LAB';
-														$sPrefixYY = '';
-														$sPrefixMMYYDisplay = 'disabled="disabled"';
-														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['generic_sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['generic_sample_code_prefix'] ?? 'T';
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['generic_sample_code'] == 'YY') {
-															$sPrefixYY = $arr['generic_sample_code_prefix'] ?? 'T';
-															$sPrefixYYDisplay = '';
-														}
-														?>
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_auto_generate_yy" name="generic_sample_code"
-															value="YY" <?php echo ($arr['generic_sample_code'] == 'YY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
-															<?php echo $sPrefixYYDisplay; ?> type="text"
-															class="generic_boxWidth generic_prefixYY readPage"
-															id="generic_prefixYY" name="generic_sample_code_prefix"
-															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
-															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
+															value="YY" <?php echo ($arr['generic_sample_code'] == 'YY') ? 'checked' : ''; ?>>
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_auto_generate_mmyy" name="generic_sample_code"
-															value="MMYY" <?php echo ($arr['generic_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
-															<?php echo $sPrefixMMYYDisplay; ?> type="text"
-															class="generic_boxWidth generic_prefixMMYY readPage"
-															id="generic_prefixMMYY" name="generic_sample_code_prefix"
-															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
-															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
+															value="MMYY" <?php echo ($arr['generic_sample_code'] == 'MMYY') ? 'checked' : ''; ?>>
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the Generic Test Sample ID Format'); ?>"
@@ -3185,15 +3160,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 			$('.generic_autoSample').hide();
 			$('#generic_auto-sample-eg').show();
 			$('#generic_auto-sample-code').show();
-			$('.generic_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
 		} else if (this.value == 'auto2') {
 			$('.generic_autoSample').hide();
 			$('#generic_auto-sample-eg').show();
 			$('#generic_auto-sample-code2').show();
-			$('.generic_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
 		} else {
 			$('#generic_auto-sample-eg').hide();
-			$('.generic_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
 		}
 	});
 
