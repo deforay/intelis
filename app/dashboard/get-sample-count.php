@@ -20,9 +20,20 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 $facilityInfo = $facilitiesService->getAllFacilities();
+if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
+    // The user's own facilities only, as in the table below.
+    $ownFacilities = explode(',', (string) $_SESSION['facilityMap']);
+    $facilityInfo = array_filter(
+        $facilityInfo,
+        static fn(array $facility): bool => in_array((string) $facility['facility_id'], $ownFacilities, true)
+    );
+}
 
 $testType = (string) $_POST['type'];
 $table = TestsService::getTestTableName($testType);
