@@ -6,17 +6,18 @@ namespace Tests\Unit\Assets;
 
 use PHPUnit\Framework\TestCase;
 
-/** main.js takes its translated texts from settings.js.php. A wrong name shows "undefined". */
+/** The shared scripts take their translated texts from settings.js.php. A wrong name shows "undefined". */
 final class MainScriptTextsTest extends TestCase
 {
     public function testEveryTextOfTheMainScriptIsInTheSettings(): void
     {
         $folder = dirname(__DIR__, 3) . '/public/assets/js/';
         $main = (string) file_get_contents($folder . 'main.js');
+        $scripts = $main . file_get_contents($folder . 'reserve-sample.js');
         $settings = (string) file_get_contents($folder . 'settings.js.php');
         $texts = substr($settings, (int) strpos($settings, "    'texts' => ["));
         preg_match_all("/^ {8}'(\w+)' => /m", $texts, $names);
-        preg_match_all('/\bintelisSettings\.texts\.(\w+)/', $main, $used);
+        preg_match_all('/\bintelisSettings\.texts\.(\w+)/', $scripts, $used);
 
         self::assertGreaterThan(50, count($names[1]));
         self::assertSame([], array_values(array_diff($used[1], $names[1])), 'texts that do not exist');

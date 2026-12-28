@@ -44,7 +44,8 @@ function page(answers) {
     const window = {
         $, crypto: { getRandomValues: (bytes) => globalThis.crypto.getRandomValues(bytes) },
         alert: (text) => log.alerts.push(text),
-        ajaxErrorMessage: (xhr, fallback) => fallback,
+        ajaxErrorMessage: (xhr, fallback) => (xhr.status === 403 ? 'Not your lab' : fallback),
+        intelisSettings: { texts: { connectionLost: 'Connection lost' } },
         generateSampleCode() { log.previews++; },
         document: { getElementById: (id) => (id === 'rowId' ? row : { submit() { log.submitted++; } }) },
     };
@@ -60,7 +61,7 @@ function page(answers) {
 test('a lost answer brings the buttons back, and the next try sends the same key', () => {
     const { log, button, row, saveNext, save } = page([0, '42']);
     save();
-    assert.deepEqual(log.alerts, ['Try again']);
+    assert.deepEqual(log.alerts, ['Connection lost'], 'the form has no fault');
     assert.equal(log.blocked, false);
     assert.equal(button.disabled, false);
     assert.equal(button.hidden, false);
@@ -74,6 +75,15 @@ test('a lost answer brings the buttons back, and the next try sends the same key
     const keys = log.posted.map((data) => data.get('reservationKey'));
     assert.match(keys[0], /^[0-9a-f]{32}$/);
     assert.equal(keys[0], keys[1]);
+});
+
+test('an error that the server reports is not called a lost connection', () => {
+    for (const [status, message] of [[403, 'Not your lab'], [500, 'Try again'], [503, 'Try again']]) {
+        const { log, button, save } = page([status]);
+        save();
+        assert.deepEqual(log.alerts, [message]);
+        assert.equal(button.disabled, false);
+    }
 });
 
 test('two opened pages send different keys', () => {

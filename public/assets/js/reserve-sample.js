@@ -70,7 +70,9 @@
             }
             root.$.unblockUI();
             buttonsOn();
-            root.alert(root.ajaxErrorMessage(xhr, options.message));
+            // Status 0: no answer came, so the form itself has no fault.
+            var lost = xhr && xhr.status === 0;
+            root.alert(lost ? root.intelisSettings.texts.connectionLost : root.ajaxErrorMessage(xhr, options.message));
         });
     }
 
