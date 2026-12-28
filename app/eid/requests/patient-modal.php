@@ -65,7 +65,10 @@ $pResult = $db->get("form_eid vl", 25, "fd.facility_id,
 			caretaker_address,
 			mother_name,
 			mother_dob,
+			is_encrypted,
 			request_created_datetime");
+
+$key = (string) $general->getGlobalConfig('key');
 
 ?>
 <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
@@ -144,11 +147,19 @@ $pResult = $db->get("form_eid vl", 25, "fd.facility_id,
 								<?php
 								$artNoList = [];
 								foreach ($pResult as $patient) {
+									$isEncrypted = $patient['is_encrypted'] === 'yes';
+									if ($isEncrypted) {
+										foreach (['child_id', 'child_name', 'child_surname', 'mother_id', 'mother_name'] as $column) {
+											$patient[$column] = $general->crypto('decrypt', $patient[$column], $key);
+										}
+									}
 									$value = $patient['child_id'] . strtolower((string) $patient['child_name']) . strtolower((string) $patient['child_surname']) . ($patient['mother_age_in_years'] ?? '') . strtolower((string) $patient['child_gender']) . strtolower((string) $patient['facility_name']);
 									$artNoList[] = $value;
 
 									$patientDetails = json_encode(
 										["name" => $patient['child_name'] . " " . $patient['child_surname'], "gender" => $patient['child_gender'], "dob" => DateUtility::humanReadableDateFormat($patient['child_dob']), "age" => $patient['child_age'], "caretaker_no" => $patient['caretaker_phone_number'], "child_id" => $patient['child_id'], "mother_id" => $patient['mother_id'], "caretaker_address" => $patient['caretaker_address'], "mother_name" => $patient['mother_name'], "mother_dob" => DateUtility::humanReadableDateFormat($patient['mother_dob']), "child_weight" => $patient['child_weight']]
+											// Only a "yes" is sent: a pick must never switch the answer off
+											+ ($isEncrypted ? ["is_encrypted" => "yes"] : [])
 									);
 									?>
 									<tr>

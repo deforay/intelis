@@ -552,6 +552,24 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         $("#childGender").val(patientArray['gender']);
         setPickedChildAge(patientArray['dob'], patientArray['age']);
         $("#mothersId").val(patientArray['mother_id']);
+        const childId = String(patientArray['child_id'] ?? '').trim();
+        const earlierPick = $("#childId").data('heldPatient');
+        // The first pick keeps what the user typed about the mother. A later pick of another
+        // child does not. Two records without an ID cannot be told apart, so they count as two.
+        const anotherChild = earlierPick !== undefined && (childId === '' || childId !== earlierPick);
+        $("#childId").data('heldPatient', childId);
+        if (anotherChild) {
+            $("#mothersName, #mothersDob, #motherAgeInYears").val('');
+        }
+        const motherName = String(patientArray['mother_name'] ?? '').trim();
+        if (motherName !== '') {
+            $("#mothersName").val(motherName);
+        }
+        const motherDob = String(patientArray['mother_dob'] ?? '').trim();
+        if (motherDob !== '') {
+            // The change also fills in the mother's age
+            $("#mothersDob").val(motherDob).trigger('change');
+        }
         $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
         $("#caretakerAddress").val(patientArray['caretaker_address'] || '');
 

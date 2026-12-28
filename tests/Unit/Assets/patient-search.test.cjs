@@ -433,6 +433,64 @@ for (const country of ['rwanda', 'png']) {
     });
 }
 
+const burkinaChildAdd = 'app/eid/requests/forms/add-burkina-faso.php';
+const burkinaChildEdit = 'app/eid/requests/forms/edit-burkina-faso.php';
+
+for (const file of [burkinaChildAdd, burkinaChildEdit]) {
+    test(`${file} takes the mother's name of the picked child`, () => {
+        assert.match(fs.readFileSync(path.join(root, file), 'utf8'), /id="mothersName"/);
+        const state = filledIn(file, { '#childId': 'C-1', '#mothersName': 'Old Mother' }, pickedChild);
+        assert.equal(state['#mothersId'], 'M-2');
+        assert.equal(state['#mothersName'], 'New Mother');
+    });
+
+    test(`${file} keeps no mother's name of the child picked before`, () => {
+        for (const next of [{ child_id: 'C-3', mother_name: null }, { child_id: 'C-3' }]) {
+            assert.equal(filledIn(file, {}, [pickedChild, next])['#mothersName'], '');
+        }
+        // Two records without an ID are two children
+        const withoutId = [{ ...pickedChild, child_id: '' }, { child_id: null, mother_name: null }];
+        assert.equal(filledIn(file, {}, withoutId)['#mothersName'], '');
+    });
+}
+
+for (const file of [burkinaChildAdd, burkinaChildEdit]) {
+    const mother = (state) => ['#mothersName', '#mothersDob', '#motherAgeInYears'].map((id) => state[id]);
+
+    test(`${file} takes the date of birth of the mother, and works out her age from it`, () => {
+        const state = filledIn(file, {}, { ...pickedChild, mother_dob: '05-May-2001' });
+        assert.deepEqual(mother(state).slice(0, 2), ['New Mother', '05-May-2001']);
+        const page = fs.readFileSync(path.join(root, file), 'utf8');
+        assert.match(page, /id="mothersDob"[^\n]*onchange="calculateAgeInYears\('mothersDob', 'motherAgeInYears'\);"/);
+        assert.match(sourceOf(page), /\$\("#mothersDob"\)\.val\(motherDob\)\.trigger\('change'\)/);
+    });
+
+    test(`${file} keeps no age or date of birth of the mother of the child before`, () => {
+        const earlier = { '#childId': 'C-1', '#motherAgeInYears': '36' };
+        const picks = [{ ...pickedChild, child_id: 'C-1', mother_dob: '01-Jan-1990' }, { child_id: 'C-3', mother_name: 'Third' }];
+        assert.deepEqual(mother(filledIn(file, earlier, picks)), ['Third', '', '']);
+    });
+
+    test(`${file} keeps the mother on the form when the record of the same child has none`, () => {
+        const typed = { '#childId': 'C-1', '#mothersName': 'Awa', '#mothersDob': '01-Jan-1990', '#motherAgeInYears': '36' };
+        const none = { child_id: 'C-1', mother_name: null, mother_dob: null };
+        assert.deepEqual(mother(filledIn(file, typed, none)), ['Awa', '01-Jan-1990', '36']);
+        assert.deepEqual(mother(filledIn(file, typed, [none, none])), ['Awa', '01-Jan-1990', '36']);
+    });
+}
+
+test(`${burkinaChildEdit} clears the saved mother's name for another child only`, () => {
+    const start = { '#childId': 'C-1', '#mothersName': 'Old Mother' };
+    const pick = (from, child) => filledIn(burkinaChildEdit, from, child)['#mothersName'];
+    assert.equal(pick(start, { child_id: 'C-1', mother_name: null }), 'Old Mother');
+    assert.equal(pick(start, { child_id: 'C-1', mother_name: 'New Mother' }), 'New Mother');
+    assert.equal(pick(start, { child_id: 'C-2', mother_name: null }), '');
+    // The new ID was typed before the pick
+    assert.equal(pick({ ...start, '#childId': 'C-2', '#childId as loaded': 'C-1' }, { child_id: 'C-2' }), '');
+    // A pick with a name also counts as the child on the form
+    assert.equal(pick(start, [pickedChild, { child_id: 'C-1', mother_name: null }]), '');
+});
+
 test('the mother search box of every EID form asks for the mother', () => {
     const boxes = phpFiles(path.join(root, 'app/eid/requests/forms')).flatMap((file) => {
         const box = fs.readFileSync(file, 'utf8').match(/id="matherNo"[\s\S]*?\/>/);
