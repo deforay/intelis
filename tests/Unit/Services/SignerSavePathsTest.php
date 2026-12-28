@@ -31,7 +31,6 @@ final class SignerSavePathsTest extends TestCase
         'app/covid-19/requests/covid-19-add-request-helper.php',
         'app/covid-19/requests/covid-19-edit-request-helper.php',
         'app/covid-19/results/covid-19-update-result-helper.php',
-        'app/covid-19/results/update-record-confirmatory-tests-helper.php',
         'app/eid/requests/eid-add-request-helper.php',
         'app/eid/requests/eid-edit-request-helper.php',
         'app/eid/results/eid-update-result-helper.php',

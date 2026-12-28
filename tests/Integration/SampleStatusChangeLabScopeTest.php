@@ -230,7 +230,7 @@ final class SampleStatusChangeLabScopeTest extends SampleLabScopeTestCase
         $theirs = self::seed('covid19', self::OTHER_LAB, ['result' => 'negative']);
         self::signIn();
 
-        $refusal = self::drive('/covid-19/results/update-record-confirmatory-tests-helper.php', [
+        $refusal = self::drive('/covid-19/results/covid-19-update-result-helper.php', [
             'covid19SampleId' => (string) $theirs, 'labId' => (string) self::LAB, 'result' => 'positive',
             'isSampleRejected' => 'no',
         ]);

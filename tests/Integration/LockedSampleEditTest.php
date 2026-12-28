@@ -86,7 +86,6 @@ final class LockedSampleEditTest extends TestCase
         'cd4/results/cd4-update-result-helper.php' => 'cd4',
         'generic-tests/requests/edit-request-helper.php' => 'generic-tests',
         'generic-tests/results/update-generic-test-result-helper.php' => 'generic-tests',
-        'covid-19/results/update-record-confirmatory-tests-helper.php' => 'covid19',
         'classes/Services/Covid19Service.php' => 'covid19',
         'classes/Services/EidService.php' => 'eid',
     ];
