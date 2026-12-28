@@ -168,6 +168,15 @@ $message = '';
 if (!$rejected) {
     $rows = [_translate('Viral Load Result (copies/mL)') => VlResultDisplayUtility::copies($result['result'] ?? '')];
     $logValue = VlResultDisplayUtility::log($result['result'] ?? '', $result['result_value_log'] ?? null);
+    // The country reports an Alinity result below the detection range in these words, with a log of 0.
+    $platformName = $result['instrument_machine_name'] ?? $result['vl_test_platform'];
+    if (
+        stripos((string) $platformName, 'alinity') !== false
+        && VlResultDisplayUtility::isBelowDetection($result['result'], $result['instrument_lower_limit'] ?? null)
+    ) {
+        $rows = [_translate('Viral Load Result (copies/mL)') => _translate('Below Detection Level')];
+        $logValue = '0';
+    }
     if ($logValue !== '') {
         $rows[_translate('Log Value')] = $logValue;
     }

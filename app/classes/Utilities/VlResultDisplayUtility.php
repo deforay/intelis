@@ -44,6 +44,12 @@ final class VlResultDisplayUtility
     /** How far a stored log may be from the one it is checked against, when rounding alone sets them apart. */
     private const float LOG_ROUNDING = 0.1;
 
+    /** The whole results, in lower case, that say the analyzer measured no virus. */
+    private const array BELOW_DETECTION = [
+        'target not detected', 'not detected', 'undetected', 'tnd',
+        'below detection level', 'below detection limit', 'bdl',
+    ];
+
     /** An HIV viral load result in copies/mL. */
     public static function copies(mixed $result): string
     {
@@ -95,6 +101,32 @@ final class VlResultDisplayUtility
             return $stored;
         }
         return $sign === '>' ? '' : number_format($log, 2, '.', '');
+    }
+
+    /**
+     * Whether a result is below what the analyzer can measure: words such as
+     * "Target Not Detected" or "Below Detection Level", a count under the lower
+     * limit, or "< 400" with a limit of 400.
+     *
+     * A number below 10 may be a log, so it never counts as below the limit: "6.51"
+     * can stand for 3,235,936 copies.
+     */
+    public static function isBelowDetection(mixed $result, mixed $lowerLimit): bool
+    {
+        $text = html_entity_decode((string) $result, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $words = strtolower((string) preg_replace('/\s+/', ' ', trim($text)));
+        if (in_array($words, self::BELOW_DETECTION, true)) {
+            return true;
+        }
+        $number = self::number($result);
+        if ($number === null || !is_numeric($lowerLimit) || $number[1] < self::LOWEST_ROUNDED) {
+            return false;
+        }
+        return match ($number[0]) {
+            '<' => $number[1] <= (float) $lowerLimit,
+            '>' => false,
+            default => $number[1] < (float) $lowerLimit,
+        };
     }
 
     /**

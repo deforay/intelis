@@ -81,6 +81,40 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression($expected, self::pageText($this->vlPdf('1'), 1));
     }
 
+    /** @return array<string, array{string, ?string, string, string}> the platform, stored log, result, and print */
+    public static function alinityResults(): array
+    {
+        $below = '/: +Below Detection Level\s+Log Value +: +0\s+Clinical Interpretation +: +Low Viral Load/';
+        return [
+            'not detected' => ['Abbott Alinity M', null, 'Target Not Detected', $below],
+            'below detection level' => ['Abbott Alinity M', null, 'Below Detection Level', $below],
+            'below the limit, as filtered' => ['Abbott Alinity M', '2.6', '&lt; 400', $below],
+            'a count below the limit' => ['Abbott Alinity M', '2.54', '350', $below],
+            'the limit itself' => ['Abbott Alinity M', '2.6', '400', '/: +400\s+Log Value +: +2\.6\s/'],
+            'another platform' => [
+                'Platform B', null, 'Target Not Detected', '/: +Target Not Detected\s+Clinical Interpretation/',
+            ],
+        ];
+    }
+
+    /** An Alinity result below its range prints in the country's words, with a log of 0. */
+    #[RunInSeparateProcess]
+    #[DataProvider('alinityResults')]
+    public function testAnAlinityResultBelowItsRange(
+        string $platform,
+        ?string $log,
+        string $result,
+        string $expected
+    ): void {
+        $this->formReady(['result' => $result, 'result_value_log' => $log, 'instrument_id' => 'range-2']);
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'range-2', 'machine_name' => $platform, 'lower_limit' => 400,
+            'higher_limit' => 10000000, 'status' => 'active',
+        ]);
+
+        self::assertMatchesRegularExpression($expected, self::pageText($this->vlPdf('1'), 1));
+    }
+
     /** @return array<string, array{?string, int, ?string}> the rejected flag, the status, and the result still held */
     public static function rejections(): array
     {
