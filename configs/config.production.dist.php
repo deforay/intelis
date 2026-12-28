@@ -21,6 +21,12 @@ $systemConfig['modules']['generic-tests'] = false;
 
 $systemConfig['instance-name'] = '';
 
+// Is this the system that a lab works on?
+// true => Production. The scheduled tasks run every minute.
+// false => Training or test copy. They run every 5 minutes, after those of a
+// production system on the same server.
+$systemConfig['production'] = true;
+
 // Database Settings
 $systemConfig['database']['host']       = '';
 $systemConfig['database']['username']   = '';

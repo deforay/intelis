@@ -306,6 +306,19 @@ The scheduler updates `var/.cron_heartbeat` on every run. While
 `var/cron-paused` exists and is less than 30 minutes old, `cron.sh` runs no
 tasks.
 
+#### Training and test copies
+
+On a training or test copy, set this in `configs/config.production.php`:
+
+```php
+$systemConfig['production'] = false;
+```
+
+The copy then runs its tasks every 5 minutes instead of every minute. It starts
+them 30 seconds late, so the production system on the same server goes first.
+Backups and nightly tasks still run. Do not set this on a system that a lab
+works on. Without the setting, a system is a production system.
+
 ### Other timers
 
 These run outside the scheduler.
