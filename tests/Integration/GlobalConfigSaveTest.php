@@ -218,7 +218,9 @@ final class GlobalConfigSaveTest extends TestCase
             'privileges' => ['/global-config/edit-global-config.php' => '/global-config/edit-global-config.php'],
         ]);
 
-        self::assertSame(200, $page['status'], substr(strip_tags($page['body']), -600));
+        self::assertSame(200, $page['status'], $page['body']);
+        // The config of this test has no instance-name, like the config of an older server.
+        self::assertStringNotContainsString('Undefined array key "instance-name"', $page['body']);
         preg_match_all(
             '/<select id="(\w+_report_qr_code)" name="\1".*?<option value="(\w+)" selected>/s',
             $page['body'],
