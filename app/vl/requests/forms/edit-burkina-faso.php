@@ -1146,12 +1146,13 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           $.unblockUI();
      }
      $("#gender").change(function() {
-          if ($(this).val() == 'male' || $(this).val() == 'unreported') {
-               $('.femaleSection').hide();
-               $('input[name="breastfeeding"]').prop('checked', false);
-               $('input[name="patientPregnant"]').prop('checked', false);
-          } else if ($(this).val() == 'female') {
+          if ($(this).val() == 'female') {
                $('.femaleSection').show();
+               $('#pregYes, #pregNo').addClass('isRequired');
+          } else {
+               $('.femaleSection').hide();
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+               $('#pregYes, #pregNo').removeClass('isRequired');
           }
      });
      $("#sampleTestingDateAtLab").on("change", function() {
@@ -1395,12 +1396,17 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
      function setPatientDetails(pDetails) {
           $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          if (isAnotherPatient(patientArray['patient_art_no'])) {
+          const patientId = String(patientArray['patient_art_no'] ?? '').trim();
+          const pickedBefore = $("#artNo").data('heldPatient') !== undefined;
+          // Two records without an ID cannot be told apart, so they count as two patients
+          const anotherPatient = isAnotherPatient(patientId) || patientId === '';
+          if (anotherPatient) {
                // Another patient: nothing of the earlier one may stay behind
                $("#artNo, #dob, #ageInYears, #ageInMonths, #regimenInitiatedOn").val('');
-               $("#gender").val('');
-               $('.femaleSection').hide();
-               $('#pregYes, #pregNo').removeClass('isRequired');
+               $("#gender").val('').trigger('change');
+          }
+          // The first pick of the same patient keeps the answers saved on this request
+          if (anotherPatient || pickedBefore) {
                $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
           }
           $("#patientFirstName").val(patientArray['name']);
@@ -1417,7 +1423,6 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           if (String(patientArray['gender'] ?? '').trim() != '') {
                $("#gender").val(patientArray['gender']).trigger('change');
                if (patientArray['gender'] == 'female') {
-                    $('#pregYes, #pregNo').addClass('isRequired');
                     if (patientArray['is_pregnant'] == 'yes') {
                          $("#pregYes").prop('checked', true);
                     } else if (patientArray['is_pregnant'] == 'no') {
@@ -1428,8 +1433,6 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     } else if (patientArray['is_breastfeeding'] == 'no') {
                          $("#breastfeedingNo").prop('checked', true);
                     }
-               } else {
-                    $('#pregYes, #pregNo').removeClass('isRequired');
                }
           }
           if (String(patientArray['consent_to_receive_sms'] ?? '').trim() != '') {
