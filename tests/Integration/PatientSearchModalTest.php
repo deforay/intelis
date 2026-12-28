@@ -24,6 +24,7 @@ use Tests\Support\TestRun;
 final class PatientSearchModalTest extends TestCase
 {
     private const DATABASE = 'intelis_patient_search_modal_test';
+    private const KEY = 'abcdefghijklmnopqrstuvwxyz012345';
 
     /** A testing-lab user of lab 10 on the STS, mapped to facilities 1 and 2. */
     private const array LAB_10_OPERATOR = [
@@ -67,7 +68,8 @@ final class PatientSearchModalTest extends TestCase
         string $module,
         string $term,
         string $extraName = '',
-        ?string $patientProvince = null
+        ?string $patientProvince = null,
+        array $extraRow = []
     ): string {
         if (!self::booted()) {
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
@@ -111,6 +113,13 @@ final class PatientSearchModalTest extends TestCase
             }
             $db->insert($table, $row);
         }
+        if ($extraRow !== []) {
+            $db->insert('global_config', ['display_name' => 'Key', 'name' => 'key', 'value' => self::KEY]);
+            $db->insert($table, $extraRow + [
+                $idColumn => 7, 'unique_id' => "$module-7", 'vlsm_instance_id' => 'test',
+                'facility_id' => 1, 'lab_id' => 10, 'sample_collection_date' => '2026-11-01 00:00:00',
+            ]);
+        }
 
         if ($patientProvince !== null) {
             $db->insert('geographical_divisions', [
@@ -150,6 +159,43 @@ final class PatientSearchModalTest extends TestCase
         self::assertStringContainsString('Asha&#039; onmouseover=&#039;x&#039;&gt;&lt;b&gt;bold', $page);
         self::assertStringNotContainsString("<b>bold", $page, 'the name cell is text');
         self::assertStringNotContainsString("' onmouseover='x'", $page, 'the patient details stay one attribute');
+    }
+
+    /** The search finds an encrypted child by the caretaker's phone number, which stays plain. */
+    #[RunInSeparateProcess]
+    public function testTheEidSearchGivesTheReadableDetailsOfAnEncryptedChild(): void
+    {
+        $details = [
+            'child_id' => 'CHILD-7', 'child_name' => 'Ada', 'child_surname' => 'Lovelace',
+            'mother_id' => 'MOTHER-7', 'mother_name' => 'Anne',
+        ];
+        $saved = array_map(
+            static fn(string $text): string => (string) CommonService::crypto('encrypt', $text, self::KEY),
+            $details
+        );
+        $page = html_entity_decode($this->search(
+            'eid',
+            '5550007',
+            extraRow: $saved + ['caretaker_phone_number' => '5550007', 'is_encrypted' => 'yes']
+        ), ENT_QUOTES);
+
+        self::assertStringContainsString('"name":"Ada Lovelace"', $page);
+        self::assertStringContainsString('"child_id":"CHILD-7"', $page);
+        self::assertStringContainsString('"mother_id":"MOTHER-7"', $page);
+        self::assertStringContainsString('"mother_name":"Anne"', $page);
+        self::assertStringContainsString('"is_encrypted":"yes"', $page);
+        foreach ($saved as $text) {
+            self::assertStringNotContainsString($text, $page);
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheEidSearchDoesNotSwitchOffTheEncryptAnswer(): void
+    {
+        $page = html_entity_decode($this->search('eid', 'Asha-own-lab'), ENT_QUOTES);
+
+        self::assertStringContainsString('Asha-own-lab', $page);
+        self::assertStringNotContainsString('is_encrypted', $page);
     }
 
     /** @return iterable<string, array{string, string}> */
