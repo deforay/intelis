@@ -471,9 +471,53 @@ for (const file of covidForms) {
                 return $(selector);
             },
         });
-        const context = vm.createContext({ $, setTimeout() {}, console });
+        const context = vm.createContext({ $, setTimeout() {}, PatientPlace: { chooseProvince() {}, pick() {} }, console });
         vm.runInContext(source, context);
         context.setPatientDetails(JSON.stringify({ patient_id: 'P-1', dob: '15-Nov-1975', age: 51 }));
         assert.equal(filled['#dob'], '15-Nov-1975');
     });
 }
+
+const provinceForms = covidForms.filter((file) => /PatientPlace\.(chooseProvince|pick)\(/.test(fs.readFileSync(path.join(root, file), 'utf8')));
+
+test('the COVID-19 forms that fill in the province are found', () => {
+    assert.ok(provinceForms.length >= 8, `only ${provinceForms.length} forms found`);
+});
+
+for (const file of provinceForms) {
+    test(`${file} takes the province of the picked patient, not of the facility`, () => {
+        const page = fs.readFileSync(path.join(root, file), 'utf8');
+        const chosen = [];
+        const $ = () => new Proxy({}, { get: () => () => $() });
+        const PatientPlace = {
+            chooseProvince: (province) => chosen.push([province]),
+            pick: (...place) => chosen.push(place),
+        };
+        const context = vm.createContext({ $, setTimeout() {}, PatientPlace, console });
+        vm.runInContext(sourceOf(page), context);
+        context.setPatientDetails(JSON.stringify({
+            geo_name: 'Facility Province', geo_code: 'F', patient_province: '7', patient_province_name: 'Home Province',
+            patient_zone: 'Home Commune', patient_district: 'Home Zone',
+        }));
+        const drc = /-drc\.php$/.test(file);
+        assert.deepEqual(chosen, [drc ? ['Home Province', 'Home Commune', 'Home Zone'] : ['Home Province']]);
+        assert.match(page, /<script src="<\?= _asset\('\/assets\/js\/patient-place\.js'\) \?>"><\/script>/);
+        assert.equal(/PatientPlace\.watch\(\);/.test(page), drc);
+    });
+}
+
+// A blank province puts $province back as the options: a loop over it would leave none
+test('no COVID-19 form loses its province options to a loop', () => {
+    const forms = phpFiles(path.join(root, 'app/covid-19/requests/forms'));
+    const lost = forms.filter((file) => /\bas\s+\$province\b/.test(fs.readFileSync(file, 'utf8')));
+    assert.deepEqual(lost.map((file) => path.relative(root, file)), []);
+});
+
+// The search gives a date of birth without a time, and a date and time field refuses to save that
+test('no COVID-19 form asks for the time of birth', () => {
+    const asking = phpFiles(path.join(root, 'app/covid-19/requests/forms')).filter((file) => {
+        const field = fs.readFileSync(file, 'utf8').match(/<input[^>]*\bid="dob"/);
+        return field && /\bdateTime\b/.test(field[0]);
+    });
+    assert.deepEqual(asking.map((file) => path.relative(root, file)), []);
+});

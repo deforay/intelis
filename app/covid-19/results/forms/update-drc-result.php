@@ -69,7 +69,8 @@ $pQuery = "SELECT DISTINCT patient_province FROM form_covid19 where patient_prov
 $pResult = $db->rawQuery($pQuery);
 $patienProvince = [];
 foreach ($pResult as $row) {
-    $patienProvince[$row['patient_province']] = $row['patient_province'];
+    $provinceName = $geoLocations->provinceName($row['patient_province']);
+    $patienProvince[$provinceName] = $provinceName;
 }
 $patienProvince["other"] = "Other";
 // District

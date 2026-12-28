@@ -55,7 +55,8 @@ $pQuery = "SELECT DISTINCT patient_province FROM form_covid19 where patient_prov
 $pResult = $db->rawQuery($pQuery);
 $patienProvince = [];
 foreach ($pResult as $row) {
-    $patienProvince[$row['patient_province']] = $row['patient_province'];
+    $provinceName = $geolocationService->provinceName($row['patient_province']);
+    $patienProvince[$provinceName] = $provinceName;
 }
 $patienProvince["other"] = "Other";
 // District
@@ -201,7 +202,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         </td>
                                         <th scope="row"><label for="dob">Date de naissance</label></th>
                                         <td>
-                                            <input type="text" class="dateTime form-control" id="dob" name="dob" placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Date de naissance" style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');" />
+                                            <input type="text" class="date form-control" id="dob" name="dob" placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Date de naissance" style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -1084,6 +1085,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
     </div>
 </div>
 
+<script src="<?= _asset('/assets/js/patient-place.js') ?>"></script>
 <script type="text/javascript">
     changeProvince = true;
     changeFacility = true;
@@ -1148,7 +1150,8 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
     function setPatientDetails(pDetails) {
         patientArray = JSON.parse(pDetails);
         //   //console.log(patientArray);
-        $("#patientProvince").val(patientArray['geo_name']);
+        // The patient's own province, not the one of the facility
+        PatientPlace.pick(patientArray['patient_province_name'], patientArray['patient_zone'], patientArray['patient_district']);
         $("#firstName").val(patientArray['firstname']);
         $("#lastName").val(patientArray['lastname']);
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
@@ -1161,9 +1164,6 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         $("#isPatientPregnant").val(patientArray['is_patient_pregnant']);
         $("#patientCodePrefix").val("");
         $("#patientCodeKey").val("");
-        setTimeout(function() {
-            $("#patientDistrict").val(patientArray['patient_district']).trigger('change');
-        }, 3000);
     }
 
     function generateSampleCode() {
@@ -1422,21 +1422,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
             decodeText: true
         });
 
-        $("#patientProvince").change(function() {
-            $.blockUI();
-            var pName = $(this).val();
-            if (String(pName ?? '').trim() != '') {
-                $.post("/covid-19/requests/get-province-district-list.php", {
-                        pName: pName,
-                    },
-                    function(data) {
-                        if (data != "") {
-                            $("#patientZone").html(data);
-                        }
-                    });
-            }
-            $.unblockUI();
-        });
+        PatientPlace.watch();
 
         $("#patientDistrict").mentat({
             placeholder: "Entrez le Zone de Santé du patient",
@@ -1500,22 +1486,6 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 //cache: true
             },
             decodeText: true
-        });
-
-        $("#patientZone").change(function() {
-            $.blockUI();
-            var zName = $(this).val();
-            if (String(zName ?? '').trim() != '') {
-                $.post("/covid-19/requests/get-province-district-list.php", {
-                        zName: zName,
-                    },
-                    function(data) {
-                        if (data != "") {
-                            $("#patientDistrict").html(data);
-                        }
-                    });
-            }
-            $.unblockUI();
         });
     });
 

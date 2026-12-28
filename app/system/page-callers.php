@@ -264,6 +264,16 @@ return [
     '/assets/js/page-frame.js' => [
         '/assets/js/main.js.php',
     ],
+    '/assets/js/patient-place.js' => [
+        '/covid-19/requests/forms/add-cameroon.php',
+        '/covid-19/requests/forms/add-drc.php',
+        '/covid-19/requests/forms/add-sierraleone.php',
+        '/covid-19/requests/forms/add-southsudan.php',
+        '/covid-19/requests/forms/edit-cameroon.php',
+        '/covid-19/requests/forms/edit-drc.php',
+        '/covid-19/requests/forms/edit-sierraleone.php',
+        '/covid-19/requests/forms/edit-southsudan.php',
+    ],
     '/assets/js/patient-timeline.js' => [
         '/cd4/management/cd4-clinic-report.php',
         '/covid-19/management/covid-19-clinic-report.php',
@@ -1128,6 +1138,7 @@ return [
         '/covid-19/requests/forms/quick-add-southsudan.php',
     ],
     '/covid-19/requests/get-province-district-list.php' => [
+        '/assets/js/patient-place.js',
         '/covid-19/requests/forms/add-drc.php',
         '/covid-19/requests/forms/edit-drc.php',
         '/covid-19/results/forms/update-drc-result.php',

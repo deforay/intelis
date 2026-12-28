@@ -52,11 +52,6 @@ if ($general->isSTSInstance() && $_SESSION['accessType'] == 'collection-site') {
     $rKey = '';
 }
 
-$pdResult = $db->query("SELECT * FROM geographical_divisions WHERE geo_parent = 0 and geo_status='active'");
-$provinceInfo = [];
-foreach ($pdResult as $state) {
-    $provinceInfo[$state['geo_name']] = ($state['geo_name']);
-}
 
 $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
 $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['facility_id'], '-- Select --');
@@ -855,6 +850,7 @@ $patientProvince = $patientProvinceInfo[0];
 </div>
 
 
+<script src="<?= _asset('/assets/js/patient-place.js') ?>"></script>
 <script type="text/javascript">
     changeProvince = true;
     changeFacility = true;
@@ -900,7 +896,8 @@ $patientProvince = $patientProvinceInfo[0];
     function setPatientDetails(pDetails) {
         patientArray = JSON.parse(pDetails);
 
-        $("#patientProvince").val(patientArray['geo_name']).trigger('change');
+        // The patient's own province, not the one of the facility
+        PatientPlace.chooseProvince(patientArray['patient_province_name']);
         $("#firstName").val(patientArray['firstname']);
         $("#lastName").val(patientArray['lastname']);
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
@@ -939,7 +936,6 @@ $patientProvince = $patientProvinceInfo[0];
                     }
                 });
         } else if (pName == '') {
-            $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#patientDistrict").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();

@@ -109,6 +109,41 @@ final class GeoLocationsService
         return $row ?: null;
     }
 
+    /**
+     * The name of a province saved as its name, its id or "id##code". Forms and
+     * reports look a patient's province up by name. It has no outer spaces: a name
+     * that comes back from a form has lost them.
+     */
+    public function provinceName(?string $saved): ?string
+    {
+        if ($saved === null) {
+            return null;
+        }
+        $province = trim(explode('##', $saved)[0]);
+        if (!ctype_digit($province)) {
+            return $province;
+        }
+        $row = $this->getGeoLocationById($province);
+        return $row !== null && (int) $row['geo_parent'] === 0 ? trim((string) $row['geo_name']) : $province;
+    }
+
+    /**
+     * The active provinces for a form that lists them by name. The saved one is added when
+     * it is not among them, for example a province made inactive, so that a save keeps it.
+     *
+     * @return array<string, string>
+     */
+    public function provinceOptions(?string $savedName = null): array
+    {
+        $names = array_map(trim(...), array_column($this->db->rawQuery(
+            "SELECT geo_name FROM geographical_divisions WHERE geo_parent = 0 AND geo_status = 'active'"
+        ), 'geo_name'));
+        if ((string) $savedName !== '' && !in_array($savedName, $names, true)) {
+            $names[] = $savedName;
+        }
+        return array_combine($names, $names);
+    }
+
     // get province id from the province table
     public function getProvinceIDFromCode($code)
     {
@@ -321,8 +356,8 @@ final class GeoLocationsService
                 $this->db->whereEq('geo_parent', $selectedProvince);
             } else {
                 $this->db->whereRaw(
-                    "geo_parent IN (SELECT geo_id FROM geographical_divisions WHERE geo_parent = 0 AND geo_name = ?)",
-                    [(string) $selectedProvince]
+                    "geo_parent IN (SELECT geo_id FROM geographical_divisions WHERE geo_parent = 0 AND TRIM(geo_name) = ?)",
+                    [trim((string) $selectedProvince)]
                 );
             }
 

@@ -620,6 +620,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
     <!-- /.content -->
 </div>
 
+<script src="<?= _asset('/assets/js/patient-place.js') ?>"></script>
 <script type="text/javascript">
     changeProvince = true;
     changeFacility = true;
@@ -666,7 +667,8 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
     function setPatientDetails(pDetails) {
         patientArray = JSON.parse(pDetails);
 
-        $("#patientProvince").val(patientArray['geo_name']).trigger('change');
+        // The patient's own province, not the one of the facility
+        PatientPlace.chooseProvince(patientArray['patient_province_name']);
         $("#firstName").val(patientArray['firstname']);
         $("#lastName").val(patientArray['lastname']);
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
@@ -705,7 +707,6 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                     }
                 });
         } else if (pName == '') {
-            $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#patientDistrict").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();

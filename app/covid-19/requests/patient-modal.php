@@ -4,6 +4,7 @@
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\GeoLocationsService;
 use App\Utilities\DateUtility;
 use App\Registries\ContainerRegistry;
 
@@ -37,6 +38,9 @@ $pQuery = "SELECT * FROM form_covid19 as vl inner join facility_details as fd ON
             WHERE " . implode(" AND ", $sWhere) . "
             ORDER BY sample_tested_datetime DESC, sample_collection_date DESC LIMIT 25";
 $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searchTerm]);
+
+/** @var GeoLocationsService $geoLocations */
+$geoLocations = ContainerRegistry::get(GeoLocationsService::class);
 
 ?>
 <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
@@ -121,7 +125,7 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 									$artNoList[] = $value;
 
 									$patientDetails = json_encode(
-										["firstname" => ($patient['patient_name']), "lastname" => ($patient['patient_surname']), "gender" => $patient['patient_gender'], "dob" => DateUtility::humanReadableDateFormat($patient['patient_dob']), "age" => $patient['patient_age'], "is_patient_pregnant" => $patient['is_patient_pregnant'], "is_patient_breastfeeding" => $patient['is_patient_breastfeeding'] ?? null, "patient_phone_number" => $patient['patient_phone_number'], "patient_id" => $patient['patient_id'], "patient_passport_number" => $patient['patient_passport_number'], "patient_address" => $patient['patient_address'], "patient_nationality" => $patient['patient_nationality'], "patient_city" => $patient['patient_city'], "patient_province" => $patient['patient_province'], "patient_district" => $patient['patient_district'], "geo_code" => $patient['geo_code'], "geo_name" => $patient['geo_name'], "province_id" => $patient['province_id'], "patient_zone" => $patient['patient_zone'], "external_sample_code" => $patient['external_sample_code']]
+										["firstname" => ($patient['patient_name']), "lastname" => ($patient['patient_surname']), "gender" => $patient['patient_gender'], "dob" => DateUtility::humanReadableDateFormat($patient['patient_dob']), "age" => $patient['patient_age'], "is_patient_pregnant" => $patient['is_patient_pregnant'], "is_patient_breastfeeding" => $patient['is_patient_breastfeeding'] ?? null, "patient_phone_number" => $patient['patient_phone_number'], "patient_id" => $patient['patient_id'], "patient_passport_number" => $patient['patient_passport_number'], "patient_address" => $patient['patient_address'], "patient_nationality" => $patient['patient_nationality'], "patient_city" => $patient['patient_city'], "patient_province" => $patient['patient_province'], "patient_province_name" => (string) $geoLocations->provinceName($patient['patient_province']), "patient_district" => $patient['patient_district'], "geo_code" => $patient['geo_code'], "geo_name" => $patient['geo_name'], "province_id" => $patient['province_id'], "patient_zone" => $patient['patient_zone'], "external_sample_code" => $patient['external_sample_code']]
 									);
 									?>
 

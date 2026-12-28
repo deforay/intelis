@@ -619,8 +619,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <select name="state" id="state" class="form-control isRequired" title="<?= _htmlTranslate("Select province/state"); ?>">
                                             <option value=""> -- Select -- </option>
                                             <?php
-                                            foreach ($pResult as $province) { ?>
-                                                <option value="<?= _escapeRequestValue($province['geo_name']); ?>"><?php echo $province['geo_name']; ?></option>
+                                            foreach ($pResult as $provinceRow) { ?>
+                                                <option value="<?= _escapeRequestValue($provinceRow['geo_name']); ?>"><?php echo $provinceRow['geo_name']; ?></option>
                                             <?php
                                             } ?>
                                             <option value="other">Other</option>
@@ -719,6 +719,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 </div>
 
 
+<script src="<?= _asset('/assets/js/patient-place.js') ?>"></script>
 <script type="text/javascript">
     changeProvince = true;
     changeFacility = true;
@@ -840,7 +841,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     function setPatientDetails(pDetails) {
         patientArray = JSON.parse(pDetails);
         ////console.log(patientArray);
-        $("#patientProvince").val(patientArray['geo_name'] + '##' + patientArray['geo_code']).trigger('change');
+        // The patient's own province, not the one of the facility
+        PatientPlace.chooseProvince(patientArray['patient_province_name']);
         $("#firstName").val(patientArray['firstname']);
         $("#lastName").val(patientArray['lastname']);
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
