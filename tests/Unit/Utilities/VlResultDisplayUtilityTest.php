@@ -195,6 +195,9 @@ final class VlResultDisplayUtilityTest extends TestCase
         return [
             'words' => ['Target Not Detected', 400, true],
             'words, spaced and with no limit' => [' NOT  DETECTED ', null, true],
+            'with the virus named' => ['HIV-1 Not Detected', 400, true],
+            'with the virus and the target named' => ['HIV-1 Target Not Detected', 400, true],
+            'with the virus named, closed up' => ['HIV1 NotDetected', 400, true],
             'a count under the limit' => ['399', 400, true],
             'the limit' => ['400', 400, false],
             'less than the limit' => ['&lt; 400', '400', true],

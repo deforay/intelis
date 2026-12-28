@@ -44,10 +44,9 @@ final class VlResultDisplayUtility
     /** How far a stored log may be from the one it is checked against, when rounding alone sets them apart. */
     private const float LOG_ROUNDING = 0.1;
 
-    /** The whole results, in lower case, that say the analyzer measured no virus. */
+    /** Whole results, in lower case, that say so beside the spellings of "Not Detected". */
     private const array BELOW_DETECTION = [
-        'target not detected', 'not detected', 'undetected', 'tnd',
-        'below detection level', 'below detection limit', 'bdl',
+        'undetected', 'tnd', 'below detection level', 'below detection limit', 'bdl',
     ];
 
     /** An HIV viral load result in copies/mL. */
@@ -115,7 +114,9 @@ final class VlResultDisplayUtility
     {
         $text = html_entity_decode((string) $result, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $words = strtolower((string) preg_replace('/\s+/', ' ', trim($text)));
-        if (in_array($words, self::BELOW_DETECTION, true)) {
+        // "Not Detected", "Target Not Detected", "HIV-1 Not Detected", "HIV1 NotDetected"
+        $notDetected = preg_match('/^(?:hiv[\s-]*1?\s*)?(?:target )?not ?detected$/', $words) === 1;
+        if ($notDetected || in_array($words, self::BELOW_DETECTION, true)) {
             return true;
         }
         $number = self::number($result);
