@@ -160,6 +160,8 @@ $intelisSettings = [
         'longerThanUsual' => _translate('This takes longer than usual. The work continues.'),
         'enterManifestCode' => _translate('Please enter the Sample Manifest Code'),
         'manifestNotVerified' => _translate('Unable to verify manifest'),
+        // No answer to a save on a request add page (reserve-sample.js)
+        'connectionLost' => _translate('The connection to the server was lost. Your entries are still on this page. Check your connection, then click Save again.'),
         'manifest' => _translate('Manifest'),
         'isManifestFor' => _translate('is a manifest for'),
         'pageAddsOnly' => _translate('This page only adds samples from %s manifests.'),
