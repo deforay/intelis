@@ -89,6 +89,9 @@ $query .= " ORDER BY latest_timestamp DESC";
 $_SESSION['labSyncStatus'] = $query;
 $_SESSION['labSyncStatusParams'] = $params;
 
+// The session is saved. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 // Render the table body inside a buffer + try/catch so a transient failure
 // (a class skew mid-deploy, a malformed row, a DB hiccup) degrades to a single
 // logged error row instead of a raw 500 that blanks the whole table.

@@ -940,7 +940,7 @@ foreach ($rejectionTypeResult as $type) {
 	}
 
 	function getSampleTestingResult() {
-		currentXHR = $.post("/eid/management/eid-sample-testing-report.php", {
+		currentXHR = latestOnly("sampleTesting", $.post("/eid/management/eid-sample-testing-report.php", {
 				sampleCollectionDate: $("#stSampleCollectionDate").val(),
 				state: $('#stState').val(),
 				district: $('#stDistrict').val(),
@@ -951,7 +951,7 @@ foreach ($rejectionTypeResult as $type) {
 				if (data != '') {
 					$("#sampleTestingResultDetails").html(data);
 				}
-			});
+			}));
 		return currentXHR;
 	}
 

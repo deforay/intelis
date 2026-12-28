@@ -75,7 +75,7 @@ final class PatientTimelineUtility
                     ORDER BY last_collected DESC
                     LIMIT " . self::SEARCH_LIMIT;
 
-            foreach ($db->rawQuery($sql) ?: [] as $row) {
+            foreach (WebSession::released(static fn() => $db->rawQuery($sql)) ?: [] as $row) {
                 $key = mb_strtolower((string) $row['patient_id']);
                 $p = $patients[$key] ?? [
                     'id' => (string) $row['patient_id'],
@@ -169,7 +169,7 @@ final class PatientTimelineUtility
                     ORDER BY $a.sample_collection_date DESC
                     LIMIT " . self::TIMELINE_LIMIT;
 
-            foreach ($db->rawQuery($sql) ?: [] as $row) {
+            foreach (WebSession::released(static fn() => $db->rawQuery($sql)) ?: [] as $row) {
                 $name = self::fullName($row['first_name'], $row['middle_name'], $row['last_name']);
                 if ($name !== '') {
                     $names[mb_strtolower($name)] = $name;

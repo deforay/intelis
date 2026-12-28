@@ -54,6 +54,9 @@ try {
     // privilege is checked here.
     _requirePrivilege('/admin/monitoring/page-usage.php');
 
+    // This only reads the session. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
+
     $where = [];
     $params = [];
     $dateRange = trim((string) ($_POST['dateRange'] ?? ''));

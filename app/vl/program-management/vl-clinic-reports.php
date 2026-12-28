@@ -1797,7 +1797,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 	}
 
 	function getSampleResult() {
-		currentXHR = $.post("/vl/program-management/get-sample-testing-report.php", {
+		currentXHR = latestOnly("sampleTesting", $.post("/vl/program-management/get-sample-testing-report.php", {
 			sampleCollectionDate: $("#stSampleCollectionDate").val(),
 			state: $('#stState').val(),
 			district: $('#stDistrict').val(),
@@ -1808,7 +1808,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 				if (data != '') {
 					$("#sampleTestingResultDetails").html(data);
 				}
-			});
+			}));
 		return currentXHR;
 	}
 

@@ -865,7 +865,7 @@ $state = $geolocationService->getProvinces("yes");
 	}
 
 	function getSampleTestingResult() {
-		currentXHR = $.post("/hepatitis/management/hepatitis-sample-testing-report.php", {
+		currentXHR = latestOnly("sampleTesting", $.post("/hepatitis/management/hepatitis-sample-testing-report.php", {
 				sampleCollectionDate: $("#stSampleCollectionDate").val(),
 				state: $('#stState').val(),
 				district: $('#stDistrict').val(),
@@ -875,7 +875,7 @@ $state = $geolocationService->getProvinces("yes");
 				if (data != '') {
 					$("#sampleTestingResultDetails").html(data);
 				}
-			});
+			}));
 		return currentXHR;
 	}
 

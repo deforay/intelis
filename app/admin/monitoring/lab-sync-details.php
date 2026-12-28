@@ -360,7 +360,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
 
     function loadData() {
         $.blockUI();
-        $.post("/admin/monitoring/get-sync-status-details.php", {
+        latestOnly("status", $.post("/admin/monitoring/get-sync-status-details.php", {
             labId: <?= _jsEscape($_GET['labId'] ?? '') ?>,
             testType: $('#testType').val(),
             dateRange: $('#dateRange').val(),
@@ -377,14 +377,14 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                     "ordering": false
                 });
                 $.unblockUI();
-            });
-        $.post("/admin/monitoring/get-lab-sync-failures.php", {
+            }));
+        latestOnly("failures", $.post("/admin/monitoring/get-lab-sync-failures.php", {
             labId: <?= _jsEscape($_GET['labId'] ?? '') ?>,
             testType: $('#testType').val()
         },
             function (data) {
                 $("#syncFailures").html(data);
-            });
+            }));
     }
 
     function getDistrictByProvince(provinceId) {

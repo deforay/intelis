@@ -951,13 +951,13 @@ $exitLabels = [
     function sfPost(section, extra, done) {
         var data = $.extend({ section: section }, sfFilters(), extra || {});
         sfProgress(1);
-        return $.ajax({
+        return latestOnly(section, $.ajax({
             url: '/reports/get-sample-ageing.php',
             type: 'POST',
             dataType: 'json',
             data: data,
             success: done
-        }).always(function () {
+        })).always(function () {
             sfProgress(-1);
         });
     }
@@ -1105,7 +1105,8 @@ $exitLabels = [
         sfPost('breakdown', { stage: sfStage, groupBy: sfGroup }, function (json) {
             sfRows = (json && json.rows) ? json.rows : [];
             sfRenderBreakdown();
-        }).fail(function () {
+        }).fail(function (xhr, status) {
+            if (status === 'abort') { return; }
             sfRows = [];
             sfRenderBreakdown();
         });

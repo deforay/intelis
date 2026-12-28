@@ -39,6 +39,9 @@ if (!_isAllowed('/admin/monitoring/lis-command-history.php')) {
     exit;
 }
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $method = $request->getMethod();

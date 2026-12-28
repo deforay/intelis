@@ -82,15 +82,19 @@ final class SampleTestingReportUtility
                 WHERE " . implode(' AND ', $where) . "
                 GROUP BY f.facility_id$outreachDistrict
                 ORDER BY total DESC, f.facility_name";
-        $rows = array_map(self::shapeRow(...), $db->rawQuery($sql) ?: []);
 
         // The export replays this query. One entry per test type, so a search
         // in another module's clinic report (in another browser tab, say)
-        // never changes what this one exports. A row per facility, so the
-        // rows already in hand are the export's row count.
+        // never changes what this one exports. It is saved before the query
+        // runs: a newer search may finish first, and that one keeps its own.
         $key = self::sessionKey($testType);
         $_SESSION[$key] = $sql;
-        $_SESSION[$key . 'Count'] = count($rows);
+        unset($_SESSION[$key . 'Count']);
+
+        $rows = array_map(self::shapeRow(...), WebSession::released(static fn() => $db->rawQuery($sql)) ?: []);
+
+        // A row per facility, so the rows already in hand are the export's row count.
+        WebSession::keepCount($key, $sql, count($rows));
 
         return ['rows' => $rows, 'startDate' => $startDate, 'endDate' => $endDate];
     }

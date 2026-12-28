@@ -127,7 +127,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 
   function searchResultData() {
     $.blockUI();
-    $.post("/hepatitis/management/get-rejected-samples.php", {
+    latestOnly("rejections", $.post("/hepatitis/management/get-rejected-samples.php", {
         sampleCollectionDate: $("#sampleCollectionDate").val(),
         labName: $("#labName").val(),
         clinicName: $("#clinicName").val()
@@ -136,7 +136,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
         if (data != '') {
           $("#pieChartDiv").html(data);
         }
-      });
+      }));
     $.unblockUI();
   }
 

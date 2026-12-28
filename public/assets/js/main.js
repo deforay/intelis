@@ -1039,6 +1039,22 @@ function listFields(request) {
 }
 
 /**
+ * Keeps only the latest request of a report: a new search cancels the one before it, so an
+ * older answer that comes later never replaces the newer one.
+ *
+ *   latestOnly('rejections', $.post(url, filters, show));
+ */
+var latestRequests = {};
+function latestOnly(name, request) {
+    var older = latestRequests[name];
+    latestRequests[name] = request;
+    if (older && older !== request) {
+        older.abort();
+    }
+    return request;
+}
+
+/**
  * The "ajax" option of a list:
  *
  *   ajax: listRequest('get-samples.php', function() { return { lab: $('#lab').val() }; })

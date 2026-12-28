@@ -225,7 +225,7 @@ $(function () {
         const commandId = $(this).data('commandId');
         $('#cmdDetailsBody').html('<p class="text-muted"><i class="fa fa-spinner fa-spin"></i> <?= _jsTranslate('Loading...'); ?></p>');
         $('#cmdDetailsModal').modal('show');
-        $.get('/admin/monitoring/get-lis-command-history.php', { detailFor: commandId }, function (html) {
+        latestOnly('details', $.get('/admin/monitoring/get-lis-command-history.php', { detailFor: commandId }, function (html) {
             $('#cmdDetailsBody').html(html);
             // The output box holds the tail of a run, so what went wrong is at
             // the bottom of it. Opening at the top means scrolling past a few
@@ -234,7 +234,8 @@ $(function () {
             $('#cmdDetailsBody .result-tail-box').each(function () {
                 this.scrollTop = this.scrollHeight;
             });
-        }).fail(function () {
+        })).fail(function (xhr, status) {
+            if (status === 'abort') { return; }
             $('#cmdDetailsBody').html('<p class="text-danger"><?= _jsTranslate('Failed to load details.'); ?></p>');
         });
     });
@@ -289,9 +290,10 @@ function loadHistory() {
         dateTo: dateTo
     };
     $('#cmdHistoryBody').html('<tr><td colspan="8" class="text-center"><i class="fa fa-spinner fa-spin"></i> <?= _jsTranslate("Loading..."); ?></td></tr>');
-    $.post('/admin/monitoring/get-lis-command-history.php', params, function (html) {
+    latestOnly('history', $.post('/admin/monitoring/get-lis-command-history.php', params, function (html) {
         $('#cmdHistoryBody').html(html);
-    }).fail(function () {
+    })).fail(function (xhr, status) {
+        if (status === 'abort') { return; }
         $('#cmdHistoryBody').html('<tr><td colspan="8" class="text-center text-danger"><?= _jsTranslate('Failed to load history.'); ?></td></tr>');
     });
 }

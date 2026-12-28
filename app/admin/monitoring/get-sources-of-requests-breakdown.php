@@ -14,6 +14,9 @@ use App\Utilities\SourcesOfRequestsReportUtility;
 // AJAX requests skip the page ACL, so this checks the report's own privilege.
 _requirePrivilege('/admin/monitoring/sources-of-requests.php');
 
+// This only reads the session. Letting it go keeps the user's other pages from waiting.
+session_write_close();
+
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());

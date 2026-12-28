@@ -830,14 +830,15 @@ $testingLabs = $facilitiesService->getTestingLabs();
         if (lpiInFlight[key]) { return; }
         lpiInFlight[key] = true;
         lpiShowSectionSkeleton(section);
-        lpiPost(section, null, function (json) {
+        latestOnly('section ' + section, lpiPost(section, null, function (json) {
             if (!json || json.error) {
                 lpiClearSectionSkeleton(section);
                 return;
             }
             lpiCache[key] = json;
             lpiRenderSection(section, json);
-        }).fail(function () {
+        })).fail(function (xhr, status) {
+            if (status === 'abort') { return; }
             lpiClearSectionSkeleton(section);
         }).always(function () {
             delete lpiInFlight[key];
@@ -858,7 +859,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
         var f = lpiFilters();
         var section = 'overview';
         lpiSetCards(LPI_SUMMARY_CARDS, lpiSkelBar('lpi-skel-value'));
-        lpiPost(section, null, function (json) {
+        latestOnly('summary', lpiPost(section, null, function (json) {
             // The endpoint catches its own exceptions and answers 200 with an
             // error payload, so a failure arrives here rather than in .fail().
             // Left unchecked it reads as rows: none, which the cards render as
@@ -893,7 +894,8 @@ $testingLabs = $facilitiesService->getTestingLabs();
             $('#cardRejection').text(rejectionRate === null ? '--' : rejectionRate.toFixed(2) + '%');
             $('#cardFailureWrap').toggleClass('is-alert', failureRate !== null && failureRate > 5);
             $('#cardRejectionWrap').toggleClass('is-alert', rejectionRate !== null && rejectionRate > 5);
-        }).fail(function () {
+        })).fail(function (xhr, status) {
+            if (status === 'abort') { return; }
             lpiSetCards(LPI_SUMMARY_CARDS, '--');
         });
     }
@@ -1218,7 +1220,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
                     fields.push({ "name": k, "value": f[k] });
                 });
                 lpiProgress(1);
-                $.ajax({
+                latestOnly('patients', $.ajax({
                     "dataType": 'json',
                     "type": "POST",
                     "url": "/reports/get-lab-performance-indicators.php",
@@ -1240,10 +1242,11 @@ $testingLabs = $facilitiesService->getTestingLabs();
                         }
                         show(json);
                     },
-                    "error": function () {
+                    "error": function (xhr, status) {
+                        if (status === 'abort') { return; }
                         lpiSetCards(LPI_PATIENT_CARDS, '--');
                     }
-                });
+                }));
             }
         });
     }

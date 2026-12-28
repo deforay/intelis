@@ -38,6 +38,9 @@ try {
         throw new SystemException(_translate('You do not have permission to perform this action.'), 403);
     }
 
+    // This only reads the session. Letting it go keeps the user's other pages from waiting.
+    session_write_close();
+
     $columns = SampleStatusDetailsService::columns($req['status'], $req['testType']);
     $columnKeys = array_keys($columns);
 

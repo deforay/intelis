@@ -853,7 +853,7 @@ $state = $geolocationService->getProvinces("yes");
 	}
 
 	function getSampleTestingResult() {
-		currentXHR = $.post("/tb/management/tb-sample-testing-report.php", {
+		currentXHR = latestOnly("sampleTesting", $.post("/tb/management/tb-sample-testing-report.php", {
 				sampleCollectionDate: $("#stSampleCollectionDate").val(),
 				state: $('#stState').val(),
 				district: $('#stDistrict').val(),
@@ -863,7 +863,7 @@ $state = $geolocationService->getProvinces("yes");
 				if (data != '') {
 					$("#sampleTestingResultDetails").html(data);
 				}
-			});
+			}));
 		return currentXHR;
 	}
 
