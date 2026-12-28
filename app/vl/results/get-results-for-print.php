@@ -90,7 +90,15 @@ if (!empty($columnSearch) && $columnSearch != '') {
 // reads the samples first. Every join is a key lookup from vl, so the page then
 // reads the samples in the order of the index its sort follows and stops at the
 // page, instead of sorting every matching sample first.
-$sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */ vl.vl_sample_id,
+// A user with few clinics is the exception: few of the newest samples are theirs, so
+// that walk can pass a million samples to fill one page. There MySQL reads the
+// samples of the clinics and sorts them.
+$hint = 'NO_BNL() JOIN_PREFIX(vl)';
+$clinics = trim((string) ($_SESSION['facilityMap'] ?? ''));
+if ($clinics !== '' && count(explode(',', $clinics)) <= 30) {
+     $hint .= ' NO_ORDER_INDEX(vl last_modified_datetime)';
+}
+$sQuery = "SELECT /*+ $hint */ vl.vl_sample_id,
      vl.sample_code,
      vl.remote_sample,
      vl.remote_sample_code,
