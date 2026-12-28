@@ -189,4 +189,28 @@ final class VlResultDisplayUtilityTest extends TestCase
     {
         $this->assertSame($expected, VlResultDisplayUtility::log($result, $stored));
     }
+
+    public static function belowDetectionProvider(): array
+    {
+        return [
+            'words' => ['Target Not Detected', 400, true],
+            'words, spaced and with no limit' => [' NOT  DETECTED ', null, true],
+            'a count under the limit' => ['399', 400, true],
+            'the limit' => ['400', 400, false],
+            'less than the limit' => ['&lt; 400', '400', true],
+            'less than a higher number' => ['< 839', 400, false],
+            'more than a number' => ['> 100', 400, false],
+            'a number that may be a log' => ['6.51', 400, false],
+            'a count with no limit known' => ['350', null, false],
+            'a detection' => ['HIV-1 Detected', 400, false],
+            'a failure' => ['Failed', 400, false],
+            'nothing' => [null, 400, false],
+        ];
+    }
+
+    #[DataProvider('belowDetectionProvider')]
+    public function testIsBelowDetection(mixed $result, mixed $limit, bool $expected): void
+    {
+        $this->assertSame($expected, VlResultDisplayUtility::isBelowDetection($result, $limit));
+    }
 }
