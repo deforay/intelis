@@ -301,6 +301,51 @@ for (const file of phpFiles(path.join(root, 'app/vl/requests/forms'))) {
     });
 }
 
+const burkinaAdd = 'app/vl/requests/forms/add-burkina-faso.php';
+const burkinaEdit = 'app/vl/requests/forms/edit-burkina-faso.php';
+
+test('the first pick on the form 8 add page keeps what the user typed', () => {
+    const typed = { '#artNo': 'A-1', '#dob': '01-Jan-1990', '#regimenInitiatedOn': '01-Jan-2024', '#gender': 'female', '#pregYes': true };
+    const state = filledIn(burkinaAdd, typed, { patient_art_no: 'A-1' });
+    for (const [id, value] of Object.entries(typed)) {
+        assert.equal(state[id], value, id);
+    }
+    // An age of the record replaces a typed date of birth: the two could disagree
+    assert.equal(filledIn(burkinaAdd, typed, { patient_art_no: 'A-1', age_in_years: 30 })['#dob'], '');
+});
+
+for (const file of [burkinaAdd, burkinaEdit]) {
+    const first = { gender: 'female', age_in_years: 30, is_pregnant: 'yes', is_breastfeeding: 'no' };
+
+    test(`${file} takes two records without an ID for two patients`, () => {
+        const state = filledIn(file, {}, [{ ...first, patient_art_no: '' }, { patient_art_no: null }]);
+        assert.deepEqual([state['#artNo'], state['#gender'], state['#ageInYears']], ['', '', '']);
+        assert.deepEqual([state['#pregYes'], state['#breastfeedingNo']], [false, false]);
+    });
+
+    test(`${file} drops the answers of the record picked before`, () => {
+        const state = filledIn(file, {}, [{ ...first, patient_art_no: 'A-1' }, { patient_art_no: 'A-1', gender: 'female' }]);
+        assert.deepEqual([state['#pregYes'], state['#breastfeedingNo']], [false, false]);
+        assert.equal(state['#ageInYears'], 30);
+    });
+
+    test(`${file} asks for the pregnancy answer of a woman only`, () => {
+        const page = fs.readFileSync(path.join(root, file), 'utf8');
+        assert.match(sourceOf(page), /\$\("#gender"\)\.val\(patientArray\['gender'\]\)\.trigger\('change'\)/);
+        const handler = page.match(/\$\("#gender"\)\.change\((function\(\) \{[\s\S]*?\n     \})\);/)[1];
+        for (const sex of ['female', 'male', 'unreported', '']) {
+            const calls = [];
+            const $ = (selector) => new Proxy({}, {
+                get: (_, method) => (...args) => (method === 'val' ? sex : calls.push([selector, method, ...args].join(' '))),
+            });
+            vm.runInContext(`(${handler})()`, vm.createContext({ $ }));
+            const woman = sex === 'female';
+            assert.ok(calls.includes(`.femaleSection ${woman ? 'show' : 'hide'}`), sex);
+            assert.ok(calls.includes(`#pregYes, #pregNo ${woman ? 'addClass' : 'removeClass'} isRequired`), sex);
+        }
+    });
+}
+
 // Every EID form with a search button has to take the child that is picked.
 const eidForms = phpFiles(path.join(root, 'app/eid/requests/forms'))
     .filter((file) => /showPatientList/.test(fs.readFileSync(file, 'utf8')))

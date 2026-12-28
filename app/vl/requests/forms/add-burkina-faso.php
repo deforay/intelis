@@ -1054,12 +1054,13 @@ foreach ($testReasonsResultDetails as $row) {
           (String(fContactPerson ?? '').trim() != '') ? $(".facilityContactPerson").html(fContactPerson): $(".facilityContactPerson").html('');
      }
      $("#gender").change(function() {
-          if ($(this).val() == 'male' || $(this).val() == 'unreported') {
-               $('.femaleSection').hide();
-               $('input[name="breastfeeding"]').prop('checked', false);
-               $('input[name="patientPregnant"]').prop('checked', false);
-          } else if ($(this).val() == 'female') {
+          if ($(this).val() == 'female') {
                $('.femaleSection').show();
+               $('#pregYes, #pregNo').addClass('isRequired');
+          } else {
+               $('.femaleSection').hide();
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+               $('#pregYes, #pregNo').removeClass('isRequired');
           }
      });
      $("#sampleTestingDateAtLab").on("change", function() {
@@ -1304,7 +1305,23 @@ foreach ($testReasonsResultDetails as $row) {
      function setPatientDetails(pDetails) {
           $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          //  alert(pDetails);
+          const patientId = String(patientArray['patient_art_no'] ?? '').trim();
+          // The first pick keeps what the user typed. A later pick replaces the earlier one.
+          const pickedPatientId = $("#artNo").data('heldPatient');
+          if (pickedPatientId !== undefined) {
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+               // Two records without an ID cannot be told apart, so they count as two patients
+               if (patientId === '' || patientId !== pickedPatientId) {
+                    $("#dob, #ageInYears, #ageInMonths, #regimenInitiatedOn").val('');
+                    $("#gender").val('').trigger('change');
+               }
+          }
+          $("#artNo").data('heldPatient', patientId);
+          $("#artNo").val(patientId);
+          // Date of birth and age go together: never mix typed ones with those of the record
+          if (['dob', 'age_in_years', 'age_in_months'].some(key => Number(patientArray[key] || 0) !== 0)) {
+               $("#dob, #ageInYears, #ageInMonths").val('');
+          }
           $("#patientFirstName").val(patientArray['name']);
           $("#patientPhoneNumber").val(patientArray['mobile']);
           if (String(patientArray['dob'] ?? '').trim() != '') {
@@ -1317,38 +1334,19 @@ foreach ($testReasonsResultDetails as $row) {
           }
 
           if (String(patientArray['gender'] ?? '').trim() != '') {
-               $("#gender").val(patientArray['gender']);
-               /*$('#breastfeedingYes').removeClass('isRequired');
-               $('#pregYes').removeClass('isRequired');
-               if (patientArray['gender'] == 'male' || patientArray['gender'] == 'unreported') {
-                    $('.femaleSection').hide();
-                    $('input[name="breastfeeding"]').prop('checked', false);
-                    $('input[name="patientPregnant"]').prop('checked', false);
-                    if (patientArray['gender'] == 'male') {
-                         $("#genderMale").prop('checked', true);
-                    } else {
-                         $("#genderUnreported").prop('checked', true);
+               $("#gender").val(patientArray['gender']).trigger('change');
+               if (patientArray['gender'] == 'female') {
+                    if (patientArray['is_pregnant'] == 'yes') {
+                         $("#pregYes").prop('checked', true);
+                    } else if (patientArray['is_pregnant'] == 'no') {
+                         $("#pregNo").prop('checked', true);
                     }
-               } else if (patientArray['gender'] == 'female') {
-                    $('.femaleSection').show();
-                    $("#genderFemale").prop('checked', true);
-                    $('#breastfeedingYes').addClass('isRequired');
-                    $('#pregYes').addClass('isRequired');
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
-                              $("#pregYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
-                              $("#pregNo").prop('checked', true);
-                         }
+                    if (patientArray['is_breastfeeding'] == 'yes') {
+                         $("#breastfeedingYes").prop('checked', true);
+                    } else if (patientArray['is_breastfeeding'] == 'no') {
+                         $("#breastfeedingNo").prop('checked', true);
                     }
-                    if (String(patientArray['is_pregnant'] ?? '').trim() != '') {
-                         if (String(patientArray['is_pregnant'] ?? '').trim() == 'yes') {
-                              $("#breastfeedingYes").prop('checked', true);
-                         } else if (String(patientArray['is_pregnant'] ?? '').trim() == 'no') {
-                              $("#breastfeedingNo").prop('checked', true);
-                         }
-                    }
-               }*/
+               }
           }
           if (String(patientArray['consent_to_receive_sms'] ?? '').trim() != '') {
                if (patientArray['consent_to_receive_sms'] == 'yes') {
@@ -1357,10 +1355,6 @@ foreach ($testReasonsResultDetails as $row) {
                     $("#receivesmsNo").prop('checked', true);
                }
           }
-          if (String(patientArray['patient_art_no'] ?? '').trim() != '') {
-               $("#artNo").val(String(patientArray['patient_art_no'] ?? '').trim());
-          }
-
           if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '') {
                $("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
           }
