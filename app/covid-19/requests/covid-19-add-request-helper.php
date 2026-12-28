@@ -13,6 +13,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Services\FacilitiesService;
+use App\Services\GeoLocationsService;
 use App\Registries\ContainerRegistry;
 use App\Exceptions\SystemException;
 use App\Services\SampleAccessService;
@@ -148,10 +149,9 @@ try {
 	$_POST['approvedOn'] = DateUtility::isoDateFormat($_POST['approvedOn'] ?? '', true);
 
 	if (!empty($_POST['patientProvince'])) {
-		$pprovince = explode("##", (string) $_POST['patientProvince']);
-		if ($pprovince !== []) {
-			$_POST['patientProvince'] = $pprovince[0];
-		}
+		// The form posts "id##code"; the edit form and the reports look for the name
+		$_POST['patientProvince'] = ContainerRegistry::get(GeoLocationsService::class)
+			->provinceName((string) $_POST['patientProvince']);
 	}
 
 	// Update patient Information in Patients Table

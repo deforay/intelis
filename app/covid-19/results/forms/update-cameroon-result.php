@@ -799,7 +799,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         if ($('#result').val() != "") {
             $('#isResultAuthorized').val('yes');
         }
-        getPatientDistrictDetails('<?php echo _jsStringEscape((isset($covid19Info['patient_province']) && $covid19Info['patient_province'] != "")); ?>');
+        getPatientDistrictDetails('<?php echo _jsStringEscape($covid19Info['patient_province']); ?>');
         <?php if ($kitShow) { ?>
             $('.kitlabels').show();
         <?php } ?>

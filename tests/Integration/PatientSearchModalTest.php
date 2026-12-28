@@ -63,8 +63,12 @@ final class PatientSearchModalTest extends TestCase
         }
     }
 
-    private function search(string $module, string $term, string $extraName = ''): string
-    {
+    private function search(
+        string $module,
+        string $term,
+        string $extraName = '',
+        ?string $patientProvince = null
+    ): string {
         if (!self::booted()) {
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
@@ -108,6 +112,13 @@ final class PatientSearchModalTest extends TestCase
             $db->insert($table, $row);
         }
 
+        if ($patientProvince !== null) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => 7, 'geo_name' => 'Home Province', 'geo_parent' => 0, 'geo_status' => 'active',
+            ]);
+            $db->rawQuery("UPDATE $table SET patient_province = ?", [$patientProvince]);
+        }
+
         LegacyAppHarness::withSession(self::LAB_10_OPERATOR);
         $_GET = [$parameter => $term];
         $request = (new ServerRequestFactory())->createServerRequest('GET', $page)->withQueryParams($_GET)
@@ -139,5 +150,23 @@ final class PatientSearchModalTest extends TestCase
         self::assertStringContainsString('Asha&#039; onmouseover=&#039;x&#039;&gt;&lt;b&gt;bold', $page);
         self::assertStringNotContainsString("<b>bold", $page, 'the name cell is text');
         self::assertStringNotContainsString("' onmouseover='x'", $page, 'the patient details stay one attribute');
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function savedProvinces(): iterable
+    {
+        yield 'an id, as the add forms saved it' => ['7', 'Home Province'];
+        yield 'a name' => ['Home Province', 'Home Province'];
+        yield 'a name and a code' => ['Home Province##HP', 'Home Province'];
+        yield 'none' => ['', ''];
+    }
+
+    #[DataProvider('savedProvinces')]
+    #[RunInSeparateProcess]
+    public function testTheCovid19SearchGivesTheNameOfThePatientsProvince(string $saved, string $name): void
+    {
+        $page = html_entity_decode($this->search('covid-19', 'Asha-own-lab', '', $saved), ENT_QUOTES);
+
+        self::assertStringContainsString('"patient_province_name":"' . $name . '"', $page);
     }
 }

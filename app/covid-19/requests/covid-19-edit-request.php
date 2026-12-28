@@ -5,6 +5,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
+use App\Services\GeoLocationsService;
 use App\Services\UsersService;
 use App\Services\SampleAccessService;
 use App\Utilities\DateUtility;
@@ -72,6 +73,11 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 $covid19Info = $sampleAccess->load('covid19', $_GET['id'] ?? null);
 $id = (int) $covid19Info['covid19_id'];
+
+// Older requests hold the province's id; the forms list provinces by name
+$geoLocations = ContainerRegistry::get(GeoLocationsService::class);
+$covid19Info['patient_province'] = $geoLocations->provinceName($covid19Info['patient_province']);
+$provinceInfo = $geoLocations->provinceOptions($covid19Info['patient_province']);
 
 // A saved signer may now be outside the lab scope; keep them selectable so the
 // dropdown does not render blank and a re-save does not clear the value.

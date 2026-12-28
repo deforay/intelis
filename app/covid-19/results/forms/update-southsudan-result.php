@@ -70,11 +70,6 @@ if ($_SESSION['accessType'] == 'collection-site') {
 }
 
 
-$provResult = $db->query("SELECT * FROM geographical_divisions WHERE geo_parent = 0 and geo_status='active'");
-$provinceInfo = [];
-foreach ($provResult as $state) {
-    $provinceInfo[$state['geo_name']] = ($state['geo_name']);
-}
 
 $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
 $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['facility_id'], '-- Select --');
@@ -962,7 +957,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         if ($('#result').val() != "") {
             $('#isResultAuthorized').val('yes');
         }
-        getPatientDistrictDetails('<?php echo _jsStringEscape((isset($covid19Info['patient_province']) && $covid19Info['patient_province'] != "")); ?>');
+        getPatientDistrictDetails('<?php echo _jsStringEscape($covid19Info['patient_province']); ?>');
         <?php if ($kitShow) { ?>
             $('.kitlabels').show();
         <?php } ?>

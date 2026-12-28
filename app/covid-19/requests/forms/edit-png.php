@@ -55,11 +55,6 @@ if ($general->isSTSInstance()) {
     $sampleCode = 'sample_code';
     $rKey = '';
 }
-$pdResult = $db->query("SELECT * FROM geographical_divisions WHERE geo_parent = 0 and geo_status='active'");
-$provinceInfo = [];
-foreach ($pdResult as $state) {
-    $provinceInfo[$state['geo_name']] = ($state['geo_name']);
-}
 foreach ($implementingPartnerList as $implementingPartner) {
     $implementingPartnerArray[$implementingPartner['i_partner_id']] = ($implementingPartner['i_partner_name']);
 }

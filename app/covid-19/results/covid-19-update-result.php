@@ -4,6 +4,7 @@ use App\Registries\AppRegistry;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Services\FacilitiesService;
+use App\Services\GeoLocationsService;
 use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
@@ -51,6 +52,11 @@ $covid19Info = $sampleAccess->load('covid19', $_GET['id'] ?? null);
 $runHistorySample = $covid19Info;
 $id = (int) $covid19Info['covid19_id'];
 
+// Older requests hold the province's id; the forms list provinces by name
+$geoLocations = ContainerRegistry::get(GeoLocationsService::class);
+$covid19Info['patient_province'] = $geoLocations->provinceName($covid19Info['patient_province']);
+$provinceInfo = $geoLocations->provinceOptions($covid19Info['patient_province']);
+
 // get instruments
 $importQuery = "SELECT * FROM instruments WHERE `status` = 'active'";
 $importResult = $db->query($importQuery);
@@ -65,9 +71,6 @@ $rejectionTypeResult = $db->rawQuery($rejectionTypeQuery);
 //sample status
 $statusQuery = "SELECT * FROM r_sample_status WHERE `status` = 'active' AND status_id NOT IN(9,8,6)";
 $statusResult = $db->rawQuery($statusQuery);
-
-$pdQuery = "SELECT * FROM geographical_divisions WHERE geo_parent = 0 and geo_status='active'";
-$pdResult = $db->query($pdQuery);
 
 $sQuery = "SELECT * FROM r_covid19_sample_type WHERE `status`='active'";
 $specimenTypeResult = $db->query($sQuery);

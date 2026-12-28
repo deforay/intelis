@@ -42,8 +42,13 @@ if (!isset($_POST['pName']) && !isset($_POST['zName'])) {
     $cResult = $db->rawQuery($cQuery);
     $echoResult = [];
     if (!empty($cResult)) {
-        foreach ($cResult as $row) {
-            $echoResult[] = ["id" => $row[$field], "text" => ($row[$field])];
+        // An older request holds its province's id, so two rows can name the same province
+        $names = array_column($cResult, $field);
+        if ($field === 'patient_province') {
+            $names = array_unique(array_map($geoDb->provinceName(...), $names));
+        }
+        foreach ($names as $name) {
+            $echoResult[] = ["id" => $name, "text" => $name];
         }
     } else {
         $echoResult[] = ["id" => $text, 'text' => $text];
