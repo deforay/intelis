@@ -81,7 +81,7 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression($expected, self::pageText($this->vlPdf('1'), 1));
     }
 
-    /** @return array<string, array{string, ?string, string, string}> the platform, stored log, result, and print */
+    /** @return array<string, array<int, ?string>> the platform, stored log, result, print and import file */
     public static function alinityResults(): array
     {
         $below = '/: +Below Detection Level\s+Log Value +: +0\s+Clinical Interpretation +: +Low Viral Load/';
@@ -90,6 +90,9 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
             'below detection level' => ['Abbott Alinity M', null, 'Below Detection Level', $below],
             'below the limit, as filtered' => ['Abbott Alinity M', '2.6', '&lt; 400', $below],
             'a count below the limit' => ['Abbott Alinity M', '2.54', '350', $below],
+            'an Alinity named Abbott' => [
+                'Abbott', null, 'HIV-1 Not Detected', $below, 'abbott-alinity-m.php',
+            ],
             'the limit itself' => ['Abbott Alinity M', '2.6', '400', '/: +400\s+Log Value +: +2\.6\s/'],
             'another platform' => [
                 'Platform B', null, 'Target Not Detected', '/: +Target Not Detected\s+Clinical Interpretation/',
@@ -104,12 +107,13 @@ final class PdfVlSouthSudanTest extends PdfOutputTestCase
         string $platform,
         ?string $log,
         string $result,
-        string $expected
+        string $expected,
+        ?string $importFile = null
     ): void {
         $this->formReady(['result' => $result, 'result_value_log' => $log, 'instrument_id' => 'range-2']);
         LegacyAppHarness::db()->insert('instruments', [
             'instrument_id' => 'range-2', 'machine_name' => $platform, 'lower_limit' => 400,
-            'higher_limit' => 10000000, 'status' => 'active',
+            'higher_limit' => 10000000, 'status' => 'active', 'import_machine_file_name' => $importFile,
         ]);
 
         self::assertMatchesRegularExpression($expected, self::pageText($this->vlPdf('1'), 1));

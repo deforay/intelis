@@ -89,7 +89,8 @@ if ((!empty($_POST['id'])) || !empty($_POST['sampleCodes'])) {
                     JSON_UNQUOTE(JSON_EXTRACT(i.reviewed_by, '$.vl')) AS defaultReviewedBy,
                     i.machine_name AS instrument_machine_name,
 					i.lower_limit AS instrument_lower_limit,
-					i.higher_limit AS instrument_higher_limit
+					i.higher_limit AS instrument_higher_limit,
+					i.import_machine_file_name AS instrument_import_file
 					FROM form_vl as vl
 					LEFT JOIN r_vl_test_reasons as vltr ON vl.reason_for_vl_testing = vltr.test_reason_id
 					LEFT JOIN facility_details as c_f ON vl.facility_id = c_f.facility_id

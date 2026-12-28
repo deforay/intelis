@@ -169,9 +169,11 @@ if (!$rejected) {
     $rows = [_translate('Viral Load Result (copies/mL)') => VlResultDisplayUtility::copies($result['result'] ?? '')];
     $logValue = VlResultDisplayUtility::log($result['result'] ?? '', $result['result_value_log'] ?? null);
     // The country reports an Alinity result below the detection range in these words, with a log of 0.
-    $platformName = $result['instrument_machine_name'] ?? $result['vl_test_platform'];
+    // A lab may name the instrument only "Abbott"; its import file then says which one it is.
+    $platformName = ($result['instrument_machine_name'] ?? $result['vl_test_platform']) . ' '
+        . ($result['instrument_import_file'] ?? '');
     if (
-        stripos((string) $platformName, 'alinity') !== false
+        stripos($platformName, 'alinity') !== false
         && VlResultDisplayUtility::isBelowDetection($result['result'], $result['instrument_lower_limit'] ?? null)
     ) {
         $rows = [_translate('Viral Load Result (copies/mL)') => _translate('Below Detection Level')];
