@@ -5,12 +5,14 @@ use Slim\Psr7\Request;
 use const COUNTRY\PNG;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
+use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\TEST_FAILED;
 use const SAMPLE_STATUS\REJECTED;
 use JsonMachine\Items;
 use App\Services\VlService;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
+use App\Services\ApiResultApproval;
 use App\Services\UsersService;
 use App\Utilities\ReleasedResult;
 use App\Utilities\SavedResultGuard;
@@ -47,6 +49,9 @@ $usersService = ContainerRegistry::get(UsersService::class);
 
 /** @var VlService $vlService */
 $vlService = ContainerRegistry::get(VlService::class);
+
+/** @var ApiResultApproval $resultApproval */
+$resultApproval = ContainerRegistry::get(ApiResultApproval::class);
 
 /** @var TestRequestsService $testRequestsService */
 $testRequestsService = ContainerRegistry::get(TestRequestsService::class);
@@ -600,7 +605,8 @@ try {
             if ($changedColumns === []) {
                 $unchangedRecords++;
 
-                if ($skipUnchangedMode === 'yes') {
+                // An approval of a waiting result can change nothing else.
+                if ($skipUnchangedMode === 'yes' && !$resultApproval->approvesInPerson($data, $user)) {
                     // The same answer the write path would have produced. The sample code
                     // was already resolved above, including the re-queue when the code has
                     // not been minted yet, so the client sees no difference.
@@ -657,6 +663,7 @@ try {
             if ($recordsRequestsOnly) {
                 $vlFulldata = SavedResultGuard::requestOnly($vlFulldata, $storedSample, 'vl');
             }
+            $postedResult = $vlFulldata['result'] ?? null;
             [$vlFulldata, $staleResult] = SavedResultGuard::guard(
                 $vlFulldata,
                 $storedSample,
@@ -680,6 +687,14 @@ try {
             }
             // A signer outside the client's lab is not saved: see withSignersInScope().
             $vlFulldata = $usersService->withSignersInScope($vlFulldata, 'form_vl', 'vl_sample_id', $data['vlSampleId'], $apiUsersLab);
+            // The user's own approval, if their role may approve on the web. See ApiResultApproval.
+            if (!$staleResult) {
+                $vlFulldata = $resultApproval->approve($vlFulldata, $storedSample, $data, $postedResult, 'vl', $user);
+            }
+            if ((int) ($vlFulldata['result_status'] ?? 0) === ACCEPTED) {
+                // The same sample again in this post is refused, as in a later one.
+                $existingSamples[$data['labId'] . '|' . $data['appSampleCode']]['result_status'] = ACCEPTED;
+            }
             // A patient saved encrypted stays encrypted.
             $vlFulldata = $general->keepPatientEncrypted($vlFulldata, $storedSample, 'form_vl');
             // The STS stores no name or ID the lab withholds, as when it is edited there.

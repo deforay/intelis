@@ -11,6 +11,7 @@ use const SAMPLE_STATUS\PENDING_APPROVAL;
 use JsonMachine\Items;
 use App\Services\ApiService;
 use App\Services\ApiUserScope;
+use App\Services\ApiResultApproval;
 use App\Services\EidService;
 use App\Services\VlService;
 use App\Services\UsersService;
@@ -51,6 +52,9 @@ $eidService = ContainerRegistry::get(EidService::class);
 
 /** @var VlService $vlService EID shares the ART regimen list with VL */
 $vlService = ContainerRegistry::get(VlService::class);
+
+/** @var ApiResultApproval $resultApproval */
+$resultApproval = ContainerRegistry::get(ApiResultApproval::class);
 
 /** @var TestRequestsService $testRequestsService */
 $testRequestsService = ContainerRegistry::get(TestRequestsService::class);
@@ -671,6 +675,7 @@ try {
             if ($recordsRequestsOnly) {
                 $eidData = SavedResultGuard::requestOnly($eidData, $storedSample, 'eid');
             }
+            $postedResult = $eidData['result'] ?? null;
             [$eidData, $staleResult] = SavedResultGuard::guard(
                 $eidData,
                 $storedSample,
@@ -681,6 +686,14 @@ try {
             );
             // A signer outside the client's lab is not saved: see withSignersInScope().
             $eidData = $usersService->withSignersInScope($eidData, 'form_eid', 'eid_id', $data['eidSampleId'], $apiUsersLab);
+            // The user's own approval, if their role may approve on the web. See ApiResultApproval.
+            if (!$staleResult) {
+                $eidData = $resultApproval->approve($eidData, $storedSample, $data, $postedResult, 'eid', $user);
+            }
+            if ((int) ($eidData['result_status'] ?? 0) === ACCEPTED) {
+                // The same sample again in this post is refused, as in a later one.
+                $existingSamples[$data['labId'] . '|' . $data['appSampleCode']]['result_status'] = ACCEPTED;
+            }
             // A patient saved encrypted stays encrypted.
             $eidData = $general->keepPatientEncrypted($eidData, $storedSample, 'form_eid');
             $db->whereEq('eid_id', $data['eidSampleId']);

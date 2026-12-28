@@ -18,6 +18,11 @@ file can also be accepted on the **Imported Results** screen during the import.
 Results sent in through the Interface Tool may be approved automatically, if the
 lab is configured that way.
 
+A viral load or EID result from InteLIS Mobile is accepted at once when the
+signed-in user selects their own name under **Approved By** and has permission
+to manage result status. Every other result from the app waits for approval,
+unless the lab approves these results automatically.
+
 The steps use the **HIV VIRAL LOAD** menu. Every other test has the same
 entries under its own menu, for example **EARLY INFANT DIAGNOSIS (EID) →
 Test Result Management**.
