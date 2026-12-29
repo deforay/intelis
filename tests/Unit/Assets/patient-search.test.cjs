@@ -477,6 +477,11 @@ for (const [file, page] of encryptingForms) {
         const field = page.match(/<(?:select|input)\b[^>]*\bid="encryptPII"/g) ?? [];
         assert.equal(field.length, 1, 'one field with the ID that the pick sets');
         assert.match(field[0], /\bname="encryptPII"/);
+        assert.doesNotMatch(field[0], /\bdisabled\b/);
+        if (field[0].startsWith('<select')) {
+            const list = page.slice(page.indexOf(field[0])).split('</select>', 1)[0];
+            assert.match(list, /<option value="yes"/, 'the list offers the answer that the pick sets');
+        }
 
         const id = file.includes('/eid/') ? 'child_id' : 'patient_art_no';
         const encrypted = { [id]: 'E-1', name: 'Ada', gender: 'female', is_encrypted: 'yes' };
