@@ -666,6 +666,17 @@ $aResult = $db->query($aQuery);
             $("#encryptPII").val('yes');
         }
         $("#childId").val(patientArray['child_id']);
+        // Nothing of the earlier child may stay behind when another child is picked.
+        // Two records without an ID cannot be told apart, so they count as two children.
+        const childId = String(patientArray['child_id'] ?? '').trim();
+        if (isAnotherPatient(childId, '#childId') || childId === '') {
+            $("#motherTreatment, #motherRegimen").val('').trigger('change');
+            $("#rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $("#infantOnPMTCTProphylaxis, #infantOnCTXProphylaxis").val('');
+            $("#newArtRegimen, #prePcrTestResult, #previousPCRTestDate, #reasonForRepeatPcrOther").val('');
+            $("#pcrTestNumber, #pcrTestReason").val('').trigger('change');
+        }
         $("#childName").val(patientArray['name']);
         $("#childGender").val(patientArray['gender']);
         setPickedChildAge(patientArray['dob'], patientArray['age']);

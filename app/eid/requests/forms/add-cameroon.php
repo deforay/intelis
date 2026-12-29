@@ -1139,6 +1139,24 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             $("#encryptPII").val('yes');
         }
 
+        // The first pick keeps the answers that the user typed. A pick of another child does not.
+        if (patientPick(pDetails, patientArray['child_id'], '#childId') === 'another') {
+            $("#ageUnreported").prop('checked', false);
+            $("#childDob, #childAge").prop('readonly', false);
+            $("#healthInsuranceCode, #childTreatmentInitiationDate, #nextAppointmentDate, #modeOfDelivery").val('');
+            $("#noOfExposedChildren, #noOfInfectedChildren").val('');
+            $("#motherTreatmentInitiationDate, #motherHivTestDate").val('');
+            $("#childProphylacticArvOther, #motherArvProtocolOther").val('');
+            $("#childProphylacticArv, #motherArvProtocol").val('').trigger('change');
+            $("#isChildSymptomatic, #dateOfWeaning, #wasChildBreastfed, #choiceOfFeeding").val('');
+            $("#childStartedCotrimDate, #childStartedArtDate").val('');
+            $("#isChildOnCotrim, #infantArtStatus").val('').trigger('change');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $('input[name="serologicalTest"]').prop('checked', false);
+            $("#pcr1TestDate, #pcr2TestDate, #pcr3TestDate").val('');
+            $('input[name="pcr1TestResult"], input[name="pcr2TestResult"], input[name="pcr3TestResult"]').val('');
+        }
+
         $("#childId").val(patientArray['child_id']);
         $("#childName").val(patientArray['name']);
         $("#childWeight").val(patientArray['child_weight']);

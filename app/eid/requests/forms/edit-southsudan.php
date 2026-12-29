@@ -787,6 +787,17 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
             $("#encryptPII").val('yes');
         }
         $("#childId").val(patientArray['child_id']);
+        // Nothing of the earlier child may stay behind when another child is picked.
+        // Two records without an ID cannot be told apart, so they count as two children.
+        const childId = String(patientArray['child_id'] ?? '').trim();
+        if (isAnotherPatient(childId, '#childId') || childId === '') {
+            $("#mothersHIVStatus").val('');
+            $('input[name="motherTreatment[]"]').prop('checked', false);
+            $("#rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $("#pcrTestPerformedBefore, #prePcrTestResult, #previousPCRTestDate, #reasonForRepeatPcrOther").val('');
+            $("#pcrTestReason").val('').trigger('change');
+        }
         $("#childName").val(patientArray['name']);
         $("#childGender").val(patientArray['gender']);
         setPickedChildAge(patientArray['dob'], patientArray['age']);

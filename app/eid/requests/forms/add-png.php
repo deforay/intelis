@@ -861,6 +861,19 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         }
         const valueOf = (key) => String(child[key] ?? '').trim();
 
+        // The first pick keeps the answers that the user typed. A pick of another child does not.
+        if (patientPick(pDetails, child['child_id'], '#childId') === 'another') {
+            // The search does not give the surname
+            $("#mothersSurname, #previousSampleCode, #clinicalAssessment").val('');
+            $("#mothersHIVStatus, #motherArtStatus, #motherRegimen, #startedArtDate, #motherMtctRisk").val('');
+            $('input[name="motherTreatment[]"]').prop('checked', false);
+            $("#modeOfDeliveryOther, #infantArtStatusOther").val('');
+            $("#modeOfDelivery, #infantArtStatus").val('').trigger('change');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $("#rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+            $("#pcrTestPerformedBefore, #previousPCRTestDate, #pcrTestReason").val('');
+        }
+
         // Blank values too: nothing of the child picked before may stay
         $("#childId").val(valueOf('child_id'));
         $("#childName").val(valueOf('name'));
@@ -868,8 +881,6 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         setPickedChildAge(valueOf('dob'), valueOf('age'));
         $("#mothersId").val(valueOf('mother_id'));
         $("#mothersName").val(valueOf('mother_name'));
-        // The search does not give the surname
-        $("#mothersSurname").val('');
         $("#caretakerPhoneNumber").val(valueOf('caretaker_no'));
         $("#caretakerAddress").val(valueOf('caretaker_address'));
     }

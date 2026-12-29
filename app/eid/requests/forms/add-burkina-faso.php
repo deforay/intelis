@@ -546,6 +546,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     }
 
     function setPatientDetails(pDetails) {
+        // Before the ID box is filled: the user can type another ID after a pick
+        const pick = patientPick(pDetails, JSON.parse(pDetails)['child_id'], '#childId');
         var patientArray = JSON.parse(pDetails);
         // Only ever switched on: a pick must not undo the choice to encrypt
         if (patientArray['is_encrypted'] === 'yes') {
@@ -556,14 +558,15 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         $("#childGender").val(patientArray['gender']);
         setPickedChildAge(patientArray['dob'], patientArray['age']);
         $("#mothersId").val(patientArray['mother_id']);
-        const childId = String(patientArray['child_id'] ?? '').trim();
-        const earlierPick = $("#childId").data('heldPatient');
-        // The first pick keeps what the user typed about the mother. A later pick of another
-        // child does not. Two records without an ID cannot be told apart, so they count as two.
-        const anotherChild = earlierPick !== undefined && (childId === '' || childId !== earlierPick);
-        $("#childId").data('heldPatient', childId);
-        if (anotherChild) {
+        // The first pick keeps the answers that the user typed. A pick of another child does not.
+        if (pick === 'another') {
             $("#mothersName, #mothersDob, #motherAgeInYears").val('');
+            $("#isMotherAlive, #infantOnPMTCTProphylaxis, #mothersHIVStatus, #modeOfDelivery").val('');
+            $("#motherTreatment").val([]).trigger('change');
+            $("#motherViralLoadCopiesPerMl, #motherHivTestDate, #childTreatmentInitiationDate").val('');
+            $("#childProphylacticArvOther").val('');
+            $("#childProphylacticArv").val('').trigger('change');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
         }
         const motherName = String(patientArray['mother_name'] ?? '').trim();
         if (motherName !== '') {
