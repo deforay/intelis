@@ -180,6 +180,74 @@ final class PhpErrorHandlerTest extends TestCase
         $this->assertTrue($this->logs->hasErrorThatContains('Broken'));
     }
 
+    /** PHP does not log what the handler has handled, so a dropped error leaves no trace. */
+    public function testEveryErrorIsLoggedAfterTheCapIsReached(): void
+    {
+        $handler = new PhpErrorHandler(false);
+        for ($i = 0; $i < PhpErrorHandler::MAX_PER_REQUEST; $i++) {
+            $handler(E_USER_WARNING, "Warning $i", __FILE__, $i + 1);
+        }
+
+        $this->assertTrue($handler(E_RECOVERABLE_ERROR, 'Recoverable', __FILE__, 1));
+        $this->assertTrue($handler(E_USER_ERROR, 'Raised by code', __FILE__, 1));
+        $this->assertTrue($handler(E_USER_ERROR, 'Another at that line', __FILE__, 1));
+
+        $this->assertSame(['Recoverable', 'Raised by code', 'Another at that line'], $this->errorMessages());
+    }
+
+    /** The code carries on after these, so a loop would write one entry per pass. */
+    public function testTheSameErrorInALoopIsLoggedOnce(): void
+    {
+        $handler = new PhpErrorHandler(false);
+        for ($i = 0; $i < 50; $i++) {
+            $handler(E_RECOVERABLE_ERROR, 'Recoverable', __FILE__, 1);
+            $handler(E_USER_ERROR, 'Raised by code', __FILE__, 1);
+        }
+
+        $this->assertSame(['Recoverable', 'Raised by code'], $this->errorMessages());
+    }
+
+    /** A message that names a row is new on each pass, so the place has a limit too. */
+    public function testAChangingErrorInALoopIsLimitedAndHidesNoOtherError(): void
+    {
+        $handler = new PhpErrorHandler(false);
+        for ($i = 0; $i < PhpErrorHandler::MAX_ERRORS_PER_PLACE + 30; $i++) {
+            $handler(E_USER_ERROR, "Bad row $i", __FILE__, 1);
+        }
+        $this->assertCount(PhpErrorHandler::MAX_ERRORS_PER_PLACE, $this->errorMessages());
+
+        $notes = array_filter(
+            $this->logs->getRecords(),
+            static fn($r): bool => str_contains($r->message, 'were not logged')
+        );
+        $this->assertCount(1, $notes);
+        $this->assertSame(1, end($notes)->context['line']);
+
+        $handler(E_USER_ERROR, 'Elsewhere', __FILE__, 2);
+        $this->assertContains('Elsewhere', $this->errorMessages());
+    }
+
+    public function testErrorsLeaveRoomForAWarning(): void
+    {
+        $handler = new PhpErrorHandler(false);
+        for ($i = 0; $i < PhpErrorHandler::MAX_PER_REQUEST + 5; $i++) {
+            $handler(E_USER_ERROR, "Error $i", __FILE__, $i + 1);
+        }
+        $handler(E_USER_WARNING, 'A warning after them', __FILE__, 1);
+
+        $this->assertCount(PhpErrorHandler::MAX_PER_REQUEST + 5, $this->errorMessages());
+        $this->assertTrue($this->logs->hasWarningThatContains('A warning after them'));
+    }
+
+    /** @return list<string> */
+    private function errorMessages(): array
+    {
+        return array_column(array_filter(
+            $this->logs->getRecords(),
+            static fn($r): bool => $r->level->getName() === 'ERROR'
+        ), 'message');
+    }
+
     public function testAFatalLevelIsLoggedAndThrownInEitherMode(): void
     {
         foreach ([true, false] as $verbose) {

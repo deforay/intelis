@@ -18,20 +18,31 @@ use App\Utilities\LoggerUtility;
  *
  * A warning inside a loop would write one line per pass, so each place (severity,
  * file and line) is logged once per request, and a request logs at most
- * MAX_PER_REQUEST of them. A call silenced with @ is not logged: the code handles
- * that failure itself. The trace names files and lines only, never argument values,
- * which can hold passwords and patient data.
+ * MAX_PER_REQUEST of them. Errors are outside that allowance: each different one
+ * (severity, file, line and message) is logged once, however many warnings came
+ * before it, up to MAX_ERRORS_PER_PLACE messages from one place. A call silenced with @
+ * is not logged: the code handles that failure itself. The trace names files and lines
+ * only, never argument values, which can hold passwords and patient data.
  */
 final class PhpErrorHandler
 {
     private const array FATAL = [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_PARSE];
 
+    /** Errors after which the code carries on: logged outside the allowance, not thrown. */
+    private const array NON_FATAL_ERRORS = [E_USER_ERROR, E_RECOVERABLE_ERROR];
+
     public const int MAX_PER_REQUEST = 20;
+
+    /** Limits a loop whose message changes on each pass, as one naming a row does. */
+    public const int MAX_ERRORS_PER_PLACE = 10;
 
     private const int TRACE_FRAMES = 15;
 
     /** @var array<string, true> places already logged in this request */
     private array $seen = [];
+
+    /** @var array<string, array<string, true>> messages already logged, by place */
+    private array $seenErrors = [];
 
     private bool $capNoted = false;
 
@@ -57,7 +68,12 @@ final class PhpErrorHandler
         if ($level === null) {
             return true;
         }
-        if ($fatal || $this->firstTimeHere($severity, $file, $line)) {
+        $log = match (true) {
+            $fatal => true,
+            in_array($severity, self::NON_FATAL_ERRORS, true) => $this->newError($severity, $message, $file, $line),
+            default => $this->firstTimeHere($severity, $file, $line),
+        };
+        if ($log) {
             // file and line are given as values: the logger keeps only the type of
             // an exception, and the trace starts at the caller of the failing code.
             LoggerUtility::log($level, $message, [
@@ -72,6 +88,31 @@ final class PhpErrorHandler
         }
 
         // Handled: PHP's own handler would only print or log it a second time.
+        return true;
+    }
+
+    /**
+     * The message counts too, so a second, different error at one place is not lost. The
+     * limit is per place, so no number of errors at one place hides an error at another.
+     */
+    private function newError(int $severity, string $message, string $file, int $line): bool
+    {
+        $place = "$severity|$file|$line";
+        $error = hash('sha256', $message);
+        $logged = count($this->seenErrors[$place] ?? []);
+        if (isset($this->seenErrors[$place][$error]) || $logged > self::MAX_ERRORS_PER_PLACE) {
+            return false;
+        }
+        // The first message over the limit is kept too, so the note is written once.
+        $this->seenErrors[$place][$error] = true;
+        if ($logged === self::MAX_ERRORS_PER_PLACE) {
+            LoggerUtility::log('warning', 'More PHP errors at this place were not logged', [
+                'file' => $file,
+                'line' => $line,
+                'logged' => self::MAX_ERRORS_PER_PLACE,
+            ]);
+            return false;
+        }
         return true;
     }
 
