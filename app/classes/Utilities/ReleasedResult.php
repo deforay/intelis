@@ -34,7 +34,7 @@ final class ReleasedResult
         'rejection_reason_code', 'rejection_reason_status', 'rejection_type', 'reason_for_failure',
         'contributed_by_lab_id', 'repeat_sample_collection', 'lab_tech_comments', 'approver_comments',
         'reason_for_test_result_changes',
-        // As does fetch-recency-vl-results.
+        // Other names of the log value and the rejection reason.
         'result_value_log', 'rejection_reason',
         // Made from the result, so a reader could try each possible result until one matches.
         'resultVersion',

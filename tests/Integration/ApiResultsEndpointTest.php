@@ -259,7 +259,7 @@ final class ApiResultsEndpointTest extends TestCase
 
     /**
      * The body goes in as JSON and as the parsed body, so an endpoint that reads
-     * $request->getParsedBody() (fetch-recency-vl-results) sees it too.
+     * $request->getParsedBody() sees it too.
      *
      * @param array<string, mixed> $body
      * @return array<string, mixed>
@@ -985,26 +985,6 @@ final class ApiResultsEndpointTest extends TestCase
         }
     }
 
-    #[RunInSeparateProcess]
-    public function testVlRecencyResultsGiveAClinicUserOnlyApprovedResults(): void
-    {
-        LegacyAppHarness::db()->rawQuery("UPDATE roles SET access_type = 'collection-site'");
-        [, , $ids] = $this->seedWaitingAndApproved('vl');
-        LegacyAppHarness::db()->rawQuery("UPDATE form_vl SET external_sample_code = CONCAT('REC-', result_status)");
-        self::assertCount(2, $ids);
-
-        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-7,REC-8']);
-        $rows = array_column($payload['data'], null, 'recency_id');
-        self::assertStringNotContainsString('SECRET', (string) json_encode($rows['REC-8']));
-        self::assertSame(
-            ['Awaiting Approval', null],
-            [$rows['REC-8']['sample_status'], $rows['REC-8']['is_sample_rejected']]
-        );
-        self::assertSame(['SECRET', 'SECRET', 'SECRET'], [
-            $rows['REC-7']['result'], $rows['REC-7']['result_value_log'], $rows['REC-7']['rejection_reason'],
-        ]);
-    }
-
     /** A lab user, and an integration account whatever its role, still receive every result. */
     #[RunInSeparateProcess]
     #[DataProvider('everyDownload')]
@@ -1076,98 +1056,6 @@ final class ApiResultsEndpointTest extends TestCase
 
         self::assertSame('success', $payload['status'], (string) json_encode($payload));
         self::assertEqualsCanonicalizing(['uid-1', 'uid-2'], array_column($payload['data'], 'uniqueId'));
-    }
-
-    #[RunInSeparateProcess]
-    public function testVlRecencyResultsReturnStoredTextAsTyped(): void
-    {
-        $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1', 'result' => '&lt; 40']);
-
-        $row = self::firstRow($this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1']));
-
-        self::assertSame('REC-1', $row['recency_id']);
-        self::assertSame('< 40', $row['result']);
-    }
-
-    #[RunInSeparateProcess]
-    public function testVlRecencyResultsSortByLastModifiedInTheAskedDirection(): void
-    {
-        $this->seedVl('ART-1', 1, [
-            'external_sample_code' => 'REC-1',
-            'last_modified_datetime' => '2026-08-01 09:00:00',
-        ]);
-        $this->seedVl('ART-2', 1, [
-            'external_sample_code' => 'REC-2',
-            'last_modified_datetime' => '2026-08-03 09:00:00',
-        ]);
-
-        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', [
-            'r' => 'REC-1,REC-2',
-            'orderSortType' => 'desc',
-        ]);
-
-        self::assertSame('success', $payload['status'], (string) json_encode($payload));
-        self::assertSame(['REC-2', 'REC-1'], array_column($payload['data'], 'recency_id'));
-    }
-
-    /**
-     * The sort direction is written into ORDER BY, where escaping protects
-     * nothing. Anything but DESC sorts ascending, and no SQL in it runs.
-     */
-    #[RunInSeparateProcess]
-    public function testVlRecencyResultsRunNoSqlSentAsTheSortDirection(): void
-    {
-        $this->seedVl('ART-1', 1, [
-            'external_sample_code' => 'REC-1',
-            'last_modified_datetime' => '2026-08-01 09:00:00',
-        ]);
-        $this->seedVl('ART-2', 1, [
-            'external_sample_code' => 'REC-2',
-            'last_modified_datetime' => '2026-08-03 09:00:00',
-        ]);
-
-        // Run as SQL, the subquery fails with "Subquery returns more than 1 row".
-        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', [
-            'r' => 'REC-1,REC-2',
-            'orderSortType' => 'DESC, (SELECT 1 UNION SELECT 2)',
-        ]);
-
-        self::assertSame('success', $payload['status'], (string) json_encode($payload));
-        self::assertSame(['REC-1', 'REC-2'], array_column($payload['data'], 'recency_id'));
-    }
-
-    /** A recency ID from a facility the user is not mapped to returns nothing. */
-    #[RunInSeparateProcess]
-    public function testVlRecencyResultsReturnOnlyTheUsersMappedFacilities(): void
-    {
-        $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1']);
-        $this->seedVl('ART-2', 2, ['external_sample_code' => 'REC-2']);
-
-        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1,REC-2']);
-
-        self::assertSame('success', $payload['status'], (string) json_encode($payload));
-        self::assertSame(['REC-1'], array_column($payload['data'], 'recency_id'));
-    }
-
-    /**
-     * An integration account sees every facility, including requests other
-     * users created: one account serves many sites.
-     */
-    #[RunInSeparateProcess]
-    public function testVlRecencyResultsForAnIntegrationAccountReturnEveryFacility(): void
-    {
-        LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
-        LegacyAppHarness::db()->rawQuery(
-            "UPDATE user_details SET api_integration_account = 'yes' WHERE user_id = ?",
-            [self::USER]
-        );
-        $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1']);
-        $this->seedVl('ART-2', 2, ['external_sample_code' => 'REC-2', 'request_created_by' => 'someone-else']);
-
-        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1,REC-2']);
-
-        self::assertSame('success', $payload['status'], (string) json_encode($payload));
-        self::assertEqualsCanonicalizing(['REC-1', 'REC-2'], array_column($payload['data'], 'recency_id'));
     }
 
     /** @return array<string, mixed> A facility record with every required field. */

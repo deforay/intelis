@@ -346,7 +346,8 @@ for (const file of addForms) {
         const left = Object.entries(state).filter(([id, value]) => /^#\w+$/.test(id) && hasField(id) && !helpers.test(id)
             && !(id in kept) && value !== '' && value !== false && value !== undefined);
         assert.deepEqual(left, []);
-        assert.notEqual(state['#encryptPII'], 'yes');
+        // A pick never switches the choice to encrypt off
+        assert.equal(state['#encryptPII'], 'yes');
     });
 
     test(`${file} changes nothing when the same record is picked again`, () => {
@@ -473,6 +474,43 @@ test('every EID form with a child search fills in the picked child', () => {
     assert.ok(eidForms.length >= 4, `only ${eidForms.length} forms found`);
     assert.deepEqual(eidForms.filter((file) => !sourceOf(fs.readFileSync(path.join(root, file), 'utf8'))), []);
 });
+
+// The search gives an encrypted patient in readable form, so the form has to encrypt the details again.
+const encryptingForms = ['vl', 'cd4', 'eid']
+    .flatMap((module) => phpFiles(path.join(root, 'app', module, 'requests/forms')))
+    .map((file) => [path.relative(root, file), fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '')])
+    .filter(([, page]) => /showPatientList|function setPatientDetails/.test(page));
+
+test('the forms that can pick an encrypted patient are found', () => {
+    assert.ok(encryptingForms.length >= 25, `only ${encryptingForms.length} forms found`);
+});
+
+for (const [file, page] of encryptingForms) {
+    test(`${file} keeps a picked encrypted patient encrypted`, () => {
+        const field = page.match(/<(?:select|input)\b[^>]*\bid="encryptPII"/g) ?? [];
+        assert.equal(field.length, 1, 'one field with the ID that the pick sets');
+        assert.match(field[0], /\bname="encryptPII"/);
+        assert.doesNotMatch(field[0], /\bdisabled\b/);
+        if (field[0].startsWith('<select')) {
+            const list = page.slice(page.indexOf(field[0])).split('</select>', 1)[0];
+            assert.match(list, /<option value="yes"/, 'the list offers the answer that the pick sets');
+        }
+
+        const id = file.includes('/eid/') ? 'child_id' : 'patient_art_no';
+        const encrypted = { [id]: 'E-1', name: 'Ada', gender: 'female', is_encrypted: 'yes' };
+        const plain = { [id]: 'P-2', name: 'Bea', gender: 'female', is_encrypted: 'no' };
+        const choice = (before, picks) => filledIn(file, { '#encryptPII': before }, picks)['#encryptPII'];
+
+        assert.equal(choice('no', encrypted), 'yes');
+        assert.equal(choice('no', plain), 'no');
+        // A pick never switches the choice off, whether the user or an earlier pick made it
+        assert.equal(choice('yes', plain), 'yes');
+        assert.equal(choice('no', [encrypted, plain]), 'yes');
+        // Picked again after the choice was set back to "No"
+        const once = filledIn(file, { '#encryptPII': 'no' }, encrypted);
+        assert.equal(filledIn(file, { ...once, '#encryptPII': 'no' }, encrypted)['#encryptPII'], 'yes');
+    });
+}
 
 const pickedChild = {
     child_id: 'C-2', name: 'New Child ', gender: 'female', dob: '01-Mar-2026', age: '3', mother_id: 'M-2',

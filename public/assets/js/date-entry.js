@@ -15,10 +15,9 @@
  * field's calendar offers (its minDate and maxDate, such as "not after today"),
  * as a picked date does. See check().
  *
- * Pages call $(el).mask('99-aaa-9999 99:99') for date fields. That letter mask
- * made users type the month as "Nov". $.fn.mask is wrapped below so that any
- * call with the session's date mask sets up this typed entry instead. Masks for
- * anything other than dates (phone numbers, for example) are passed through.
+ * Pages call $(el).mask('99-aaa-9999 99:99') for date fields, a name kept from an
+ * older library. Only the session's date mask, with or without the time, does
+ * something. Any other mask is ignored.
  *
  * Needs jQuery, dayjs and dayjs customParseFormat. main.js.php loads this file
  * and calls IntelisDateEntry.configure() with the session's date format.
@@ -317,18 +316,13 @@
             (mask === settings.dateMask || mask === settings.dateMask + ' 99:99');
     }
 
-    function wrapMask($) {
-        if (!$ || !$.fn || !$.fn.mask || $.fn.mask.dateEntryWrapped) {
+    function addMask($) {
+        if (!$ || !$.fn) {
             return;
         }
-        var originalMask = $.fn.mask;
         $.fn.mask = function (mask) {
-            if (isDateMask(mask)) {
-                return attach(this, mask !== settings.dateMask);
-            }
-            return originalMask.apply(this, arguments);
+            return isDateMask(mask) ? attach(this, mask !== settings.dateMask) : this;
         };
-        $.fn.mask.dateEntryWrapped = true;
     }
 
     /**
@@ -404,6 +398,6 @@
         module.exports = api;
     } else {
         root.IntelisDateEntry = api;
-        wrapMask(root.jQuery);
+        addMask(root.jQuery);
     }
 })(this);

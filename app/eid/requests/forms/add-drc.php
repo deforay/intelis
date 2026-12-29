@@ -859,6 +859,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"
 							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="3" />
+						<?php // This form has no "Encrypt PII" list: picking an encrypted patient sets this to yes. ?>
+						<input type="hidden" name="encryptPII" id="encryptPII" value="no" />
 						<input type="hidden" name="eidSampleId" id="eidSampleId" value="" />
 						<input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
 							value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
@@ -921,6 +923,10 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
+		// Only ever switched on: a pick must not undo the choice to encrypt
+		if (patientArray['is_encrypted'] === 'yes') {
+			$("#encryptPII").val('yes');
+		}
 		//   //console.log(patientArray);
 		// The first pick keeps the answers that the user typed. A pick of another child does not.
 		if (patientPick(pDetails, patientArray['child_id'], '#childId') === 'another') {

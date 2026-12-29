@@ -275,12 +275,11 @@ if (!function_exists('_isAllowed')) {
     }
 }
 
-// A title attribute for a row's hover text. Listings build it per row; what
-// it says is not what an endpoint test asserts.
+// The hover card of a listing's row, as the real helper builds it.
 if (!function_exists('_tooltipAttribute')) {
     function _tooltipAttribute(array $lines): string
     {
-        return '';
+        return \App\Utilities\HoverCard::lines($lines);
     }
 }
 

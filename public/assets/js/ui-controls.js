@@ -5,6 +5,7 @@
 //   $('a').tab('show')                show and shown .bs.tab
 //   $('#x').collapse('show' | 'hide' | 'toggle')    ... .bs.collapse
 //   $('[title]').tooltip()            data-placement="top | bottom", .tooltip('hide')
+//   data-card="..."                   a card with labels and values, from HoverCard.php
 //   showModal(url, width, height), closeModal()    another page in a pop-up
 //   data-toggle="modal | tab | dropdown | collapse | buttons", data-dismiss="modal | alert"
 (function ($) {
@@ -18,6 +19,8 @@
     const FADE_MS = 300;
     const SLIDE_MS = 350;
     const TIP_FADE_MS = 150;
+    const CARD_SHOW_MS = 200;  // so that the mouse can cross a list without opening cards
+    const CARD_HIDE_MS = 150;  // so that the mouse can move onto the card
 
     // The element a link or button points at.
     function targetOf(link) {
@@ -243,6 +246,7 @@
     // ---- Tooltips ----
 
     let tip = null;  // the one shown: { element, $box }
+    let cardTimer = 0;
 
     // Hides the one shown. With an element, only when it is that element's.
     function hideTip(element) {
@@ -254,22 +258,46 @@
         }
     }
 
+    // Labels and values, or a table when the card has a heading for each column
+    function cardContent({ head, rows }) {
+        const line = (cells, tag) => $('<tr>').append(cells.map((text, i) => {
+            const alone = cells.length === 1 && !head;
+            return $(`<${tag}>`).text(text).attr('colspan', alone ? 2 : null)
+                .toggleClass('card-label', !head && !alone && i === 0);
+        }));
+        return $('<table>').toggleClass('card-table', !!head).append(
+            head ? $('<thead>').append(line(head, 'th')) : null,
+            $('<tbody>').append(rows.map(cells => line(cells, 'td')))
+        );
+    }
+
     function showTip(element) {
-        const text = element.getAttribute('data-original-title');
-        if (!text || (tip && tip.element === element)) {
+        const card = element.getAttribute('data-card');
+        const text = card || element.getAttribute('data-original-title');
+        if (!text || !element.isConnected || (tip && tip.element === element)) {
             return;
         }
+        clearTimeout(cardTimer);
         hideTip();
-        const below = element.tipPlacement === 'bottom';
+        let below = element.tipPlacement === 'bottom';
         const id = 'tooltip' + Math.floor(Math.random() * 1e6);
         const $box = $('<div class="tooltip fade" role="tooltip"><div class="tooltip-arrow"></div>'
             + '<div class="tooltip-inner"></div></div>').attr('id', id).addClass(below ? 'bottom' : 'top');
-        $box.find('.tooltip-inner').text(text);
+        if (card) {
+            $box.addClass('hover-card').find('.tooltip-inner').append(cardContent(JSON.parse(card)));
+        } else {
+            $box.find('.tooltip-inner').text(text);
+        }
         $box.css({ top: 0, left: 0, display: 'block' });
         // Next to its element: the box around both then limits how wide it gets
-        element.tipContainer ? $box.appendTo(element.tipContainer) : $box.insertAfter(element);
+        const container = card ? document.body : element.tipContainer;
+        container ? $box.appendTo(container) : $box.insertAfter(element);
 
         const place = element.getBoundingClientRect();
+        if (card && place.top < $box.outerHeight(true)) {
+            below = true;
+            $box.removeClass('top').addClass('bottom');
+        }
         const width = $box[0].offsetWidth;
         const middle = window.scrollX + place.left + place.width / 2;
         const gap = parseFloat($box.css('margin-top'));
@@ -310,6 +338,27 @@
     // ---- What the user clicks and types ----
 
     $(document)
+        .on('mouseenter', '[data-card]', function () {
+            clearTimeout(cardTimer);
+            cardTimer = setTimeout(() => showTip(this), CARD_SHOW_MS);
+        })
+        .on('mouseenter', '.hover-card', () => clearTimeout(cardTimer))
+        .on('mouseleave', '[data-card], .hover-card', function () {
+            clearTimeout(cardTimer);
+            cardTimer = setTimeout(() => hideTip(), CARD_HIDE_MS);
+        })
+        .on('focusin', '[data-card]', function () {
+            // The keyboard. A click also gives the focus, but the mouse shows the card already.
+            if (this.matches(':focus-visible')) {
+                showTip(this);
+            }
+        })
+        .on('focusout', '[data-card]', function () {
+            // A press on the card, to select its text, takes the focus away
+            if (!document.querySelector('.hover-card:hover')) {
+                hideTip(this);
+            }
+        })
         .on('click', '[data-toggle="modal"]', function (event) {
             event.preventDefault();
             targetOf(this).each((_, element) => showPopUp(element, this));
@@ -371,6 +420,8 @@
             if (event.key !== 'Escape') {
                 return;
             }
+            clearTimeout(cardTimer);
+            hideTip();
             const top = popUps[popUps.length - 1];
             // Escape in a list or calendar that a field of the pop-up opened closes only that.
             const inPopUp = top && (top.element.contains(event.target) || event.target === document.body);

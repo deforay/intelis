@@ -1134,6 +1134,10 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     function setPatientDetails(pDetails) {
         $("#selectedSample").val(pDetails);
         var patientArray = JSON.parse(pDetails);
+        // Only ever switched on: a pick must not undo the choice to encrypt
+        if (patientArray['is_encrypted'] === 'yes') {
+            $("#encryptPII").val('yes');
+        }
 
         // The first pick keeps the answers that the user typed. A pick of another child does not.
         if (patientPick(pDetails, patientArray['child_id'], '#childId') === 'another') {
@@ -1165,15 +1169,6 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         setPickedChildAge(patientArray['dob'], patientArray['age']);
 
         $("#childGender").val(patientArray['gender']);
-
-
-        if (String(patientArray['is_encrypted'] ?? '').trim() != '') {
-            if (patientArray['is_encrypted'] == 'yes') {
-                $("#encryptPII").val('yes');
-            } else {
-                $("#encryptPII").val('no');
-            }
-        }
 
         $("#caretakerAddress").val(String(patientArray['caretaker_address'] ?? '').trim());
 

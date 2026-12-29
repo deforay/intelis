@@ -681,6 +681,8 @@ foreach ($testReasonsResultDetails as $row) {
                                    </div>
                               </div>
                          </div>
+                         <?php // This form has no "Encrypt PII" list: picking an encrypted patient sets this to yes. ?>
+                         <input type="hidden" name="encryptPII" id="encryptPII" value="no" />
                          <input type="hidden" id="selectedSample" value="" name="selectedSample" class="" />
                          <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($globalConfig['vl_form']); ?>" />
 
@@ -1304,6 +1306,10 @@ foreach ($testReasonsResultDetails as $row) {
 
      function setPatientDetails(pDetails) {
           var patientArray = JSON.parse(pDetails);
+          // Only ever switched on: a pick must not undo the choice to encrypt
+          if (patientArray['is_encrypted'] === 'yes') {
+               $("#encryptPII").val('yes');
+          }
           const patientId = String(patientArray['patient_art_no'] ?? '').trim();
           const pick = patientPick(pDetails, patientId);
           if (pick === 'repeated') {

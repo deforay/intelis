@@ -908,6 +908,58 @@ const checks = {
         // The box around both limits how wide the tooltip gets
         assert.equal(tip.after, 'narrow');
     },
+    async 'hover cards'(page, state) {
+        const shown = () => page.evaluate(() => $('.hover-card.in td').map((_, cell) => cell.textContent).get());
+        await page.evaluate(() => {
+            const card = rows => $('<span tabindex="0">S01</span>').attr('data-card', JSON.stringify({ rows }));
+            $('<div style="padding:120px 300px">').append(
+                card([['Batch', '<b>B-1</b>'], ['Alone']]).attr('id', 'cardOne'), ' ',
+                card([['Batch', 'B-2']]).attr('id', 'cardTwo')
+            ).appendTo('body');
+            document.getElementById('cardOne').scrollIntoView({ block: 'center' });
+        });
+        await page.hover('#cardOne');
+        await wait(450);
+        assert.deepEqual(await shown(), ['Batch', '<b>B-1</b>', 'Alone']);
+        assert.ok(Math.abs((await state()).tip.offCentre) <= 1);
+        // The mouse can move onto the card and select its text, also after a click on the element
+        await page.click('#cardOne');
+        const value = await (await page.$('.hover-card td:not(.card-label)')).boundingBox();
+        await page.mouse.move(value.x + 1, value.y + value.height / 2);
+        await wait(400);
+        await page.mouse.down();
+        await page.mouse.move(value.x + value.width - 1, value.y + value.height / 2, { steps: 4 });
+        await page.mouse.up();
+        await wait(400);
+        assert.equal((await shown()).length, 3);
+        assert.match(await page.evaluate(() => getSelection().toString()), /B-1/);
+        // A click elsewhere takes the focus from the first, and the second still opens
+        await page.click('#cardOne');
+        await page.click('#cardTwo');
+        await wait(450);
+        assert.deepEqual(await shown(), ['Batch', 'B-2']);
+        await page.mouse.move(5, 5);
+        await wait(450);
+        assert.deepEqual(await shown(), []);
+        // The keyboard opens a card at once, and Escape closes it
+        await page.focus('#cardOne');
+        await page.keyboard.press('Tab');
+        await wait(100);
+        assert.deepEqual(await shown(), ['Batch', 'B-2']);
+        await page.keyboard.press('Escape');
+        assert.deepEqual(await shown(), []);
+        // Escape also stops a card that is about to open
+        await page.mouse.move(5, 5);
+        await page.hover('#cardOne');
+        await page.keyboard.press('Escape');
+        await wait(450);
+        assert.deepEqual(await shown(), []);
+        // At the top of the window there is only room below
+        await page.evaluate(() => $('#cardOne').css({ position: 'fixed', top: 5, left: 300 }));
+        await page.hover('#cardOne');
+        await wait(450);
+        assert.ok((await state()).tip.gap >= 0);
+    },
     'a list searches, sorts and changes pages, and leaves no measuring boxes': async page => {
         await page.addScriptTag({ content: read('plugins/datatables/dataTables.min.js') });
         const seen = await page.evaluate(async () => {

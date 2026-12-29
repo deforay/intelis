@@ -270,7 +270,7 @@ foreach ($rResult as $aRow) {
           }
           $resultModified = '';
           if ($resultTooltip !== '') {
-               $resultModified = '<br><span class="result-modified-badge top-tooltip"' . $resultTooltip . '><em class="fa-solid fa-triangle-exclamation"></em> ' . _translate("Result Modified") . '</span>';
+               $resultModified = '<br><span class="result-modified-badge"' . $resultTooltip . '><em class="fa-solid fa-triangle-exclamation"></em> ' . _translate("Result Modified") . '</span>';
           }
           $print = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Print") . '" onclick="generateResultPDF(' . $aRow['vl_sample_id'] . ')"><em class="fa-solid fa-print"></em> ' . _translate("Print") . '</a>' . $resultModified;
      } else {

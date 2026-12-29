@@ -1862,7 +1862,7 @@ final class MiscUtility
     }
 
     /**
-     * Build the tooltipster title="..." attribute holding the result change
+     * Build the hover card attributes holding the result change
      * history (newest first), for the "Result Modified" chip on the print pages.
      *
      * Each stored entry records what the result was *before* that edit, so the
@@ -1925,7 +1925,7 @@ final class MiscUtility
         }
         $headers[] = _translate("Reason");
 
-        return _tooltipTableAttribute($headers, $rows);
+        return HoverCard::table($headers, $rows);
     }
 
     /**

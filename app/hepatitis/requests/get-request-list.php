@@ -296,29 +296,17 @@ foreach ($rResult as $aRow) {
      $sampleCodeTooltip = _tooltipAttribute($sampleCodeTooltipLines);
      $patientTooltip = _tooltipAttribute($patientTooltipLines);
 
-     if ($sampleCodeTooltip !== '') {
-          $row[] = '<span class="top-tooltip"' . $sampleCodeTooltip . '>' . $aRow['sample_code'] . (empty($aRow['external_sample_code']) ? '' : "<br>/" . $aRow['external_sample_code']) . '</span>';
-     } else {
-          $row[] = '<span>' . $aRow['sample_code'] . (empty($aRow['external_sample_code']) ? '' : "<br>/" . $aRow['external_sample_code']) . '</span>';
-     }
+     $row[] = '<span' . $sampleCodeTooltip . '>' . $aRow['sample_code'] . (empty($aRow['external_sample_code']) ? '' : "<br>/" . $aRow['external_sample_code']) . '</span>';
      //$row[]='<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow[$primaryKey] . '"  value="' . $aRow[$primaryKey] . '" onclick="toggleTest(this);"  />';
      if (!$general->isStandaloneInstance()) {
-          if ($sampleCodeTooltip !== '') {
-               $row[] = '<span class="top-tooltip"' . $sampleCodeTooltip . '>' . $aRow['remote_sample_code'] . '</span>';
-          } else {
-               $row[] = '<span>' . $aRow['remote_sample_code'] . '</span>';
-          }
+          $row[] = '<span' . $sampleCodeTooltip . '>' . $aRow['remote_sample_code'] . '</span>';
      }
 
      $row[] = $aRow['sample_collection_date'];
      $row[] = $aRow['batch_code'];
      $row[] = $aRow['labName'];
      $row[] = $aRow['facility_name'];
-     if ($patientTooltip !== '') {
-          $row[] = '<span class="top-tooltip"' . $patientTooltip . '>' . $aRow['patient_id'] . '</span>';
-     } else {
-          $row[] = '<span>' . $aRow['patient_id'] . '</span>';
-     }
+     $row[] = '<span' . $patientTooltip . '>' . $aRow['patient_id'] . '</span>';
      $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
      $row[] = $aRow['facility_state'];
      $row[] = $aRow['facility_district'];

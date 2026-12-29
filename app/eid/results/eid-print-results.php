@@ -44,6 +44,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     }
 
     .result-modified-badge {
+        cursor: help;
         display: inline-block;
         margin-top: 5px;
         padding: 2px 8px;
@@ -56,41 +57,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         line-height: 1.6;
         white-space: nowrap;
     }
-
-    .result-modified-badge.top-tooltip {
-        cursor: help;
-    }
-
-    /* The tooltip table is built without attributes (a quote would close the
-       title attribute), so it is styled by element from here. */
-    .tooltipster-content table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 11px;
-        text-align: left;
-    }
-
-    .tooltipster-content th,
-    .tooltipster-content td {
-        padding: 4px 8px;
-        vertical-align: top;
-    }
-
-    .tooltipster-content th {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .tooltipster-content tbody tr+tr td {
-        border-top: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .tooltipster-content td:first-child {
-        white-space: nowrap;
-    }
 </style>
-<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/tooltipster.bundle.min.css') ?>" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
@@ -512,7 +479,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     <!-- /.content -->
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/tooltipster.bundle.min.js') ?>"></script>
 <script type="text/javascript">
     var startDate = "";
     var endDate = "";
@@ -622,16 +588,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         }
     });
 
-    // DataTables replaces the row markup on every draw, so the tooltips have to be
-    // re-attached each time. .tooltipstered guards against double-binding.
-    function initResultTooltips() {
-        $('.top-tooltip').not('.tooltipstered').tooltipster({
-            contentAsHTML: true,
-            maxWidth: 560,
-            interactive: true
-        });
-    }
-
     function fnShowHide(iCol) {
         var bVis = oTable.column(iCol).visible();
         oTable.column(iCol).visible(bVis ? false : true);
@@ -727,7 +683,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                         checkBoxes[c].setAttribute("checked", true);
                     }
                 }
-                initResultTooltips();
             },
             "processing": true,
             "serverSide": true,
@@ -835,7 +790,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                         checkBoxes[c].setAttribute("checked", true);
                     }
                 }
-                initResultTooltips();
             },
             "processing": true,
             "serverSide": true,

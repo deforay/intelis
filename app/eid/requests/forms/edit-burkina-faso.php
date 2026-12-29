@@ -562,6 +562,10 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
 
     function setPatientDetails(pDetails) {
         const child = JSON.parse(pDetails);
+        // Only ever switched on: a pick must not undo the choice to encrypt
+        if (child['is_encrypted'] === 'yes') {
+            $("#encryptPII").val('yes');
+        }
         const valueOf = (key) => String(child[key] ?? '').trim();
         // The same child keeps what is on the form when the record has nothing
         const fill = (selector, value) => {

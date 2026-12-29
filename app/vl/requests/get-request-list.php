@@ -394,7 +394,10 @@ foreach ($rResult as $aRow) {
                $box = $storageObj->box;
                $position = $storageObj->position;
 
-               $sampleCodeTooltip[] = _translate("Freezer") . ' - ' . $freezer . ', ' . _translate("Rack") . ' - ' . $rack . ', ' . _translate("Box") . ' - ' . $box . ', ' . _translate("Position") . ' - ' . $position;
+               $sampleCodeTooltip[] = _translate("Freezer") . " : " . $freezer;
+               $sampleCodeTooltip[] = _translate("Rack") . " : " . $rack;
+               $sampleCodeTooltip[] = _translate("Box") . " : " . $box;
+               $sampleCodeTooltip[] = _translate("Position") . " : " . $position;
           }
      }
 
@@ -411,13 +414,8 @@ foreach ($rResult as $aRow) {
           $patientTooltip[] = _translate("Current Regimen") . " : " . $aRow['current_regimen'];
      }
 
-     // _tooltipAttribute returns '' when there is nothing to show, so the
-     // class only goes on spans that actually carry a tooltip.
      $patientTooltip = _tooltipAttribute($patientTooltip);
-     $patientTooltip = $patientTooltip === '' ? '' : ' class="top-tooltip"' . $patientTooltip;
-
      $sampleCodeTooltip = _tooltipAttribute($sampleCodeTooltip);
-     $sampleCodeTooltip = $sampleCodeTooltip === '' ? '' : ' class="top-tooltip"' . $sampleCodeTooltip;
 
      $row[] = "<span$sampleCodeTooltip>" . $aRow['sample_code'] . '</span>';
 

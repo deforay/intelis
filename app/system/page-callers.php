@@ -243,9 +243,6 @@ return [
     '/assets/js/interface-connections.js' => [
         '/facilities/partials/interface-connections.php',
     ],
-    '/assets/js/jquery.maskedinput.js' => [
-        '/assets/js/main.js.php',
-    ],
     '/assets/js/list-chips.js' => [
         '/roles/roles.php',
         '/users/users.php',

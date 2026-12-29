@@ -717,6 +717,10 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         // Before the ID box is filled: the user can type another ID after a pick
         const pick = patientPick(pDetails, JSON.parse(pDetails)['child_id'], '#childId');
         var patientArray = JSON.parse(pDetails);
+        // Only ever switched on: a pick must not undo the choice to encrypt
+        if (patientArray['is_encrypted'] === 'yes') {
+            $("#encryptPII").val('yes');
+        }
         $("#childId").val(patientArray['child_id']);
         // The first pick keeps the answers that the user typed. A pick of another child does not.
         if (pick === 'another') {

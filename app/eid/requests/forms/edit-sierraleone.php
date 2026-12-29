@@ -661,6 +661,10 @@ $aResult = $db->query($aQuery);
 
     function setPatientDetails(pDetails) {
         var patientArray = JSON.parse(pDetails);
+        // Only ever switched on: a pick must not undo the choice to encrypt
+        if (patientArray['is_encrypted'] === 'yes') {
+            $("#encryptPII").val('yes');
+        }
         $("#childId").val(patientArray['child_id']);
         // Nothing of the earlier child may stay behind when another child is picked.
         // Two records without an ID cannot be told apart, so they count as two children.

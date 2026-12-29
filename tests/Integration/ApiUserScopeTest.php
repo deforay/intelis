@@ -152,8 +152,7 @@ final class ApiUserScopeTest extends TestCase
                 'result_status' => ACCEPTED, 'sample_collection_date' => '2026-08-01 09:00:00',
                 'last_modified_datetime' => '2026-08-02 09:00:00',
                 'request_created_by' => $code === 'S4' ? self::USER : 'someone-else',
-            ] + ($test === 'vl' ? ['external_sample_code' => "REC-$code"] : [])
-              + ($test === 'tb' ? ['sample_code_key' => (int) substr($code, 1)] : []));
+            ] + ($test === 'tb' ? ['sample_code_key' => (int) substr($code, 1)] : []));
         }
     }
 
@@ -194,15 +193,6 @@ final class ApiUserScopeTest extends TestCase
         return self::codes(
             self::drive('/api/v1.1/sample-status.php', ['testType' => 'vl', 'sampleCode' => self::ALL]),
             'sampleCode'
-        );
-    }
-
-    /** @return list<string> */
-    private static function recencyOfAll(): array
-    {
-        return self::codes(
-            self::drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-S1,REC-S2,REC-S3,REC-S4']),
-            'sample_code'
         );
     }
 
@@ -283,12 +273,11 @@ final class ApiUserScopeTest extends TestCase
      */
     #[RunInSeparateProcess]
     #[DataProvider('usersAndSamples')]
-    public function testRecencyResultsAndManifest(array $user, array $samples): void
+    public function testManifest(array $user, array $samples): void
     {
         self::caller(...$user);
         self::seedSamples();
 
-        self::assertSame($samples, self::recencyOfAll(), 'recency');
         self::assertSame($samples, self::manifestOfAll(), 'manifest');
     }
 
@@ -532,7 +521,6 @@ final class ApiUserScopeTest extends TestCase
         self::seedSamples();
 
         self::assertSame($samples, self::statusOfAll(), 'sample-status');
-        self::assertSame($samples, self::recencyOfAll(), 'recency');
         self::assertSame($users, self::usersFromInit(), 'init');
         $fetched = self::drive('/api/v1.1/vl/fetch-results.php', ['markAsSent' => false]);
         self::assertSame($results, self::codes($fetched, 'sampleCode'), 'fetch-results');
