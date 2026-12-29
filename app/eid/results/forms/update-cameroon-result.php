@@ -259,7 +259,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                     </td>
                                     <th scope="row" style="width:18% !important"><?= _translate('Mode of Delivery'); ?> </th>
                                     <td>
-                                        <select class="form-control" name="modeOfDelivery" id="modeOfDelivery" onchange="showOtherOption(this.value)">
+                                        <select class="form-control" name="modeOfDelivery" id="modeOfDelivery">
                                             <option value=''> <?= _translate('-- Select --'); ?> </option>
                                             <option value="Normal" <?php echo ($eidInfo['mode_of_delivery'] == 'Normal') ? "selected='selected'" : ""; ?>> <?= _translate('Normal'); ?> </option>
                                             <option value="Caesarean" <?php echo ($eidInfo['mode_of_delivery'] == 'Caesarean') ? "selected='selected'" : ""; ?>> <?= _translate('Caesarean'); ?> </option>

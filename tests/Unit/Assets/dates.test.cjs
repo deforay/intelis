@@ -197,6 +197,7 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
             // No field here was loaded with a value of its own.
             prop: (name, value) => (value === undefined ? undefined : set),
             trigger: () => set,
+            is: () => false,
             off(event) {
                 ids.forEach((id) => {
                     if (pickers[id]) {

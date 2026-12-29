@@ -378,8 +378,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <?= _translate('Mode of Delivery'); ?>
                                         </th>
                                         <td>
-                                            <select class="form-control" name="modeOfDelivery" id="modeOfDelivery"
-                                                onchange="showOtherOption(this.value)">
+                                            <select class="form-control" name="modeOfDelivery" id="modeOfDelivery">
                                                 <option value=''> <?= _translate('-- Select --'); ?> </option>
                                                 <option value="Normal"> <?= _translate('Normal'); ?> </option>
                                                 <option value="Caesarean"> <?= _translate('Caesarean'); ?> </option>
@@ -1141,8 +1140,10 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
         // The first pick keeps the answers that the user typed. A pick of another child does not.
         if (patientPick(pDetails, patientArray['child_id'], '#childId') === 'another') {
-            $("#ageUnreported").prop('checked', false);
-            $("#childDob, #childAge").prop('readonly', false);
+            if ($("#ageUnreported").is(":checked")) {
+                $("#ageUnreported").prop('checked', false);
+                updateAgeInfo();
+            }
             $("#healthInsuranceCode, #childTreatmentInitiationDate, #nextAppointmentDate, #modeOfDelivery").val('');
             $("#noOfExposedChildren, #noOfInfectedChildren").val('');
             $("#motherTreatmentInitiationDate, #motherHivTestDate").val('');

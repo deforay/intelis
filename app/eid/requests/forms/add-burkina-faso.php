@@ -305,7 +305,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         </td>
                                         <th scope="row" style="width:15%"><?= _translate('Mode of Delivery'); ?> </th>
                                         <td style="width:35%">
-                                            <select class="form-control" name="modeOfDelivery" id="modeOfDelivery" onchange="showOtherOption(this.value)" style="width:100%;">
+                                            <select class="form-control" name="modeOfDelivery" id="modeOfDelivery" style="width:100%;">
                                                 <option value=''> <?= _translate('-- Select --'); ?> </option>
                                                 <option value="Normal"> <?= _translate('Normal'); ?> </option>
                                                 <option value="Caesarean"> <?= _translate('Caesarean'); ?> </option>

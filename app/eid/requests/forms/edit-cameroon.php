@@ -433,8 +433,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <?= _translate('Mode of Delivery'); ?>
                                         </th>
                                         <td>
-                                            <select class="form-control" name="modeOfDelivery" id="modeOfDelivery"
-                                                onchange="showOtherOption(this.value)">
+                                            <select class="form-control" name="modeOfDelivery" id="modeOfDelivery">
                                                 <option value=''> <?= _translate('-- Select --'); ?> </option>
                                                 <option value="Normal" <?php echo ($eidInfo['mode_of_delivery'] == 'Normal') ? "selected='selected'" : ""; ?>> <?= _translate('Normal'); ?> </option>
                                                 <option value="Caesarean" <?php echo ($eidInfo['mode_of_delivery'] == 'Caesarean') ? "selected='selected'" : ""; ?>> <?= _translate('Caesarean'); ?> </option>
@@ -1211,8 +1210,10 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         // Two records without an ID cannot be told apart, so they count as two children.
         const childId = String(patientArray['child_id'] ?? '').trim();
         if (isAnotherPatient(childId, '#childId') || childId === '') {
-            $("#ageUnreported").prop('checked', false);
-            $("#childDob, #childAge").prop('readonly', false);
+            if ($("#ageUnreported").is(":checked")) {
+                $("#ageUnreported").prop('checked', false);
+                updateAgeInfo();
+            }
             $("#healthInsuranceCode, #childTreatmentInitiationDate, #nextAppointmentDate, #modeOfDelivery").val('');
             $("#noOfExposedChildren, #noOfInfectedChildren").val('');
             $("#motherTreatmentInitiationDate, #motherHivTestDate").val('');
