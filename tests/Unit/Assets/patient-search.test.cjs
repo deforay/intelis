@@ -62,7 +62,7 @@ function ticked(source, patient) {
         },
     });
     const context = vm.createContext({
-        $, jQuery: $, getAge() {}, checkARTValue() {}, isAnotherPatient: () => true, console,
+        $, jQuery: $, getAge() {}, checkARTValue() {}, isAnotherPatient: () => true, patientPick: () => 'first', checkPatientReceivesms() {}, console,
     });
     vm.runInContext(source, context);
     context.setPatientDetails(JSON.stringify(patient));
@@ -101,10 +101,9 @@ test('no result page offers a patient search', () => {
     assert.deepEqual(offering.map((file) => path.relative(root, file)), []);
 });
 
-const isAnotherPatient = sourceOf(
-    fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8'),
-    'isAnotherPatient'
-);
+const mainScript = fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8');
+const pickHelpers = ['isAnotherPatient', 'patientPick', 'clearPickedPatient', 'fillBlankDetails']
+    .map((name) => sourceOf(mainScript, name)).join('\n');
 
 /** A page that keeps the value and the tick of each box, by id. Named groups stand for their ids. */
 function filledIn(file, saved, patient) {
@@ -112,7 +111,10 @@ function filledIn(file, saved, patient) {
         'input[name="gender"]': ['#genderMale', '#genderFemale', '#genderUnreported'],
         'input[name="breastfeeding"]': ['#breastfeedingYes', '#breastfeedingNo'],
         'input[name="patientPregnant"]': ['#pregYes', '#pregNo'],
+        'input[name="receiveSms"]': ['#receivesmsYes', '#receivesmsNo'],
+        'input[name="hasChangedRegimen"]': ['#changedRegimenYes', '#changedRegimenNo'],
         'input[name="isPatientNew"]': ['#isPatientNewYes', '#isPatientNewNo'],
+        '.viralTestData': ['#rmTestingLastVLDate', '#repeatTestingLastVLDate', '#suspendTreatmentLastVLDate'],
         'input[name="motherTreatment[]"]': ['#motherTreatment'],
     };
     const state = { ...saved };
@@ -131,19 +133,24 @@ function filledIn(file, saved, patient) {
                 return chain;
             },
             data: (name, ...value) => (value.length ? (state[`${ids[0]} ${name}`] = value[0]) : state[`${ids[0]} ${name}`]),
-            is: () => state[ids[0]] === true,
+            html: (value) => set(value),
+            is: (what) => what === ':visible' || ids.some((id) => state[id] === true),
         };
         // Any other call, such as show() or trigger(), does nothing here
         const chain = new Proxy(known, { get: (_, name) => known[name] ?? (() => chain) });
         return chain;
     };
     const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, console });
+    context.checkPatientReceivesms = (answer) => { state.phoneRule = answer; };
     context.setPickedChildAge = (dob, age) => {
         state['#childDob'] = dob;
         state['#childAge'] = age;
     };
-    context.hideFemaleSection = () => { state.femaleSection = 'hidden'; };
-    vm.runInContext(isAnotherPatient, context);
+    context.hideFemaleSection = () => {
+        state.femaleSection = 'hidden';
+        ['#breastfeeding', '#pregnant', '#trimester'].forEach((id) => { state[id] = ''; });
+    };
+    vm.runInContext(pickHelpers, context);
     vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
     [patient].flat().forEach((picked) => context.setPatientDetails(JSON.stringify(picked)));
     return state;
@@ -288,6 +295,104 @@ for (const file of editForms) {
         assert.equal(state['#genderFemale'], true);
     });
 }
+
+// Every VL and CD4 Add form with a patient search.
+const addForms = ['vl', 'cd4']
+    .flatMap((module) => phpFiles(path.join(root, 'app', module, 'requests/forms')))
+    .filter((file) => path.basename(file).startsWith('add-') && sourceOf(fs.readFileSync(file, 'utf8')))
+    .map((file) => path.relative(root, file));
+
+test('the add forms are found', () => {
+    assert.ok(addForms.length >= 7, `only ${addForms.length} forms found`);
+});
+
+for (const file of addForms) {
+    const full = {
+        patient_art_no: 'A-1', name: 'Ada First', mobile: '111', dob: '01-Jan-1990', gender: 'female',
+        is_pregnant: 'yes', is_breastfeeding: 'yes', trimester: '2', consent_to_receive_sms: 'yes', is_encrypted: 'yes',
+        treatment_initiated_date: '01-Jan-2020', current_regimen: 'TDF', is_patient_new: 'yes',
+        sample_tested_datetime: '01-Jan-2025', result: '900',
+    };
+    const page = fs.readFileSync(path.join(root, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const hasField = (id) => page.includes(`id="${id.slice(1)}"`);
+    // What the user can type about the patient, and what belongs to the sample, clinic and lab
+    const typed = {
+        '#patientFirstName': 'Typed', '#patientPhoneNumber': '999', '#dob': '02-Feb-1980', '#gender': 'female',
+        '#genderFemale': true, '#pregYes': true, '#dateOfArtInitiation': '03-Mar-2010', '#artRegimen': 'AZT',
+        '#regimenInitiatedOn': '04-Apr-2015', '#arvAdherence': 'good',
+    };
+    const kept = {
+        '#sampleCode': 'S-1', '#sampleCollectionDate': '01-Dec-2026', '#specimenType': '2', '#facilityId': '7',
+        '#labId': '8', '#reqClinician': 'Dr', '#vlResult': '40', '#labComments': 'note',
+    };
+
+    test(`${file} keeps what the user typed on the first pick`, () => {
+        const state = filledIn(file, { ...typed, ...kept }, { patient_art_no: 'B-2', name: ' ' });
+        assert.equal(state['#artNo'], 'B-2');
+        for (const [id, value] of Object.entries({ ...typed, ...kept })) {
+            assert.equal(state[id], value, id);
+        }
+    });
+
+    test(`${file} leaves only the ID of a second patient who has nothing else`, () => {
+        const state = filledIn(file, { ...typed, ...kept }, [full, { patient_art_no: 'B-2', name: ' ' }]);
+        assert.equal(state['#artNo'], 'B-2');
+        for (const [id, value] of Object.entries(kept)) {
+            assert.equal(state[id], value, id);
+        }
+        const helpers = /^#(artNo|selectedSample|encryptPII)$/;
+        const left = Object.entries(state).filter(([id, value]) => /^#\w+$/.test(id) && hasField(id) && !helpers.test(id)
+            && !(id in kept) && value !== '' && value !== false && value !== undefined);
+        assert.deepEqual(left, []);
+        assert.notEqual(state['#encryptPII'], 'yes');
+    });
+
+    test(`${file} changes nothing when the same record is picked again`, () => {
+        const once = filledIn(file, {}, full);
+        const corrected = { ...once, ...typed };
+        const state = filledIn(file, corrected, full);
+        for (const id of Object.keys(state).filter((key) => key.startsWith('#') && hasField(key))) {
+            assert.equal(state[id], corrected[id], id);
+        }
+    });
+
+    test(`${file} fills what was emptied when the same record is picked again`, () => {
+        const once = filledIn(file, {}, full);
+        const state = filledIn(file, { ...once, '#dob': '', '#artRegimen': '', '#dateOfArtInitiation': '03-Mar-2010' }, full);
+        assert.equal(state['#dob'], full.dob);
+        if (hasField('#artRegimen')) {
+            assert.equal(state['#artRegimen'], 'TDF');
+        }
+        assert.equal(state['#dateOfArtInitiation'], '03-Mar-2010');
+    });
+
+    test(`${file} keeps the notice about earlier requests of the picked patient only`, () => {
+        const once = { ...filledIn(file, {}, full), '#artNoGroup': 'notice' };
+        const second = { patient_art_no: 'B-2' };
+        assert.equal(filledIn(file, { ...once, '#artNo': 'B-2' }, second)['#artNoGroup'], 'notice');
+        assert.equal(filledIn(file, once, second)['#artNoGroup'], '');
+    });
+
+    if (/onclick="checkPatientReceivesms/.test(page)) {
+        test(`${file} applies the phone number rule of the filled SMS answer`, () => {
+            assert.equal(filledIn(file, {}, full).phoneRule, 'yes');
+        });
+    }
+
+    test(`${file} clears the first patient when another ID was typed over the pick`, () => {
+        const state = filledIn(file, { ...filledIn(file, {}, full), '#artNo': 'C-3' }, { patient_art_no: 'A-1' });
+        assert.equal(state['#artNo'], 'A-1');
+        assert.equal(state['#dob'], '');
+    });
+}
+
+test('the CD4 add form opens the treatment section for a patient on treatment', () => {
+    const cd4Add = 'app/cd4/requests/forms/add-rwanda.php';
+    const answer = (picks) => filledIn(cd4Add, {}, picks)['#isPatientInitiatedOnArt'];
+    assert.equal(answer([{ patient_art_no: 'A-1' }, { patient_art_no: 'B-2', current_regimen: 'TDF' }]), 'yes');
+    assert.equal(answer([{ patient_art_no: 'A-1', current_regimen: 'TDF' }, { patient_art_no: 'B-2' }]), '');
+    assert.equal(filledIn(cd4Add, { '#isPatientInitiatedOnArt': 'no' }, { patient_art_no: 'A-1', current_regimen: 'TDF' })['#isPatientInitiatedOnArt'], 'no');
+});
 
 // A sex list is filled as a list: ticking boxes that the form does not have changes nothing.
 for (const file of phpFiles(path.join(root, 'app/vl/requests/forms'))) {

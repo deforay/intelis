@@ -1701,6 +1701,132 @@ function isAnotherPatient(pickedId, idBox = '#artNo') {
 }
 
 /*
+ * For an Add form with a patient search: what this pick means for the details on the form.
+ *   'first'    nothing was picked before: keep what the user typed
+ *   'another'  the form holds another patient: clear that patient before filling
+ *   'same'     another record of the patient on the form
+ *   'repeated' the same record again: fill only what is blank, see fillBlankDetails()
+ * Two records without an ID cannot be told apart, so they count as two patients.
+ */
+function patientPick(pDetails, pickedId) {
+    const box = $('#artNo');
+    const picked = String(pickedId ?? '').trim();
+    const held = box.data('heldPatient');
+    const sameRecord = box.data('heldRecord') === pDetails;
+    box.data('heldPatient', picked);
+    box.data('heldRecord', pDetails);
+    if (held === undefined) {
+        return 'first';
+    }
+    // The user can also type another ID after the pick: the form is then about that patient
+    if (picked === '' || picked !== held || String(box.val() ?? '').trim() !== picked) {
+        return 'another';
+    }
+    return sameRecord ? 'repeated' : 'same';
+}
+
+/*
+ * Clears the patient's details on a VL or CD4 Add form, and keeps the sample, clinic and
+ * lab fields. Boxes that a form does not have are skipped. Each form shows or hides its
+ * own pregnancy section. pickedId is the ID of the patient who comes next.
+ */
+function clearPickedPatient(pickedId) {
+    // When the user typed the new ID before the pick, the notice is already about that patient
+    const picked = String(pickedId ?? '').trim();
+    if (picked === '' || String($('#artNo').val() ?? '').trim() !== picked) {
+        $('#artNoGroup').html('');
+    }
+    $('#artNo, #patientFirstName, #patientLastName, #patientPhoneNumber, #healthInsuranceCode').val('');
+    $('#dob, #ageInYears, #ageInMonths').val('');
+    $('#noOfPregnancyWeeks, #noOfBreastfeedingWeeks').val('');
+    $('input[name="gender"], input[name="receiveSms"]').prop('checked', false);
+    $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+
+    // Treatment
+    $('#dateOfArtInitiation, #regimenInitiatedOn, #arvAdherence, #treatPeriod').val('');
+    $('#lineOfTreatment, #lineOfTreatmentFailureAssessed, #treatmentDuration, #tbPhase').val('');
+    $('#treatmentIndication, #treatmentDurationPrecise, #activeTB, #isPatientInitiatedOnArt').val('').trigger('change');
+    $('#treatmentDurationPrecise1').val('');
+    if ($('#artRegimen').val()) {
+        $('#artRegimen').val('').trigger('change');
+        // The change asks for the start date of the regimen, also when no regimen is left
+        if (!$('#artRegimen').hasClass('isRequired')) {
+            $('#regimenInitiatedOn').removeClass('isRequired');
+            $('.curRegimenDate .mandatory').remove();
+        }
+    }
+
+    // Earlier results. The click on the chosen reason fills in those of the new patient.
+    $('.viralTestData, #rmTestingVlValue, #repeatTestingVlValue, #suspendTreatmentVlValue').val('');
+    $('input[id*="VlCheckValue"]:checked').prop('checked', false).trigger('change');
+    // A typed result switches these boxes off
+    $('input[id*="VlCheckValue"]').prop('disabled', false);
+    $('input[name="reasonForVLTesting"]:checked, input[name="reasonForCD4Testing"]:checked').trigger('click');
+}
+
+/*
+ * For an Add form when the same record is picked again: fills the details that are blank
+ * now, and changes nothing that the user typed.
+ */
+function fillBlankDetails(patient) {
+    const valueOf = (key) => String(patient[key] ?? '').trim();
+    const isBlank = (selector) => String($(selector).val() ?? '').trim() === '';
+    const fill = (selector, value) => {
+        if (value !== '' && isBlank(selector)) {
+            $(selector).val(value);
+            $(selector).filter('select').trigger('change');
+        }
+    };
+    const tick = (name, value) => {
+        if (value !== '' && !$(`input[name="${name}"]`).is(':checked')) {
+            $(`input[name="${name}"][value="${value}"]`).prop('checked', true);
+        }
+    };
+
+    fill('#patientFirstName', valueOf('name'));
+    fill('#patientPhoneNumber', valueOf('mobile'));
+
+    if (isBlank('#dob') && !$('#ageUnreported').is(':checked')) {
+        const years = $('#ageInYears').val();
+        const months = $('#ageInMonths').val();
+        const noAge = isBlank('#ageInYears') && isBlank('#ageInMonths');
+        if (valueOf('dob') !== '') {
+            $('#dob').val(valueOf('dob'));
+            getAge();
+            // The user typed another age in place of the date of birth: keep that age
+            if (!noAge && ($('#ageInYears').val() !== years || $('#ageInMonths').val() !== months)) {
+                $('#dob').val('');
+                $('#ageInYears').val(years);
+                $('#ageInMonths').val(months);
+            }
+        } else if (noAge && Number(valueOf('age_in_years')) > 0) {
+            $('#ageInYears').val(valueOf('age_in_years')).trigger('input');
+        } else if (noAge) {
+            $('#ageInMonths').val(valueOf('age_in_months'));
+        }
+    }
+
+    fill('#gender', valueOf('gender'));
+    if ($('#gender').val() === 'female' || $('input[name="gender"]:checked').val() === 'female') {
+        fill('#breastfeeding', valueOf('is_breastfeeding'));
+        fill('#pregnant', valueOf('is_pregnant'));
+        if ($('#pregnant').val() === 'yes') {
+            fill('#trimester', valueOf('trimester'));
+        }
+        tick('breastfeeding', valueOf('is_breastfeeding'));
+        tick('patientPregnant', valueOf('is_pregnant'));
+    }
+
+    // Hidden treatment fields are hidden by an answer of the user
+    if ($('#dateOfArtInitiation').parent().is(':visible')) {
+        fill('#dateOfArtInitiation', valueOf('treatment_initiated_date'));
+    }
+    if ($('#artRegimen').parent().is(':visible')) {
+        fill('#artRegimen', valueOf('current_regimen'));
+    }
+}
+
+/*
  * Collapsible filter panel. Any page opts in with classes alone:
  *
  *   <div class="filter-panel">                 folds, gets a "Filters" header

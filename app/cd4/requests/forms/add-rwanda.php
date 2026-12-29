@@ -506,7 +506,7 @@ $sFormat = '';
                                                                  <div class="form-group">
                                                                       <div class="col-lg-12">
                                                                            <label class="radio-inline">
-                                                                                <input type="radio" class="" id="treatmentCoinfection" name="reasonForCD4Testing" value="failure" title="<?= _htmlTranslate("Select the viral load testing indication"); ?>" onclick="showTesting('treatmentCoinfection');">
+                                                                                <input type="radio" class="" id="treatmentCoinfection" name="reasonForCD4Testing" value="treatmentCoinfection" title="<?= _htmlTranslate("Select the viral load testing indication"); ?>" onclick="showTesting('treatmentCoinfection');">
                                                                                 <strong>Treatment follow up of TB-HIV co-infection </strong>
                                                                            </label>
                                                                       </div>
@@ -517,7 +517,7 @@ $sFormat = '';
                                                             <div class="col-md-4">
                                                                  <label class="col-lg-5 control-label">Last CD4 date</label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control date viralTestData" id="treatmentCoinfectionLastCD4Date" name="treatmentCoinfectionLastCD4Date" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Select Last VL Date"); ?>" />
+                                                                      <input type="text" class="form-control date viralTestData" id="treatmentCoinfectionLastCD4Date" name="treatmentCoinfectionLastCd4Date" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Select Last VL Date"); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-4">
@@ -1113,10 +1113,25 @@ $sFormat = '';
      }
 
      function setPatientDetails(pDetails) {
-          $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          $("#patientFirstName").val(patientArray['name']);
-          $("#patientPhoneNumber").val(patientArray['mobile']);
+          const pick = patientPick(pDetails, patientArray['patient_art_no']);
+          if (pick === 'repeated') {
+               fillBlankDetails(patientArray);
+               return;
+          }
+          $("#selectedSample").val(pDetails);
+          if (pick === 'another') {
+               // Nothing of the earlier patient may stay behind
+               clearPickedPatient(patientArray['patient_art_no']);
+               $('#breastfeedingYes, #pregYes').removeClass('isRequired');
+               $('.femaleSection').hide();
+          }
+          if (String(patientArray['name'] ?? '').trim() != '') {
+               $("#patientFirstName").val(String(patientArray['name']).trim());
+          }
+          if (String(patientArray['mobile'] ?? '').trim() != '') {
+               $("#patientPhoneNumber").val(patientArray['mobile']);
+          }
           if (String(patientArray['dob'] ?? '').trim() != '') {
                $("#dob").val(patientArray['dob']);
                getAge();
@@ -1170,6 +1185,11 @@ $sFormat = '';
                $("#artNo").val(String(patientArray['patient_art_no'] ?? '').trim());
           }
 
+          // The treatment fields are hidden until this question is answered with yes
+          if (['treatment_initiated_date', 'current_regimen'].some(key => String(patientArray[key] ?? '').trim() != '') &&
+               !$("#isPatientInitiatedOnArt").val()) {
+               $("#isPatientInitiatedOnArt").val('yes').trigger('change');
+          }
           if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '') {
                $("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
           }

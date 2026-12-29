@@ -1198,10 +1198,25 @@ $sFormat = '';
      }
 
      function setPatientDetails(pDetails) {
-          $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
-          $("#patientFirstName").val(patientArray['name']);
-          $("#patientPhoneNumber").val(patientArray['mobile']);
+          const pick = patientPick(pDetails, patientArray['patient_art_no']);
+          if (pick === 'repeated') {
+               fillBlankDetails(patientArray);
+               return;
+          }
+          $("#selectedSample").val(pDetails);
+          if (pick === 'another') {
+               // Nothing of the earlier patient may stay behind
+               clearPickedPatient(patientArray['patient_art_no']);
+               $('#breastfeedingYes, #pregYes').removeClass('isRequired');
+               $('.femaleSection').hide();
+          }
+          if (String(patientArray['name'] ?? '').trim() != '') {
+               $("#patientFirstName").val(String(patientArray['name']).trim());
+          }
+          if (String(patientArray['mobile'] ?? '').trim() != '') {
+               $("#patientPhoneNumber").val(patientArray['mobile']);
+          }
           if (String(patientArray['dob'] ?? '').trim() != '') {
                $("#dob").val(patientArray['dob']);
                getAge();

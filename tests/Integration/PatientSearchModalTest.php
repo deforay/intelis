@@ -220,6 +220,20 @@ final class PatientSearchModalTest extends TestCase
         }
     }
 
+    /** The request forms fill in the previous result from "result", next to the date it was tested. */
+    #[DataProvider('modulesWithNamesInParts')]
+    #[RunInSeparateProcess]
+    public function testTheSearchGivesThePreviousResultUnderTheNameTheFormsRead(string $module): void
+    {
+        $page = html_entity_decode($this->search($module, 'ART-7', extraRow: [
+            'patient_art_no' => 'ART-7', 'result_status' => 6, 'sample_tested_datetime' => '2026-11-03 10:00:00',
+            $module === 'cd4' ? 'cd4_result' : 'result' => '431',
+        ]), ENT_QUOTES);
+
+        self::assertStringContainsString('"result":"431"', $page);
+        self::assertStringContainsString('"sample_tested_datetime":"03-Nov-2026"', $page);
+    }
+
     #[RunInSeparateProcess]
     public function testTheEidSearchDoesNotSwitchOffTheEncryptAnswer(): void
     {
