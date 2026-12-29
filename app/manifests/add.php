@@ -299,7 +299,6 @@ if ($module == 'generic-tests') {
 		</div>
 		<!-- /.box-body -->
 		<div class="box-footer">
-			<input type="hidden" name="type" id="type" value="<?php echo _sanitizeOutput($_GET['type']); ?>" />
 			<a id="packageSubmit" class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Select machine"); ?>"
 				onclick="validateNow();return false;" style="pointer-events:none;" disabled><?= _translate("Save"); ?>
 			</a>
