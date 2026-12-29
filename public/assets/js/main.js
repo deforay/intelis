@@ -1777,6 +1777,19 @@ function clearPickedPatient(pickedId) {
 }
 
 /*
+ * The treatment fields are hidden until "Is patient initiated on ART?" is answered with yes.
+ * Answers it for a picked patient whose record shows a treatment, unless the user did.
+ */
+function answerArtFromPick(patient) {
+    const date = String(patient['treatment_initiated_date'] ?? '').trim();
+    const regimen = String(patient['current_regimen'] ?? '').trim();
+    const onTreatment = date !== '' || !['', 'no_information_provided'].includes(regimen);
+    if (onTreatment && !$('#isPatientInitiatedOnArt').val()) {
+        $('#isPatientInitiatedOnArt').val('yes').trigger('change');
+    }
+}
+
+/*
  * For an Add form when the same record is picked again: fills the details that are blank
  * now, and changes nothing that the user typed.
  */
