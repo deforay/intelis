@@ -70,6 +70,7 @@ foreach ($rejectionTypeResult as $type) {
 }
 
 
+$testPlatformList = [];
 $testPlatformResult = $general->getTestingPlatforms('eid');
 foreach ($testPlatformResult as $row) {
     $testPlatformList[$row['machine_name'] . '##' . $row['instrument_id']] = $row['machine_name'];
