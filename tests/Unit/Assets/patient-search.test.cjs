@@ -134,13 +134,15 @@ function filledIn(file, saved, patient) {
             },
             data: (name, ...value) => (value.length ? (state[`${ids[0]} ${name}`] = value[0]) : state[`${ids[0]} ${name}`]),
             html: (value) => set(value),
+            addClass: (name) => (ids.forEach((id) => { state[`${id} ${name}`] = true; }), chain),
+            removeClass: (name) => (ids.forEach((id) => { state[`${id} ${name}`] = false; }), chain),
             is: (what) => what === ':visible' || ids.some((id) => state[id] === true),
         };
         // Any other call, such as show() or trigger(), does nothing here
         const chain = new Proxy(known, { get: (_, name) => known[name] ?? (() => chain) });
         return chain;
     };
-    const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, setTimeout() {}, console });
+    const context = vm.createContext({ $, getAge() {}, checkARTValue() {}, setTimeout() {}, console });
     context.checkPatientReceivesms = (answer) => { state.phoneRule = answer; };
     context.setPickedChildAge = (dob, age) => {
         state['#childDob'] = dob;
@@ -153,7 +155,9 @@ function filledIn(file, saved, patient) {
         ['#breastfeeding', '#pregnant', '#trimester'].forEach((id) => { state[id] = ''; });
     };
     vm.runInContext(pickHelpers, context);
-    vm.runInContext(sourceOf(fs.readFileSync(path.join(root, file), 'utf8')), context);
+    const page = fs.readFileSync(path.join(root, file), 'utf8');
+    vm.runInContext(sourceOf(page), context);
+    vm.runInContext(sourceOf(page, 'updateAgeInfo') || 'function updateAgeInfo() {}', context);
     [patient].flat().forEach((picked) => context.setPatientDetails(JSON.stringify(picked)));
     return state;
 }
@@ -599,7 +603,7 @@ const notAboutTheChild = new RegExp('^(?:'
     + '|secondDBSRequested(?:Reason)?|reasonForChanging|formId|revised|oldStatus|status'
     + ')$');
 
-/** The fields about the child and the mother: [name, the selectors that can reach the field]. */
+/** The fields about the child and the mother: name => the selectors that can reach the field, and if it is ticked. */
 function childFields(file) {
     const page = fs.readFileSync(path.join(root, file), 'utf8')
         .replace(/<!--[\s\S]*?-->/g, '').replace(/<\?(?:php|=)[\s\S]*?\?>/g, '');
@@ -617,6 +621,7 @@ function childFields(file) {
         if (id !== '' && tags.filter((other) => attribute(other, 'id') === id).length === 1) {
             selectors.push(`#${id}`);
         }
+        selectors.ticked = /^(?:checkbox|radio)$/.test(attribute(tag, 'type'));
         fields.set(name, selectors);
     }
     return fields;
@@ -631,10 +636,9 @@ test('the EID forms with a child search are found', () => {
 
 for (const file of eidForms) {
     const fields = childFields(file);
-    const tickBoxes = /^(?:motherTreatment\[\]|childTreatment\[\]|serologicalTest|ageUnreported)$/;
     const answered = {};
     for (const [name, selectors] of fields) {
-        selectors.forEach((selector) => { answered[selector] = tickBoxes.test(name) ? true : 'old'; });
+        selectors.forEach((selector) => { answered[selector] = selectors.ticked ? true : 'old'; });
     }
     answered['#motherTreatment'] = true;
     const kept = { '#sampleCollectionDate': 'old', '#specimenType': 'old', '#labId': 'old', '#facilityId': 'old', '#result': 'old' };
@@ -646,13 +650,17 @@ for (const file of eidForms) {
     const start = () => ({
         ...(isAdd ? filledIn(file, {}, { child_id: 'C-1' }) : {}), ...answered, ...kept, '#childId': 'C-1',
     });
-    const left = (state) => [...fields.keys()].filter((name) => name !== 'childId' && !value(state, name).some(isEmpty));
+    // Emptying the value of a tick box leaves its tick, so only false counts there
+    const isCleared = (state, name) => value(state, name).some(fields.get(name).ticked ? (held) => held === false : isEmpty);
+    const left = (state) => [...fields.keys()].filter((name) => name !== 'childId' && !isCleared(state, name));
 
     test(`${file} leaves no answer about the earlier child`, () => {
         assert.ok(fields.size >= 15, `only ${fields.size} fields found`);
         const state = filledIn(file, start(), { child_id: 'C-2' });
         assert.equal(state['#childId'], 'C-2');
         assert.deepEqual(left(state), []);
+        // The form asks for a date of birth again when "Unreported" is no longer ticked
+        assert.equal(state['#childDob isRequired'], fields.has('ageUnreported') ? true : undefined);
         for (const id of Object.keys(kept)) {
             assert.equal(state[id], 'old', id);
         }
@@ -679,7 +687,7 @@ for (const file of eidForms) {
             const state = filledIn(file, { ...start(), '#childId': 'C-9' }, { child_id: 'C-1' });
             assert.deepEqual(left(state), []);
         });
-    } else if (!/rwanda|png/.test(file)) {
+    } else {
         test(`${file} takes two records without an ID for two children`, () => {
             const first = filledIn(file, start(), { child_id: '' });
             assert.deepEqual(left(filledIn(file, { ...first, ...answered }, { child_id: null })), []);

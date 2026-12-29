@@ -738,8 +738,9 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
             }
         };
 
-        // Nothing of the earlier child may stay behind when another child is picked
-        if (isAnotherPatient(child['child_id'], '#childId')) {
+        // Nothing of the earlier child may stay behind when another child is picked.
+        // Two records without an ID cannot be told apart, so they count as two children.
+        if (isAnotherPatient(child['child_id'], '#childId') || valueOf('child_id') === '') {
             $("#childId, #childName, #childGender, #childDob, #childAge").val('');
             $("#mothersId, #caretakerPhoneNumber, #caretakerAddress").val('');
             $("#mothersHIVStatus, #hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
