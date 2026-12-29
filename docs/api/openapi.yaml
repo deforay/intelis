@@ -1726,6 +1726,12 @@ paths:
         Until the result is approved, its answer has no `resultKept`, and `resultVersion` is null.
         Lab users and integration accounts are not affected.
 
+        Scope. On an STS, a user mapped to facilities sends samples of those facilities. A lab user
+        with no facilities sends samples of any facility to their own testing lab. An integration
+        account sends samples of every facility and lab. Other samples are refused: the answer for that
+        record has status "failed" and the message "Facility not in your scope". The same holds when a
+        sample that is saved already under this labId and appSampleCode is outside the user's scope.
+
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
@@ -2599,6 +2605,12 @@ paths:
         the result is approved, its answer has no `resultKept`, and `resultVersion` is null. Lab users
         and integration accounts are not affected.
 
+        Scope. On an STS, a user mapped to facilities sends samples of those facilities. A lab user
+        with no facilities sends samples of any facility to their own testing lab. An integration
+        account sends samples of every facility and lab. Other samples are refused: the answer for that
+        record has status "failed" and the message "Facility not in your scope". The same holds when a
+        sample that is saved already under this labId and appSampleCode is outside the user's scope.
+
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
         signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
@@ -3461,6 +3473,12 @@ paths:
         rejection, the received date and the signers, and the response is still a success. Until
         the result is approved, its answer has no `resultKept`, and `resultVersion` is null. Lab users
         and integration accounts are not affected.
+
+        Scope. On an STS, a user mapped to facilities sends samples of those facilities. A lab user
+        with no facilities sends samples of any facility to their own testing lab. An integration
+        account sends samples of every facility and lab. Other samples are refused: the answer for that
+        record has status "failed" and the message "Facility not in your scope". The same holds when a
+        sample that is saved already under this labId and appSampleCode is outside the user's scope.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
@@ -4628,8 +4646,11 @@ paths:
       tags:
       - Core API
       summary: Cancel Requests API
-      description: This API is for canceling the sample when not needed to test or
-        inactive.
+      description: Cancels samples that need no testing. On an STS, a user mapped to
+        facilities cancels samples of those facilities, and a lab user with no facilities
+        cancels samples of their testing lab. An integration account cancels any sample.
+        For another sample, the answer has status "fail" and the message "Facility not in
+        your scope".
       requestBody:
         required: true
         content:
@@ -6451,6 +6472,12 @@ paths:
         tests, the rejection, the received date and the signers, and the response is still a success.
         Until the result is approved, its answer has no `resultKept`, and `resultVersion` is null.
         Lab users and integration accounts are not affected.
+
+        Scope. On an STS, a user mapped to facilities sends samples of those facilities. A lab user
+        with no facilities sends samples of any facility to their own testing lab. An integration
+        account sends samples of every facility and lab. Other samples are refused: the answer for that
+        record has status "failed" and the message "Facility not in your scope". The same holds when a
+        sample that is saved already under this labId and appSampleCode is outside the user's scope.
 
         Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. On an STS, if the API user
         belongs to a lab, a user of another lab is not saved: the sample keeps the
@@ -17934,6 +17961,12 @@ paths:
         tests, the rejection, the received date and the signers, and the response is still a success.
         Until the result is approved, its answer has no `resultKept`, and `resultVersion` is null.
         Lab users and integration accounts are not affected.
+
+        Scope. On an STS, a user mapped to facilities sends samples of those facilities. A lab user
+        with no facilities sends samples of any facility to their own testing lab. An integration
+        account sends samples of every facility and lab. Other samples are refused: the answer for that
+        record has status "failed" and the message "Facility not in your scope". The same holds when a
+        sample that is saved already under this labId and appSampleCode is outside the user's scope.
 
         Signers. testedBy, reviewedBy, approvedBy, revisedBy and authorizedBy carry user IDs. On an STS, if
         the API user belongs to a lab, a user of another lab is not saved: the sample keeps the

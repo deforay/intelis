@@ -236,12 +236,17 @@ try {
             continue;
         }
 
-        // STS-as-LIS hardening: posted facilityId must be in the API
-        // user's facilityMap. Observe-only by default (global_config
-        // 'api_facility_scope_enforce'='no' -> log and proceed). Flip
-        // the flag to 'yes' to reject out-of-scope items.
-        if (!$general->checkApiFacilityAllowed((int) ($data['facilityId'] ?? 0), $apiUserFacilityMap, $user, 'api/vl/save-request')
-            && $general->isApiFacilityScopeEnforced()) {
+        // The clinic or the lab must be the user's own (see ApiUserScope), and so must a
+        // sample that is saved already under this lab and code.
+        $isInScope = $general->checkApiSampleAllowed(
+            $data['facilityId'] ?? null,
+            $data['labId'] ?? null,
+            $existingSamples[($data['labId'] ?? '') . '|' . ($data['appSampleCode'] ?? '')] ?? null,
+            $apiUserFacilityMap,
+            $user,
+            'api/vl/save-request'
+        );
+        if (!$isInScope && $general->isApiFacilityScopeEnforced()) {
             $noOfFailedRecords++;
             $responseData[$rootKey] = [
                 'transactionId' => $transactionId,
@@ -350,6 +355,7 @@ try {
                     'remote_sample_code' => null,
                     'result_status'      => null,
                     'locked'             => 'no',
+                    'facility_id'        => $data['facilityId'] ?? null,
                     'lab_id'             => $data['labId'],
                     'app_sample_code'    => $data['appSampleCode'],
                 ];

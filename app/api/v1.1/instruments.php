@@ -37,10 +37,7 @@ try {
     $labId = !empty($_GET['labId']) ? $_GET['labId'] : null;
     $detailed = !empty($_GET['detailed']);
 
-    // STS-as-LIS hardening: posted labId must be in the API user's
-    // facilityMap. Observe-only by default (global_config
-    // 'api_facility_scope_enforce'='no' -> log and proceed); flip to
-    // 'yes' to reject out-of-scope lookups with 403.
+    // The lab must be one the user may name: see ApiUserScope.
     if ($labId !== null) {
         $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
         if (!$general->checkApiFacilityAllowed((int) $labId, $apiUserFacilityMap, $user, 'api/instruments')

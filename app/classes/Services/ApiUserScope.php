@@ -105,6 +105,12 @@ final readonly class ApiUserScope
         };
     }
 
+    /** Whether the user may send, change or cancel a sample of this facility and lab on an STS. */
+    public function allowsSample(int $facilityId, int $labId): bool
+    {
+        return $this->seesEverything() || $this->coversSample($facilityId, $labId);
+    }
+
     /** Whether a clinic or the lab of this user gives them the sample, whoever created it. */
     public function coversSample(int $facilityId, int $labId): bool
     {

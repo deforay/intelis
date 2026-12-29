@@ -148,7 +148,7 @@ final class TbService extends AbstractTestService
 
             // Get form configuration and extract parameters
             $formId = (int) $this->commonService->getGlobalConfig('vl_form');
-            $params['provinceId'] ??= $params['province'];
+            $params['provinceId'] ??= $params['province'] ?? null;
             if (str_contains((string) $params['provinceId'], '##')) {
                 $parray = explode('##', (string) $params['provinceId']);
                 $provinceId = $parray[0];
