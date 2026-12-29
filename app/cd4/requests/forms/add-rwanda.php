@@ -1190,11 +1190,7 @@ $sFormat = '';
                $("#artNo").val(String(patientArray['patient_art_no'] ?? '').trim());
           }
 
-          // The treatment fields are hidden until this question is answered with yes
-          if (['treatment_initiated_date', 'current_regimen'].some(key => String(patientArray[key] ?? '').trim() != '') &&
-               !$("#isPatientInitiatedOnArt").val()) {
-               $("#isPatientInitiatedOnArt").val('yes').trigger('change');
-          }
+          answerArtFromPick(patientArray);
           if (String(patientArray['treatment_initiated_date'] ?? '').trim() != '') {
                $("#dateOfArtInitiation").val(String(patientArray['treatment_initiated_date'] ?? '').trim());
           }
@@ -1202,6 +1198,8 @@ $sFormat = '';
           if (String(patientArray['current_regimen'] ?? '').trim() != '') {
                $("#artRegimen").val(String(patientArray['current_regimen'] ?? '').trim());
                $('#artRegimen').trigger('change');
+               // The change asks for the start date of the regimen, also while the treatment section is hidden
+               showArtSection($("#isPatientInitiatedOnArt").val());
           }
 
      }

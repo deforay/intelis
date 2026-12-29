@@ -62,7 +62,7 @@ function ticked(source, patient) {
         },
     });
     const context = vm.createContext({
-        $, jQuery: $, getAge() {}, checkARTValue() {}, isAnotherPatient: () => true, patientPick: () => 'first', checkPatientReceivesms() {}, console,
+        $, jQuery: $, getAge() {}, checkARTValue() {}, isAnotherPatient: () => true, patientPick: () => 'first', answerArtFromPick() {}, showArtSection() {}, checkPatientReceivesms() {}, console,
     });
     vm.runInContext(source, context);
     context.setPatientDetails(JSON.stringify(patient));
@@ -102,7 +102,7 @@ test('no result page offers a patient search', () => {
 });
 
 const mainScript = fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8');
-const pickHelpers = ['isAnotherPatient', 'patientPick', 'clearPickedPatient', 'fillBlankDetails']
+const pickHelpers = ['isAnotherPatient', 'patientPick', 'clearPickedPatient', 'answerArtFromPick', 'fillBlankDetails']
     .map((name) => sourceOf(mainScript, name)).join('\n');
 
 /** A page that keeps the value and the tick of each box, by id. Named groups stand for their ids. */
@@ -134,6 +134,7 @@ function filledIn(file, saved, patient) {
             },
             data: (name, ...value) => (value.length ? (state[`${ids[0]} ${name}`] = value[0]) : state[`${ids[0]} ${name}`]),
             html: (value) => set(value),
+            trigger: (event) => (state.triggered = [...(state.triggered ?? []), `${event} ${selector}`], chain),
             addClass: (name) => (ids.forEach((id) => { state[`${id} ${name}`] = true; }), chain),
             removeClass: (name) => (ids.forEach((id) => { state[`${id} ${name}`] = false; }), chain),
             is: (what) => what === ':visible' || ids.some((id) => state[id] === true),
@@ -157,7 +158,9 @@ function filledIn(file, saved, patient) {
     vm.runInContext(pickHelpers, context);
     const page = fs.readFileSync(path.join(root, file), 'utf8');
     vm.runInContext(sourceOf(page), context);
-    vm.runInContext(sourceOf(page, 'updateAgeInfo') || 'function updateAgeInfo() {}', context);
+    for (const name of ['updateAgeInfo', 'showArtSection']) {
+        vm.runInContext(sourceOf(page, name) || `function ${name}() {}`, context);
+    }
     [patient].flat().forEach((picked) => context.setPatientDetails(JSON.stringify(picked)));
     return state;
 }
@@ -399,6 +402,55 @@ test('the CD4 add form opens the treatment section for a patient on treatment', 
     assert.equal(answer([{ patient_art_no: 'A-1' }, { patient_art_no: 'B-2', current_regimen: 'TDF' }]), 'yes');
     assert.equal(answer([{ patient_art_no: 'A-1', current_regimen: 'TDF' }, { patient_art_no: 'B-2' }]), '');
     assert.equal(filledIn(cd4Add, { '#isPatientInitiatedOnArt': 'no' }, { patient_art_no: 'A-1', current_regimen: 'TDF' })['#isPatientInitiatedOnArt'], 'no');
+});
+
+test('"No Information Provided" as regimen does not say that the patient is on ART', () => {
+    for (const file of ['add', 'edit'].map((kind) => `app/cd4/requests/forms/${kind}-rwanda.php`)) {
+        const answer = (record) => filledIn(file, { '#artNo': 'A-1' }, { patient_art_no: 'B-2', ...record })['#isPatientInitiatedOnArt'] || '';
+        assert.equal(answer({ current_regimen: 'no_information_provided' }), '', file);
+        assert.equal(answer({ current_regimen: 'no_information_provided', treatment_initiated_date: '01-Jan-2024' }), 'yes', file);
+        assert.equal(answer({ current_regimen: 'TDF' }), 'yes', file);
+
+        // The hidden treatment section asks for nothing
+        const required = (record) => filledIn(file, { '#artNo': 'A-1', '#regimenInitiatedOn isRequired': true },
+            { patient_art_no: 'B-2', ...record })['#regimenInitiatedOn isRequired'];
+        assert.equal(required({ current_regimen: 'no_information_provided' }), false, file);
+        assert.equal(required({ current_regimen: 'TDF' }), true, file);
+    }
+});
+
+test('the CD4 edit form leaves no treatment answer or previous result of the earlier patient', () => {
+    const cd4Edit = 'app/cd4/requests/forms/edit-rwanda.php';
+    const earlier = {
+        '#artNo': 'A-1', '#isPatientInitiatedOnArt': 'yes', '#arvAdherence': 'good', '#artRegimen': 'TDF', '.viralTestData': '900',
+    };
+    const state = filledIn(cd4Edit, earlier, { patient_art_no: 'B-2' });
+    for (const id of ['#isPatientInitiatedOnArt', '#arvAdherence', '#artRegimen', '#rmTestingLastVLDate']) {
+        assert.equal(state[id], '', id);
+    }
+    // Runs showTesting(), which fills in the previous result: see cd4-previous-result.test.cjs
+    assert.ok(state.triggered.includes('click input[name="reasonForCD4Testing"]:checked'));
+    // Hides the treatment section
+    assert.ok(state.triggered.includes('change #isPatientInitiatedOnArt'));
+
+    // Every previous result has the class that is cleared
+    const page = fs.readFileSync(path.join(root, cd4Edit), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<\?(?:php|=)[\s\S]*?\?>/g, '');
+    const results = [...page.matchAll(/<(?:input|select)\b[^>]*\bname="\w+Last(?:Cd4|CrAg)\w+"[^>]*>/g)].map(([tag]) => tag);
+    assert.equal(results.length, 12);
+    assert.deepEqual(results.filter((tag) => !/class="[^"]*\bviralTestData\b/.test(tag)), []);
+
+    const same = filledIn(cd4Edit, earlier, { patient_art_no: 'A-1' });
+    assert.equal(same['#isPatientInitiatedOnArt'], 'yes');
+    assert.equal(same['#arvAdherence'], 'good');
+    assert.equal((same.triggered ?? []).some((event) => event.startsWith('click')), false);
+});
+
+test('the CD4 edit form keeps a saved "No Information Provided"', () => {
+    const page = fs.readFileSync(path.join(root, 'app/cd4/requests/forms/edit-rwanda.php'), 'utf8');
+    for (const [list, column] of [['arvAdherence', 'arv_adherance_percentage'], ['artRegimen', 'current_regimen']]) {
+        const options = page.slice(page.indexOf(`id="${list}"`)).split('</select>', 1)[0];
+        assert.match(options, new RegExp(`\\['${column}'\\] === 'no_information_provided'\\) \\{ \\?>\\s*<option value="no_information_provided" selected`), list);
+    }
 });
 
 // A sex list is filled as a list: ticking boxes that the form does not have changes nothing.

@@ -33,7 +33,7 @@ function isRequired(years, months, wasRequired = true) {
     const context = vm.createContext({
         $: (selector) => (selector === '#dob.requiredWithoutAge'
             ? dob
-            : { toArray: () => [{ value: years }, { value: months }] }),
+            : { toArray: () => selector.split(', ').map((box) => ({ value: { '#ageInYears': years, '#ageInMonths': months }[box] })) }),
     });
     vm.runInContext(source, context);
     context.requireDobWithoutAge();

@@ -390,6 +390,10 @@ $rch = '';
                                                                  <option value="good" <?php echo ($cd4QueryInfo['arv_adherance_percentage'] == 'good') ? "selected='selected'" : "" ?>>Good >= 95%</option>
                                                                  <option value="fair" <?php echo ($cd4QueryInfo['arv_adherance_percentage'] == 'fair') ? "selected='selected'" : "" ?>>Fair (85-94%)</option>
                                                                  <option value="poor" <?php echo ($cd4QueryInfo['arv_adherance_percentage'] == 'poor') ? "selected='selected'" : "" ?>>Poor < 85%</option>
+                                                                 <?php // Only the Add form offers this answer. Keep it when it is the saved one.
+                                                                 if ($cd4QueryInfo['arv_adherance_percentage'] === 'no_information_provided') { ?>
+                                                                      <option value="no_information_provided" selected="selected"><?= _htmlTranslate("No Information Provided"); ?></option>
+                                                                 <?php } ?>
                                                             </select>
                                                        </div>
                                                   </div>
@@ -419,6 +423,10 @@ $rch = '';
                                                                  <?php }
                                                                  if ($general->isLISInstance() === false) { ?>
                                                                       <!-- <option value="other">Other</option> -->
+                                                                 <?php }
+                                                                 // Only the Add form offers this answer. Keep it when it is the saved one.
+                                                                 if ($cd4QueryInfo['current_regimen'] === 'no_information_provided') { ?>
+                                                                      <option value="no_information_provided" selected="selected"><?= _htmlTranslate("No Information Provided"); ?></option>
                                                                  <?php } ?>
                                                             </select>
                                                             <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter the ART regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
@@ -1091,20 +1099,6 @@ $rch = '';
           (String(fContactPerson ?? '').trim() != '') ? $(".facilityContactPerson").html(fContactPerson): $(".facilityContactPerson").html('');
      }
 
-     // function showArtSection(isPatientArt){
-     //      $("#arvAdherence").val("");
-     //           $("#dateOfArtInitiation").val("");
-     //           $("#artRegimen").val("");
-     //           $("#regimenInitiatedOn").val("");
-
-     //      if(isPatientArt == "yes"){
-     //           $(".ARTSection").show();
-     //      }
-     //      else{
-     //           $(".ARTSection").hide();
-     //      }
-     // }
-
      function showArtSection(isPatientArt) {
           if (isPatientArt == "yes") {
                $(".ARTSection").show();
@@ -1212,6 +1206,11 @@ $rch = '';
                $('input[name="gender"], input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
                $('#breastfeedingYes, #pregYes').removeClass('isRequired');
                $('.femaleSection').hide();
+               $("#arvAdherence, .viralTestData").val('');
+               $("#isPatientInitiatedOnArt").val('').trigger('change');
+               // The click on the chosen reason fills in the previous result of the new patient
+               $('input[name="reasonForCD4Testing"]:checked').trigger('click');
+               answerArtFromPick(patientArray);
           }
           $("#patientFirstName").val(patientArray['name']);
           $("#patientPhoneNumber").val(patientArray['mobile']);
@@ -1275,6 +1274,8 @@ $rch = '';
           if (String(patientArray['current_regimen'] ?? '').trim() != '') {
                $("#artRegimen").val(String(patientArray['current_regimen'] ?? '').trim());
                $('#artRegimen').trigger('change');
+               // The change asks for the start date of the regimen, also while the treatment section is hidden
+               showArtSection($("#isPatientInitiatedOnArt").val());
           }
 
      }
