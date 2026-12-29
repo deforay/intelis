@@ -1149,7 +1149,28 @@ $sFormat = '';
 
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
-		//console.log(patientArray);
+		const pick = patientPick(pDetails, patientArray['patient_art_no']);
+		if (pick === 'repeated') {
+			// A pick does not fill the phone number on this form
+			fillBlankDetails({ ...patientArray, mobile: '' });
+			return;
+		}
+		if (pick === 'another') {
+			// Nothing of the earlier patient may stay behind
+			clearPickedPatient(patientArray['patient_art_no']);
+			// The input event makes the date of birth compulsory again
+			$("#ageInYears").trigger('input');
+			$("#gender").val('');
+			$("#pregnant").val('').trigger('change');
+			hideFemaleSection();
+			// These answers show or hide the fields that follow them, and make them compulsory
+			$('input[name="isPatientNew"], input[name="hasChangedRegimen"]').prop('checked', false);
+			$(".du, .arvChangedElement").hide();
+			$(".du label .mandatory, .arvChangedElement label .mandatory").remove();
+			$("#dateOfArtInitiation, #reasonForArvRegimenChange, #dateOfArvRegimenChange").removeClass('isRequired');
+			$("#reasonForArvRegimenChange, #dateOfArvRegimenChange").val('');
+			$("#viralLoadNo, #lastViralLoadTestDate, #lastViralLoadResult").val('');
+		}
 		if (String(patientArray['dob'] ?? '').trim() != '') {
 			$("#dob").val(patientArray['dob']);
 			getAge();

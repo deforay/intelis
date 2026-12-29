@@ -1303,27 +1303,34 @@ foreach ($testReasonsResultDetails as $row) {
      }
 
      function setPatientDetails(pDetails) {
-          $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
           const patientId = String(patientArray['patient_art_no'] ?? '').trim();
-          // The first pick keeps what the user typed. A later pick replaces the earlier one.
-          const pickedPatientId = $("#artNo").data('heldPatient');
-          if (pickedPatientId !== undefined) {
-               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
-               // Two records without an ID cannot be told apart, so they count as two patients
-               if (patientId === '' || patientId !== pickedPatientId) {
-                    $("#dob, #ageInYears, #ageInMonths, #regimenInitiatedOn").val('');
-                    $("#gender").val('').trigger('change');
-               }
+          const pick = patientPick(pDetails, patientId);
+          if (pick === 'repeated') {
+               fillBlankDetails(patientArray);
+               return;
           }
-          $("#artNo").data('heldPatient', patientId);
+          $("#selectedSample").val(pDetails);
+          if (pick === 'another') {
+               // Nothing of the earlier patient may stay behind
+               clearPickedPatient(patientArray['patient_art_no']);
+               $("#cd4Result, #cd4Percentage, #cd4Date, #cd8, #cd8Result, #cd8Date").val('');
+               $("#gender").val('').trigger('change');
+          } else if (pick === 'same') {
+               // The answers of the record picked before
+               $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
+          }
           $("#artNo").val(patientId);
           // Date of birth and age go together: never mix typed ones with those of the record
           if (['dob', 'age_in_years', 'age_in_months'].some(key => Number(patientArray[key] || 0) !== 0)) {
                $("#dob, #ageInYears, #ageInMonths").val('');
           }
-          $("#patientFirstName").val(patientArray['name']);
-          $("#patientPhoneNumber").val(patientArray['mobile']);
+          if (String(patientArray['name'] ?? '').trim() != '') {
+               $("#patientFirstName").val(String(patientArray['name']).trim());
+          }
+          if (String(patientArray['mobile'] ?? '').trim() != '') {
+               $("#patientPhoneNumber").val(patientArray['mobile']);
+          }
           if (String(patientArray['dob'] ?? '').trim() != '') {
                $("#dob").val(patientArray['dob']);
                getAge();

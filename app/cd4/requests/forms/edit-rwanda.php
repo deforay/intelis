@@ -845,6 +845,7 @@ $rch = '';
                                              <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                                         <?php } ?>
                                         <input type="hidden" name="cd4SampleId" id="cd4SampleId" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_id']); ?>" />
+                                        <input type="hidden" id="selectedSample" value="" name="selectedSample" />
                                         <input type="hidden" name="isRemoteSample" value="<?= _escapeRequestValue($cd4QueryInfo['remote_sample']); ?>" />
                                         <input type="hidden" name="provinceId" id="provinceId" />
                                         <input type="hidden" name="oldStatus" id="oldStatus" value="<?= _escapeRequestValue($cd4QueryInfo['result_status']); ?>" />
@@ -868,7 +869,7 @@ $rch = '';
           Utilities.autoSelectSingleOption('specimenType');
           fillFacilityDetails();
           getCrAgResults($("#cd4Result").val());
-          showArtSection($("#insPatientInitiatedOnArt").val());
+          showArtSection($("#isPatientInitiatedOnArt").val());
           $("#artNo").on('input', function() {
 
                let artNo = String($(this).val() ?? '').trim();
@@ -970,9 +971,9 @@ $rch = '';
                patientInfo = JSON.parse($("#selectedSample").val());
 
                if (String(patientInfo['sample_tested_datetime'] ?? '').trim() != '') {
-                    $("#baselineInitiationLastCD4Date").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
-                    $("#treatmentCoinfectionLastCD4Date").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
-                    $("#assessmentAHDLastCD4Date").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
+                    $("#baselineInitiationLastCd4Date").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
+                    $("#treatmentCoinfectionLastCd4Date").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
+                    $("#assessmentAHDLastCd4Date").val(String(patientInfo['sample_tested_datetime'] ?? '').trim());
                }
 
                if (String(patientInfo['result'] ?? '').trim() != '') {
