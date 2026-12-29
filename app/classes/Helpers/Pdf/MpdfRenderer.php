@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers\Pdf;
 
+use Mpdf\Container\SimpleContainer;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
@@ -44,7 +45,10 @@ final class MpdfRenderer implements PdfRenderer
     #[\Override]
     public function render(PrintDocument $document): string
     {
-        $mpdf = new Mpdf($this->engine + self::settings($document));
+        $mpdf = new Mpdf(
+            $this->engine + self::settings($document),
+            new SimpleContainer(['httpClient' => new NoWebClient()])
+        );
         $mpdf->SetCreator('InteLIS');
         $mpdf->SetTitle($document->title);
         if ($document->watermark !== null && $document->watermark !== '') {

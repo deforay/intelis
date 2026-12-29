@@ -6,6 +6,7 @@ namespace Tests\Unit\Helpers\Pdf;
 
 use App\Helpers\Pdf\MpdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\PackagedMpdfFonts;
@@ -13,7 +14,7 @@ use Tests\Support\PackagedMpdfFonts;
 /**
  * mPDF prints a PrintDocument as written: a value keeps mPDF's own markers as
  * text, the document's page markers number the pages, a tall header pushes the
- * body down, and no file is ever attached. The pdf CI shard runs the
+ * body down, no file is ever attached, and nothing is loaded from the web. The pdf CI shard runs the
  * "poppler" group, since only it installs poppler.
  */
 #[Group('poppler')]
@@ -134,6 +135,37 @@ final class MpdfRendererTest extends TestCase
         self::assertStringNotContainsString('/FileAttachment', $pdf);
         // Off by the renderer's own setting, not only by mPDF's default today.
         self::assertFalse(MpdfRenderer::settings(new PrintDocument(body: ''))['allowAnnotationFiles']);
+    }
+
+    /** @return iterable<string, array{string, string, string}> the scheme, and the body and CSS that name %s */
+    public static function webAddresses(): iterable
+    {
+        foreach (['http', 'https', 'ftp', 'gopher', 'dict'] as $scheme) {
+            yield "$scheme image" => [$scheme, '<img src="%s/x.png">', ''];
+            yield "$scheme background" => [$scheme, '<div style="background: url(%s/x.png)">a</div>', ''];
+            // mPDF loads a style sheet only if its address ends in .css.
+            yield "$scheme style sheet" => [$scheme, '', '@import url(%s/x.css);'];
+        }
+    }
+
+    #[DataProvider('webAddresses')]
+    public function testAReportNeverLoadsAnythingFromTheWeb(string $scheme, string $body, string $css): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertIsResource($server);
+        $address = $scheme . '://' . stream_socket_get_name($server, false);
+
+        // Without the block, mPDF waits for an answer that never comes. The limit lets the test fail.
+        $pdf = (new MpdfRenderer(['curlExecutionTimeout' => 1]))->render(new PrintDocument(
+            body: '<p>Sample 12</p>' . str_replace('%s', $address, $body),
+            css: str_replace('%s', $address, $css),
+        ));
+
+        // mPDF's own client connects here: its request then waits in the queue of $server.
+        $request = @stream_socket_accept($server, 0);
+        fclose($server);
+        self::assertFalse($request, "the server sent a $scheme request");
+        self::assertStringContainsString('Sample 12', $this->text($pdf));
     }
 
     public function testTheTitleAndPageSizeAreTheDocuments(): void
