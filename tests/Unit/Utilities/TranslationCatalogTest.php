@@ -6,6 +6,7 @@ namespace Tests\Unit\Utilities;
 
 use App\Services\SystemService;
 use App\Utilities\TranslationCatalog;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -70,6 +71,39 @@ final class TranslationCatalogTest extends TestCase
             file_put_contents($files[0], $original);
             self::forgetCompiled($files[0]);
         }
+    }
+
+    /** A file cut short, by a power cut say, must not stop every page in that language. */
+    #[DataProvider('damagedCacheFiles')]
+    public function testADamagedCacheFileIsRebuiltFromTheMoFile(string $damaged): void
+    {
+        $catalogue = TranslationCatalog::get('fr_FR');
+        $files = glob(CACHE_PATH . '/translations/fr_FR-*.php') ?: [];
+        $this->assertCount(1, $files);
+        file_put_contents($files[0], $damaged);
+        self::forgetCompiled($files[0]);
+
+        try {
+            TranslationCatalog::reset(cli: false);
+            $this->assertSame(self::FRENCH, TranslationCatalog::get('fr_FR')[self::ORIGINAL] ?? null);
+
+            // The next request finds a valid file.
+            self::forgetCompiled($files[0]);
+            $this->assertSame($catalogue, include $files[0]);
+        } finally {
+            // If the rebuild failed, leave no damaged file for the other tests.
+            self::forgetCompiled($files[0]);
+            @unlink($files[0]);
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function damagedCacheFiles(): array
+    {
+        return [
+            'cut short' => ['<?php return ['],
+            'not an array' => ['<?php return 1;'],
+        ];
     }
 
     /**
