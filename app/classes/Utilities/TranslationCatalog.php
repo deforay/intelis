@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Utilities;
 
 use Gettext\Loader\MoLoader;
+use ParseError;
 use Throwable;
 
 /**
@@ -20,9 +21,9 @@ use Throwable;
  *
  * The cache file is named after the .mo file's size and modification time, so an
  * updated catalogue gets a new file, which OPcache compiles fresh even when it does
- * not check timestamps. Older files for the locale are removed. If the cache cannot
- * be written, the request uses the .mo file directly, as before. A command-line run
- * always does.
+ * not check timestamps. Older files for the locale are removed. A damaged cache file
+ * is deleted and built again. If the cache cannot be written, the request uses the
+ * .mo file directly, as before. A command-line run always does.
  */
 final class TranslationCatalog
 {
@@ -74,10 +75,16 @@ final class TranslationCatalog
         $cacheFile = "$cacheDir/$locale-$fingerprint.php";
 
         if (is_file($cacheFile)) {
-            $catalogue = include $cacheFile;
+            try {
+                $catalogue = include $cacheFile;
+            } catch (ParseError) {
+                $catalogue = null;
+            }
             if (is_array($catalogue)) {
                 return $catalogue;
             }
+            LoggerUtility::logWarning('Rebuilding a damaged translation cache file', ['file' => $cacheFile]);
+            self::discard($cacheFile);
         }
 
         $catalogue = self::parse($moFile);
@@ -86,6 +93,15 @@ final class TranslationCatalog
             self::write($cacheDir, $cacheFile, $locale, $catalogue);
         }
         return $catalogue ?? [];
+    }
+
+    /** The rebuilt file has the same name, so OPcache must forget the damaged one. */
+    private static function discard(string $cacheFile): void
+    {
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($cacheFile, true);
+        }
+        @unlink($cacheFile);
     }
 
     /** @return array<string, string>|null null if the file could not be read */
