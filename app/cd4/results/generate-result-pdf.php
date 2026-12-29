@@ -141,7 +141,10 @@ $printRecorder = new ResultPrintRecorder(
 	$general,
 	'form_cd4',
 	'cd4_id',
-	['cd4_result', 'crag_test_results'],
+	[
+		'cd4_result', 'cd4_result_percentage', 'crag_test_results', 'result_status', 'is_sample_rejected',
+		'reason_for_sample_rejection', 'lab_tech_comments',
+	],
 	isset($_POST['source']) && trim((string) $_POST['source']) === 'print'
 );
 $page = 1;
