@@ -159,7 +159,7 @@ final class MetadataTokenGateWiringTest extends TestCase
         self::assertMatchesRegularExpression(
             "/private function saveConnection\\([^)]*\\): void\\s*\\{\\s*\\/\\/[^\\n]*\\s*"
                 . "\\\$undoAddress = \\\$saveAddress !== null \\? \\\$saveAddress\\(\\) : null;\\s*"
-                . "\\\$this->db->beginTransaction\\(\\);\\s*try \\{\\s*\\\$this->writeInstance\\(/",
+                . "try \\{\\s*\\/\\/[^\\n]*\\s*\\\$this->db->beginTransaction\\(\\);\\s*\\\$this->writeInstance\\(/",
             $service
         );
         self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);

@@ -76,6 +76,38 @@ final class ConfigServiceSaveTest extends TestCase
         self::assertSame('https://old.example.org', file_get_contents("$base/read"), 'the file is as it was');
     }
 
+    /** The file holds the database login: cut short, no page opens. */
+    public function testASaveThatTheDiskCutsShortPutsTheEarlierFileBack(): void
+    {
+        $this->folder = realpath(sys_get_temp_dir()) . '/config-save-' . bin2hex(random_bytes(6));
+        mkdir($this->folder . '/cache', 0777, true);
+        $this->writeConfig("'https://old.example.org'");
+        $file = $this->folder . '/config.production.php';
+        $before = file_get_contents($file);
+        $script = $this->folder . '/save.php';
+        file_put_contents($script, '<?php
+            define("ROOT_PATH", ' . var_export(dirname(__DIR__, 3), true) . ');
+            define("CONFIG_PATH", __DIR__);
+            define("CACHE_PATH", __DIR__ . "/cache");
+            define("APPLICATION_ENV", "production");
+            require ROOT_PATH . "/vendor/autoload.php";
+            ini_set("display_errors", "0");
+            try {
+                (new App\Services\ConfigService(new App\Utilities\FileCacheUtility()))
+                    ->updateConfig(["remoteURL" => str_repeat("x", 5000)]);
+                echo "saved";
+            } catch (RuntimeException $e) {
+                echo $e->getMessage();
+            }');
+
+        // A limit on the size of a file stops the write partway, as a full disk does.
+        $command = "trap '' XFSZ; ulimit -f 2; exec " . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script);
+        $answer = shell_exec('sh -c ' . escapeshellarg($command) . ' 2>/dev/null');
+
+        self::assertSame("Could not write the configuration file $file", $answer);
+        self::assertSame($before, file_get_contents($file));
+    }
+
     private function writeConfig(string $stsUrl): void
     {
         file_put_contents(
@@ -87,7 +119,8 @@ final class ConfigServiceSaveTest extends TestCase
     private function startServer(): string
     {
         $root = dirname(__DIR__, 3);
-        $this->folder = sys_get_temp_dir() . '/config-save-' . bin2hex(random_bytes(6));
+        // The real path: on a Mac the temporary folder is behind a link.
+        $this->folder = realpath(sys_get_temp_dir()) . '/config-save-' . bin2hex(random_bytes(6));
         mkdir($this->folder . '/cache', 0777, true);
         $this->writeConfig('null');
 

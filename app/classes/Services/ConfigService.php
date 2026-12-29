@@ -100,8 +100,15 @@ final class ConfigService
     {
         $formattedConfigArrayDefinition = $this->formatArrayAsPhpCode($config);
         $code = "<?php\n\n\$systemConfig = [];\n\n" . $formattedConfigArrayDefinition . "\n\nreturn \$systemConfig;\n";
+        $earlier = file_get_contents($filePath);
         // Read back from disk, not through PHP's compiled copy, which can be older.
         if (file_put_contents($filePath, $code) === false || file_get_contents($filePath) !== $code) {
+            // A disk that fills up cuts the file short, and no page opens without it.
+            // Anything else in the file is another save's, and stays.
+            $saved = file_get_contents($filePath);
+            if ($earlier !== false && $saved !== false && $saved !== $code && str_starts_with($code, $saved)) {
+                file_put_contents($filePath, $earlier);
+            }
             throw new RuntimeException("Could not write the configuration file $filePath");
         }
     }
