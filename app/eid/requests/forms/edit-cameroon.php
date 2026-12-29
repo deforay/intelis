@@ -1202,6 +1202,10 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
     function setPatientDetails(pDetails) {
         $("#selectedSample").val(pDetails);
         var patientArray = JSON.parse(pDetails);
+        // Only ever switched on: a pick must not undo the choice to encrypt
+        if (patientArray['is_encrypted'] === 'yes') {
+            $("#encryptPII").val('yes');
+        }
 
         $("#childId").val(patientArray['child_id']);
         $("#childName").val(patientArray['name']);
@@ -1215,15 +1219,6 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         setPickedChildAge(patientArray['dob'], patientArray['age']);
 
         $("#childGender").val(patientArray['gender']);
-
-
-        if (String(patientArray['is_encrypted'] ?? '').trim() != '') {
-            if (patientArray['is_encrypted'] == 'yes') {
-                $("#encryptPII").val('yes');
-            } else {
-                $("#encryptPII").val('no');
-            }
-        }
 
         $("#caretakerAddress").val(String(patientArray['caretaker_address'] ?? '').trim());
 

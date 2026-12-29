@@ -809,6 +809,10 @@ $storageInfo = $storageService->getLabStorage();
 
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
+		// Only ever switched on: a pick must not undo the choice to encrypt
+		if (patientArray['is_encrypted'] === 'yes') {
+			$("#encryptPII").val('yes');
+		}
 		if (isAnotherPatient(patientArray['patient_art_no'])) {
 			// Another patient: nothing of the earlier one may stay behind
 			$("#artNo, #dob, #ageInMonths, #patientPhoneNumber, #dateOfArtInitiation").val('');

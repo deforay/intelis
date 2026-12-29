@@ -733,7 +733,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                                              <input type="hidden" name="isRemoteSample" value="<?= _escapeRequestValue($vlQueryInfo['remote_sample']); ?>" />
                                              <input type="hidden" name="reasonForResultChangesHistory" id="reasonForResultChangesHistory" value="<?php echo base64_encode((string) $vlQueryInfo['reason_for_result_changes']); ?>" />
                                              <?php // This form has no "Encrypt PII" list: an encrypted patient stays encrypted. ?>
-                                             <input type="hidden" name="encryptPII" value="<?= ($vlQueryInfo['is_encrypted'] ?? '') === 'yes' ? 'yes' : 'no'; ?>" />
+                                             <input type="hidden" name="encryptPII" id="encryptPII" value="<?= ($vlQueryInfo['is_encrypted'] ?? '') === 'yes' ? 'yes' : 'no'; ?>" />
                                              <input type="hidden" name="oldStatus" value="<?= _escapeRequestValue($vlQueryInfo['result_status']); ?>" />
                                              <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
                                              <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>&nbsp;
@@ -1396,6 +1396,10 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
      function setPatientDetails(pDetails) {
           $("#selectedSample").val(pDetails);
           var patientArray = JSON.parse(pDetails);
+          // Only ever switched on: a pick must not undo the choice to encrypt
+          if (patientArray['is_encrypted'] === 'yes') {
+               $("#encryptPII").val('yes');
+          }
           const patientId = String(patientArray['patient_art_no'] ?? '').trim();
           const pickedBefore = $("#artNo").data('heldPatient') !== undefined;
           // Two records without an ID cannot be told apart, so they count as two patients
