@@ -148,7 +148,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 										<td><label for="fundingSource">Source de Financement<span
 													class="mandatory">*</span></label></td>
 										<td>
-											<select class="form-control select2 isREquired" name="fundingSource"
+											<select class="form-control select2 isRequired" name="fundingSource"
 												id="fundingSource" title="<?= _htmlTranslate("Select the funding source"); ?>"
 												style="width:100%;">
 												<option value=""><?= _translate("-- Select --"); ?> </option>
