@@ -11,4 +11,22 @@ ignore:
           stored annotation tag attaches nothing.
         expires: 2027-06-16T00:00:00.000Z
         created: 2026-12-16T00:00:00.000Z
+  SNYK-PHP-MPDFMPDF-24633766:
+    - '*':
+        reason: >-
+          A crafted SVG image can use up the memory. No fixed version exists.
+          The reports escape every stored value, and print an image file only if
+          App\Helpers\PdfImagePolicy finds a raster image in it. The only SVG
+          images are the barcodes and QR codes the app draws itself.
+        expires: 2027-06-16T00:00:00.000Z
+        created: 2026-12-29T00:00:00.000Z
+  SNYK-PHP-MPDFMPDF-24633767:
+    - '*':
+        reason: >-
+          A web address in the HTML or CSS can make the server send a request.
+          No fixed version exists. App\Helpers\Pdf\MpdfRenderer replaces the web
+          client of mPDF with NoWebClient, which sends nothing.
+          MpdfRendererTest proves it for each kind of address.
+        expires: 2027-06-16T00:00:00.000Z
+        created: 2026-12-29T00:00:00.000Z
 patch: {}
