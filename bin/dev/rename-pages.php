@@ -44,7 +44,7 @@ bin_help_if_requested(__FILE__);
 const ROOT = __DIR__ . '/../..';
 
 /** Called by other systems, which upgrade on their own schedule. */
-const REFUSED_PREFIXES = ['api/', 'remote/', 'scheduled-jobs/', 'tasks/', 'system/', 'recency/'];
+const REFUSED_PREFIXES = ['api/', 'remote/', 'scheduled-jobs/', 'tasks/', 'system/'];
 
 /** These record what was, or are rebuilt from the code. */
 const UNTOUCHED_PREFIXES = [

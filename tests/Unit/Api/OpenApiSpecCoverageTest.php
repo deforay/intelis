@@ -39,7 +39,6 @@ final class OpenApiSpecCoverageTest extends TestCase
      */
     private const array UNDOCUMENTED = [
         '/api/version.php',
-        '/api/vl/fetch-recency-vl-results.php',
     ];
 
     /** @return array<string, array<string, mixed>> spec path => operations */
