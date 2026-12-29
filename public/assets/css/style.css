@@ -2288,7 +2288,7 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
 .filter-panel-header .filter-panel-toggle {
     flex: 0 0 auto;
     margin-left: auto;
-    color: #3c8dbc;
+    color: #2a6d96;
     font-size: 14px;
 }
 
@@ -2298,12 +2298,8 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
 
 .filter-panel-hint {
     margin-right: 4px;
-    color: #72777c;
-    font-size: 12px;
-}
-
-.filter-panel-header:hover .filter-panel-hint {
-    color: inherit;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 /* On a phone the arrow alone leaves room for the filters */
@@ -2414,7 +2410,16 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
 
 .filter-panel .filter-actions {
     display: flow-root;
-    padding: 8px 10px;
+    padding: 2px 10px 8px;
+}
+
+/* The list below brings its own space */
+.filter-panel .filter-actions ~ .box-body {
+    padding-top: 0;
+}
+
+.filter-panel .filter-actions ~ .box-body .dt-container {
+    padding-top: 0 !important;
 }
 
 .filter-panel .filter-actions .btn {
