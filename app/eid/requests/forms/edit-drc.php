@@ -717,6 +717,19 @@ $storageInfo = $storageService->getLabStorage();
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
 		//   //console.log(patientArray);
+		// Nothing of the earlier child may stay behind when another child is picked.
+		// Two records without an ID cannot be told apart, so they count as two children.
+		const childId = String(patientArray['child_id'] ?? '').trim();
+		if (isAnotherPatient(childId, '#childId') || childId === '') {
+			$("#email, #phone, #mothercd4, #motherViralLoadCopiesPerMl, #motherViralLoadText").val('');
+			$('input[name="motherTreatment[]"], input[name="childTreatment[]"]').prop('checked', false);
+			$("#motherTreatmentOther").val('').prop('disabled', true);
+			$("#specificInfantTreatmentOther").val('');
+			$("#isInfantReceivingTratment, #specificInfantTreatment").val('').trigger('change');
+			$("#ageBreastfeedingStopped, #choiceOfFeeding, #isCotrimoxazoleBeingAdministered").val('');
+			$("#hasInfantStoppedBreastfeeding").val('').trigger('change');
+			$("#pcrTestReason, #rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+		}
 		$("#childId").val(patientArray['child_id']);
 		$("#childName").val(patientArray['name']);
 		$("#childGender").val(patientArray['gender']);

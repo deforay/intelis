@@ -574,6 +574,12 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         if (anotherChild) {
             $("#childId, #childName, #childGender, #mothersId, #mothersName, #mothersDob, #motherAgeInYears").val('');
             $("#caretakerPhoneNumber, #caretakerAddress").val('');
+            $("#isMotherAlive, #infantOnPMTCTProphylaxis, #mothersHIVStatus, #modeOfDelivery").val('');
+            $("#motherTreatment").val([]).trigger('change');
+            $("#motherViralLoadCopiesPerMl, #motherHivTestDate, #childTreatmentInitiationDate").val('');
+            $("#childProphylacticArvOther").val('');
+            $("#childProphylacticArv").val('').trigger('change');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
         }
         fill("#childId", valueOf('child_id'));
         fill("#childName", valueOf('name'));

@@ -1718,9 +1718,10 @@ function isAnotherPatient(pickedId, idBox = '#artNo') {
  *   'same'     another record of the patient on the form
  *   'repeated' the same record again: fill only what is blank, see fillBlankDetails()
  * Two records without an ID cannot be told apart, so they count as two patients.
+ * idBox is the form's patient ID box, such as '#childId' on the EID forms.
  */
-function patientPick(pDetails, pickedId) {
-    const box = $('#artNo');
+function patientPick(pDetails, pickedId, idBox = '#artNo') {
+    const box = $(idBox);
     const picked = String(pickedId ?? '').trim();
     const held = box.data('heldPatient');
     const sameRecord = box.data('heldRecord') === pDetails;

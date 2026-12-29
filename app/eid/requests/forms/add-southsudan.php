@@ -714,8 +714,19 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     }
 
     function setPatientDetails(pDetails) {
+        // Before the ID box is filled: the user can type another ID after a pick
+        const pick = patientPick(pDetails, JSON.parse(pDetails)['child_id'], '#childId');
         var patientArray = JSON.parse(pDetails);
         $("#childId").val(patientArray['child_id']);
+        // The first pick keeps the answers that the user typed. A pick of another child does not.
+        if (pick === 'another') {
+            $("#mothersHIVStatus").val('');
+            $('input[name="motherTreatment[]"]').prop('checked', false);
+            $("#rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $("#pcrTestPerformedBefore, #prePcrTestResult, #previousPCRTestDate, #reasonForRepeatPcrOther").val('');
+            $("#pcrTestReason").val('').trigger('change');
+        }
         $("#childName").val(patientArray['name']);
         $("#childGender").val(patientArray['gender']);
         setPickedChildAge(patientArray['dob'], patientArray['age']);

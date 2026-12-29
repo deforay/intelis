@@ -140,11 +140,13 @@ function filledIn(file, saved, patient) {
         const chain = new Proxy(known, { get: (_, name) => known[name] ?? (() => chain) });
         return chain;
     };
-    const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, console });
+    const context = vm.createContext({ $, getAge() {}, updateAgeInfo() {}, checkARTValue() {}, setTimeout() {}, console });
     context.checkPatientReceivesms = (answer) => { state.phoneRule = answer; };
     context.setPickedChildAge = (dob, age) => {
         state['#childDob'] = dob;
         state['#childAge'] = age;
+        state['#childAgeInWeeks'] = '';
+        state['#childAgeInDays'] = '';
     };
     context.hideFemaleSection = () => {
         state.femaleSection = 'hidden';
@@ -419,6 +421,17 @@ test('the first pick on the form 8 add page keeps what the user typed', () => {
     assert.equal(filledIn(burkinaAdd, typed, { patient_art_no: 'A-1', age_in_years: 30 })['#dob'], '');
 });
 
+test('a pick without a number on the form 8 add page keeps the typed number', () => {
+    const typed = { '#artNo': 'T-1' };
+    for (const number of ['', ' ', null, undefined]) {
+        assert.equal(filledIn(burkinaAdd, typed, { patient_art_no: number, name: 'Ada' })['#artNo'], 'T-1');
+    }
+    assert.equal(filledIn(burkinaAdd, typed, { patient_art_no: 'A-1' })['#artNo'], 'A-1');
+    // A later pick of another patient replaces it, also with nothing
+    assert.equal(filledIn(burkinaAdd, typed, [{ name: 'Ada' }, { patient_art_no: 'B-2' }])['#artNo'], 'B-2');
+    assert.equal(filledIn(burkinaAdd, typed, [{ name: 'Ada' }, { name: 'Bea' }])['#artNo'], '');
+});
+
 for (const file of [burkinaAdd, burkinaEdit]) {
     const first = { gender: 'female', age_in_years: 30, is_pregnant: 'yes', is_breastfeeding: 'no' };
 
@@ -536,6 +549,104 @@ for (const country of ['rwanda', 'png']) {
         }
         assert.equal(state['#motherTreatment'], true);
     });
+}
+
+// Fields of an EID form that are about the sample, the clinic or the lab, or that search for a child.
+const notAboutTheChild = new RegExp('^(?:'
+    + 'sample\\w*|specimenType|lab(?:Id|TechCmt|TestingPoint(?:Other)?|AssignedCode)|locationOfSampleCollection'
+    + '|province\\w*|district|facility\\w*|implementingPartner|fundingSource|clinicianName|reqClinician\\w*|testRequestDate|dbsCollectedBy'
+    + '|artPatientNo|childIdNo|matherNo|encryptPII|eid(?:Platform|Number|SampleId)|machineName|freezer|rack|box|position|volume'
+    + '|is(?:SampleRejected|SampleRecollected|RemoteSample)|rejectionDate|newRejectionReason|correctiveAction'
+    + '|result(?:DispatchedOn)?|test[12]\\w+|testedBy|reviewed(?:By|On)|approved(?:By|OnDateTime)'
+    + '|secondDBSRequested(?:Reason)?|reasonForChanging|formId|revised|oldStatus|status'
+    + ')$');
+
+/** The fields about the child and the mother: [name, the selectors that can reach the field]. */
+function childFields(file) {
+    const page = fs.readFileSync(path.join(root, file), 'utf8')
+        .replace(/<!--[\s\S]*?-->/g, '').replace(/<\?(?:php|=)[\s\S]*?\?>/g, '');
+    const tags = [...page.split('<script')[0].matchAll(/<(?:input|select|textarea)\b[^>]*>/g)].map(([tag]) => tag);
+    const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? '';
+    const fields = new Map();
+    for (const tag of tags) {
+        const name = attribute(tag, 'name');
+        const id = attribute(tag, 'id');
+        if (name === '' || attribute(tag, 'type') === 'hidden' || notAboutTheChild.test(name)) {
+            continue;
+        }
+        const selectors = [`input[name="${name}"]`];
+        // An ID that two boxes share reaches only the first one
+        if (id !== '' && tags.filter((other) => attribute(other, 'id') === id).length === 1) {
+            selectors.push(`#${id}`);
+        }
+        fields.set(name, selectors);
+    }
+    return fields;
+}
+
+// What the search gives. The other fields hold answers that only the user knows.
+const givenBySearch = /^(?:child(?:Id|Name|Gender|Dob|Age\w*|Weight)|mothers(?:Id|Name|Dob|MaritalStatus)|caretaker\w+|motherAgeInYears)$/;
+
+test('the EID forms with a child search are found', () => {
+    assert.ok(eidForms.length >= 14, `only ${eidForms.length} forms found`);
+});
+
+for (const file of eidForms) {
+    const fields = childFields(file);
+    const tickBoxes = /^(?:motherTreatment\[\]|childTreatment\[\]|serologicalTest|ageUnreported)$/;
+    const answered = {};
+    for (const [name, selectors] of fields) {
+        selectors.forEach((selector) => { answered[selector] = tickBoxes.test(name) ? true : 'old'; });
+    }
+    answered['#motherTreatment'] = true;
+    const kept = { '#sampleCollectionDate': 'old', '#specimenType': 'old', '#labId': 'old', '#facilityId': 'old', '#result': 'old' };
+    const value = (state, name) => (name === 'motherTreatment[]' ? [state['#motherTreatment']]
+        : fields.get(name).map((selector) => state[selector]));
+    const isEmpty = (held) => held === false || held === '' || held === undefined || held?.length === 0;
+    const isAdd = file.includes('/add-');
+    // On an Add page the first child comes from a pick, on an Edit page from the saved request
+    const start = () => ({
+        ...(isAdd ? filledIn(file, {}, { child_id: 'C-1' }) : {}), ...answered, ...kept, '#childId': 'C-1',
+    });
+    const left = (state) => [...fields.keys()].filter((name) => name !== 'childId' && !value(state, name).some(isEmpty));
+
+    test(`${file} leaves no answer about the earlier child`, () => {
+        assert.ok(fields.size >= 15, `only ${fields.size} fields found`);
+        const state = filledIn(file, start(), { child_id: 'C-2' });
+        assert.equal(state['#childId'], 'C-2');
+        assert.deepEqual(left(state), []);
+        for (const id of Object.keys(kept)) {
+            assert.equal(state[id], 'old', id);
+        }
+    });
+
+    test(`${file} keeps the answers when the same child is picked`, () => {
+        const answers = [...fields.keys()].filter((name) => !givenBySearch.test(name));
+        assert.ok(answers.length >= 9, `only ${answers.length} answers found`);
+        const state = filledIn(file, start(), { child_id: 'C-1' });
+        for (const name of answers) {
+            assert.ok(!value(state, name).some(isEmpty), name);
+        }
+    });
+
+    if (isAdd) {
+        test(`${file} keeps the typed answers on the first pick`, () => {
+            const state = filledIn(file, answered, { child_id: 'C-1' });
+            for (const name of [...fields.keys()].filter((field) => !givenBySearch.test(field))) {
+                assert.ok(!value(state, name).some(isEmpty), name);
+            }
+        });
+
+        test(`${file} clears the picked child when another ID was typed over the pick`, () => {
+            const state = filledIn(file, { ...start(), '#childId': 'C-9' }, { child_id: 'C-1' });
+            assert.deepEqual(left(state), []);
+        });
+    } else if (!/rwanda|png/.test(file)) {
+        test(`${file} takes two records without an ID for two children`, () => {
+            const first = filledIn(file, start(), { child_id: '' });
+            assert.deepEqual(left(filledIn(file, { ...first, ...answered }, { child_id: null })), []);
+        });
+    }
 }
 
 const burkinaChildAdd = 'app/eid/requests/forms/add-burkina-faso.php';

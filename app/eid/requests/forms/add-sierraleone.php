@@ -640,8 +640,19 @@ $aResult = $db->query($aQuery);
     }
 
     function setPatientDetails(pDetails) {
+        // Before the ID box is filled: the user can type another ID after a pick
+        const pick = patientPick(pDetails, JSON.parse(pDetails)['child_id'], '#childId');
         var patientArray = JSON.parse(pDetails);
         $("#childId").val(patientArray['child_id']);
+        // The first pick keeps the answers that the user typed. A pick of another child does not.
+        if (pick === 'another') {
+            $("#motherTreatment, #motherRegimen").val('').trigger('change');
+            $("#rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $("#infantOnPMTCTProphylaxis, #infantOnCTXProphylaxis").val('');
+            $("#newArtRegimen, #prePcrTestResult, #previousPCRTestDate, #reasonForRepeatPcrOther").val('');
+            $("#pcrTestNumber, #pcrTestReason").val('').trigger('change');
+        }
         $("#childName").val(patientArray['name']);
         $("#childGender").val(patientArray['gender']);
         setPickedChildAge(patientArray['dob'], patientArray['age']);

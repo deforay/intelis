@@ -585,6 +585,14 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         const child = JSON.parse(pDetails);
         const valueOf = (key) => String(child[key] ?? '').trim();
 
+        // The first pick keeps the answers that the user typed. A pick of another child does not.
+        if (patientPick(pDetails, child['child_id'], '#childId') === 'another') {
+            $("#mothersHIVStatus, #hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $('input[name="motherTreatment[]"]').prop('checked', false);
+            $("#rapidtestDate, #rapidTestResult, #previousPCRTestDate, #pcrTestReason").val('');
+            $("#rapidTestPerformed, #pcrTestPerformedBefore").val('').trigger('change');
+        }
+
         // Blank values too: nothing of the child picked before may stay
         $("#childId").val(valueOf('child_id'));
         $("#childName").val(valueOf('name'));

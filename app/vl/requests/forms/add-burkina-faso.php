@@ -1320,7 +1320,10 @@ foreach ($testReasonsResultDetails as $row) {
                // The answers of the record picked before
                $('input[name="breastfeeding"], input[name="patientPregnant"]').prop('checked', false);
           }
-          $("#artNo").val(patientId);
+          // A record without a number does not erase the one that the user typed
+          if (patientId !== '') {
+               $("#artNo").val(patientId);
+          }
           // Date of birth and age go together: never mix typed ones with those of the record
           if (['dob', 'age_in_years', 'age_in_months'].some(key => Number(patientArray[key] || 0) !== 0)) {
                $("#dob, #ageInYears, #ageInMonths").val('');

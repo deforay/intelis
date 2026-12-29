@@ -922,6 +922,17 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 	function setPatientDetails(pDetails) {
 		var patientArray = JSON.parse(pDetails);
 		//   //console.log(patientArray);
+		// The first pick keeps the answers that the user typed. A pick of another child does not.
+		if (patientPick(pDetails, patientArray['child_id'], '#childId') === 'another') {
+			$("#email, #phone, #mothercd4, #motherViralLoadCopiesPerMl, #motherViralLoadText").val('');
+			$('input[name="motherTreatment[]"], input[name="childTreatment[]"]').prop('checked', false);
+			$("#motherTreatmentOther").val('').prop('disabled', true);
+			$("#specificInfantTreatmentOther").val('');
+			$("#isInfantReceivingTratment, #specificInfantTreatment").val('').trigger('change');
+			$("#ageBreastfeedingStopped, #choiceOfFeeding, #isCotrimoxazoleBeingAdministered").val('');
+			$("#hasInfantStoppedBreastfeeding").val('').trigger('change');
+			$("#pcrTestReason, #rapidTestPerformed, #rapidtestDate, #rapidTestResult").val('');
+		}
 		$("#childId").val(patientArray['child_id']);
 		$("#childName").val(patientArray['name']);
 		$("#childGender").val(patientArray['gender']);

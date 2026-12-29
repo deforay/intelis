@@ -1203,6 +1203,27 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         $("#selectedSample").val(pDetails);
         var patientArray = JSON.parse(pDetails);
 
+        // Nothing of the earlier child may stay behind when another child is picked.
+        // Two records without an ID cannot be told apart, so they count as two children.
+        const childId = String(patientArray['child_id'] ?? '').trim();
+        if (isAnotherPatient(childId, '#childId') || childId === '') {
+            $("#ageUnreported").prop('checked', false);
+            $("#childDob, #childAge").prop('readonly', false);
+            $("#healthInsuranceCode, #childTreatmentInitiationDate, #nextAppointmentDate, #modeOfDelivery").val('');
+            $("#noOfExposedChildren, #noOfInfectedChildren").val('');
+            $("#motherTreatmentInitiationDate, #motherHivTestDate").val('');
+            $("#childProphylacticArvOther, #motherArvProtocolOther").val('');
+            $("#childProphylacticArv, #motherArvProtocol").val('').trigger('change');
+            $("#isChildSymptomatic, #dateOfWeaning, #wasChildBreastfed, #choiceOfFeeding").val('');
+            $("#childStartedCotrimDate, #childStartedArtDate").val('');
+            $("#isChildOnCotrim, #infantArtStatus").val('').trigger('change');
+            $("#hasInfantStoppedBreastfeeding, #ageBreastfeedingStopped").val('');
+            $('input[name="serologicalTest"]').prop('checked', false);
+            $("#pcr1TestDate, #pcr2TestDate, #pcr3TestDate").val('');
+            // The three result boxes share one ID
+            $('input[name="pcr1TestResult"], input[name="pcr2TestResult"], input[name="pcr3TestResult"]').val('');
+        }
+
         $("#childId").val(patientArray['child_id']);
         $("#childName").val(patientArray['name']);
         $("#childWeight").val(patientArray['child_weight']);
