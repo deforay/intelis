@@ -387,6 +387,26 @@ final class UserSaveScopeTest extends TestCase
         self::assertStringNotContainsString('integrationAccount', self::openEditPageAsLabOperator('u-other'));
     }
 
+    /** Such an account reads every lab, so its token must not reach the operator of one, even its own lab's. */
+    #[RunInSeparateProcess]
+    public function testALabOperatorCannotOpenOrSaveAnIntegrationAccountOfTheirLab(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE user_details SET api_integration_account = 'yes', api_token = 'emr-token' WHERE user_id = 'u-other'"
+        );
+
+        self::assertSame('redirect:users.php', self::openEditPageAsLabOperator('u-other'));
+
+        self::drive('/users/edit-user-helper.php', [
+            'userId' => base64_encode('u-other'), 'userName' => 'Taken', 'loginId' => 'other', 'role' => '3',
+            'testingLabId' => '11', 'authToken' => 'my-token',
+        ]);
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT user_name, api_token FROM user_details WHERE user_id = 'u-other'"
+        );
+        self::assertSame(['user_name' => 'Other User', 'api_token' => 'emr-token'], $row);
+    }
+
     /** Between a code update and its migration there is no column to save. */
     #[RunInSeparateProcess]
     public function testAUserIsStillSavedBeforeTheMigration(): void

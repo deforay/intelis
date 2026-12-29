@@ -29,7 +29,8 @@ $id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
 
 // A cloud-LIS lab operator may edit only their own lab's users, so for them
 // only those are read. Any other user is refused before the page shows
-// anything about it, such as its login ID.
+// anything about it, such as its login ID. An integration account is refused too:
+// its token opens every lab.
 $ownLabOnly = $general->isCloudLisNonAdmin();
 $myLab = (int) ($_SESSION['labId'] ?? 0);
 $userInfo = ($ownLabOnly && $myLab <= 0) ? null : $db->rawQueryOne(
@@ -38,7 +39,7 @@ $userInfo = ($ownLabOnly && $myLab <= 0) ? null : $db->rawQueryOne(
           WHERE user_id= ?' . ($ownLabOnly ? ' AND ud.testing_lab_id = ?' : ''),
      $ownLabOnly ? [$id, $myLab] : [$id]
 );
-if ($ownLabOnly && empty($userInfo)) {
+if ($ownLabOnly && (empty($userInfo) || ($userInfo['api_integration_account'] ?? 'no') === 'yes')) {
      $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
      MiscUtility::redirect('users.php');
 }
