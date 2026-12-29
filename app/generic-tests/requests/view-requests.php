@@ -98,7 +98,6 @@ $sampleStatusData = $general->getSampleStatus();
 
 	<?php } ?>
 </style>
-<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/tooltipster.bundle.min.css') ?>" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<?php if (!$hidesrcofreq) { ?>
@@ -304,7 +303,6 @@ $sampleStatusData = $general->getSampleStatus();
 	<!-- /.content -->
 </div>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script type="text/javascript" src="<?= _asset('/assets/js/tooltipster.bundle.min.js') ?>"></script>
 
 <?= CommonService::barcodeScripts(); ?>
 
@@ -438,9 +436,6 @@ $sampleStatusData = $general->getSampleStatus();
 						checkBoxes[c].setAttribute("checked", true);
 					}
 				}
-				$('.top-tooltip').tooltipster({
-					contentAsHTML: true
-				});
 			},
 			"processing": true,
 			"serverSide": true,
