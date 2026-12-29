@@ -513,9 +513,10 @@ test('EID forms work the age out for a new date of birth or collection date', ()
     }
 });
 
-// main.js tells the edit forms whether the picked child is another one.
-const isAnotherPatient = fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8')
-    .match(/^function isAnotherPatient\([\s\S]*?\n\}/m)[0];
+// main.js tells the forms whether the picked child is another one.
+const mainScript = fs.readFileSync(path.join(root, 'public/assets/js/main.js'), 'utf8');
+const pickHelpers = ['isAnotherPatient', 'patientPick']
+    .map((name) => mainScript.match(new RegExp(`^function ${name}\\([\\s\\S]*?\\n\\}`, 'm'))[0]).join('\n');
 
 // Each EID form's own setPatientDetails(), which fills the form with a child from the patient list.
 const pickers = ['requests', 'results'].flatMap((kind) => {
@@ -542,7 +543,7 @@ for (const [name, picker] of pickers) {
             childId: '', sampleCollectionDate: '20-Sep-2020 10:00', ...Object.fromEntries(names.map((id) => [id, ''])),
         });
         env.context.setTimeout = () => {};
-        vm.runInContext(isAnotherPatient, env.context);
+        vm.runInContext(pickHelpers, env.context);
         vm.runInContext(picker, env.context);
         const first = {
             child_id: 'A', name: 'First', dob: '01-Jan-2020', age: 2, gender: 'male', mother_id: 'M', mother_name: 'Mum',
