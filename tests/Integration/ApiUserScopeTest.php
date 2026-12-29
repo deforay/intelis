@@ -330,6 +330,35 @@ final class ApiUserScopeTest extends TestCase
         }
     }
 
+    /** A lab adds a result weeks after the request, so the filter goes by the day of the last change. */
+    #[RunInSeparateProcess]
+    public function testTheChangedSinceFilterGoesByTheLastChangeInEveryTest(): void
+    {
+        self::caller('no', [1, 2], null);
+
+        foreach (self::FORMS as $test => $table) {
+            self::seedSamples($test);
+            $changes = [
+                'S1' => '2026-08-01 23:59:59', 'S2' => '2026-08-02 00:00:00',
+                'S3' => '2026-08-02 23:59:59', 'S4' => '2026-08-03 09:00:00',
+            ];
+            foreach ($changes as $code => $changed) {
+                LegacyAppHarness::db()->rawQuery(
+                    "UPDATE $table SET request_created_datetime = '2026-07-01 09:00:00', last_modified_datetime = ?"
+                        . ' WHERE sample_code = ?',
+                    [$changed, $code]
+                );
+            }
+            foreach (['fetch-results', 'get-request'] as $endpoint) {
+                $payload = self::drive("/api/v1.1/$test/$endpoint.php", [
+                    'markAsSent' => false, 'lastModifiedDateTime' => '2026-08-02 15:00:00',
+                ]);
+                $key = "$test/$endpoint" === 'generic-tests/get-request' ? 'sample_code' : 'sampleCode';
+                self::assertSame(['S2', 'S3', 'S4'], self::codes($payload, $key), "$test $endpoint");
+            }
+        }
+    }
+
     /**
      * @param array<string, string> $answers more of the sample
      * @return array<string, mixed> the answer for one sample of this clinic

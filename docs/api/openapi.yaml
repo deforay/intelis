@@ -1238,6 +1238,7 @@ paths:
                     type: integer
                 lastModifiedDateTime:
                   type: string
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -1372,7 +1373,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -1635,7 +1636,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -3259,6 +3260,9 @@ paths:
                 sampleStatus:
                   type: number
                   description: Filter by sample status
+                lastModifiedDateTime:
+                  type: string
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -4246,7 +4250,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -4463,7 +4467,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -6058,7 +6062,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -6257,7 +6261,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -6850,7 +6854,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
@@ -7223,7 +7227,7 @@ paths:
                   description: Sample status ids. An empty array means no status filter.
                 lastModifiedDateTime:
                   type: string
-                  description: Only requests created on or after this date.
+                  description: Only samples changed on or after this date. The time of day is ignored.
                 limit:
                   type: integer
                   default: 100
