@@ -212,7 +212,7 @@ try {
     }
 
     if (!empty($input['lastModifiedDateTime'])) {
-        $where[] = " DATE(vl.request_created_datetime) >= '" . $db->escape(DateUtility::isoDateFormat($input['lastModifiedDateTime'])) . "'";
+        $where[] = " vl.last_modified_datetime >= '" . $db->escape(DateUtility::isoDateFormat($input['lastModifiedDateTime'])) . "'";
     }
 
     // patientId is the cross-test-type filter name; childId stays for older clients
