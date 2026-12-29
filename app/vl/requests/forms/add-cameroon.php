@@ -1180,6 +1180,10 @@ foreach ($testReasonsResultDetails as $row) {
 
      function setPatientDetails(pDetails) {
           var patientArray = JSON.parse(pDetails);
+          // Only ever switched on: a pick must not undo the choice to encrypt
+          if (patientArray['is_encrypted'] === 'yes') {
+               $("#encryptPII").val('yes');
+          }
           const pick = patientPick(pDetails, patientArray['patient_art_no']);
           if (pick === 'repeated') {
                fillBlankDetails(patientArray);
@@ -1189,7 +1193,6 @@ foreach ($testReasonsResultDetails as $row) {
           if (pick === 'another') {
                // Nothing of the earlier patient may stay behind
                clearPickedPatient(patientArray['patient_art_no']);
-               $("#encryptPII").val('no');
                if ($("#ageUnreported").is(":checked")) {
                     $("#ageUnreported").prop('checked', false);
                     updateAgeInfo();
@@ -1251,14 +1254,6 @@ foreach ($testReasonsResultDetails as $row) {
                     $("#receivesmsYes").prop('checked', true);
                } else if (patientArray['consent_to_receive_sms'] == 'no') {
                     $("#receivesmsNo").prop('checked', true);
-               }
-          }
-
-          if (String(patientArray['is_encrypted'] ?? '').trim() != '') {
-               if (patientArray['is_encrypted'] == 'yes') {
-                    $("#encryptPII").val('yes');
-               } else {
-                    $("#encryptPII").val('no');
                }
           }
 

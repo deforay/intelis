@@ -1471,6 +1471,10 @@ $sFormat = '';
 
      function setPatientDetails(pDetails) {
           var patientArray = JSON.parse(pDetails);
+          // Only ever switched on: a pick must not undo the choice to encrypt
+          if (patientArray['is_encrypted'] === 'yes') {
+               $("#encryptPII").val('yes');
+          }
           const pick = patientPick(pDetails, patientArray['patient_art_no']);
           if (pick === 'repeated') {
                fillBlankDetails(patientArray);

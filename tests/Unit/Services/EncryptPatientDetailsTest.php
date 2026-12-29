@@ -133,7 +133,7 @@ final class EncryptPatientDetailsTest extends TestCase
             self::assertMatchesRegularExpression(
                 '/<select name="encryptPII"(?:(?!<\/select>).)*value="yes"[^\n]*is_encrypted[^\n]*===? ?'
                     . '["\']yes["\']\)? \? ["\']selected'
-                    . '|<input type="hidden" name="encryptPII" value="[^\n]*is_encrypted[^\n]*'
+                    . '|<input type="hidden" name="encryptPII"(?: id="encryptPII")? value="[^\n]*is_encrypted[^\n]*'
                     . '=== \'yes\' \? \'yes\' : \'no\'/s',
                 $code,
                 basename(dirname($form, 3)) . '/' . basename($form)

@@ -583,6 +583,10 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     // Fills the form with the child picked in the search.
     function setPatientDetails(pDetails) {
         const child = JSON.parse(pDetails);
+        // Only ever switched on: a pick must not undo the choice to encrypt
+        if (child['is_encrypted'] === 'yes') {
+            $("#encryptPII").val('yes');
+        }
         const valueOf = (key) => String(child[key] ?? '').trim();
 
         // Blank values too: nothing of the child picked before may stay
