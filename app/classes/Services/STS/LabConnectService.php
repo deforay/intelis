@@ -58,9 +58,14 @@ final class LabConnectService
     }
 
     /**
+     * $saveAddress saves the STS's address with the token it gave. It runs only
+     * once the STS took the key, and returns what undoes it, or null for nothing
+     * to undo. When it throws, no token is saved. See changeAddress().
+     *
+     * @param (callable(): ?callable)|null $saveAddress
      * @return array{result: string, labId?: int, labName?: string}
      */
-    public function connect(string $stsUrl, string $setupKey): array
+    public function connect(string $stsUrl, string $setupKey, ?callable $saveAddress = null): array
     {
         $digits = SetupKeyService::normalize($setupKey);
         if ($digits === null) {
@@ -85,7 +90,7 @@ final class LabConnectService
         }
 
         $labName = trim((string) ($body['labName'] ?? ''));
-        $this->saveConnection($labId, $token, $labName);
+        $this->saveConnection($labId, $token, $labName, $saveAddress);
 
         return ['result' => self::CONNECTED, 'labId' => $labId, 'labName' => $labName];
     }
@@ -240,8 +245,42 @@ final class LabConnectService
         }
     }
 
-    private function saveConnection(int $labId, string $token, string $labName): void
+    /**
+     * Writes another STS's address. The earlier STS's token goes first, so a sync
+     * or a stop in between never pairs it with the new address. It comes back when
+     * the write fails, or when the callable returned here undoes the change.
+     *
+     * @param callable(): void $write
+     * @param callable(): void $writeEarlier puts the earlier address back
+     * @return callable(): void
+     */
+    public function changeAddress(callable $write, callable $writeEarlier): callable
     {
+        $oldToken = (string) $this->db->getValue('s_vlsm_instance', 'sts_token');
+        $this->db->update('s_vlsm_instance', ['sts_token' => null]);
+        $putTokenBack = function () use ($oldToken): void {
+            if ($oldToken !== '') {
+                // Never over a token saved meanwhile, as by sts-setup.
+                $this->db->rawQuery('UPDATE s_vlsm_instance SET sts_token = ? WHERE sts_token IS NULL', [$oldToken]);
+            }
+        };
+        try {
+            $write();
+        } catch (\Throwable $e) {
+            $putTokenBack();
+            throw $e;
+        }
+        return static function () use ($writeEarlier, $putTokenBack): void {
+            // The address first: if that fails, the token must not come back.
+            $writeEarlier();
+            $putTokenBack();
+        };
+    }
+
+    private function saveConnection(int $labId, string $token, string $labName, ?callable $saveAddress): void
+    {
+        // Before the transaction: other processes must see the old token gone by then.
+        $undoAddress = $saveAddress !== null ? $saveAddress() : null;
         $this->db->beginTransaction();
         try {
             $this->writeInstance(['sts_token' => $token, 'sts_token_refused_at' => null]);
@@ -260,7 +299,13 @@ final class LabConnectService
             );
             $this->db->commitTransaction();
         } catch (\Throwable $e) {
-            $this->db->rollbackTransaction();
+            try {
+                $this->db->rollbackTransaction();
+            } finally {
+                if ($undoAddress !== null) {
+                    $undoAddress();
+                }
+            }
             throw $e;
         }
         // getSystemConfig() reads the lab id through this cache.

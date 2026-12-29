@@ -57,6 +57,25 @@ final class ConfigServiceSaveTest extends TestCase
         self::assertSame('https://sts.example.org', file_get_contents("$base/read"));
     }
 
+    /** Setup once used up a lab's setup key on an STS address that was never saved. */
+    public function testASaveToAFileThatCannotBeWrittenThrows(): void
+    {
+        $base = $this->startServer();
+        $this->writeConfig("'https://old.example.org'");
+        $file = $this->folder . '/config.production.php';
+        chmod($file, 0444);
+        clearstatcache();
+        if (is_writable($file)) {
+            self::markTestSkipped('This user can write a read-only file.');
+        }
+
+        self::assertSame(
+            "RuntimeException: Could not write the configuration file $file",
+            file_get_contents("$base/save?key=remoteURL&value=" . urlencode('https://sts.example.org'))
+        );
+        self::assertSame('https://old.example.org', file_get_contents("$base/read"), 'the file is as it was');
+    }
+
     private function writeConfig(string $stsUrl): void
     {
         file_put_contents(
@@ -82,7 +101,15 @@ final class ConfigServiceSaveTest extends TestCase
             define("APPLICATION_ENV", "production");
             require ROOT_PATH . "/vendor/autoload.php";
             $service = new App\Services\ConfigService(new App\Utilities\FileCacheUtility());
-            if ($page === "/save") { $service->updateConfig([$_GET["key"] => $_GET["value"]]); return; }
+            if ($page === "/save") {
+                ini_set("display_errors", "0");
+                try {
+                    $service->updateConfig([$_GET["key"] => $_GET["value"]]);
+                } catch (Throwable $e) {
+                    echo get_class($e) . ": " . $e->getMessage();
+                }
+                return;
+            }
             $config = $service->getConfig();
             if ($page === "/read") { echo $config["remoteURL"] ?? "nothing"; return; }
             echo function_exists("opcache_is_script_cached")

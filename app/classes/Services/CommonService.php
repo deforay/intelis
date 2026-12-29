@@ -6,6 +6,7 @@ use function defined;
 use const COUNTRY\CAMEROON;
 use COUNTRY;
 use Exception;
+use RuntimeException;
 use Throwable;
 use App\Utilities\OutputEscapeUtility;
 use App\Utilities\DateUtility;
@@ -245,7 +246,12 @@ final class CommonService
                 /** @var ConfigService $configService */
                 $configService = ContainerRegistry::get(ConfigService::class);
                 $stsKey = $updatedConfig['sts.api_key'] = $configService->generateAPIKeyForSTS();
-                $configService->updateConfig($updatedConfig);
+                try {
+                    $configService->updateConfig($updatedConfig);
+                } catch (RuntimeException $e) {
+                    // The key is made from the domain, so it is the same next time: labs can still use it.
+                    LoggerUtility::logError('Could not save the STS API key: ' . $e->getMessage());
+                }
             }
             return $stsKey;
         });

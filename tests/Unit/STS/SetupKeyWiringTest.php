@@ -231,10 +231,10 @@ final class SetupKeyWiringTest extends TestCase
             'once an admin exists the page does nothing'
         );
         self::assertLessThan(self::offset($connect, '/->probe\(/'), $closed);
-        self::assertMatchesRegularExpression(
-            "/if \\(\\\$connection\\['result'\\] === LabConnectService::CONNECTED\\) \\{.*?"
-                . "updateConfig\\(\\['remoteURL' => \\\$stsUrl\\]\\);/s",
-            $connect
+        // SetupConnectStsTest drives the page: no key is used when its address could not be saved.
+        self::assertLessThan(
+            self::offset($connect, '/->connect\(/'),
+            self::offset($connect, '/!\$configService->canSave\(\)/')
         );
     }
 

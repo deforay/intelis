@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use RuntimeException;
 use App\Utilities\MiscUtility;
 use App\Utilities\FileCacheUtility;
 
@@ -27,6 +28,36 @@ final class ConfigService
         return include $this->getConfigFile();
     }
 
+    /** The configuration as it is on disk: the web server's PHP can hold an older copy. */
+    public function getSavedConfig(): array
+    {
+        $this->forgetCompiledConfig($this->getConfigFile());
+        return $this->getConfig();
+    }
+
+    /**
+     * Whether updateConfig() can write the file, asked before a step that cannot
+     * be undone. Opens the file without changing it.
+     */
+    public function canSave(): bool
+    {
+        $file = @fopen($this->getConfigFile(), 'r+');
+        if ($file === false) {
+            return false;
+        }
+        fclose($file);
+        // A full disk opens the file, and then cuts it short.
+        $free = @disk_free_space(dirname($this->getConfigFile()));
+        return $free === false || $free > 1024 * 1024;
+    }
+
+    /** What a page tells the user when canSave() is false. */
+    public static function cannotSaveMessage(): string
+    {
+        return _translate("The configuration file cannot be saved. Ask your system administrator to check its file permissions and the free disk space.");
+    }
+
+    /** @throws RuntimeException when the file cannot be written */
     public function updateConfig(array $keyValuePairs): void
     {
         $filePath = $this->getConfigFile();
@@ -68,7 +99,11 @@ final class ConfigService
     private function writeFormattedConfig(string $filePath, array $config): void
     {
         $formattedConfigArrayDefinition = $this->formatArrayAsPhpCode($config);
-        file_put_contents($filePath, "<?php\n\n\$systemConfig = [];\n\n" . $formattedConfigArrayDefinition . "\n\nreturn \$systemConfig;\n");
+        $code = "<?php\n\n\$systemConfig = [];\n\n" . $formattedConfigArrayDefinition . "\n\nreturn \$systemConfig;\n";
+        // Read back from disk, not through PHP's compiled copy, which can be older.
+        if (file_put_contents($filePath, $code) === false || file_get_contents($filePath) !== $code) {
+            throw new RuntimeException("Could not write the configuration file $filePath");
+        }
     }
 
     private function formatArrayAsPhpCode(array $array, string $parentKey = '$systemConfig'): string
