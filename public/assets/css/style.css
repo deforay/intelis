@@ -4338,3 +4338,85 @@ body.spotlight-open {
 .image-picker.has-image .if-empty {
     display: none;
 }
+
+/* ui-controls.js: the card with labels and values next to an element (HoverCard.php) */
+[data-card]:empty {
+    display: none;
+}
+
+.hover-card.tooltip {
+    font-family: inherit;
+}
+
+.hover-card.tooltip.in {
+    opacity: 1;
+}
+
+.hover-card .tooltip-inner {
+    max-width: min(560px, 90vw);
+    padding: 9px 14px;
+    border: 1px solid #d5dce2;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(31, 45, 61, .18);
+    color: #263238;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.hover-card.tooltip .tooltip-arrow {
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border: solid #d5dce2;
+    border-width: 0 1px 1px 0;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+.hover-card.tooltip.bottom .tooltip-arrow {
+    transform: rotate(225deg);
+}
+
+.hover-card td,
+.hover-card th {
+    padding: 3px 0;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+.hover-card td {
+    font-weight: 600;
+}
+
+.hover-card .card-label {
+    padding-right: 18px;
+    color: #5f6f7a;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.hover-card .card-table td,
+.hover-card .card-table th {
+    padding: 5px 16px 5px 0;
+    font-weight: 400;
+}
+
+.hover-card .card-table th {
+    border-bottom: 1px solid #d5dce2;
+    color: #5f6f7a;
+    white-space: nowrap;
+}
+
+.hover-card .card-table tr + tr td {
+    border-top: 1px solid #edf0f3;
+}
+
+.hover-card .card-table td:first-child {
+    white-space: nowrap;
+}
+
+.hover-card .card-table :is(td, th):last-child {
+    padding-right: 0;
+}

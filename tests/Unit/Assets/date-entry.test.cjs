@@ -8,7 +8,7 @@
  * BrowserScriptsTest.php runs this file as part of the PHPUnit suite.
  *
  * The script is loaded the way a page loads it: run as a plain script, with
- * jQuery and dayjs as globals, so it wraps $.fn.mask and sets
+ * jQuery and dayjs as globals, so it adds $.fn.mask and sets
  * IntelisDateEntry. dayjs is the copy the pages load. jQuery and the calendar
  * (IntelisDatePicker) are stand-ins that keep only what the script uses. The date
  * fields are stand-ins too. They dispatch events in the browser's order:
@@ -85,7 +85,7 @@ function fakeJQuery() {
     const data = new WeakMap();
     const jqHandlers = new WeakMap();
     const log = {
-        masks: [], hides: 0, refreshed: [],
+        hides: 0, refreshed: [],
         jqChangeHandlers: (el) => (jqHandlers.get(el) || []).filter(([name]) => name === 'change').length,
     };
 
@@ -151,13 +151,7 @@ function fakeJQuery() {
         return wrap(Array.isArray(x) ? x : [x]);
     }
 
-    // The masked-input plugin's mask, which the script wraps.
-    $.fn = {
-        mask(mask) {
-            log.masks.push(mask);
-            return this;
-        },
-    };
+    $.fn = {};
 
     // The parts of date-picker.js that the script uses.
     const calendar = {
@@ -434,8 +428,6 @@ test('only the session\'s date masks set up typed entry', () => {
     assert.equal(env.$(date).data('dateEntry'), true);
     assert.equal(date.attributes.autocomplete, 'off');
     assert.equal(env.$(phone).data('dateEntry'), undefined);
-    // The phone mask reached the masked-input plugin. The date masks did not.
-    assert.deepEqual(env.log.masks, ['999-999-9999']);
 });
 
 test('a DD-MM-YYYY instance matches its own mask, not the default one', () => {
@@ -449,7 +441,7 @@ test('a DD-MM-YYYY instance matches its own mask, not the default one', () => {
     leave(el);
 
     assert.equal(el.value, '06-11-2026 14:30');
-    assert.deepEqual(env.log.masks, ['99-aaa-9999']);
+    assert.equal(env.$(other).data('dateEntry'), undefined);
 });
 
 test('setting a field up twice adds no second set of listeners', () => {

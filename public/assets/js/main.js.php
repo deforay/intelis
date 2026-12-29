@@ -22,7 +22,6 @@ require_once WEB_ROOT . '/assets/js/settings.js.php';
 <script type="text/javascript" src="<?= _asset('/assets/js/intelis-date.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/page-frame.js') ?>"></script>
 <?php require_once APPLICATION_PATH . '/includes/_form-checks.php'; ?>
-<script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-picker.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/suggestions.js') ?>"></script>

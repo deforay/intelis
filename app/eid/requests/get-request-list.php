@@ -341,27 +341,15 @@ foreach ($rResult as $aRow) {
      $childTooltip = _tooltipAttribute($childTooltipLines);
 
      //$row[]='<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['eid_id'] . '"  value="' . $aRow['eid_id'] . '" onclick="toggleTest(this);"  />';
-     if ($sampleCodeTooltip !== '') {
-          $row[] = '<span class="top-tooltip"' . $sampleCodeTooltip . '>' . $aRow['sample_code'] . '</span>';
-     } else {
-          $row[] = '<span>' . $aRow['sample_code'] . '</span>';
-     }
+     $row[] = '<span' . $sampleCodeTooltip . '>' . $aRow['sample_code'] . '</span>';
      if (!$general->isStandaloneInstance()) {
-          if ($sampleCodeTooltip !== '') {
-               $row[] = '<span class="top-tooltip"' . $sampleCodeTooltip . '>' . $aRow['remote_sample_code'] . '</span>';
-          } else {
-               $row[] = '<span>' . $aRow['remote_sample_code'] . '</span>';
-          }
+          $row[] = '<span' . $sampleCodeTooltip . '>' . $aRow['remote_sample_code'] . '</span>';
      }
      $row[] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
      $row[] = $aRow['batch_code'];
      $row[] = $aRow['labName'];
      $row[] = $aRow['facility_name'];
-     if ($childTooltip !== '') {
-          $row[] = '<span class="top-tooltip"' . $childTooltip . '>' . $aRow['child_id'] . '</span>';
-     } else {
-          $row[] = '<span>' . $aRow['child_id'] . '</span>';
-     }
+     $row[] = '<span' . $childTooltip . '>' . $aRow['child_id'] . '</span>';
      if ($formId != DRC) {
           $row[] = trim(($aRow['child_name'] ?? '') . ' ' . ($aRow['child_surname'] ?? ''));
      }
