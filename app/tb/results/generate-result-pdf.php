@@ -158,7 +158,10 @@ $printRecorder = new ResultPrintRecorder(
     $general,
     'form_tb',
     'tb_id',
-    ['result', 'xpert_mtb_result', 'tb_lam_result', 'result_status', 'is_sample_rejected', 'reason_for_sample_rejection'],
+    [
+        'result', 'xpert_mtb_result', 'tb_lam_result', 'result_status', 'is_sample_rejected',
+        'reason_for_sample_rejection', 'lab_tech_comments',
+    ],
     isset($_POST['source']) && trim((string) $_POST['source']) === 'print',
     ['result_dispatched_datetime'],
     resultsInOtherRows: true

@@ -13,6 +13,7 @@ use App\Services\ResultQrCodeService;
 use App\Utilities\DownloadTokenUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\PdfOutputTestCase;
 
@@ -282,6 +283,41 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
         self::assertSame(self::NOW, self::saved($module, 1)['printed']);
         self::assertNull(self::saved($module, 2)['printed']);
         self::assertNull(self::saved($module, 2)['lis']);
+    }
+
+    /** A report also prints the comments of the lab, so changing only those makes its page an old one. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testCommentsChangedDuringThePrintAreNotPrinted(string $module): void
+    {
+        $this->assertNotPrintedAfter($module, "lab_tech_comments = 'changed'");
+    }
+
+    #[RunInSeparateProcess]
+    #[TestWith(["cd4_result_percentage = '99'"])]
+    #[TestWith(["is_sample_rejected = 'yes'"])]
+    #[TestWith(["reason_for_sample_rejection = '99'"])]
+    #[TestWith(["result_status = 99"])]
+    public function testACd4FieldChangedDuringThePrintIsNotPrinted(string $edit): void
+    {
+        $this->assertNotPrintedAfter('cd4', $edit);
+    }
+
+    private function assertNotPrintedAfter(string $module, string $edit): void
+    {
+        [$table, $key] = self::PRINTED_MODULES[$module];
+        $this->ready($module, 'vluser');
+        $mysqli = LegacyAppHarness::db()->mysqli();
+        $mysqli->query("CREATE TRIGGER print_dates_edit AFTER INSERT ON activity_log FOR EACH ROW
+            UPDATE $table SET $edit WHERE $key = 2");
+        try {
+            $this->resultPrint($module, ids: '1,2');
+        } finally {
+            $mysqli->query('DROP TRIGGER IF EXISTS print_dates_edit');
+        }
+
+        self::assertSame(self::NOW, self::saved($module, 1)['printed']);
+        self::assertNull(self::saved($module, 2)['printed']);
     }
 
     /** The SQL that changes the results of sample 2, as an edit does. */

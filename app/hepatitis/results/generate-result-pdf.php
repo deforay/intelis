@@ -118,7 +118,10 @@ $printRecorder = new ResultPrintRecorder(
 	$general,
 	'form_hepatitis',
 	'hepatitis_id',
-	['hcv_vl_count', 'hbv_vl_count', 'result_status', 'is_sample_rejected', 'reason_for_sample_rejection'],
+	[
+		'hcv_vl_count', 'hbv_vl_count', 'result_status', 'is_sample_rejected', 'reason_for_sample_rejection',
+		'lab_tech_comments',
+	],
 	isset($_POST['source']) && trim((string) $_POST['source']) === 'print',
 	['result_dispatched_datetime']
 );
