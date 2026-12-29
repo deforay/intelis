@@ -977,6 +977,17 @@ function calculateAgeInYears(calcFrom, calcTo) {
     $("#" + calcTo).val(IntelisDate().diff(dateOfBirth, 'year'));
 }
 
+// Call before the form checks. A date of birth marked requiredWithoutAge may stay blank
+// when the user gives an age in its place.
+function requireDobWithoutAge() {
+    const noAge = $('#ageInYears, #ageInMonths').toArray().every((box) => box.value.trim() === '');
+    const dob = $('#dob.requiredWithoutAge').toggleClass('isRequired', noAge);
+    if (!noAge) {
+        // An earlier try to save may have marked it
+        dob.css('background-color', '');
+    }
+}
+
 function getAge() {
     const dob = String($("#dob").val() ?? '').trim();
 
