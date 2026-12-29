@@ -85,6 +85,12 @@ if ($database['result'] !== SetupDatabaseService::OK) {
     MiscUtility::redirect('/setup/index.php');
 }
 
+// Checked before anything is written, or setup would stop halfway.
+if (!$configService->canSave()) {
+    $_SESSION['alertMsg'] = ConfigService::cannotSaveMessage();
+    MiscUtility::redirect('/setup/index.php');
+}
+
 $activeModulesArr = SystemService::getActiveModules();
 
 $stsURL = $general->getRemoteURL();

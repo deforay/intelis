@@ -30,6 +30,12 @@ if ($database['result'] !== SetupDatabaseService::OK) {
     MiscUtility::redirect('/system-admin/edit-config/index.php');
 }
 
+// Checked before the database settings are saved, or only half would change.
+if (!$configService->canSave()) {
+    $_SESSION['_systemAdmin']['alertMsg'] = ConfigService::cannotSaveMessage();
+    MiscUtility::redirect('/system-admin/edit-config/index.php');
+}
+
 $modulesToEnable = $_POST['enabledModules'];
 $systemConfigFields = [
     'sc_testing_lab_id',

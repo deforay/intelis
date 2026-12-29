@@ -37,6 +37,12 @@ register_shutdown_function(static function (): void {
 if (!defined('SYSTEM_CONFIG')) {
     define('SYSTEM_CONFIG', (array) $input['config'] + ['database' => ['db' => (string) $input['database']]]);
 }
+// A test may hand a page a configs folder of its own, for a page that saves the
+// configuration file. Such a page must never change the repository's configs/.
+if ((string) getenv('INTELIS_PAGE_TEST_CONFIG_PATH') !== '') {
+    define('CONFIG_PATH', (string) getenv('INTELIS_PAGE_TEST_CONFIG_PATH'));
+    define('APPLICATION_ENV', 'testing');
+}
 // bootstrap.php sets it for a served request. Here it is a folder of the test run.
 if (!defined('UPLOAD_PATH')) {
     define('UPLOAD_PATH', VAR_PATH . DIRECTORY_SEPARATOR . 'uploads-' . getmypid());

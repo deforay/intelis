@@ -124,6 +124,82 @@ final class LabConnectServiceTest extends TestCase
         self::assertSame(['setupKey' => '4821093755621048'], json_decode((string) $request->getBody(), true));
     }
 
+    /** Else the new STS's address would stay beside the earlier STS's token. */
+    public function testAConnectionTheDatabaseDoesNotKeepPutsTheAddressBack(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lis-instance', 'sts_token' => 'old']);
+        $service = $this->service([self::connected(11, 'sts_new')]);
+        $address = 'old';
+        $tokenAtUndo = '';
+        $saveAddress = static function () use ($service, &$address, &$tokenAtUndo): callable {
+            $undo = $service->changeAddress(static function () use (&$address): void {
+                $address = 'new';
+            }, static function () use (&$address, &$tokenAtUndo): void {
+                $tokenAtUndo = self::tokenOthersSee();
+                $address = 'old';
+            });
+            // The database refuses the new token.
+            self::otherConnection()->query("CREATE TRIGGER refuse_new_token BEFORE UPDATE ON s_vlsm_instance
+                FOR EACH ROW
+                IF NEW.sts_token = 'sts_new' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused'; END IF");
+            return $undo;
+        };
+
+        try {
+            $service->connect('https://sts.example', self::KEY, $saveAddress);
+            $thrown = false;
+        } catch (\Throwable) {
+            $thrown = true;
+        } finally {
+            self::otherConnection()->query('DROP TRIGGER IF EXISTS refuse_new_token');
+        }
+        self::assertTrue($thrown, 'the refused save was noticed');
+        self::assertNull($tokenAtUndo, 'the token comes back only after the address');
+        self::assertSame('old', $address);
+        self::assertSame('old', self::saved()['token']);
+    }
+
+    /** The token as another process, such as a sync, reads it. */
+    private static function tokenOthersSee(): ?string
+    {
+        return self::otherConnection()->query('SELECT sts_token FROM s_vlsm_instance')->fetch_row()[0];
+    }
+
+    public function testTheOldTokenIsGoneForEveryoneBeforeTheAddressChanges(): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lis-instance', 'sts_token' => 'old']);
+        $service = $this->service([self::connected(11, 'sts_new')]);
+        $seen = 'not written';
+        $saveAddress = static function () use ($service, &$seen): callable {
+            return $service->changeAddress(static function () use (&$seen): void {
+                $seen = self::tokenOthersSee();
+            }, static function (): void {
+            });
+        };
+
+        $service->connect('https://sts.example', self::KEY, $saveAddress);
+
+        self::assertNull($seen);
+        self::assertSame('sts_new', self::tokenOthersSee());
+    }
+
+    public function testTheOldTokenComesBackWhenTheAddressCannotBeWritten(): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lis-instance', 'sts_token' => 'old']);
+        try {
+            $this->service([])->changeAddress(static function (): void {
+                throw new \RuntimeException('read-only');
+            }, static function (): void {
+            });
+            $thrown = '';
+        } catch (\RuntimeException $e) {
+            $thrown = $e->getMessage();
+        }
+        self::assertSame('read-only', $thrown);
+        self::assertSame('old', self::tokenOthersSee());
+    }
+
     public function testANewInstallGetsItsInstanceRow(): void
     {
         $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);

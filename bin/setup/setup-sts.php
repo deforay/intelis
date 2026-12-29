@@ -269,7 +269,7 @@ try {
         $io->text('Updating STS URL in configuration…');
         try {
             $configService->updateConfig(['remoteURL' => $newRemoteURL]);
-            // A failed write only warns: read the address back, past any cached copy.
+            // Read the address back, past any cached copy.
             if (function_exists('opcache_invalidate')) {
                 opcache_invalidate($configService->getConfigFile(), true);
             }

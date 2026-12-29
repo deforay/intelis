@@ -46272,6 +46272,9 @@ msgstr "Le nom d'utilisateur ou le mot de passe de la base de données est incor
 msgid "This user cannot open a database with this name. Check the database name."
 msgstr "Cet utilisateur ne peut pas ouvrir de base de données portant ce nom. Vérifiez le nom de la base de données."
 
+msgid "The configuration file cannot be saved. Ask your system administrator to check its file permissions and the free disk space."
+msgstr "Le fichier de configuration ne peut pas être enregistré. Demandez à votre administrateur système de vérifier les droits d'accès au fichier et l'espace disque disponible."
+
 msgid "This database has no InteLIS tables. Check the database name."
 msgstr "Cette base de données ne contient pas les tables InteLIS. Vérifiez le nom de la base de données."
 
