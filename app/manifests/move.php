@@ -213,11 +213,13 @@ $statusLabels = [
         let destinations = null;
 
         $(document).ready(function() {
+            // Before the dropdown starts: it marks each option, and a copy with the mark
+            // of a removed option cannot be selected.
+            destinations = $('#assignLab option').clone();
             $('#testingLab, #assignLab').mentat({
                 width: '100%',
                 placeholder: "<?= _translate('-- Select --', true); ?>"
             });
-            destinations = $('#assignLab option').clone();
             $('#daterange').daterangepicker({
                 locale: {
                     cancelLabel: "<?= _translate('Clear', true); ?>",
