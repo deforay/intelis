@@ -45,6 +45,9 @@ for ($i = 0; $i < $counter; $i++) {
 	$arr[$configResult[$i]['name']] = $configResult[$i]['value'];
 }
 
+// As stored. A Sample ID prefix saved empty means no prefix, a missing one means the
+// code of the test, and the next line makes both null.
+$savedConfig = $arr;
 $arr = MiscUtility::arrayEmptyStringsToNull($arr);
 
 // Get locale directory list
@@ -86,11 +89,18 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		width: 10%;
 	}
 
+	/* The layout hides what overflows this wrapper, which also stops the action bar
+	   below from staying in view. "clip" hides the same without that effect. */
+	.wrapper {
+		overflow: clip;
+	}
+
 	.config-modern {
-		background: #f6f7fb;
-		border-radius: 12px;
-		padding: 25px;
-		box-shadow: 0 10px 30px rgba(31, 50, 82, 0.08);
+		background: #fff;
+		border-top: 3px solid #d2d6de;
+		border-radius: 3px;
+		padding: 15px 20px 20px;
+		box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
 	}
 
 	.config-box {
@@ -99,157 +109,183 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		margin-bottom: 0;
 	}
 
-	.config-box-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 10px;
-		border: none;
-		padding-left: 0;
-		padding-right: 0;
-	}
-
-	.config-box-title {
-		margin: 0;
-		font-size: 20px;
-		font-weight: 600;
-		color: #2b3a4a;
-	}
-
-	.config-box-subtitle {
-		margin: 2px 0 0;
-		font-size: 13px;
-		color: #6b7c93;
+	.config-box .box-body {
+		padding: 0;
 	}
 
 	.config-toolbar {
 		display: grid;
-		grid-template-columns: minmax(0, 1.8fr) minmax(220px, 0.8fr);
-		grid-auto-rows: auto;
-		gap: 12px 18px;
-		background: #fff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 12px 16px;
-		margin: 10px 0 25px;
-		box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px 15px;
 	}
 
 	.config-search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex: 1 1 280px;
-		max-width: 520px;
+		position: relative;
 	}
 
-	.config-search em {
-		color: #94a3b8;
+	.config-search-icon {
+		position: absolute;
+		top: 50%;
+		left: 14px;
+		transform: translateY(-50%);
+		color: #72777c;
+		pointer-events: none;
 	}
 
-	.config-search input {
+	.config-modern .config-search input,
+	.config-modern .config-jump select {
 		width: 100%;
-		border-radius: 30px;
-		padding-left: 16px;
+		height: 40px;
+	}
+
+	.config-modern .config-search input {
+		padding-left: 40px;
+		padding-right: 40px;
+	}
+
+	/* The searchable jump menu, as high as the search box. */
+	.config-modern .config-jump .select2-selection--single {
+		height: 40px;
+	}
+
+	/* The page has its own button to clear the search. */
+	.config-search input::-webkit-search-cancel-button {
+		display: none;
 	}
 
 	.config-clear-search {
-		padding: 0 8px;
-		color: #64748b;
+		position: absolute;
+		top: 5px;
+		right: 6px;
 		display: none;
+		width: 30px;
+		height: 30px;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: none;
+		color: #72777c;
 	}
 
-	.config-jump {
+	.config-clear-search:hover,
+	.config-clear-search:focus {
+		background: #eaf1f6;
+		color: #23527c;
+	}
+
+	.config-toolbar-hint {
+		min-height: 18px;
+		font-size: 13px;
+		color: #72777c;
+	}
+
+	/* Under the jump menu, against the right edge. */
+	#configSearchHint {
+		text-align: right;
+	}
+
+	/* Under the page header, which stays in place. The script below measures it. */
+	.config-sticky-actions {
+		position: sticky;
+		top: 50px;
+		z-index: 15;
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
-	}
-
-	.config-jump select {
-		width: 100%;
-		border-radius: 30px;
-		border-color: #cbd5f5;
-	}
-
-	.config-section-actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: 10px;
-		margin-bottom: 20px;
+		justify-content: space-between;
 		flex-wrap: wrap;
+		gap: 10px;
+		margin: 7px -20px 15px;
+		padding: 10px 20px;
+		background: #fff;
+		border-bottom: 1px solid #e4e9ee;
+	}
+
+	.config-sticky-actions.is-stuck {
+		box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+	}
+
+	.config-sticky-actions .btn {
+		min-width: 100px;
+	}
+
+	.config-page-actions {
+		display: flex;
+		gap: 8px;
+		margin-left: auto;
 	}
 
 	.config-section-actions .btn {
-		border-radius: 20px;
-		font-size: 13px;
-		border-color: #cbd5f5;
+		color: #3c8dbc;
+		background: #fff;
+		border-color: #d5dbe1;
 	}
 
-	.config-search-status {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		font-size: 13px;
-		color: #475569;
-		margin-bottom: 15px;
-		min-height: 18px;
+	.config-section-actions .btn:hover,
+	.config-section-actions .btn:focus {
+		color: #23527c;
+		background: #eaf1f6;
 	}
 
-	.config-search-status .text-danger {
-		display: none;
-	}
-
+	/* A section looks like the Filters panel of the request pages (style.css). */
 	.config-modern .panel {
-		border: 1px solid #e4e8f1;
-		border-radius: 12px;
-		box-shadow: 0 8px 18px rgba(43, 58, 74, 0.05);
-		margin-bottom: 20px;
+		border: 1px solid #d5dbe1;
+		border-radius: 6px;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+		margin-bottom: 12px;
 	}
 
 	.config-modern .panel-heading {
-		background: #fff;
-		border-bottom: 1px solid #edf1f7;
-		padding: 14px 18px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
+		min-height: 48px;
+		padding: 8px 15px;
+		background: #f4f7f9;
+		border-bottom: 1px solid #d5dbe1;
+		border-radius: 5px 5px 0 0;
+		cursor: pointer;
+	}
+
+	.config-modern .panel-heading:hover {
+		background: #eaf1f6;
+	}
+
+	.config-modern .is-collapsed .panel-heading {
+		border-bottom-color: transparent;
+		border-radius: 5px;
 	}
 
 	.config-modern .panel-title {
-		font-size: 16px;
+		font-size: 15px;
 		font-weight: 600;
-		color: #1e293b;
+		color: #333;
 	}
 
 	.config-section-toggle {
+		flex: 0 0 auto;
+		padding: 5px;
 		border: none;
-		background: #f1f5f9;
-		color: #475569;
-		border-radius: 50%;
-		width: 32px;
-		height: 32px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		background: none;
+		color: #3c8dbc;
+		font-size: 14px;
 	}
 
-	.config-section-toggle:hover {
-		background: #e2e8f0;
+	.config-section-toggle span {
+		margin-right: 4px;
+		color: #72777c;
+		font-size: 12px;
+	}
+
+	.panel-heading:hover .config-section-toggle,
+	.panel-heading:hover .config-section-toggle span {
+		color: #23527c;
 	}
 
 	.config-modern .panel-body {
 		padding: 25px 25px 10px;
 		background: #fff;
-	}
-
-	.config-section.is-collapsed .panel-body {
-		display: none;
-	}
-
-	.config-section.is-collapsed .config-section-toggle em {
-		transform: rotate(180deg);
+		border-radius: 0 0 5px 5px;
 	}
 
 	.config-match {
@@ -257,6 +293,13 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		border-radius: 10px;
 		padding-top: 12px;
 		padding-bottom: 12px;
+	}
+
+	.config-found {
+		padding: 1px 0;
+		border-radius: 2px;
+		background: #ffe14d;
+		color: inherit;
 	}
 
 	.config-modern .form-group {
@@ -299,39 +342,6 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		color: #7486a6;
 	}
 
-	.config-sticky-actions {
-		position: sticky;
-		top: 70px;
-		z-index: 15;
-		display: flex;
-		justify-content: flex-end;
-		gap: 10px;
-		padding: 12px 15px;
-		background: rgba(246, 247, 251, 0.95);
-		border: 1px solid #dfe7fb;
-		border-radius: 12px;
-		box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
-		margin-bottom: 20px;
-	}
-
-	.config-sticky-actions .btn {
-		min-width: 110px;
-		border-radius: 20px;
-	}
-
-	.config-footer-actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: 10px;
-		padding-top: 20px;
-		border-top: 1px solid #e2e8f0;
-	}
-
-	.config-footer-actions .btn {
-		border-radius: 20px;
-		min-width: 110px;
-	}
-
 	@media (max-width: 767px) {
 		.config-modern {
 			padding: 15px;
@@ -342,32 +352,40 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		}
 
 		.config-toolbar {
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
+			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.config-section-toggle {
-			width: 28px;
-			height: 28px;
+		.config-toolbar-hint {
+			min-height: 0;
+		}
+
+		#configSearchHint {
+			text-align: left;
+		}
+
+		/* The result of a search stays next to the search box. */
+		.config-jump,
+		#configSearchHint {
+			order: 1;
 		}
 
 		.config-sticky-actions {
-			top: 60px;
-			flex-direction: column;
+			margin: 7px -15px 15px;
+			padding: 10px 15px;
 		}
 
-		.config-jump {
-			width: 100%;
+		.config-sticky-actions .btn {
+			min-width: 0;
 		}
 
-		.config-section-actions {
-			flex-direction: column;
-			align-items: stretch;
+		/* Icons only, so that the bar keeps to one row. */
+		.config-section-actions .btn span {
+			display: none;
 		}
 
-		.config-section-actions .btn {
-			width: 100%;
+		/* The arrow alone leaves room for the title. */
+		.config-section-toggle span {
+			display: none;
 		}
 	}
 </style>
@@ -387,57 +405,64 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 		<div class="config-modern">
 			<div class="box box-default config-box">
-				<div class="box-header with-border config-box-header">
-					<div>
-						<p class="config-box-subtitle">
-							<?php echo _translate("Use search or the jump menu to move directly to any configuration section."); ?>
-						</p>
-					</div>
-					<?php if (_isAllowed("/global-config/edit-global-config.php") && !isset($_GET['e'])) { ?>
-						<a href="edit-global-config.php?e=1" class="btn btn-primary">
-							<em class="fa-solid fa-pen-to-square"></em>
-							<?= _htmlTranslate("Edit General Configuration"); ?>
-						</a>
-					<?php } ?>
-				</div>
 				<div class="config-toolbar">
 					<div class="config-search">
-						<em class="fa-solid fa-magnifying-glass" aria-hidden="true"></em>
+						<em class="fa-solid fa-magnifying-glass config-search-icon" aria-hidden="true"></em>
 						<input type="search" name="configSearch" id="configSearch" class="form-control"
 							placeholder="<?php echo _htmlTranslate('Search settings by keyword'); ?>"
-							aria-label="<?php echo _translate('Search settings'); ?>" autocomplete="off" />
-						<button type="button" class="btn btn-link config-clear-search"
-							id="clearConfigSearch"><?php echo _translate("Clear"); ?></button>
+							aria-label="<?php echo _htmlTranslate('Search settings'); ?>" autocomplete="off" />
+						<button type="button" class="config-clear-search" id="clearConfigSearch"
+							title="<?php echo _htmlTranslate('Clear'); ?>"
+							aria-label="<?php echo _htmlTranslate('Clear'); ?>"><em class="fa-solid fa-xmark"
+								aria-hidden="true"></em></button>
 					</div>
 					<div class="config-jump">
 						<select id="configSectionJump" class="form-control"
+							aria-label="<?php echo _htmlTranslate("Jump to a section"); ?>"
 							data-placeholder="<?php echo _htmlTranslate("Jump to a section"); ?>">
 							<option value=""><?php echo _translate("Jump to a section"); ?></option>
 						</select>
 					</div>
+					<div class="config-toolbar-hint" aria-live="polite">
+						<span id="configSearchFeedback" style="display:none;"></span>
+						<span id="configSearchNoResults" class="text-danger"
+							style="display:none;"><?php echo _translate("No settings match your search."); ?></span>
+					</div>
+					<div class="config-toolbar-hint" id="configSearchHint">
+						<?php echo _translate("Use search or the jump menu to move directly to any configuration section."); ?>
+					</div>
 				</div>
-				<div class="config-search-status">
-					<span id="configSearchFeedback" class="text-muted" style="display:none;"></span>
-					<span id="configSearchNoResults"
-						class="text-danger"><?php echo _translate("No settings match your search."); ?></span>
+				<div class="config-sticky-actions" id="configActions">
+					<div class="btn-group config-section-actions">
+						<button type="button" class="btn btn-default" id="expandAllConfigSections"
+							title="<?php echo _htmlTranslate("Expand All"); ?>"
+							aria-label="<?php echo _htmlTranslate("Expand All"); ?>">
+							<em class="fa-solid fa-angles-down" aria-hidden="true"></em>
+							<span><?php echo _translate("Expand All"); ?></span>
+						</button>
+						<button type="button" class="btn btn-default" id="collapseAllConfigSections"
+							title="<?php echo _htmlTranslate("Collapse All"); ?>"
+							aria-label="<?php echo _htmlTranslate("Collapse All"); ?>">
+							<em class="fa-solid fa-angles-up" aria-hidden="true"></em>
+							<span><?php echo _translate("Collapse All"); ?></span>
+						</button>
+					</div>
+					<div class="config-page-actions">
+						<?php if (isset($_GET['e'])) { ?>
+							<button type="button" class="btn btn-primary hideFooter" onclick="validateNow();return false;">
+								<em class="fa-solid fa-floppy-disk"></em> <?php echo _translate("Save"); ?>
+							</button>
+							<a href="edit-global-config.php" class="btn btn-default hideFooter">
+								<em class="fa-solid fa-rotate-left"></em> <?php echo _translate("Cancel"); ?>
+							</a>
+						<?php } elseif (_isAllowed("/global-config/edit-global-config.php")) { ?>
+							<a href="edit-global-config.php?e=1" class="btn btn-primary">
+								<em class="fa-solid fa-pen-to-square"></em>
+								<?= _htmlTranslate("Edit General Configuration"); ?>
+							</a>
+						<?php } ?>
+					</div>
 				</div>
-				<div class="config-sticky-actions hideFooter">
-					<button type="button" class="btn btn-primary" onclick="validateNow();return false;">
-						<em class="fa-solid fa-floppy-disk"></em> <?php echo _translate("Save"); ?>
-					</button>
-					<a href="edit-global-config.php" class="btn btn-default">
-						<?php echo _translate("Cancel"); ?>
-					</a>
-				</div>
-				<div class="config-section-actions">
-					<button type="button" class="btn btn-default btn-sm" id="expandAllConfigSections">
-						<em class="fa-solid fa-arrow-down"></em> <?php echo _translate("Expand All"); ?>
-					</button>
-					<button type="button" class="btn btn-default btn-sm" id="collapseAllConfigSections">
-						<em class="fa-solid fa-arrow-up"></em> <?php echo _translate("Collapse All"); ?>
-					</button>
-				</div>
-				<!-- /.box-header -->
 				<div class="box-body">
 					<!-- form start -->
 					<form class="form-horizontal" method='post' name='editGlobalConfigForm' id='editGlobalConfigForm'
@@ -1204,16 +1229,17 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
-														$sPrefixMMYY = '';
-														$sPrefixYY = '';
+														$storedPrefix = $savedConfig['sample_code_prefix'] ?? 'VL';
+														$sPrefixMMYY = $sPrefixYY = '';
 														$sPrefixMMYYDisplay = 'disabled="disabled"';
 														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['sample_code_prefix'];
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['sample_code'] == 'YY') {
-															$sPrefixYY = $arr['sample_code_prefix'];
+														if ($arr['sample_code'] == 'YY') {
+															$sPrefixYY = $storedPrefix;
 															$sPrefixYYDisplay = '';
+														} else {
+															$sPrefixMMYY = $storedPrefix;
+															// Every format except Auto starts the Sample ID with the prefix.
+															$sPrefixMMYYDisplay = $arr['sample_code'] == 'auto' ? $sPrefixMMYYDisplay : '';
 														}
 														?>
 														<input type="radio"
@@ -1233,7 +1259,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															name="sample_code" value="MMYY" <?php echo ($arr['sample_code'] == 'MMYY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
-															class="boxWidth prefixMMYY readPage" id="prefixMMYY"
+															class="boxWidth prefixMMYY readPage" id="prefixMMYY" data-stored-prefix="<?= _escapeRequestValue($storedPrefix); ?>"
 															name="sample_code_prefix"
 															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
@@ -1299,7 +1325,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															id="vl_min_patient_id_length" name="vl_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['vl_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['vl_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -1488,23 +1514,24 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
-														$sPrefixMMYY = 'EID';
-														$sPrefixYY = '';
+														$storedPrefix = $savedConfig['eid_sample_code_prefix'] ?? 'EID';
+														$sPrefixMMYY = $sPrefixYY = '';
 														$sPrefixMMYYDisplay = 'disabled="disabled"';
 														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['eid_sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['eid_sample_code_prefix'];
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['eid_sample_code'] == 'YY') {
-															$sPrefixYY = $arr['eid_sample_code_prefix'];
+														if ($arr['eid_sample_code'] == 'YY') {
+															$sPrefixYY = $storedPrefix;
 															$sPrefixYYDisplay = '';
+														} else {
+															$sPrefixMMYY = $storedPrefix;
+															// Every format except Auto starts the Sample ID with the prefix.
+															$sPrefixMMYYDisplay = $arr['eid_sample_code'] == 'auto' ? $sPrefixMMYYDisplay : '';
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the EID Sample ID Format'); ?>"
 															id="eid_auto_generate_yy" name="eid_sample_code" value="YY"
 															<?php echo ($arr['eid_sample_code'] == 'YY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
+															onclick="makeReadonly('eid_prefixMMYY','eid_prefixYY')">&nbsp;<input
 															<?php echo $sPrefixYYDisplay; ?> type="text"
 															class="eid_boxWidth eid_prefixYY readPage" id="eid_prefixYY"
 															name="eid_sample_code_prefix"
@@ -1514,9 +1541,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the EID Sample ID Format'); ?>"
 															id="eid_auto_generate_mmyy" name="eid_sample_code" value="MMYY"
-															<?php echo ($arr['eid_sample_code'] == 'MMYY') ? 'checked' : ''; ?> onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
+															<?php echo ($arr['eid_sample_code'] == 'MMYY') ? 'checked' : ''; ?> onclick="makeReadonly('eid_prefixYY','eid_prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
-															class="eid_boxWidth eid_prefixMMYY readPage" id="eid_prefixMMYY"
+															class="eid_boxWidth eid_prefixMMYY readPage" id="eid_prefixMMYY" data-stored-prefix="<?= _escapeRequestValue($storedPrefix); ?>"
 															name="eid_sample_code_prefix"
 															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
@@ -1580,7 +1607,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															id="eid_min_patient_id_length" name="eid_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['eid_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['eid_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -1704,23 +1731,24 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
-														$sPrefixMMYY = 'C19';
-														$sPrefixYY = '';
+														$storedPrefix = $savedConfig['covid19_sample_code_prefix'] ?? 'C19';
+														$sPrefixMMYY = $sPrefixYY = '';
 														$sPrefixMMYYDisplay = 'disabled="disabled"';
 														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['covid19_sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['covid19_sample_code_prefix'];
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['covid19_sample_code'] == 'YY') {
-															$sPrefixYY = $arr['covid19_sample_code_prefix'];
+														if ($arr['covid19_sample_code'] == 'YY') {
+															$sPrefixYY = $storedPrefix;
 															$sPrefixYYDisplay = '';
+														} else {
+															$sPrefixMMYY = $storedPrefix;
+															// Every format except Auto starts the Sample ID with the prefix.
+															$sPrefixMMYYDisplay = $arr['covid19_sample_code'] == 'auto' ? $sPrefixMMYYDisplay : '';
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
 															title="<?= _htmlTranslate("Select the COVID-19 sample ID format"); ?>"
 															id="covid19_auto_generate_yy" name="covid19_sample_code"
 															value="YY" <?php echo ($arr['covid19_sample_code'] == 'YY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
+															onclick="makeReadonly('covid19_prefixMMYY','covid19_prefixYY')">&nbsp;<input
 															<?php echo $sPrefixYYDisplay; ?> type="text"
 															class="covid19_boxWidth covid19_prefixYY readPage"
 															id="covid19_prefixYY" name="covid19_sample_code_prefix"
@@ -1730,10 +1758,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															title="<?= _htmlTranslate("Select the COVID-19 sample ID format"); ?>"
 															id="covid19_auto_generate_mmyy" name="covid19_sample_code"
 															value="MMYY" <?php echo ($arr['covid19_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
+															onclick="makeReadonly('covid19_prefixYY','covid19_prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
 															class="covid19_boxWidth covid19_prefixMMYY readPage"
-															id="covid19_prefixMMYY" name="covid19_sample_code_prefix"
+															id="covid19_prefixMMYY" data-stored-prefix="<?= _escapeRequestValue($storedPrefix); ?>" name="covid19_sample_code_prefix"
 															title="Enter Prefix" value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														MMYY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
@@ -1796,7 +1824,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															name="covid19_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['covid19_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['covid19_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -1892,23 +1920,24 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
-														$sPrefixMMYY = 'C19';
-														$sPrefixYY = '';
+														$storedPrefix = $savedConfig['hepatitis_sample_code_prefix'] ?? 'HEP';
+														$sPrefixMMYY = $sPrefixYY = '';
 														$sPrefixMMYYDisplay = 'disabled="disabled"';
 														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['hepatitis_sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['hepatitis_sample_code_prefix'];
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['hepatitis_sample_code'] == 'YY') {
-															$sPrefixYY = $arr['hepatitis_sample_code_prefix'];
+														if ($arr['hepatitis_sample_code'] == 'YY') {
+															$sPrefixYY = $storedPrefix;
 															$sPrefixYYDisplay = '';
+														} else {
+															$sPrefixMMYY = $storedPrefix;
+															// Every format except Auto starts the Sample ID with the prefix.
+															$sPrefixMMYYDisplay = $arr['hepatitis_sample_code'] == 'auto' ? $sPrefixMMYYDisplay : '';
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_auto_generate_yy" name="hepatitis_sample_code"
 															value="YY" <?php echo ($arr['hepatitis_sample_code'] == 'YY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
+															onclick="makeReadonly('hepatitis_prefixMMYY','hepatitis_prefixYY')">&nbsp;<input
 															<?php echo $sPrefixYYDisplay; ?> type="text"
 															class="hepatitis_boxWidth hepatitis_prefixYY"
 															id="hepatitis_prefixYY" name="hepatitis_sample_code_prefix"
@@ -1919,10 +1948,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															title="<?php echo _htmlTranslate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_auto_generate_mmyy" name="hepatitis_sample_code"
 															value="MMYY" <?php echo ($arr['hepatitis_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
+															onclick="makeReadonly('hepatitis_prefixYY','hepatitis_prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
 															class="hepatitis_boxWidth hepatitis_prefixMMYY"
-															id="hepatitis_prefixMMYY" name="hepatitis_sample_code_prefix"
+															id="hepatitis_prefixMMYY" data-stored-prefix="<?= _escapeRequestValue($storedPrefix); ?>" name="hepatitis_sample_code_prefix"
 															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -1988,7 +2017,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															name="hepatitis_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['hepatitis_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['hepatitis_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -2064,22 +2093,23 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
-														$sPrefixMMYY = 'TB';
-														$sPrefixYY = '';
+														$storedPrefix = $savedConfig['tb_sample_code_prefix'] ?? 'TB';
+														$sPrefixMMYY = $sPrefixYY = '';
 														$sPrefixMMYYDisplay = 'disabled="disabled"';
 														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['tb_sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['tb_sample_code_prefix'];
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['tb_sample_code'] == 'YY') {
-															$sPrefixYY = $arr['tb_sample_code_prefix'];
+														if ($arr['tb_sample_code'] == 'YY') {
+															$sPrefixYY = $storedPrefix;
 															$sPrefixYYDisplay = '';
+														} else {
+															$sPrefixMMYY = $storedPrefix;
+															// Every format except Auto starts the Sample ID with the prefix.
+															$sPrefixMMYYDisplay = $arr['tb_sample_code'] == 'auto' ? $sPrefixMMYYDisplay : '';
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the TB Sample ID Format'); ?>"
 															id="tb_auto_generate_yy" name="tb_sample_code" value="YY" <?php echo ($arr['tb_sample_code'] == 'YY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
+															onclick="makeReadonly('tb_prefixMMYY','tb_prefixYY')">&nbsp;<input
 															<?php echo $sPrefixYYDisplay; ?> type="text"
 															class="tb_boxWidth tb_prefixYY readPage" id="tb_prefixYY"
 															name="tb_sample_code_prefix"
@@ -2090,9 +2120,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															title="<?php echo _htmlTranslate('Select the TB Sample ID Format'); ?>"
 															id="tb_auto_generate_mmyy" name="tb_sample_code" value="MMYY"
 															<?php echo ($arr['tb_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
+															onclick="makeReadonly('tb_prefixYY','tb_prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
-															class="tb_boxWidth tb_prefixMMYY readPage" id="tb_prefixMMYY"
+															class="tb_boxWidth tb_prefixMMYY readPage" id="tb_prefixMMYY" data-stored-prefix="<?= _escapeRequestValue($storedPrefix); ?>"
 															name="tb_sample_code_prefix"
 															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
@@ -2155,7 +2185,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															id="tb_min_patient_id_length" name="tb_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['tb_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['tb_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -2276,23 +2306,24 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
-														$sPrefixMMYY = 'CD4';
-														$sPrefixYY = '';
+														$storedPrefix = $savedConfig['cd4_sample_code_prefix'] ?? 'CD4';
+														$sPrefixMMYY = $sPrefixYY = '';
 														$sPrefixMMYYDisplay = 'disabled="disabled"';
 														$sPrefixYYDisplay = 'disabled="disabled"';
-														if ($arr['cd4_sample_code'] == 'MMYY') {
-															$sPrefixMMYY = $arr['cd4_sample_code_prefix'];
-															$sPrefixMMYYDisplay = '';
-														} elseif ($arr['cd4_sample_code'] == 'YY') {
-															$sPrefixYY = $arr['cd4_sample_code_prefix'];
+														if ($arr['cd4_sample_code'] == 'YY') {
+															$sPrefixYY = $storedPrefix;
 															$sPrefixYYDisplay = '';
+														} else {
+															$sPrefixMMYY = $storedPrefix;
+															// Every format except Auto starts the Sample ID with the prefix.
+															$sPrefixMMYYDisplay = $arr['cd4_sample_code'] == 'auto' ? $sPrefixMMYYDisplay : '';
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_auto_generate_yy" name="cd4_sample_code" value="YY"
 															<?php echo ($arr['cd4_sample_code'] == 'YY') ? 'checked' : ''; ?>
-															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
+															onclick="makeReadonly('cd4_prefixMMYY','cd4_prefixYY')">&nbsp;<input
 															<?php echo $sPrefixYYDisplay; ?> type="text"
 															class="cd4_boxWidth cd4_prefixYY readPage" id="cd4_prefixYY"
 															name="cd4_sample_code_prefix"
@@ -2302,9 +2333,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _htmlTranslate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_auto_generate_mmyy" name="cd4_sample_code" value="MMYY"
-															<?php echo ($arr['cd4_sample_code'] == 'MMYY') ? 'checked' : ''; ?> onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
+															<?php echo ($arr['cd4_sample_code'] == 'MMYY') ? 'checked' : ''; ?> onclick="makeReadonly('cd4_prefixYY','cd4_prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
-															class="cd4_boxWidth cd4_prefixMMYY readPage" id="cd4_prefixMMYY"
+															class="cd4_boxWidth cd4_prefixMMYY readPage" id="cd4_prefixMMYY" data-stored-prefix="<?= _escapeRequestValue($storedPrefix); ?>"
 															name="cd4_sample_code_prefix"
 															title="<?php echo _htmlTranslate('Enter Prefix'); ?>"
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
@@ -2368,7 +2399,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															id="cd4_min_patient_id_length" name="cd4_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['cd4_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['cd4_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -2512,7 +2543,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 															name="generic_min_patient_id_length"
 															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
-															value="<?= $arr['generic_min_patient_id_length'] ?? 3 ?>"
+															value="<?= (int) ($arr['generic_min_patient_id_length'] ?? 0) ?>"
 															style="max-width:60px;" />
 													</div>
 												</div>
@@ -2731,19 +2762,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 							</div>
 							<!-- /.box-body -->
-							<div class="box-footer hideFooter config-footer-actions">
-								<input type="hidden" class="readPage" name="removedLogoImage" id="removedLogoImage" />
-								<input type="hidden" class="" name="csrf_token" id="csrf_token"
-									value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
-								<a class="btn btn-primary" href="javascript:void(0);"
-									onclick="validateNow();return false;">
-									<em class="fa-solid fa-floppy-disk"></em> <?php echo _translate("Save"); ?>
-								</a>
-								<a href="edit-global-config.php" class="btn btn-default">
-									<em class="fa-solid fa-rotate-left"></em> <?php echo _translate("Cancel"); ?>
-								</a>
-							</div>
-							<!-- /.box-footer -->
+							<input type="hidden" class="readPage" name="removedLogoImage" id="removedLogoImage" />
+							<input type="hidden" class="" name="csrf_token" id="csrf_token"
+								value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
 					</form>
 					<!-- /.row -->
 				</div>
@@ -2797,7 +2818,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 			const $heading = $section.find('.panel-heading').first();
 			if (!$heading.find('.config-section-toggle').length) {
-				const $toggle = $('<button type="button" class="config-section-toggle" aria-expanded="true"><em class="fa-solid fa-chevron-up" aria-hidden="true"></em></button>');
+				const $toggle = $('<button type="button" class="config-section-toggle"><span></span> <em class="fa-solid" aria-hidden="true"></em></button>');
 				$heading.append($toggle);
 			}
 
@@ -2807,9 +2828,14 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			}
 		});
 
-		$('.config-section-toggle').off('click').on('click', function () {
-			const $section = $(this).closest('.config-section');
-			toggleSection($section);
+		// The whole heading folds the section. A click on its button arrives here too.
+		$('.config-section .panel-heading').off('click').on('click', function () {
+			toggleSection($(this).closest('.config-section'));
+		});
+
+		// Folded at first, as the Filters panel of the request pages is.
+		$sections.each(function () {
+			foldSection($(this), true);
 		});
 
 		$('#collapseAllConfigSections').off('click').on('click', function () {
@@ -2820,42 +2846,54 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			setSectionState(false);
 		});
 
-		$('#clearConfigSearch').hide();
-		$('#configSearchNoResults').hide();
-		$('#configSearchFeedback').hide();
+		// The action bar gets a shadow while the page scrolls under it.
+		const actions = document.getElementById('configActions');
+		const markStuck = function () {
+			const top = parseFloat(getComputedStyle(actions).top) || 0;
+			actions.classList.toggle('is-stuck', window.scrollY > 0 && actions.getBoundingClientRect().top <= top + 1);
+		};
+		// On a phone the page header takes two rows.
+		const placeActions = function () {
+			actions.style.top = document.querySelector('.main-header .navbar').offsetHeight + 'px';
+			markStuck();
+		};
+		window.addEventListener('scroll', markStuck, { passive: true });
+		new ResizeObserver(placeActions).observe(document.querySelector('.main-header .navbar'));
+		placeActions();
 
 		buildConfigSectionJump();
+	}
+
+	// Marks a section as folded or open, and shows its fields to match.
+	function foldSection($section, collapse, duration = 0) {
+		const hint = collapse
+			? "<?= _jsTranslate('Expand'); ?>"
+			: "<?= _jsTranslate('Collapse'); ?>";
+		const $toggle = $section.find('.config-section-toggle').first();
+		$section.toggleClass('is-collapsed', collapse);
+		$toggle.attr('aria-expanded', String(!collapse))
+			.attr('aria-label', $section.attr('data-section-title') + ': ' + hint);
+		$toggle.find('span').text(hint);
+		$toggle.find('em').toggleClass('fa-chevron-down', collapse).toggleClass('fa-chevron-up', !collapse);
+
+		const $body = $section.find('.panel-body').first().stop(true, true);
+		if (duration === 0) {
+			$body.toggle(!collapse);
+		} else if (collapse) {
+			$body.slideUp(duration);
+		} else {
+			$body.slideDown(duration);
+		}
 	}
 
 	function toggleSection($section, forceCollapse = null) {
 		if (!$section || !$section.length) {
 			return;
 		}
-
-		const $body = $section.find('.panel-body').first();
-		const $toggle = $section.find('.config-section-toggle');
-		const $icon = $toggle.find('em');
-		const collapse = forceCollapse !== null ? forceCollapse : !$section.hasClass('is-collapsed');
-
-		if (forceCollapse !== null) {
-			if (collapse && $section.hasClass('is-collapsed')) {
-				return;
-			}
-			if (!collapse && !$section.hasClass('is-collapsed')) {
-				return;
-			}
-		}
-
-		if (collapse) {
-			$section.addClass('is-collapsed');
-			$body.stop(true, true).slideUp(150);
-			$icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
-			$toggle.attr('aria-expanded', 'false');
-		} else {
-			$section.removeClass('is-collapsed');
-			$body.stop(true, true).slideDown(150);
-			$icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
-			$toggle.attr('aria-expanded', 'true');
+		const isCollapsed = $section.hasClass('is-collapsed');
+		const collapse = forceCollapse ?? !isCollapsed;
+		if (collapse !== isCollapsed) {
+			foldSection($section, collapse, 150);
 		}
 	}
 
@@ -2894,11 +2932,56 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			}
 			const $target = $('#' + targetId);
 			if ($target.length) {
-				toggleSection($target, false);
+				if ($target.is(':hidden')) {
+					$('#clearConfigSearch').trigger('click');
+				}
+				foldSection($target, false);
+				// Below the page header and the action bar, which cover the top.
+				const actions = document.getElementById('configActions');
+				const covered = (parseFloat(getComputedStyle(actions).top) || 0) + actions.offsetHeight + 12;
 				$('html, body').animate({
-					scrollTop: $target.offset().top - 80
+					scrollTop: $target.offset().top - covered
 				}, 250);
 			}
+		});
+		// After the off() above, which would also remove the listener this adds.
+		$select.mentat({ placeholder: placeholder, width: '100%' });
+	}
+
+	// Marks the searched words in the section titles and in the text of the settings.
+	// An empty query only takes the old marks away.
+	function markFoundText(query) {
+		document.querySelectorAll('.config-found').forEach(function (mark) {
+			const parent = mark.parentNode;
+			mark.replaceWith(...mark.childNodes);
+			parent.normalize();
+		});
+		if (!query) {
+			return;
+		}
+
+		const words = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+		document.querySelectorAll('.config-section .panel-title, .config-section .form-group').forEach(function (area) {
+			const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+			const texts = [];
+			while (walker.nextNode()) {
+				// A list or a text box cannot show a mark.
+				if (!walker.currentNode.parentElement.closest('select, textarea, script, style, .select2-container, .config-found')) {
+					texts.push(walker.currentNode);
+				}
+			}
+			texts.forEach(function (text) {
+				const matches = [...text.data.matchAll(words)];
+				// From the last match back, so the earlier positions stay right.
+				matches.reverse().forEach(function (match) {
+					const found = text.splitText(match.index);
+					found.splitText(match[0].length);
+					const mark = document.createElement('mark');
+					mark.className = 'config-found';
+					found.replaceWith(mark);
+					mark.append(found);
+				});
+			});
 		});
 	}
 
@@ -2932,6 +3015,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		function runSearch() {
 			const query = String($searchInput.val() ?? '').trim().toLowerCase();
 			let matchCount = 0;
+			markFoundText(query);
 
 			if (!query) {
 				$('.config-section').show();
@@ -3008,8 +3092,21 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		if (deleteTemplate) {
 			$('#deleteTemplate').val(deleteTemplate.join(','));
 		}
+		// The check skips fields that are out of sight, so a required field in a folded
+		// section would be saved empty. Open every section for it, then fold the ones
+		// without a mistake again.
+		const $outOfSight = $('.config-section').filter('.is-collapsed, :hidden').show();
+		const $folded = $outOfSight.filter('.is-collapsed');
+		$folded.each(function () {
+			foldSection($(this), false);
+		});
 		flag = deforayValidator.init({
 			formId: 'editGlobalConfigForm'
+		});
+		$folded.each(function () {
+			if (!$(this).find('.lt-invalid').length) {
+				foldSection($(this), true);
+			}
 		});
 
 		if (flag) {
@@ -3074,10 +3171,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			$('.autoSample').hide();
 			$('#auto-sample-eg').show();
 			$('#auto-sample-code2').show();
-			$('.boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('');
 		} else {
 			$('#auto-sample-eg').hide();
-			$('.boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('');
 		}
 	});
 
@@ -3099,10 +3196,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			$('.eid_autoSample').hide();
 			$('#eid_auto-sample-eg').show();
 			$('#eid_auto-sample-code2').show();
-			$('.eid_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('eid_');
 		} else {
 			$('#eid_auto-sample-eg').hide();
-			$('.eid_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('eid_');
 		}
 	});
 
@@ -3124,10 +3221,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			$('.covid19_autoSample').hide();
 			$('#covid19_auto-sample-eg').show();
 			$('#covid19_auto-sample-code2').show();
-			$('.covid19_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('covid19_');
 		} else {
 			$('#covid19_auto-sample-eg').hide();
-			$('.covid19_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('covid19_');
 		}
 	});
 
@@ -3149,10 +3246,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			$('.hepatitis_autoSample').hide();
 			$('#hepatitis_auto-sample-eg').show();
 			$('#hepatitis_auto-sample-code2').show();
-			$('.hepatitis_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('hepatitis_');
 		} else {
 			$('#hepatitis_auto-sample-eg').hide();
-			$('.hepatitis_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('hepatitis_');
 		}
 	});
 
@@ -3174,10 +3271,35 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			$('.tb_autoSample').hide();
 			$('#tb_auto-sample-eg').show();
 			$('#tb_auto-sample-code2').show();
-			$('.tb_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('tb_');
 		} else {
 			$('#tb_auto-sample-eg').hide();
-			$('.tb_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+			keepPrefixBox('tb_');
+		}
+	});
+
+	$("input:radio[name=cd4_sample_code]").click(function () {
+		if (this.value == 'MMYY' || this.value == 'YY') {
+			$('#cd4_auto-sample-eg').show();
+			$('.cd4_autoSample').hide();
+			if (this.value == 'MMYY') {
+				$('#cd4_auto-sample-code-MMYY').show();
+			} else {
+				$('#cd4_auto-sample-code-YY').show();
+			}
+		} else if (this.value == 'auto') {
+			$('.cd4_autoSample').hide();
+			$('#cd4_auto-sample-eg').show();
+			$('#cd4_auto-sample-code').show();
+			$('.cd4_boxWidth').removeClass('isRequired').attr('disabled', true).val('');
+		} else if (this.value == 'auto2') {
+			$('.cd4_autoSample').hide();
+			$('#cd4_auto-sample-eg').show();
+			$('#cd4_auto-sample-code2').show();
+			keepPrefixBox('cd4_');
+		} else {
+			$('#cd4_auto-sample-eg').hide();
+			keepPrefixBox('cd4_');
 		}
 	});
 
@@ -3214,6 +3336,22 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		$("#" + id1).val('');
 		$("#" + id1).attr("disabled", 'disabled').removeClass('isRequired');
 		$("#" + id2).attr("disabled", false).addClass('isRequired');
+	}
+
+	// Auto 2, Numeric and Alpha Numeric have no box of their own, but their Sample IDs
+	// start with the prefix too. It stays in the MMYY box, where the admin can change it.
+	function keepPrefixBox(test) {
+		var yy = $("#" + test + "prefixYY");
+		var mmyy = $("#" + test + "prefixMMYY");
+		var open = yy.prop("disabled") ? mmyy : yy;
+		var prefix = open.val();
+		// Both boxes closed, or one that a click on YY or MMYY emptied and nobody filled
+		// in: the admin did not choose this, so the stored prefix comes back.
+		if (open.prop("disabled") || (prefix === '' && open.hasClass('isRequired'))) {
+			prefix = mmyy.attr("data-stored-prefix");
+		}
+		yy.val('').attr("disabled", true).removeClass('isRequired');
+		mmyy.val(prefix).attr("disabled", false).removeClass('isRequired');
 	}
 
 	function showExportFormat() {
