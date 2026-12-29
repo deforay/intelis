@@ -570,9 +570,11 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 																<?php
 																$vlTestReasonQueryRow = "SELECT * from r_vl_test_reasons where test_reason_id=? OR test_reason_name = ?";
 																$vlTestReasonResultRow = $db->rawQuery($vlTestReasonQueryRow, [trim((string) $vlQueryInfo['reason_for_vl_testing']), trim((string) $vlQueryInfo['reason_for_vl_testing'])]);
+																// The database may hold the name as "Routine", the form sends "routine"
+																$testReason = strtolower(trim((string) ($vlTestReasonResultRow[0]['test_reason_name'] ?? $vlQueryInfo['reason_for_vl_testing'])));
 																$checked = '';
 																$display = '';
-																if (trim((string) $vlQueryInfo['reason_for_vl_testing']) == $vlTestReasonResultRow[0]['test_reason_id']) {
+																if ($testReason === 'routine') {
 																	$checked = 'checked="checked"';
 																	$display = 'block';
 																} else {
@@ -620,7 +622,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 																<?php
 																$checked = '';
 																$display = '';
-																if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'failure' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'failure') {
+																if ($testReason === 'failure') {
 																	$checked = 'checked="checked"';
 																	$display = 'block';
 																} else {
@@ -668,7 +670,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 																<?php
 																$checked = '';
 																$display = '';
-																if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'suspect' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'suspect') {
+																if ($testReason === 'suspect') {
 																	$checked = 'checked="checked"';
 																	$display = 'block';
 																} else {

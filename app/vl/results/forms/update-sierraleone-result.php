@@ -479,9 +479,13 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<div class="col-lg-12">
 														<label class="radio-inline">
 															<?php
+															$vlTestReasonResultRow = \App\Registries\ContainerRegistry::get(\App\Repositories\Reference\ReferenceDataRepository::class)
+															     ->findByIdOrName('test-reason', 'vl', trim((string) $vlQueryInfo['reason_for_vl_testing']));
+															// The database may hold the name as "Routine", the form sends "routine"
+															$testReason = strtolower(trim((string) ($vlTestReasonResultRow[0]['test_reason_name'] ?? $vlQueryInfo['reason_for_vl_testing'])));
 															$checked = '';
 															$display = '';
-															if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'routine') {
+															if ($testReason === 'routine') {
 																$checked = 'checked="checked"';
 																$display = 'block';
 															} else {
@@ -520,7 +524,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 															<?php
 															$checked = '';
 															$display = '';
-															if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'failure') {
+															if ($testReason === 'failure') {
 																$checked = 'checked="checked"';
 																$display = 'block';
 															} else {
@@ -560,7 +564,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 															<?php
 															$checked = '';
 															$display = '';
-															if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'suspect') {
+															if ($testReason === 'suspect') {
 																$checked = 'checked="checked"';
 																$display = 'block';
 															} else {

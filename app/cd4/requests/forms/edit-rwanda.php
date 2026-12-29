@@ -253,7 +253,7 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="dob">Date of Birth <?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
-                                                  <input type="text" name="dob" id="dob" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="<?= _htmlTranslate("Enter the Date of Birth"); ?>" onchange="getAge();checkARTInitiationDate();" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['patient_dob']); ?>" />
+                                                  <input type="text" name="dob" id="dob" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired requiredWithoutAge" : ''; ?>" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="<?= _htmlTranslate("Enter the Date of Birth"); ?>" onchange="getAge();checkARTInitiationDate();" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['patient_dob']); ?>" />
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">
@@ -265,7 +265,7 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="ageInMonths">If Age
-                                                       < 1, Age in Month(s) </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate("Age in Month(s)"); ?>" title="Enter age in months" />
+                                                       < 1, Age in Month(s) </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate("Age in Month(s)"); ?>" title="Enter age in months" value="<?= _escapeRequestValue($cd4QueryInfo['patient_age_in_months']); ?>" />
                                              </div>
                                         </div>
                                    </div>
@@ -1178,6 +1178,7 @@ $rch = '';
      }
 
      function validateNow() {
+          requireDobWithoutAge();
           flag = deforayValidator.init({
                formId: 'cd4RequestFormRwd'
           });

@@ -368,10 +368,12 @@ $disable = "disabled = 'disabled'";
 															<?php
 															$vlTestReasonResultRow = \App\Registries\ContainerRegistry::get(\App\Repositories\Reference\ReferenceDataRepository::class)
 															     ->findByIdOrName('test-reason', 'vl', trim((string) $vlQueryInfo['reason_for_vl_testing']));
+															// The database may hold the name as "Routine", the form sends "routine"
+															$testReason = strtolower(trim((string) ($vlTestReasonResultRow[0]['test_reason_name'] ?? $vlQueryInfo['reason_for_vl_testing'])));
 															$checked = '';
 															$display = '';
 															$vlValue = '';
-															if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'routine' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'routine') {
+															if ($testReason === 'routine') {
 																$checked = 'checked="checked"';
 																$display = 'block';
 																if ($vlQueryInfo['last_vl_result_routine'] != null && trim((string) $vlQueryInfo['last_vl_result_routine']) !== '' && trim((string) $vlQueryInfo['last_vl_result_routine']) !== '<20' && trim((string) $vlQueryInfo['last_vl_result_routine']) !== 'tnd') {
@@ -417,7 +419,7 @@ $disable = "disabled = 'disabled'";
 															$checked = '';
 															$display = '';
 															$vlValue = '';
-															if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'suspect' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'suspect') {
+															if ($testReason === 'suspect') {
 																$checked = 'checked="checked"';
 																$display = 'block';
 																if ($vlQueryInfo['last_vl_result_failure'] != null && trim((string) $vlQueryInfo['last_vl_result_failure']) !== '' && trim((string) $vlQueryInfo['last_vl_result_failure']) !== '<20' && trim((string) $vlQueryInfo['last_vl_result_failure']) !== 'tnd') {
@@ -464,7 +466,7 @@ $disable = "disabled = 'disabled'";
 															$checked = '';
 															$display = '';
 															$vlValue = '';
-															if (trim((string) $vlQueryInfo['reason_for_vl_testing']) === 'failure' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'failure') {
+															if ($testReason === 'failure') {
 																$checked = 'checked="checked"';
 																$display = 'block';
 																if ($vlQueryInfo['last_vl_result_failure_ac'] != null && trim((string) $vlQueryInfo['last_vl_result_failure_ac']) !== '' && trim((string) $vlQueryInfo['last_vl_result_failure_ac']) !== '<20' && trim((string) $vlQueryInfo['last_vl_result_failure_ac']) !== 'tnd') {
