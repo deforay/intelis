@@ -18,6 +18,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 use const SAMPLE_STATUS\ACCEPTED;
+use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 
@@ -89,7 +90,7 @@ final class ApiUserScopeTest extends TestCase
         foreach (['api_facility_scope_enforce' => 'yes', 'vl_form' => '7'] as $name => $value) {
             $db->insert('global_config', ['display_name' => $name, 'name' => $name, 'value' => $value]);
         }
-        foreach ([RECEIVED_AT_CLINIC, RECEIVED_AT_TESTING_LAB, ACCEPTED] as $status) {
+        foreach ([RECEIVED_AT_CLINIC, RECEIVED_AT_TESTING_LAB, ACCEPTED, CANCELLED] as $status) {
             $db->insert('r_sample_status', ['status_id' => $status, 'status_name' => "S$status", 'status' => 'active']);
         }
         $db->insert('roles', [
@@ -349,21 +350,36 @@ final class ApiUserScopeTest extends TestCase
     }
 
     /**
+     * @param array<string, ?string> $answers more of the sample
+     * @return array<string, ?string>
+     */
+    private static function sample(int $facility, array $answers = []): array
+    {
+        return $answers + [
+            'appSampleCode' => 'NEW-1', 'labId' => '5', 'facilityId' => (string) $facility,
+            'sampleCollectionDate' => '2026-08-01 09:00:00', 'instanceId' => 'test-instance',
+            'patientId' => 'P-1', 'artNo' => 'P-1', 'childId' => 'P-1', 'testType' => '1',
+        ];
+    }
+
+    /**
+     * @param list<array<string, string>> $samples
+     * @return list<array<string, mixed>> the answer for each sample
+     */
+    private static function save(string $test, array $samples): array
+    {
+        $payload = self::drive("/api/v1.1/$test/save-request.php", ['appVersion' => '1.0', 'data' => $samples]);
+        self::assertCount(count($samples), $payload['data'] ?? [], (string) json_encode($payload));
+        return array_values($payload['data']);
+    }
+
+    /**
      * @param array<string, string> $answers more of the sample
      * @return array<string, mixed> the answer for one sample of this clinic
      */
-    private static function saveAt(int $facility, array $answers = []): array
+    private static function saveAt(int $facility, array $answers = [], string $test = 'vl'): array
     {
-        $payload = self::drive('/api/v1.1/vl/save-request.php', [
-            'appVersion' => '1.0',
-            'data' => [$answers + [
-                'appSampleCode' => 'NEW-1', 'labId' => '5', 'facilityId' => (string) $facility,
-                'sampleCollectionDate' => '2026-08-01 09:00:00', 'instanceId' => 'test-instance',
-                'patientId' => 'P-1', 'artNo' => 'P-1',
-            ]],
-        ]);
-        self::assertCount(1, $payload['data'] ?? [], (string) json_encode($payload));
-        return $payload['data'][0];
+        return self::save($test, [self::sample($facility, $answers)])[0];
     }
 
     private static function assertSaved(int $facility): void
@@ -468,10 +484,163 @@ final class ApiUserScopeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testALabsUserSavesNoRequestForAnotherFacility(): void
+    public function testALabsUserSavesARequestOfAnyClinicForTheirLab(): void
     {
         self::caller('no', [], 5);
+        self::assertSaved(2);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabsUserSavesNoRequestForAnotherLab(): void
+    {
+        self::caller('no', [], 6);
         self::assertRefused(6);
+    }
+
+    /** @return array<string, array{string, array{string, list<int>, ?int}, array<string, ?string>}> */
+    public static function newSamplesOutOfScope(): array
+    {
+        $cases = [];
+        foreach (array_keys(self::FORMS) as $test) {
+            $cases += [
+                "$test, a clinic's user for another clinic" => [$test, ['no', [1], null], ['facilityId' => '2']],
+                "$test, a lab's user for another lab" => [$test, ['no', [], 5], ['labId' => '6']],
+                // MySQL saves 5.9 as 6
+                "$test, a lab that is no whole number" => [$test, ['no', [], 5], ['labId' => '5.9']],
+                "$test, a lab's user without a clinic" => [$test, ['no', [], 5], ['facilityId' => null]],
+            ];
+        }
+        return $cases;
+    }
+
+    /**
+     * @param array{string, list<int>, ?int} $user
+     * @param array<string, ?string> $answers null: the client leaves the field out
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('newSamplesOutOfScope')]
+    public function testANewSampleOutOfScopeIsRefused(string $test, array $user, array $answers): void
+    {
+        self::caller(...$user);
+
+        $sample = array_filter(self::sample(1, $answers), is_string(...));
+        $answer = self::save($test, [$sample])[0];
+
+        self::assertSame(
+            ['failed', 'Facility not in your scope'],
+            [$answer['status'], $answer['message'] ?? null],
+            (string) json_encode($answer)
+        );
+        self::assertSame([], LegacyAppHarness::db()->rawQuery('SELECT unique_id FROM ' . self::FORMS[$test]) ?: []);
+    }
+
+    /** @return array<string, array{string, array{string, list<int>, ?int}, int, int, bool}> */
+    public static function savedSamples(): array
+    {
+        $cases = [];
+        foreach (array_keys(self::FORMS) as $test) {
+            // user, the clinic of the saved sample, the clinic they post, may they change it
+            $cases += [
+                "$test, another clinic's sample" => [$test, ['no', [1], null], 2, 1, false],
+                "$test, their clinic's sample" => [$test, ['no', [1], null], 1, 1, true],
+                "$test, their lab's sample" => [$test, ['no', [], 5], 2, 1, true],
+                "$test, integration account" => [$test, ['yes', [], null], 2, 1, true],
+            ];
+        }
+        return $cases;
+    }
+
+    /**
+     * A client names a saved sample by its lab and appSampleCode, so the clinic it
+     * posts does not show whose sample it changes.
+     *
+     * @param array{string, list<int>, ?int} $user
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('savedSamples')]
+    public function testOnlyASampleInScopeIsChanged(string $test, array $user, int $saved, int $posted, bool $may): void
+    {
+        self::caller(...$user);
+        $form = self::FORMS[$test];
+        LegacyAppHarness::db()->insert($form, [
+            'vlsm_instance_id' => 'test-instance', 'unique_id' => 'uid-1', 'app_sample_code' => 'NEW-1',
+            'sample_code' => 'S1', 'remote_sample_code' => 'R1', 'facility_id' => $saved, 'lab_id' => 5,
+            'result_status' => RECEIVED_AT_CLINIC, 'locked' => 'no', 'sample_collection_date' => '2026-07-01 09:00:00',
+            'request_created_by' => 'someone-else',
+        ]);
+
+        $answer = self::saveAt($posted, [], $test);
+
+        self::assertSame($may ? 'success' : 'failed', $answer['status'], (string) json_encode($answer));
+        $rows = LegacyAppHarness::db()->rawQuery("SELECT facility_id, sample_collection_date FROM $form");
+        self::assertCount(1, $rows);
+        self::assertSame($may ? $posted : $saved, (int) $rows[0]['facility_id']);
+        self::assertSame($may ? '2026-08-01 09:00:00' : '2026-07-01 09:00:00', $rows[0]['sample_collection_date']);
+    }
+
+    /** The second copy finds the sample that the first one saved. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testASampleSentTwiceInOneRequestIsSavedOnce(string $test): void
+    {
+        self::caller('no', [1], null);
+
+        $answers = self::save($test, [self::sample(1), self::sample(1)]);
+
+        self::assertSame(['success', 'success'], array_column($answers, 'status'), (string) json_encode($answers));
+        self::assertCount(1, LegacyAppHarness::db()->rawQuery('SELECT unique_id FROM ' . self::FORMS[$test]));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function forms(): array
+    {
+        return array_map(static fn(string $test): array => [$test], array_combine(
+            array_keys(self::FORMS),
+            array_keys(self::FORMS)
+        ));
+    }
+
+    /** @return array<string, array{array{string, list<int>, ?int}, list<string>}> */
+    public static function usersAndCancelled(): array
+    {
+        return [
+            'integration account' => [['yes', [], null], self::ALL],
+            'a clinic' => [['no', [1], null], ['S1', 'S2']],
+            'a lab' => [['no', [], 5], ['S1', 'S3']],
+            'neither' => [['no', [], null], []],
+        ];
+    }
+
+    /**
+     * @param array{string, list<int>, ?int} $user
+     * @param list<string> $cancelled
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('usersAndCancelled')]
+    public function testOnlySamplesInScopeAreCancelled(array $user, array $cancelled): void
+    {
+        self::caller(...$user);
+        self::seedSamples();
+        LegacyAppHarness::db()->rawQuery('UPDATE form_vl SET result_status = ?', [RECEIVED_AT_CLINIC]);
+
+        self::drive('/api/v1.1/cancel-requests.php', ['testType' => 'vl', 'sampleCode' => self::ALL]);
+
+        self::assertSame($cancelled, array_column(LegacyAppHarness::db()->rawQuery(
+            'SELECT sample_code FROM form_vl WHERE result_status = ? ORDER BY sample_code',
+            [CANCELLED]
+        ) ?: [], 'sample_code'));
+    }
+
+    /** With the setting on 'no', a server logs the refusal and saves. */
+    #[RunInSeparateProcess]
+    public function testAServerThatOnlyWarnsSavesTheRequest(): void
+    {
+        self::caller('no', [1], null);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE global_config SET value = 'no' WHERE name = 'api_facility_scope_enforce'"
+        );
+        self::forgetCachedReads();
+        self::assertSaved(2);
     }
 
     #[RunInSeparateProcess]

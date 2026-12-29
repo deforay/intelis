@@ -1689,11 +1689,9 @@ final class CommonService
     }
 
     /**
-     * Whether API facility-scope enforcement is currently on.
-     *
-     * Operators flip the global_config flag to 'yes' once the observe-mode
-     * logs (see checkApiFacilityAllowed) confirm no legitimate flow is
-     * being mis-flagged. Default: 'no' (observe-only).
+     * Whether the API refuses what is outside the user's scope (see ApiUserScope).
+     * Migration 5.9.46 switches it on. With 'no' in global_config, the API only
+     * logs a warning and goes on.
      */
     public function isApiFacilityScopeEnforced(): bool
     {
@@ -1701,40 +1699,74 @@ final class CommonService
     }
 
     /**
-     * Check whether an API-supplied facility/lab id is within the
-     * authenticated API user's scope (see ApiUserScope). Returns true on
-     * LIS and non-STS instances (no facility-map concept). On STS, an
-     * integration account passes for every facility, a user with a facility
-     * map for the facilities in it, and a user with no map and a testing lab
-     * for that lab. On a mismatch it logs a warning so operators can audit
-     * observe-mode behaviour before flipping isApiFacilityScopeEnforced()
-     * to 'yes'.
-     *
-     * Unlike assertFacilityAllowed(), this does NOT throw -- API
-     * endpoints typically process batches and decide per-item whether
-     * to skip or reject based on isApiFacilityScopeEnforced().
+     * Whether an API user may name this facility or lab. Only an STS limits this.
+     * Logs a warning when the user may not. The caller refuses, and only when
+     * isApiFacilityScopeEnforced().
      *
      * @param array<string, mixed>|null $user the row UsersService::findUserByApiToken() returns
      */
     public function checkApiFacilityAllowed(int $facilityId, ?string $facilityMap, ?array $user, string $context = ''): bool
     {
-        if ($this->isLISInstance()) {
+        if (!$this->isSTSInstance() || ApiUserScope::of($user, $facilityMap)->allowsFacility($facilityId)) {
             return true;
         }
+        $this->logOutOfApiScope($user, $facilityMap, $context, ['facilityId' => $facilityId]);
+        return false;
+    }
+
+    /**
+     * The same for a sample that an API user sends, changes or cancels. A sample
+     * that is saved already must be theirs too: a client names it by its lab and
+     * appSampleCode, whatever facility it posts.
+     *
+     * The IDs come as the client sent them. MySQL saves 5.9 as 6, so only a whole
+     * number counts as an ID.
+     *
+     * @param array<string, mixed>|null $user the row UsersService::findUserByApiToken() returns
+     * @param array<string, mixed>|null $savedSample its row, with facility_id and lab_id
+     */
+    public function checkApiSampleAllowed(
+        mixed $facilityId,
+        mixed $labId,
+        ?array $savedSample,
+        ?string $facilityMap,
+        ?array $user,
+        string $context = ''
+    ): bool {
         if (!$this->isSTSInstance()) {
             return true;
         }
-        if (ApiUserScope::of($user, $facilityMap)->allowsFacility($facilityId)) {
+        $scope = ApiUserScope::of($user, $facilityMap);
+        [$facilityId, $labId] = array_map(
+            static fn(mixed $id): int => is_scalar($id) && ctype_digit((string) $id) ? (int) $id : 0,
+            [$facilityId, $labId]
+        );
+        $savedFacilityId = (int) ($savedSample['facility_id'] ?? 0);
+        if (
+            ($facilityId > 0 || $scope->seesEverything())
+            && $scope->allowsSample($facilityId, $labId)
+            && ($savedSample === null || $scope->allowsSample($savedFacilityId, (int) ($savedSample['lab_id'] ?? 0)))
+        ) {
             return true;
         }
+        $this->logOutOfApiScope($user, $facilityMap, $context, [
+            'facilityId' => $facilityId,
+            'labId' => $labId,
+            'savedFacilityId' => $savedSample === null ? null : $savedFacilityId,
+        ]);
+        return false;
+    }
+
+    /** @param array<string, int|null> $asked */
+    private function logOutOfApiScope(?array $user, ?string $facilityMap, string $context, array $asked): void
+    {
         LoggerUtility::logWarning('API facility-scope check failed', [
             'userId' => $user['user_id'] ?? null,
-            'facilityId' => $facilityId,
+            ...$asked,
             'facilityMap' => $facilityMap,
             'context' => $context,
             'enforce' => $this->isApiFacilityScopeEnforced() ? 'yes' : 'no',
         ]);
-        return false;
     }
 
     /**

@@ -105,12 +105,16 @@ try {
             continue;
         }
 
-        // STS-as-LIS hardening: only cancel samples whose facility is in
-        // the API user's facilityMap. Observe-only by default
-        // (global_config 'api_facility_scope_enforce'='no' -> log and
-        // proceed); flip to 'yes' to actually skip out-of-scope cancels.
-        if (!$general->checkApiFacilityAllowed($rowFacilityId, $apiUserFacilityMap, $user, 'api/cancel-requests')
-            && $general->isApiFacilityScopeEnforced()) {
+        // The clinic or the lab must be the user's own: see ApiUserScope.
+        $isInScope = $general->checkApiSampleAllowed(
+            $rowFacilityId,
+            (int) ($row['lab_id'] ?? 0),
+            null,
+            $apiUserFacilityMap,
+            $user,
+            'api/cancel-requests'
+        );
+        if (!$isInScope && $general->isApiFacilityScopeEnforced()) {
             $response[$key]['status'] = 'fail';
             $response[$key]['message'] = _translate('Facility not in your scope');
             $response[$key]['sampleCode'] = $row['sample_code'] ?? null;
