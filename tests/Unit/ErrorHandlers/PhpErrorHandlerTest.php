@@ -227,6 +227,16 @@ final class PhpErrorHandlerTest extends TestCase
         $this->assertContains('Elsewhere', $this->errorMessages());
     }
 
+    public function testTheSameErrorInAnotherFileOrOfAnotherKindIsLoggedToo(): void
+    {
+        $handler = new PhpErrorHandler(false);
+        $handler(E_USER_ERROR, 'Broken', '/app/one.php', 1);
+        $handler(E_USER_ERROR, 'Broken', '/app/two.php', 1);
+        $handler(E_RECOVERABLE_ERROR, 'Broken', '/app/one.php', 1);
+
+        $this->assertSame(['Broken', 'Broken', 'Broken'], $this->errorMessages());
+    }
+
     public function testErrorsLeaveRoomForAWarning(): void
     {
         $handler = new PhpErrorHandler(false);

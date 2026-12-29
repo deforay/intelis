@@ -160,6 +160,34 @@ final class LabConnectServiceTest extends TestCase
         self::assertSame('old', self::saved()['token']);
     }
 
+    /** The transaction is the first statement after the address changed, so it can find the connection gone. */
+    public function testAConnectionLostBeforeTheTokenIsSavedPutsTheAddressBack(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lis-instance', 'sts_token' => 'old']);
+        $address = 'old';
+        $saveAddress = static function () use ($db, &$address): callable {
+            $address = 'new';
+            $db->autoReconnect = false;
+            self::otherConnection()->query('KILL ' . (int) $db->rawQueryOne('SELECT CONNECTION_ID() AS id')['id']);
+            return static function () use (&$address): void {
+                $address = 'old';
+            };
+        };
+
+        try {
+            $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY, $saveAddress);
+            $thrown = false;
+        } catch (\mysqli_sql_exception) {
+            $thrown = true;
+        } finally {
+            $db->autoReconnect = true;
+        }
+
+        self::assertTrue($thrown, 'the lost connection was noticed');
+        self::assertSame('old', $address);
+    }
+
     /** The token as another process, such as a sync, reads it. */
     private static function tokenOthersSee(): ?string
     {

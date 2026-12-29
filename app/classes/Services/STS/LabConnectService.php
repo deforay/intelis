@@ -281,8 +281,9 @@ final class LabConnectService
     {
         // Before the transaction: other processes must see the old token gone by then.
         $undoAddress = $saveAddress !== null ? $saveAddress() : null;
-        $this->db->beginTransaction();
         try {
+            // In the try: a lost connection fails here, with the address already changed.
+            $this->db->beginTransaction();
             $this->writeInstance(['sts_token' => $token, 'sts_token_refused_at' => null]);
             $this->db->whereEq('name', 'sc_testing_lab_id');
             $this->db->update('system_config', ['value' => $labId]);
