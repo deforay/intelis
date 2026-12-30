@@ -160,7 +160,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           <h1><em class="fa-solid fa-pen-to-square"></em> <?= _translate("VIRAL LOAD LABORATORY REQUEST FORM"); ?> </h1>
           <ol class="breadcrumb">
                <li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _translate("Home"); ?></a></li>
-               <li class="active"><?= _translate("Add VL Request"); ?></li>
+               <li class="active"><?= _translate("Edit VL Request"); ?></li>
           </ol>
      </section>
      <!-- Main content -->

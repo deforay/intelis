@@ -93,6 +93,15 @@ $key = (string) $general->getGlobalConfig('key');
 	th {
 		font-size: 15px;
 	}
+
+	/* Nine columns: long IDs and names wrap, and on a narrow screen only the table scrolls */
+	#patientModalDataTable td {
+		overflow-wrap: anywhere;
+	}
+
+	.box-body {
+		overflow-x: auto;
+	}
 </style>
 
 <div class="content-wrapper">

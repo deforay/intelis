@@ -90,7 +90,7 @@
                 },
                 function(data) {
                     if (data >= '1') {
-                        showModal('/vl/requests/patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
+                        showModal('/vl/requests/patient-modal.php?artNo=' + encodeURIComponent(String($("#artPatientNo").val() ?? '').trim()), 1200, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }

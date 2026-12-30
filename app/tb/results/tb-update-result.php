@@ -8,7 +8,7 @@ use App\Services\SampleAccessService;
 use App\Utilities\DateUtility;
 use App\Exceptions\SystemException;
 
-$title = "TB | Edit Request";
+$title = _translate("Enter TB Result");
 
 require_once APPLICATION_PATH . '/header.php';
 ?>

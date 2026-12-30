@@ -788,7 +788,7 @@ $multiTestResults = $general->treatAsLIS();
                },
                     function (data) {
                          if (data >= '1') {
-                              showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim() + '&testType=' + String($("#testType").val() ?? '').trim(), 900, 520);
+                              showModal('patient-modal.php?artNo=' + encodeURIComponent(String($("#artPatientNo").val() ?? '').trim()) + '&testType=' + encodeURIComponent(String($("#testType").val() ?? '').trim()), 900, 520);
                          } else {
                               $("#showEmptyResult").show();
                          }

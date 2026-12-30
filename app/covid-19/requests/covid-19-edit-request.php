@@ -237,7 +237,7 @@ require_once($fileArray[$arr['vl_form']]);
             },
                 function (data) {
                     if (data >= '1') {
-                        showModal('patient-modal.php?artNo=' + String($("#artPatientNo").val() ?? '').trim(), 900, 520);
+                        showModal('patient-modal.php?artNo=' + encodeURIComponent(String($("#artPatientNo").val() ?? '').trim()), 900, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }

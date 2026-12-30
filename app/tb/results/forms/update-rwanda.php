@@ -1029,8 +1029,8 @@ if ($isLisInstance) {
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="finalInterpretationConfirmModalLabel"><?php echo _translate('Confirm Final Interpretation'); ?></h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="<?php echo _translate('Close'); ?>"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="finalInterpretationConfirmModalLabel"><?php echo _translate('Confirm Final Interpretation'); ?></h4>
             </div>
             <div class="modal-body">
                 <p id="finalInterpretationConfirmMessage"><?php echo _translate('Once a Final Interpretation is entered, this test can no longer be referred to another lab. Are you sure you want to continue?'); ?></p>
