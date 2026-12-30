@@ -992,6 +992,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
 
 
 
+<script src="<?= _asset('/assets/js/patient-place.js') ?>"></script>
 <script type="text/javascript">
     changeProvince = true;
     changeFacility = true;
@@ -1317,27 +1318,9 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
     }
 
     function getPatientDistrictDetails(val) {
-
-        $.blockUI();
-        var pName = val;
-        if (String(pName ?? '').trim() != '') {
-            $.post("/internal/site-options", {
-                pName: pName,
-                requestType: 'patient',
-                dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',
-                testType: 'covid19'
-
-            },
-                function (data) {
-                    if (data != "") {
-                        details = data.split("###");
-                        $("#patientDistrict").html(details[1]);
-                    }
-                });
-        } else if (pName == '') {
+        if (val == '') {
             $('#patientProvince').html("<?php echo _jsStringEscape($province); ?>");
-            $("#patientDistrict").html("<option value=''> -- Select -- </option>");
         }
-        $.unblockUI();
+        PatientPlace.fillDistricts(val, '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>', "<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
     }
 </script>

@@ -947,7 +947,7 @@ for (const file of provinceForms) {
     });
 }
 
-for (const file of covidForms.filter((each) => /-cameroon\.php$/.test(each))) {
+for (const file of covidForms.filter((each) => /-(cameroon|sierraleone|southsudan)\.php$/.test(each))) {
     test(`${file} selects the picked district when its list has loaded, not after a delay`, () => {
         const page = fs.readFileSync(path.join(root, file), 'utf8');
         const chosen = [];
@@ -960,8 +960,21 @@ for (const file of covidForms.filter((each) => /-cameroon\.php$/.test(each))) {
         context.setPatientDetails(JSON.stringify({ patient_province_name: 'Home Province', patient_district: 28 }));
         assert.deepEqual(chosen, [['Home Province', 28]]);
         assert.match(page, /PatientPlace\.fillDistricts\(/);
+        assert.match(page, /id="patientProvince"[^\n]*(\n[^\n]*)?onchange="getPatientDistrictDetails\(this(\.value)?\);"/);
     });
 }
+
+test('the COVID-19 edit forms with a district list keep the saved district', () => {
+    const forms = phpFiles(path.join(root, 'app/covid-19/requests/forms'))
+        .filter((file) => /edit-/.test(file) && /function getPatientDistrictDetails/.test(fs.readFileSync(file, 'utf8')));
+    assert.equal(forms.length, 4);
+    for (const file of forms) {
+        const page = fs.readFileSync(file, 'utf8');
+        assert.match(page, /onchange="getPatientDistrictDetails\(this\.value\);"/, file);
+        assert.match(page, /PatientPlace\.fillDistricts\(val, '<\?php echo _jsStringEscape\(\$covid19Info\['patient_district'\]\); \?>'/, file);
+        assert.match(page, /_asset\('\/assets\/js\/patient-place\.js'\)/, file);
+    }
+});
 
 // A blank province puts $province back as the options: a loop over it would leave none
 test('no COVID-19 form loses its province options to a loop', () => {

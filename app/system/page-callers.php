@@ -268,6 +268,7 @@ return [
         '/covid-19/requests/forms/add-southsudan.php',
         '/covid-19/requests/forms/edit-cameroon.php',
         '/covid-19/requests/forms/edit-drc.php',
+        '/covid-19/requests/forms/edit-png.php',
         '/covid-19/requests/forms/edit-sierraleone.php',
         '/covid-19/requests/forms/edit-southsudan.php',
     ],
