@@ -159,10 +159,16 @@ final class ApiSaveKeepsTimesTest extends TestCase
     #[RunInSeparateProcess]
     public function testThePostedTimeIsSaved(string $module, string $table, array $dates): void
     {
-        $this->post($module, array_fill_keys(array_keys($dates), '23-Sep-2021 14:01'));
+        // Another minute for each field, so that one saved in the column of another is noticed
+        $posted = $expected = [];
+        foreach (array_keys($dates) as $i => $field) {
+            $posted[$field] = sprintf('23-Sep-2021 14:%02d', $i + 1);
+            $expected[$dates[$field]] = sprintf('2021-09-23 14:%02d:00', $i + 1);
+        }
+        $this->post($module, $posted);
 
         self::assertSame(
-            array_fill_keys(array_values($dates), '2021-09-23 14:01:00'),
+            $expected,
             $this->rows('SELECT ' . implode(', ', $dates) . " FROM $table")[0]
         );
     }
