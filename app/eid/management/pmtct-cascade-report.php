@@ -630,8 +630,8 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     <div class="modal-dialog pmtct-modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="pmtctDrillModalLabel">&nbsp;</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="<?= _htmlTranslate('Close'); ?>"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="pmtctDrillModalLabel">&nbsp;</h4>
             </div>
             <div class="modal-body">
                 <div class="pmtct-meta-strip" id="pmtctDrillMeta" style="display:none;"></div>
@@ -650,8 +650,8 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     <div class="modal-dialog pmtct-modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="pmtctHistoryModalLabel">&nbsp;</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="<?= _htmlTranslate('Close'); ?>"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="pmtctHistoryModalLabel">&nbsp;</h4>
             </div>
             <div class="modal-body" id="pmtctHistoryBody"></div>
             <div class="modal-footer">

@@ -786,8 +786,8 @@ foreach ($rejectionTypeResult as $type) {
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="cancelConfirmModalLabel"><?php echo _translate('Confirm Cancellation'); ?></h4>
 				<button type="button" class="close" data-dismiss="modal" aria-label="<?php echo _translate('Close'); ?>"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title" id="cancelConfirmModalLabel"><?php echo _translate('Confirm Cancellation'); ?></h4>
 			</div>
 			<div class="modal-body">
 				<p><?php echo _translate('Cancelling means the selected sample(s) will not be tested. This action should only be used when testing will not be performed.'); ?></p>

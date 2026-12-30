@@ -169,7 +169,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("VIRAL LOAD LABORATORY REQUEST FORM"); ?> </h1>
 		<ol class="breadcrumb">
 			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
-			<li class="active"><?= _htmlTranslate("Add VL Request"); ?></li>
+			<li class="active"><?= _htmlTranslate("Edit VL Request"); ?></li>
 		</ol>
 	</section>
 

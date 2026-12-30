@@ -978,3 +978,16 @@ test('no COVID-19 form asks for the time of birth', () => {
     });
     assert.deepEqual(asking.map((file) => path.relative(root, file)), []);
 });
+
+test('every patient pop-up is opened with the typed value encoded, so an ID with & or # is not cut short', () => {
+    const calls = [...phpFiles(path.join(root, 'app')), ...phpFiles(path.join(root, 'public/assets/js'))]
+        .flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/showModal\(('[^']*patient-modal\.php\?.*), \d+, \d+\);/g)]
+            .map(([, address]) => [path.relative(root, file), address]));
+    assert.ok(calls.length >= 9, `only ${calls.length} calls found`);
+    for (const [name, address] of calls) {
+        const typed = 'A&B#1 é';
+        const url = vm.runInNewContext(address, { $: () => ({ val: () => typed }), patientCode: typed, encodeURIComponent });
+        const values = [...new URL(url, 'http://localhost/').searchParams.values()];
+        assert.ok(values.length > 0 && values.every((value) => value === typed), `${name}: ${url}`);
+    }
+});
