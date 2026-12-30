@@ -14,6 +14,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Response;
 use App\Services\ResultQrCodeService;
+use App\Utilities\LoggerUtility;
 
 class AppAuthMiddleware implements MiddlewareInterface
 {
@@ -87,11 +88,15 @@ class AppAuthMiddleware implements MiddlewareInterface
     /** @var Closure(): bool whether setup is still open: no administrator yet */
     private readonly Closure $setupOpen;
 
+    /** @var Closure(string): bool whether the user with this ID is active */
+    private readonly Closure $userActive;
+
     /**
      * @param ?bool $cli whether this is a command-line run; tests pass false
      * @param ?callable(): bool $setupOpen tests pass one; by default the database is asked
+     * @param ?callable(string): bool $userActive likewise
      */
-    public function __construct(?bool $cli = null, ?callable $setupOpen = null)
+    public function __construct(?bool $cli = null, ?callable $setupOpen = null, ?callable $userActive = null)
     {
         $this->cli = $cli ?? CommonService::isCliRequest();
         $this->setupOpen = $setupOpen !== null
@@ -104,6 +109,20 @@ class AppAuthMiddleware implements MiddlewareInterface
                     return $db->rawQueryValue('SELECT 1 FROM user_details WHERE role_id = 1 LIMIT 1') === null;
                 } catch (Throwable) {
                     return false;
+                }
+            };
+        $this->userActive = $userActive !== null
+            ? Closure::fromCallable($userActive)
+            : static function (string $userId): bool {
+                // If the database cannot say, nobody is signed out for it: the next check will.
+                try {
+                    return !empty(ContainerRegistry::get(DatabaseService::class)->rawQueryOne(
+                        "SELECT user_id FROM user_details WHERE user_id = ? AND status = 'active'",
+                        [$userId]
+                    ));
+                } catch (Throwable $e) {
+                    LoggerUtility::logError('Could not check that a signed-in user is active', ['error' => $e->getMessage()]);
+                    return true;
                 }
             };
     }
@@ -162,6 +181,20 @@ class AppAuthMiddleware implements MiddlewareInterface
                 return $this->redirect('/login/login.php');
             }
             return $this->jsonExpired();
+        }
+
+        // A user made inactive, or deleted, is signed out here: sign-in is the only
+        // other place that reads the status. Not timed by last_activity, which the
+        // system-admin pages move on in the same session.
+        if (!empty($_SESSION['userId'])) {
+            $checked = self::activityToStore($_SESSION['user_checked_at'] ?? null, time());
+            if ($checked !== ($_SESSION['user_checked_at'] ?? null)) {
+                if (!($this->userActive)((string) $_SESSION['userId'])) {
+                    $this->expireSession();
+                    return $isAjax ? $this->jsonExpired() : $this->redirect('/login/login.php');
+                }
+                $_SESSION['user_checked_at'] = $checked;
+            }
         }
 
         // The page notices tell the user why: no alert() on every page load.

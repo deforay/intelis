@@ -3650,6 +3650,7 @@ return [
     '/system-admin/reset-password/reset-password.php' => [
         '/system-admin/admin-header.php',
         '/system-admin/reset-password/get-user.php',
+        '/system-admin/reset-password/reset-password-process.php',
     ],
     '/system-admin/setup/register-process.php' => [
         '/system-admin/setup/index.php',
