@@ -896,8 +896,8 @@ $patientProvince = $patientProvinceInfo[0];
     function setPatientDetails(pDetails) {
         patientArray = JSON.parse(pDetails);
 
-        // The patient's own province, not the one of the facility
-        PatientPlace.chooseProvince(patientArray['patient_province_name']);
+        // The patient's own province and district, not those of the facility
+        PatientPlace.chooseProvince(patientArray['patient_province_name'], patientArray['patient_district']);
         $("#firstName").val(patientArray['firstname']);
         $("#lastName").val(patientArray['lastname']);
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
@@ -908,37 +908,12 @@ $patientProvince = $patientProvinceInfo[0];
         $("#patientPassportNumber").val(patientArray['patient_passport_number']);
         $("#patientAddress").text(patientArray['patient_address']);
         $("#patientNationality").val(patientArray['patient_nationality']).trigger('change');
-        $("#patientDistrict").val(patientArray['patient_district']).trigger('change');
         $("#patientCity").val(patientArray['patient_city']);
         $("#patientZone").val(patientArray['patient_zone']);
-        $("#externalSampleCode").val(patientArray['external_sample_code']);
-        setTimeout(function () {
-            $("#patientDistrict").val(patientArray['patient_district']).trigger('change');
-        }, 3000);
-    }
+        $("#externalSampleCode").val(patientArray['external_sample_code']);    }
 
     function getPatientDistrictDetails(val) {
-
-        $.blockUI();
-        var pName = val;
-        if (String(pName ?? '').trim() != '') {
-            $.post("/internal/site-options", {
-                pName: pName,
-                requestType: 'patient',
-                dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',
-                testType: 'covid19'
-
-            },
-                function (data) {
-                    if (data != "") {
-                        details = data.split("###");
-                        $("#patientDistrict").html(details[1]);
-                    }
-                });
-        } else if (pName == '') {
-            $("#patientDistrict").html("<option value=''> -- Select -- </option>");
-        }
-        $.unblockUI();
+        PatientPlace.fillDistricts(val, '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>', "<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
     }
 
 
