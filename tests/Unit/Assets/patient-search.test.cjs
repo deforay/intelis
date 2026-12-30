@@ -947,6 +947,22 @@ for (const file of provinceForms) {
     });
 }
 
+for (const file of covidForms.filter((each) => /-cameroon\.php$/.test(each))) {
+    test(`${file} selects the picked district when its list has loaded, not after a delay`, () => {
+        const page = fs.readFileSync(path.join(root, file), 'utf8');
+        const chosen = [];
+        const $ = () => new Proxy({}, { get: () => () => $() });
+        const context = vm.createContext({
+            $, setTimeout() { assert.fail('waits a fixed time'); }, console,
+            PatientPlace: { chooseProvince: (...place) => chosen.push(place) },
+        });
+        vm.runInContext(sourceOf(page), context);
+        context.setPatientDetails(JSON.stringify({ patient_province_name: 'Home Province', patient_district: 28 }));
+        assert.deepEqual(chosen, [['Home Province', 28]]);
+        assert.match(page, /PatientPlace\.fillDistricts\(/);
+    });
+}
+
 // A blank province puts $province back as the options: a loop over it would leave none
 test('no COVID-19 form loses its province options to a loop', () => {
     const forms = phpFiles(path.join(root, 'app/covid-19/requests/forms'));

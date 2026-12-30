@@ -660,7 +660,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                             <?php
                                             foreach ($pResult as $provinceRow) { ?>
-                                                <option value="<?= _escapeRequestValue($provinceRow['geo_name']); ?>"><?php echo $provinceRow['geo_name']; ?></option>
+                                                <option value="<?= _escapeRequestValue($provinceRow['geo_name']); ?>"><?php echo _escapeRequestValue($provinceRow['geo_name']); ?></option>
                                             <?php
                                             } ?>
                                             <option value="other"><?= _translate('Other'); ?></option>
@@ -857,32 +857,18 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
     }
 
     function getPatientDistrictDetails(obj) {
-
-        $.blockUI();
         var pName = obj.value;
-        if (String(pName ?? '').trim() != '') {
-            $.post("/internal/site-options", {
-                    pName: pName,
-                    testType: 'covid19'
-                },
-                function(data) {
-                    if (data != "") {
-                        details = data.split("###");
-                        $("#patientDistrict").html(details[1]);
-                    }
-                });
-        } else if (pName == '') {
+        if (pName == '') {
             $(obj).html("<?php echo _jsStringEscape($province); ?>");
-            $("#patientDistrict").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
-        $.unblockUI();
+        PatientPlace.fillDistricts(pName, '', "<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
     }
 
     function setPatientDetails(pDetails) {
         patientArray = JSON.parse(pDetails);
         ////console.log(patientArray);
-        // The patient's own province, not the one of the facility
-        PatientPlace.chooseProvince(patientArray['patient_province_name']);
+        // The patient's own province and district, not those of the facility
+        PatientPlace.chooseProvince(patientArray['patient_province_name'], patientArray['patient_district']);
         $("#firstName").val(patientArray['firstname']);
         $("#lastName").val(patientArray['lastname']);
         $("#patientPhoneNumber").val(patientArray['patient_phone_number']);
@@ -893,14 +879,9 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
         $("#patientPassportNumber").val(patientArray['patient_passport_number']);
         $("#patientAddress").text(patientArray['patient_address']);
         $("#patientNationality").val(patientArray['patient_nationality']).trigger('change');
-        $("#patientDistrict").val(patientArray['patient_district']).trigger('change');
         $("#patientCity").val(patientArray['patient_city']);
         $("#patientZone").val(patientArray['patient_zone']);
         $("#externalSampleCode").val(patientArray['external_sample_code']);
-
-        setTimeout(function() {
-            $("#patientDistrict").val(patientArray['patient_district']).trigger('change');
-        }, 3000);
     }
 
     function generateSampleCode() {

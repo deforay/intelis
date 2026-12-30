@@ -16,11 +16,11 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/patient-place.js'), 'utf8');
 
-/** A page with these lists. Each option is a value, or [value, name kept aside]. */
+/** A page with these lists. Each option is a value, or [value, name kept aside, text shown]. */
 function page(lists) {
     const option = (each) => {
-        const [value, name] = Array.isArray(each) ? each : [each, null];
-        return { value, getAttribute: () => name };
+        const [value, name, text = value] = Array.isArray(each) ? each : [each, null];
+        return { value, text, getAttribute: () => name };
     };
     const elements = {};
     for (const [selector, options] of Object.entries(lists)) {
@@ -41,7 +41,10 @@ function page(lists) {
                 return chain;
             },
             html(options) {
-                element.options = options.split(',').map(option);
+                element.options = options.split(',').map((each) => {
+                    const [value, text] = each.split('=');
+                    return option([value, null, text]);
+                });
                 element.value = '';
                 return chain;
             },
@@ -50,6 +53,9 @@ function page(lists) {
         };
         return chain;
     };
+    const blocked = { now: false };
+    $.blockUI = () => { blocked.now = true; };
+    $.unblockUI = () => { blocked.now = false; };
     $.post = (url, data, done) => {
         const request = { url, data, after: [] };
         request.answer = (options) => { done(options); request.after.forEach((each) => each()); };
@@ -62,7 +68,7 @@ function page(lists) {
         Option: function Option(text, value) { return option(value); },
     };
     vm.runInContext(source, vm.createContext({ window }));
-    return { window, elements, requests, place: window.PatientPlace, value: (selector) => elements[selector].value };
+    return { window, elements, requests, blocked, place: window.PatientPlace, value: (selector) => elements[selector].value };
 }
 
 test('a province is found by its name, also where the list holds its id', () => {
@@ -148,4 +154,126 @@ test('a province changed by hand offers its communes and chooses none', () => {
     form.requests[0].answer(',Commune B');
     assert.deepEqual(places(form), ['Other', '', '']);
     assert.equal(form.requests.length, 1);
+});
+
+/** A Cameroon form: the province's change asks for its districts. saved is the district of the record. */
+const cameroon = (saved = '') => {
+    const form = page({ '#patientProvince': ['', 'Home', 'Other'], '#patientDistrict': [''] });
+    form.window.$('#patientProvince').on('change', function () {
+        form.place.fillDistricts(this.value, saved, '');
+    });
+    form.byHand = (province) => {
+        form.elements['#patientProvince'].value = province;
+        form.window.$('#patientProvince').trigger('change');
+    };
+    return form;
+};
+const HOME = 'facilities###,27=Alpha,28=Beta ###';
+const OTHER = 'facilities###,31=Gamma###';
+const district = (form) => form.value('#patientDistrict');
+
+test('the district of a picked patient is selected when its list arrives, however late', () => {
+    const form = cameroon();
+    form.place.chooseProvince('Home', 28);
+    assert.equal(form.requests[0].data.pName, 'Home');
+    assert.equal(form.blocked.now, true);
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), '28');
+    assert.equal(form.blocked.now, false);
+});
+
+test('a district saved by its name selects the same district, or is kept', () => {
+    const form = cameroon();
+    form.place.chooseProvince('Home', 'BETA');
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), '28');
+
+    form.place.chooseProvince('Home', 'Elsewhere');
+    form.requests[1].answer(HOME);
+    assert.equal(district(form), 'Elsewhere');
+});
+
+test('an id that is not in the list is not shown as a name', () => {
+    const form = cameroon();
+    form.place.chooseProvince('Home', 99);
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), '');
+    assert.equal(form.elements['#patientDistrict'].options.length, 3);
+});
+
+test('a picked patient without a district or a province does not keep the earlier district', () => {
+    const form = cameroon('27');
+    form.byHand('Home');
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), '27');
+
+    form.place.chooseProvince('Home', null);
+    form.requests[1].answer(HOME);
+    assert.equal(district(form), '');
+
+    form.place.chooseProvince('', null);
+    assert.equal(district(form), '');
+    assert.equal(form.elements['#patientDistrict'].options.length, 1);
+    assert.equal(form.blocked.now, false);
+});
+
+test('the district list of the last patient picked wins over an earlier one', () => {
+    const form = cameroon();
+    form.place.chooseProvince('Home', 28);
+    form.place.chooseProvince('Other', 31);
+    form.requests[1].answer(OTHER);
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), '31');
+    assert.equal(form.blocked.now, false);
+});
+
+test('a saved district is kept on opening, but does not follow a province changed by hand', () => {
+    const form = cameroon('Elsewhere');
+    form.byHand('Home');
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), 'Elsewhere');
+
+    form.byHand('Other');
+    form.requests[1].answer(OTHER);
+    assert.equal(district(form), '');
+});
+
+test('a district list that fails to load leaves no districts of another province', () => {
+    const form = cameroon();
+    form.byHand('Home');
+    form.requests[0].answer(HOME);
+    form.byHand('Other');
+    form.requests[1].fail();
+    assert.equal(form.elements['#patientDistrict'].options.length, 1);
+    assert.equal(form.blocked.now, false);
+});
+
+test('a district list that fails to load does not lose the district of the patient', () => {
+    const form = cameroon('27');
+    form.byHand('Home');
+    form.requests[0].fail();
+    assert.equal(district(form), '27', 'the saved record');
+
+    form.place.chooseProvince('Home', 28);
+    form.requests[1].answer(HOME);
+    form.place.chooseProvince('Home', 27);
+    form.requests[2].fail();
+    assert.equal(district(form), '27', 'the same province');
+    assert.equal(form.elements['#patientDistrict'].options.length, 3);
+
+    form.place.chooseProvince('Other', 31);
+    form.requests[3].answer('');
+    assert.equal(district(form), '31', 'another province');
+    assert.equal(form.elements['#patientDistrict'].options.length, 2);
+});
+
+test('a district saved by name does not select its namesake in a province chosen by hand', () => {
+    const form = cameroon('Alpha');
+    form.byHand('Home');
+    form.requests[0].answer(HOME);
+    assert.equal(district(form), '27');
+
+    form.byHand('Other');
+    form.requests[1].answer('facilities###,41=Alpha###');
+    assert.equal(district(form), '');
 });
