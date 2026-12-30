@@ -18,8 +18,8 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
-$artNo = urldecode((string) ($_GET['id'] ?? $_GET['artNo'] ?? ''));
-$motherId = urldecode((string) ($_GET['motherId'] ?? ''));
+$artNo = (string) ($_GET['id'] ?? $_GET['artNo'] ?? '');
+$motherId = (string) ($_GET['motherId'] ?? '');
 
 // Same scope as the View Requests grid (get-request-list.php).
 // Built before the query builder below: these lookups run their own queries on $db.

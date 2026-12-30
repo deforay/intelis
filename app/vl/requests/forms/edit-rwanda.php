@@ -668,7 +668,7 @@ if (trim((string) $facilityResult[0]['facility_state']) !== '') {
                                                                                                <?php
                                                                                                foreach ($rejectionResult as $reject) {
                                                                                                     if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                                                                         <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
+                                                                                                         <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= _escapeRequestValue($reject['rejection_reason_name']); ?></option>
                                                                                                <?php }
                                                                                                } ?>
                                                                                           </optgroup>

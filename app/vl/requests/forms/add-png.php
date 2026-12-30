@@ -401,7 +401,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="rejectionReason" id="rejectionReason" class="form-control" title="<?= _htmlTranslate("Select reason"); ?>" style="width: 100%">
 													<option value="">-- Select --</option>
 													<?php foreach ($rejectionResult as $reject) { ?>
-														<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"><?= $reject['rejection_reason_name']; ?></option>
+														<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"><?= _escapeRequestValue($reject['rejection_reason_name']); ?></option>
 													<?php } ?>
 												</select>
 											</td>

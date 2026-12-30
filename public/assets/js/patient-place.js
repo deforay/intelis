@@ -119,7 +119,8 @@
             if (province === '') {
                 root.$('#patientDistrict').html(emptyOption);
                 listedProvince = null;
-                chooseDistrict(chosen, keep);
+                // No list to check the id against, so the saved one is kept
+                chooseDistrict(chosen, keep, true);
                 root.$.unblockUI();
                 return;
             }

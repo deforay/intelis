@@ -162,7 +162,7 @@ try {
         } elseif (!empty($_POST['authToken']) && !$postedOldToken) {
             $data['api_token'] = $_POST['authToken'];
             $data['api_token_generated_datetime'] = DateUtility::getCurrentDateTime();
-        } elseif ($postedOldToken || $_POST['appAccessable'] === 'yes') {
+        } elseif ($wasInactive || $_POST['appAccessable'] === 'yes') {
             $data['api_token'] = ApiService::generateAuthToken();
             $data['api_token_generated_datetime'] = DateUtility::getCurrentDateTime();
         }

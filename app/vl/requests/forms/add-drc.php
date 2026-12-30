@@ -683,7 +683,7 @@ $sFormat = '';
 													<option value=""><?= _translate("-- Select --"); ?> </option>
 													<?php foreach ($rejectionResult as $rjctReason) { ?>
 														<option value="<?= _escapeRequestValue($rjctReason['rejection_reason_id']); ?>">
-															<?php echo ($rjctReason['rejection_reason_name']); ?></option>
+															<?php echo _escapeRequestValue($rjctReason['rejection_reason_name']); ?></option>
 													<?php }
 													if ($general->isLISInstance() === false) { ?>
 														<option value="other">Autre</option>

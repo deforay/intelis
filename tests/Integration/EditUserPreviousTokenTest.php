@@ -314,6 +314,7 @@ final class EditUserPreviousTokenTest extends TestCase
     #[TestWith(['3', 'yes', 'current-token'])]
     #[TestWith(['3', 'yes', 'token-before'])]
     #[TestWith(['5', 'no', 'current-token'])]
+    #[TestWith(['5', 'no', ''])]
     public function testMakingAUserActiveAgainGivesANewToken(string $role, string $appAccess, string $posted): void
     {
         LegacyAppHarness::db()->rawQuery("UPDATE user_details SET status = 'inactive' WHERE user_id = 'u-phone'");

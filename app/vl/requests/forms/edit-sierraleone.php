@@ -831,7 +831,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 																	<?php
 																	foreach ($rejectionResult as $reject) {
 																		if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-																			<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
+																			<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= _escapeRequestValue($reject['rejection_reason_name']); ?></option>
 																	<?php }
 																	} ?>
 																</optgroup>
@@ -850,7 +850,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 															<option value="">-- Select --</option>
 															<?php foreach ($correctiveActions as $action) {
 															?>
-																<option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>" <?php echo ($vlQueryInfo['recommended_corrective_action'] == $action['recommended_corrective_action_id']) ? 'selected="selected"' : ''; ?>><?= $action['recommended_corrective_action_name']; ?></option>
+																<option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>" <?php echo ($vlQueryInfo['recommended_corrective_action'] == $action['recommended_corrective_action_id']) ? 'selected="selected"' : ''; ?>><?= _escapeRequestValue($action['recommended_corrective_action_name']); ?></option>
 															<?php }
 															?>
 														</select>

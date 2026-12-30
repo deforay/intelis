@@ -101,15 +101,24 @@ final class RequestValueEscapingTest extends TestCase
         self::assertStringContainsString('name="symptomDetails[1][]"', $body);
     }
 
+    /** The request already decoded the term. A second time let an encoded tag past the sanitizer. */
     #[RunInSeparateProcess]
-    public function testAPatientSearchDecodedAfterSanitizingIsPrintedAsText(): void
+    public function testAPatientSearchTermIsNotDecodedAgain(): void
     {
-        // The page urldecodes the term after the sanitizer, so an encoded tag
-        // arrived intact.
         $body = self::get('/vl/requests/patient-modal.php', ['artNo' => '%3Csvg%20onload%3Dalert(1)%3E']);
 
-        self::assertStringNotContainsString('<svg', $body);
-        self::assertStringContainsString('&lt;svg onload=alert(1)&gt;', $body);
+        self::assertStringNotContainsString('svg onload', $body);
+        self::assertStringContainsString('%3Csvg%20onload%3Dalert(1)%3E', $body);
+    }
+
+    /** Decoded twice, the plus became a space and the patient was not found. */
+    #[RunInSeparateProcess]
+    public function testAPatientIdWithAPlusIsSearchedAsTyped(): void
+    {
+        self::assertStringContainsString(
+            'A+B 12',
+            self::get('/vl/requests/patient-modal.php', ['artNo' => 'A+B 12'])
+        );
     }
 
     #[RunInSeparateProcess]

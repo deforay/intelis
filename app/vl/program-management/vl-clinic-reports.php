@@ -758,7 +758,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															?>
 															<option
 															value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>">
-															<?= $reject['rejection_reason_name']; ?>
+															<?= _escapeRequestValue($reject['rejection_reason_name']); ?>
 															</option>
 															<?php }
 															} ?>

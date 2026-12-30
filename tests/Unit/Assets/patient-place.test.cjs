@@ -193,6 +193,17 @@ test('a district saved by its name selects the same district, or is kept', () =>
     assert.equal(district(form), 'Elsewhere');
 });
 
+test('a saved district stays when the record has no province', () => {
+    const form = cameroon('27');
+    form.byHand('');
+    assert.equal(district(form), '27');
+
+    form.byHand('Home');
+    form.requests[0].answer(HOME);
+    form.byHand('');
+    assert.equal(district(form), '');
+});
+
 test('an id that is not in the list is not shown as a name', () => {
     const form = cameroon();
     form.place.chooseProvince('Home', 99);

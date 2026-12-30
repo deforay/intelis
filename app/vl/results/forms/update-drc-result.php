@@ -498,7 +498,7 @@ $storageInfo = $storageService->getLabStorage();
 											<select class="form-control" id="rejectionReason" name="rejectionReason" title="<?= _htmlTranslate('Select reason for rejection'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkRejectionReason();" style="width:100%;">
 												<option value=""><?= _translate("-- Select --"); ?> </option>
 												<?php foreach ($rejectionResult as $rjctReason) { ?>
-													<option value="<?= _escapeRequestValue($rjctReason['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $rjctReason['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?php echo ($rjctReason['rejection_reason_name']); ?></option>
+													<option value="<?= _escapeRequestValue($rjctReason['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $rjctReason['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?php echo _escapeRequestValue($rjctReason['rejection_reason_name']); ?></option>
 												<?php } ?>
 												<option value="other">Autre</option>
 											</select>

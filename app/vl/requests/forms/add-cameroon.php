@@ -568,7 +568,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                                           <?php foreach ($rejectionResult as $reject) {
                                                                                                if ($type['rejection_type'] == $reject['rejection_type']) {
                                                                                           ?>
-                                                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"><?= $reject['rejection_reason_name']; ?></option>
+                                                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"><?= _escapeRequestValue($reject['rejection_reason_name']); ?></option>
                                                                                           <?php }
                                                                                           } ?>
                                                                                      </optgroup>
