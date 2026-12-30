@@ -67,13 +67,19 @@ if ($ownLabOnly && $myLab <= 0) {
     );
 } else {
     $userInfo = $db->rawQueryOne(
-        'SELECT login_id, user_signature FROM user_details WHERE user_id = ?',
+        'SELECT * FROM user_details WHERE user_id = ?',
         [(string) $userId]
     );
 }
 if ($ownLabOnly && (empty($userInfo) || ($userInfo['api_integration_account'] ?? 'no') === 'yes')) {
     $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
     MiscUtility::redirect('users.php');
+}
+// Only what the form offers: any other status would be saved without the
+// token and password being cleared.
+if (!in_array($_POST['status'] ?? null, ['active', 'inactive'], true)) {
+    $_SESSION['alertMsg'] = _translate("Select the status");
+    MiscUtility::redirect('edit-user.php?id=' . rawurlencode((string) $_POST['userId']));
 }
 // Compared after the save, so the activity log lists what changed.
 $activityBefore = $usersService->activitySnapshot((string) $userId);
@@ -123,6 +129,27 @@ try {
             'updated_datetime' => DateUtility::getCurrentDateTime()
         ] + $usersService->integrationAccountColumns($_POST['integrationAccount'] ?? null);
 
+        // A token is for the mobile app, or for another system: an API role or an
+        // integration account. Anyone else is left with none, though the form sends
+        // back the one it had.
+        $roleCode = $db->whereEq('role_id', $_POST['role'])->getValue('roles', 'role_code');
+        $integrationAccount = $data['api_integration_account'] ?? $userInfo['api_integration_account'] ?? 'no';
+        $mayHaveToken = ($_POST['appAccessable'] ?? '') === 'yes'
+            || strtoupper(trim((string) $roleCode)) === 'API'
+            || $integrationAccount === 'yes';
+
+        // A token or password kept from while the user was inactive must not start
+        // working when they are made active again: they get a new token, and need a
+        // new password.
+        $wasInactive = strtolower((string) ($userInfo['status'] ?? '')) !== 'active';
+        $postedOldToken = $wasInactive
+            && !empty($_POST['authToken'])
+            && in_array(
+                (string) $_POST['authToken'],
+                [(string) ($userInfo['api_token'] ?? ''), (string) ($userInfo['api_token_previous'] ?? '')],
+                true
+            );
+
         if ($_POST['status'] == 'inactive') {
             unset($_POST['password']);
             unset($_POST['authToken']);
@@ -130,12 +157,12 @@ try {
             $data['password'] = null;
             $data['api_token'] = null;
             $data['api_token_generated_datetime'] = null;
-        }
-
-        if (!empty($_POST['authToken'])) {
+        } elseif (!$mayHaveToken) {
+            $data['api_token'] = null;
+        } elseif (!empty($_POST['authToken']) && !$postedOldToken) {
             $data['api_token'] = $_POST['authToken'];
             $data['api_token_generated_datetime'] = DateUtility::getCurrentDateTime();
-        } elseif (!empty($_POST['appAccessable']) && $_POST['appAccessable'] == 'yes') {
+        } elseif ($postedOldToken || $_POST['appAccessable'] === 'yes') {
             $data['api_token'] = ApiService::generateAuthToken();
             $data['api_token_generated_datetime'] = DateUtility::getCurrentDateTime();
         }
@@ -203,11 +230,12 @@ try {
             MiscUtility::redirect('edit-user.php?id=' . rawurlencode((string) $_POST['userId']));
         }
 
-        if (isset($_POST['removedSignatureImage']) && trim((string) $_POST['removedSignatureImage']) !== "") {
-            // basename() pins the delete inside the signature folder; a
-            // crafted ../ path must not reach any other file.
-            $fImagePath = $signatureImagePath . DIRECTORY_SEPARATOR . basename((string) $_POST['removedSignatureImage']);
-            if ($fImagePath !== '' && $fImagePath !== '0' && file_exists($fImagePath)) {
+        // Only this user's own signature: any other posted name would delete another
+        // user's. basename() pins the delete inside the signature folder.
+        $storedSignature = basename((string) ($userInfo['user_signature'] ?? ''));
+        if ($storedSignature !== '' && basename((string) ($_POST['removedSignatureImage'] ?? '')) === $storedSignature) {
+            $fImagePath = $signatureImagePath . DIRECTORY_SEPARATOR . $storedSignature;
+            if (file_exists($fImagePath)) {
                 MiscUtility::deleteFile($fImagePath);
             }
             $data['user_signature'] = null;
@@ -235,11 +263,14 @@ try {
         // Raw, not sanitized: HTML Purifier would rewrite & as &amp; and drop
         // anything tag-shaped, so the stored hash would be of a password the
         // user never typed and can never log in with. See _rawInput().
-        $newPassword = _rawInput('password');
+        // An inactive user keeps no password, so one typed with that status is not used.
+        $newPassword = $_POST['status'] == 'inactive' ? null : _rawInput('password');
         if (isset($newPassword) && trim((string) $newPassword) !== "") {
             $password = $usersService->passwordHash($newPassword);
             $data['password'] = $password;
             $data['force_password_reset'] = 1;
+        } elseif ($wasInactive) {
+            $data['password'] = null;
         }
 
         // Persist the core user record. A database-level failure here (e.g. a

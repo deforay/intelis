@@ -97,9 +97,7 @@ try {
             $data['password'] = null;
             $data['api_token'] = null;
             $data['api_token_generated_datetime'] = null;
-        }
-
-        if (!empty($_POST['authToken'])) {
+        } elseif (!empty($_POST['authToken'])) {
             $data['api_token'] = $_POST['authToken'];
             $data['api_token_generated_datetime'] = DateUtility::getCurrentDateTime();
         } elseif (!empty($_POST['appAccessable']) && $_POST['appAccessable'] == 'yes') {
