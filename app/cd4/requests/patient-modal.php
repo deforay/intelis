@@ -17,7 +17,7 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
-$artNo = urldecode((string) $_GET['artNo']);
+$artNo = (string) $_GET['artNo'];
 
 // Same scope as the View Requests grid (get-request-list.php).
 // Built before the query builder below: these lookups run their own queries on $db.

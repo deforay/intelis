@@ -454,7 +454,7 @@ $disable = "disabled = 'disabled'";
 											<select name="rejectionReason" id="rejectionReason" class="form-control <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "isRequired" : ""; ?>" title="<?= _htmlTranslate("Select reason"); ?>" style="width:100%;">
 												<option value="">-- Select --</option>
 												<?php foreach ($rejectionResult as $reject) { ?>
-													<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? "selected='selected'" : "" ?>><?= $reject['rejection_reason_name']; ?></option>
+													<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? "selected='selected'" : "" ?>><?= _escapeRequestValue($reject['rejection_reason_name']); ?></option>
 												<?php } ?>
 											</select>
 										</td>

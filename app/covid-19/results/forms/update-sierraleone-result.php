@@ -359,7 +359,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                             <?php
                                                             foreach ($rejectionResult as $reject) {
                                                                 if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($covid19Info['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
+                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($covid19Info['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= _escapeRequestValue($reject['rejection_reason_name']); ?></option>
                                                             <?php }
                                                             } ?>
                                                         </optgroup>
@@ -379,7 +379,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td><select name="correctiveAction" id="correctiveAction" class="form-control" title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
                                                     <option value="">-- Select --</option>
                                                     <?php foreach ($correctiveActions as $action) { ?>
-                                                        <option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>"><?= $action['recommended_corrective_action_name']; ?></option>
+                                                        <option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>"><?= _escapeRequestValue($action['recommended_corrective_action_name']); ?></option>
                                                     <?php } ?>
                                                 </select>
                                             </td>

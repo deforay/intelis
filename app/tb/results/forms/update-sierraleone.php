@@ -570,7 +570,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 															foreach ($rejectionResult as $reject) {
 																if ($type['rejection_type'] == $reject['rejection_type']) { ?>
 																	<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($tbInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
-																		<?= $reject['rejection_reason_name']; ?>
+																		<?= _escapeRequestValue($reject['rejection_reason_name']); ?>
 																	</option>
 																<?php }
 															} ?>
@@ -596,7 +596,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 														<option
 															value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>"
 															<?php echo ($tbInfo['recommended_corrective_action'] == $action['recommended_corrective_action_id']) ? 'selected="selected"' : ''; ?>>
-															<?= $action['recommended_corrective_action_name']; ?>
+															<?= _escapeRequestValue($action['recommended_corrective_action_name']); ?>
 														</option>
 													<?php } ?>
 												</select>

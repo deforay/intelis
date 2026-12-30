@@ -783,7 +783,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 															foreach ($rejectionResult as $reject) {
 																if ($type['rejection_type'] == $reject['rejection_type']) { ?>
 																	<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>">
-																		<?= $reject['rejection_reason_name']; ?>
+																		<?= _escapeRequestValue($reject['rejection_reason_name']); ?>
 																	</option>
 															<?php }
 															} ?>

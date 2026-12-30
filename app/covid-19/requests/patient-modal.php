@@ -20,7 +20,7 @@ $general = ContainerRegistry::get(CommonService::class);
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
-$artNo = urldecode((string) $_GET['artNo']);
+$artNo = (string) $_GET['artNo'];
 
 $searchTerm = '%' . $artNo . '%';
 $sWhere = [];

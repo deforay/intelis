@@ -9,14 +9,15 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * A facility, lab or province name, or a lab's contact, can arrive from another system, so a page
+ * A facility, lab or province name, a lab's contact, or a rejection reason can arrive from another system, so a page
  * escapes it wherever it prints it: _escapeRequestValue() in HTML.
  */
 final class PlaceNamesPrintedAsTextTest extends TestCase
 {
     /** An echo that starts with the bare column, with or without brackets round it. */
     private const string RAW = '/(?:<\?=|\becho)\s*\(?\s*\$\w+(?:\[\w+\])?\[[\'"]'
-        . '(?:facility_name|facility_code|labname|lab_name|geo_name|contact_person|facility_mobile_numbers)[\'"]\]/i';
+        . '(?:facility_name|facility_code|labname|lab_name|geo_name|contact_person|facility_mobile_numbers'
+        . '|rejection_reason_name|recommended_corrective_action_name)[\'"]\]/i';
 
     public function testNoPagePrintsANameAsItIs(): void
     {

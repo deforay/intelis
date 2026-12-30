@@ -626,7 +626,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 													<?php foreach ($correctiveActions as $action) { ?>
 														<option
 															value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>">
-															<?= $action['recommended_corrective_action_name']; ?>
+															<?= _escapeRequestValue($action['recommended_corrective_action_name']); ?>
 														</option>
 													<?php } ?>
 												</select>

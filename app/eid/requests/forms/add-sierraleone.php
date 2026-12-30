@@ -477,7 +477,7 @@ $aResult = $db->query($aQuery);
                                             <td><select name="correctiveAction" id="correctiveAction" class="form-control" title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
                                                     <option value="">-- Select --</option>
                                                     <?php foreach ($correctiveActions as $action) { ?>
-                                                        <option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>"><?= $action['recommended_corrective_action_name']; ?></option>
+                                                        <option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>"><?= _escapeRequestValue($action['recommended_corrective_action_name']); ?></option>
                                                     <?php } ?>
                                                 </select>
                                             </td>
