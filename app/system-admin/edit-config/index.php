@@ -150,7 +150,7 @@ $globalConfig = $general->getGlobalConfig();
                         <select class="form-control select2" name="sc_testing_lab_id" id="sc_testing_lab_id" style="width:100%;" title="<?php echo _htmlTranslate('Select the lab name'); ?>">
                           <option value=""><?php echo _translate("-- Select --"); ?></option>
                           <?php foreach ($fResult as $labName) { ?>
-                            <option value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo ($labName['facility_id'] == $sarr['sc_testing_lab_id']) ? "selected='selected'" : "" ?>><?php echo $labName['facility_name']; ?></option>
+                            <option value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo ($labName['facility_id'] == $sarr['sc_testing_lab_id']) ? "selected='selected'" : "" ?>><?php echo _escapeRequestValue($labName['facility_name']); ?></option>
                           <?php } ?>
                         </select>
                       </div>

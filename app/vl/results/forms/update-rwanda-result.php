@@ -130,7 +130,7 @@ $disable = "disabled = 'disabled'";
 									<select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Select province"); ?>" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDetails(this);">
 										<option value=""> -- Select -- </option>
 										<?php foreach ($pdResult as $provinceName) { ?>
-											<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
+											<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo _escapeRequestValue($provinceName['geo_name']); ?></option>;
 										<?php } ?>
 									</select>
 								</div>
@@ -170,7 +170,7 @@ $disable = "disabled = 'disabled'";
 									<strong>Clinic/Health Center Mobile No.(s)</strong>
 								</div>
 								<div class="col-xs-2 col-md-2 fmobileNumbers facilityMobileNumbers" style="display:<?php echo (trim((string) $facilityResult[0]['facility_mobile_numbers']) !== '') ? '' : 'none'; ?>;">
-									<?php echo $facilityResult[0]['facility_mobile_numbers']; ?></div>
+									<?php echo _escapeRequestValue($facilityResult[0]['facility_mobile_numbers']); ?></div>
 								<div class="col-xs-2 col-md-2 fContactPerson" style="display:<?php echo (trim((string) $facilityResult[0]['contact_person']) !== '') ? '' : 'none'; ?>;">
 									<strong>Clinic Contact Person -</strong>
 								</div>

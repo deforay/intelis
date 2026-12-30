@@ -128,13 +128,13 @@ if (isset($tableResult) && count($tableResult) > 0) { ?>
                     data-facility="<?php echo base64_encode(implode(',', $_POST['clinicName'] ?? [])); ?>"
                     data-daterange="<?= htmlspecialchars((string) $_POST['sampleCollectionDate']); ?>" data-type="rejection">
                     <td>
-                        <?php echo ($tableRow['labname']); ?>
+                        <?php echo _escapeRequestValue($tableRow['labname']); ?>
                     </td>
                     <td>
-                        <?php echo ($tableRow['facility_name']); ?>
+                        <?php echo _escapeRequestValue($tableRow['facility_name']); ?>
                     </td>
                     <td>
-                        <?php echo ($tableRow['rejection_reason_name']); ?>
+                        <?php echo _escapeRequestValue($tableRow['rejection_reason_name']); ?>
                     </td>
                     <td>
                         <?php echo strtoupper((string) $tableRow['rejection_type']); ?>

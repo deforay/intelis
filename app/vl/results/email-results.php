@@ -210,7 +210,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php
 												foreach ($pdResult as $province) {
 												?>
-													<option value="<?= _escapeRequestValue($province['geo_name']); ?>"><?= $province['geo_name']; ?></option>
+													<option value="<?= _escapeRequestValue($province['geo_name']); ?>"><?= _escapeRequestValue($province['geo_name']); ?></option>
 												<?php } ?>
 											</select>
 										</td>

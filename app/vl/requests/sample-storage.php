@@ -346,7 +346,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 														value="<?= _escapeRequestValue($vl['unique_id']); ?>" size="5" />
 												</td>
 												<td class="dt-empty">
-													<?php echo $vl['facility_name']; ?>
+													<?php echo _escapeRequestValue($vl['facility_name']); ?>
 												</td>
 												<td class="dt-empty">
 													<?php echo DateUtility::humanReadableDateFormat($vl['sample_collection_date'] ?? ''); ?>

@@ -189,7 +189,7 @@ $disable = "disabled = 'disabled'";
 										<select class="form-control" name="province" id="province" <?php echo $disable; ?> title="<?= _htmlTranslate("Select province"); ?>" style="width:100%;" onchange="getfacilityDetails(this);">
 											<option value=""> -- Select -- </option>
 											<?php foreach ($pdResult as $provinceName) { ?>
-												<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo (strtolower((string) $facilityResult[0]['facility_state']) . "##" . $stateResult[0]['geo_code'] === strtolower((string) $provinceName['geo_name']) . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
+												<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo (strtolower((string) $facilityResult[0]['facility_state']) . "##" . $stateResult[0]['geo_code'] === strtolower((string) $provinceName['geo_name']) . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo _escapeRequestValue($provinceName['geo_name']); ?></option>;
 											<?php } ?>
 										</select>
 									</td>

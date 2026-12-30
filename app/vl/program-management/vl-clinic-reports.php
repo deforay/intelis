@@ -218,7 +218,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															</option>
 															<?php foreach ($fResult as $name) { ?>
 															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
-															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
+															<?php echo _escapeRequestValue($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php } ?>
 															</select>
@@ -445,7 +445,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															title="<?php echo _htmlTranslate('Select facility name'); ?>">
 															<?php foreach ($fResult as $name) { ?>
 															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
-															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
+															<?php echo _escapeRequestValue($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php } ?>
 															</select>
@@ -674,7 +674,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															foreach ($fResult as $name) {
 															?>
 															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
-															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
+															<?php echo _escapeRequestValue($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php
 															}
@@ -960,7 +960,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															foreach ($fResult as $name) {
 															?>
 															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
-															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
+															<?php echo _escapeRequestValue($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php
 															}
@@ -1186,7 +1186,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															</option>
 															<?php foreach ($fResult as $name) { ?>
 															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
-															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
+															<?php echo _escapeRequestValue($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php } ?>
 															</select>

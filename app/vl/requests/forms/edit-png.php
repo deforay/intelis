@@ -234,7 +234,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 												<option value=""> -- Select -- </option>
 												<?php foreach ($pdResult as $provinceName) { ?>
 													<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo (strtolower((string) $facilityResult[0]['facility_state']) . "##" . $stateResult[0]['geo_code'] === strtolower((string) $provinceName['geo_name']) . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>>
-														<?php echo ($provinceName['geo_name']); ?></option>;
+														<?php echo _escapeRequestValue($provinceName['geo_name']); ?></option>;
 												<?php } ?>
 											</select>
 										</td>

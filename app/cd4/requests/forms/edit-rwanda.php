@@ -159,7 +159,7 @@ $rch = '';
                                                        <?php //echo $facility;
                                                        foreach ($healthFacilitiesAllColumns as $hFacility) {
                                                        ?>
-                                                            <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" <?php echo ($cd4QueryInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?> data-code="<?php echo $hFacility['facility_code']; ?>"><?php echo $hFacility['facility_name']; ?></option>
+                                                            <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" <?php echo ($cd4QueryInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?> data-code="<?php echo _escapeRequestValue($hFacility['facility_code']); ?>"><?php echo _escapeRequestValue($hFacility['facility_name']); ?></option>
                                                        <?php
                                                        }
                                                        ?>
@@ -177,7 +177,7 @@ $rch = '';
                                         <div class="col-xs-2 col-md-2 femails" style="display:<?php echo (trim((string) $facilityResult[0]['facility_emails']) !== '') ? '' : 'none'; ?>;"><strong>Clinic Email(s) -</strong></div>
                                         <div class="col-xs-2 col-md-2 femails facilityEmails" style="display:<?php echo (trim((string) $facilityResult[0]['facility_emails']) !== '') ? '' : 'none'; ?>;"><?php echo $facilityResult[0]['facility_emails']; ?></div>
                                         <div class="col-xs-2 col-md-2 fmobileNumbers" style="display:<?php echo (trim((string) $facilityResult[0]['facility_mobile_numbers']) !== '') ? '' : 'none'; ?>;"><strong>Clinic Mobile No.(s) -</strong></div>
-                                        <div class="col-xs-2 col-md-2 fmobileNumbers facilityMobileNumbers" style="display:<?php echo (trim((string) $facilityResult[0]['facility_mobile_numbers']) !== '') ? '' : 'none'; ?>;"><?php echo $facilityResult[0]['facility_mobile_numbers']; ?></div>
+                                        <div class="col-xs-2 col-md-2 fmobileNumbers facilityMobileNumbers" style="display:<?php echo (trim((string) $facilityResult[0]['facility_mobile_numbers']) !== '') ? '' : 'none'; ?>;"><?php echo _escapeRequestValue($facilityResult[0]['facility_mobile_numbers']); ?></div>
                                         <div class="col-xs-2 col-md-2 fContactPerson" style="display:<?php echo (trim((string) $user) !== '') ? '' : 'none'; ?>;"><strong>Clinic Contact Person -</strong></div>
                                         <div class="col-xs-2 col-md-2 fContactPerson facilityContactPerson" style="display:<?php echo (trim((string) $user) !== '') ? '' : 'none'; ?>;"><?php echo ($user); ?></div>
                                    </div>

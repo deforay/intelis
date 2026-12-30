@@ -620,7 +620,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <option value=""> -- Select -- </option>
                                             <?php
                                             foreach ($pResult as $provinceRow) { ?>
-                                                <option value="<?= _escapeRequestValue($provinceRow['geo_name']); ?>"><?php echo $provinceRow['geo_name']; ?></option>
+                                                <option value="<?= _escapeRequestValue($provinceRow['geo_name']); ?>"><?php echo _escapeRequestValue($provinceRow['geo_name']); ?></option>
                                             <?php
                                             } ?>
                                             <option value="other">Other</option>

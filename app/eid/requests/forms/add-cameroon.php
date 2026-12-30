@@ -119,8 +119,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <option value=""> <?= _translate('-- Select --'); ?> </option>
                                                 <?php foreach ($healthFacilitiesAllColumns as $hFacility) { ?>
                                                     <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>"
-                                                        data-code="<?php echo $hFacility['facility_code']; ?>" <?php echo (isset($_SESSION['eidData']['facility_id']) && $_SESSION['eidData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>>
-                                                        <?php echo $hFacility['facility_name']; ?>
+                                                        data-code="<?php echo _escapeRequestValue($hFacility['facility_code']); ?>" <?php echo (isset($_SESSION['eidData']['facility_id']) && $_SESSION['eidData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>>
+                                                        <?php echo _escapeRequestValue($hFacility['facility_name']); ?>
                                                     </option>
                                                 <?php } ?>
                                             </select>
