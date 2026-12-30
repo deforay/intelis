@@ -246,13 +246,13 @@ try {
             $provinceId = (empty($data['provinceId'])) ? null : $data['provinceId'];
 
             $data['sampleCollectionDate'] = DateUtility::isoDateFormat($data['sampleCollectionDate'] ?? '', true);
-            $data['sampleReceivedDate'] = DateUtility::isoDateFormat($data['sampleReceivedDate'] ?? '');
-            $data['sampleReceivedHubDate'] = DateUtility::isoDateFormat($data['sampleReceivedHubDate'] ?? '');
+            $data['sampleReceivedDate'] = DateUtility::isoDateFormat($data['sampleReceivedDate'] ?? '', true);
+            $data['sampleReceivedHubDate'] = DateUtility::isoDateFormat($data['sampleReceivedHubDate'] ?? '', true);
             $data['sampleTestedDateTime'] = DateUtility::isoDateFormat($data['sampleTestedDateTime'] ?? '', true);
             $data['arrivalDateTime'] = DateUtility::isoDateFormat($data['arrivalDateTime'] ?? '', true);
-            $data['revisedOn'] = DateUtility::isoDateFormat($data['revisedOn'] ?? '');
-            $data['resultDispatchedOn'] = DateUtility::isoDateFormat($data['resultDispatchedOn'] ?? '');
-            $data['sampleDispatchedOn'] = DateUtility::isoDateFormat($data['sampleDispatchedOn'] ?? '');
+            $data['revisedOn'] = DateUtility::isoDateFormat($data['revisedOn'] ?? '', true);
+            $data['resultDispatchedOn'] = DateUtility::isoDateFormat($data['resultDispatchedOn'] ?? '', true);
+            $data['sampleDispatchedOn'] = DateUtility::isoDateFormat($data['sampleDispatchedOn'] ?? '', true);
             $data['sampleDispatchedDate'] = DateUtility::isoDateFormat($data['sampleDispatchedDate'] ?? '', true);
             $data['arrivalDateTime'] = DateUtility::isoDateFormat($data['arrivalDateTime'] ?? '', true);
 
@@ -424,9 +424,9 @@ try {
                 'result' => empty($data['result']) ? null : $data['result'],
                 'tested_by' => empty($data['testedBy']) ? null : $data['testedBy'],
                 'result_reviewed_by' => empty($data['reviewedBy']) ? null : $data['reviewedBy'],
-                'result_reviewed_datetime' => empty($data['reviewedOn']) ? null : DateUtility::isoDateFormat($data['reviewedOn']),
+                'result_reviewed_datetime' => empty($data['reviewedOn']) ? null : DateUtility::isoDateFormat($data['reviewedOn'], true),
                 'result_approved_by' => empty($data['approvedBy']) ? null : $data['approvedBy'],
-                'result_approved_datetime' => empty($data['approvedOn']) ? null : DateUtility::isoDateFormat($data['approvedOn']),
+                'result_approved_datetime' => empty($data['approvedOn']) ? null : DateUtility::isoDateFormat($data['approvedOn'], true),
                 'lab_tech_comments' => empty($data['approverComments']) ? null : $data['approverComments'],
                 'revised_by' => (isset($data['revisedBy']) && $data['revisedBy'] != "") ? $data['revisedBy'] : "",
                 'revised_on' => (isset($data['revisedOn']) && $data['revisedOn'] != "") ? $data['revisedOn'] : null,
@@ -469,27 +469,50 @@ try {
                 "SELECT * FROM $testTableName WHERE generic_id = ?",
                 [$data['genericSampleId']]
             ) ?: []);
-            $sameValue = static function (string $column, mixed $posted, mixed $saved): bool {
+            $sameValue = static function (string $column, mixed $posted, mixed $saved, bool $byDay): bool {
                 if (str_ends_with($column, '_datetime') || str_ends_with($column, '_date')) {
-                    return DateUtility::isoDateFormat((string) $posted, true) === DateUtility::isoDateFormat((string) $saved, true);
+                    $posted = (string) DateUtility::isoDateFormat((string) $posted, true);
+                    $saved = (string) DateUtility::isoDateFormat((string) $saved, true);
+                    $hasNoTime = str_ends_with($posted, ' 00:00:00') || str_ends_with($saved, ' 00:00:00');
+                    // To the minute: the web form saves test times without seconds.
+                    $length = $byDay && $hasNoTime ? 10 : 16;
+                    return substr($posted, 0, $length) === substr($saved, 0, $length);
                 }
                 return trim((string) $posted) === trim((string) $saved);
             };
-            $insertTest = static function (array $testData) use ($db, $testTableName, $sameValue, &$savedTests): void {
-                foreach ($savedTests as $savedTest) {
-                    $same = true;
+            $findSavedTest = static function (array $testData, bool $byDay) use ($sameValue, &$savedTests): ?int {
+                foreach ($savedTests as $key => $savedTest) {
                     foreach ($testData as $column => $value) {
-                        if (!$sameValue($column, $value, $savedTest[$column] ?? null)) {
-                            $same = false;
-                            break;
+                        if (!$sameValue($column, $value, $savedTest[$column] ?? null, $byDay)) {
+                            continue 2;
                         }
                     }
-                    if ($same) {
-                        return;
-                    }
+                    return $key;
                 }
-                $db->insert($testTableName, $testData);
-                $savedTests[] = $testData;
+                return null;
+            };
+            $insertTest = static function (array $testData) use ($db, $testTableName, $findSavedTest, &$savedTests): void {
+                if ($findSavedTest($testData, false) !== null) {
+                    return;
+                }
+                // Test times used to be saved as midnight, and a client may send only the
+                // day: the same day is the same test when either side has no time.
+                $key = $findSavedTest($testData, true);
+                if ($key === null) {
+                    $testData['test_id'] = $db->insert($testTableName, $testData);
+                    $savedTests[] = $testData;
+                    return;
+                }
+                // The saved test gets the time it lacks, and never loses the one it has.
+                $testedOn = (string) $testData['sample_tested_datetime'];
+                if (!str_ends_with($testedOn, ' 00:00:00') && !empty($savedTests[$key]['test_id'])) {
+                    $db->whereEq('test_id', $savedTests[$key]['test_id']);
+                    $db->update($testTableName, [
+                        'sample_tested_datetime' => $testedOn,
+                        'updated_datetime' => DateUtility::getCurrentDateTime(),
+                    ]);
+                    $savedTests[$key]['sample_tested_datetime'] = $testedOn;
+                }
             };
 
             $isRejected = ($data['isSampleRejected'] ?? '') === 'yes';
@@ -501,7 +524,7 @@ try {
                         foreach ($data['testName'] as $subTestName => $subTests) {
                             foreach ($subTests as $testKey => $testKitName) {
                                 if (!empty($testKitName)) {
-                                    $testData = ['generic_id' => $data['genericSampleId'], 'sub_test_name' => $subTestName, 'result_type' => $data['resultType'][$subTestName], 'test_name' => ($testKitName == 'other') ? $data['testNameOther'][$subTestName][$testKey] : $testKitName, 'facility_id' => $data['labId'] ?? null, 'sample_tested_datetime' => DateUtility::isoDateFormat($data['testDate'][$subTestName][$testKey] ?? ''), 'testing_platform' => $data['testingPlatform'][$subTestName][$testKey] ?? null, 'kit_lot_no' => (str_contains((string) $testKitName, 'RDT')) ? $data['lotNo'][$subTestName][$testKey] : null, 'kit_expiry_date' => (str_contains((string) $testKitName, 'RDT')) ? DateUtility::isoDateFormat($data['expDate'][$subTestName][$testKey]) : null, 'result_unit' => $data['testResultUnit'][$subTestName][$testKey], 'result' => $data['testResult'][$subTestName][$testKey], 'final_result' => $data['finalResult'][$subTestName], 'final_result_unit' => $data['finalTestResultUnit'][$subTestName], 'final_result_interpretation' => $data['resultInterpretation'][$subTestName]];
+                                    $testData = ['generic_id' => $data['genericSampleId'], 'sub_test_name' => $subTestName, 'result_type' => $data['resultType'][$subTestName], 'test_name' => ($testKitName == 'other') ? $data['testNameOther'][$subTestName][$testKey] : $testKitName, 'facility_id' => $data['labId'] ?? null, 'sample_tested_datetime' => DateUtility::isoDateFormat($data['testDate'][$subTestName][$testKey] ?? '', true), 'testing_platform' => $data['testingPlatform'][$subTestName][$testKey] ?? null, 'kit_lot_no' => (str_contains((string) $testKitName, 'RDT')) ? $data['lotNo'][$subTestName][$testKey] : null, 'kit_expiry_date' => (str_contains((string) $testKitName, 'RDT')) ? DateUtility::isoDateFormat($data['expDate'][$subTestName][$testKey]) : null, 'result_unit' => $data['testResultUnit'][$subTestName][$testKey], 'result' => $data['testResult'][$subTestName][$testKey], 'final_result' => $data['finalResult'][$subTestName], 'final_result_unit' => $data['finalTestResultUnit'][$subTestName], 'final_result_interpretation' => $data['resultInterpretation'][$subTestName]];
                                     $postedTests[] = $testData;
                                     if (isset($data['finalResult'][$subTestName]) && !empty($data['finalResult'][$subTestName])) {
                                         $finalResult = $data['finalResult'][$subTestName];
@@ -512,7 +535,7 @@ try {
                     } else {
                         foreach ($data['testName'] as $testKey => $testKitName) {
                             if (!empty($data['testName'][$testKey][0])) {
-                                $testData = ['generic_id' => $data['genericSampleId'] ?? null, 'sub_test_name' => null, 'result_type' => $data['resultType'][$testKey][0] ?? null, 'test_name' => ($data['testName'][$testKey][0] == 'other') ? $data['testNameOther'][$testKey][0] : $data['testName'][$testKey][0], 'facility_id' => $data['labId'] ?? null, 'sample_tested_datetime' => (isset($data['testDate'][$testKey][0]) && !empty($data['testDate'][$testKey][0])) ? DateUtility::isoDateFormat($data['testDate'][$testKey][0]) : null, 'testing_platform' => $data['testingPlatform'][$testKey][0] ?? null, 'kit_lot_no' => (str_contains((string) $data['testName'][$testKey][0], 'RDT')) ? $data['lotNo'][$testKey][0] : null, 'kit_expiry_date' => (str_contains((string) $data['testName'][$testKey][0], 'RDT')) ? DateUtility::isoDateFormat($data['expDate'][$testKey][0]) : null, 'result_unit' => $data['testResultUnit'][$testKey][0] ?? null, 'result' => $data['testResult'][$testKey][0] ?? null];
+                                $testData = ['generic_id' => $data['genericSampleId'] ?? null, 'sub_test_name' => null, 'result_type' => $data['resultType'][$testKey][0] ?? null, 'test_name' => ($data['testName'][$testKey][0] == 'other') ? $data['testNameOther'][$testKey][0] : $data['testName'][$testKey][0], 'facility_id' => $data['labId'] ?? null, 'sample_tested_datetime' => (isset($data['testDate'][$testKey][0]) && !empty($data['testDate'][$testKey][0])) ? DateUtility::isoDateFormat($data['testDate'][$testKey][0], true) : null, 'testing_platform' => $data['testingPlatform'][$testKey][0] ?? null, 'kit_lot_no' => (str_contains((string) $data['testName'][$testKey][0], 'RDT')) ? $data['lotNo'][$testKey][0] : null, 'kit_expiry_date' => (str_contains((string) $data['testName'][$testKey][0], 'RDT')) ? DateUtility::isoDateFormat($data['expDate'][$testKey][0]) : null, 'result_unit' => $data['testResultUnit'][$testKey][0] ?? null, 'result' => $data['testResult'][$testKey][0] ?? null];
                                 foreach ($data['finalResult'] as $key => $value) {
                                     if (isset($value) && !empty($value)) {
                                         $testData['final_result'] = $value;

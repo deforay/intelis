@@ -267,13 +267,13 @@ try {
 
 
         $data['sampleCollectionDate'] = DateUtility::isoDateFormat($data['sampleCollectionDate'] ?? '', true);
-        $data['sampleReceivedDate'] = DateUtility::isoDateFormat($data['sampleReceivedDate'] ?? '');
-        $data['sampleReceivedHubDate'] = DateUtility::isoDateFormat($data['sampleReceivedHubDate'] ?? '');
-        $data['sampleTestedDateTime'] = DateUtility::isoDateFormat($data['sampleTestedDateTime'] ?? '');
+        $data['sampleReceivedDate'] = DateUtility::isoDateFormat($data['sampleReceivedDate'] ?? '', true);
+        $data['sampleReceivedHubDate'] = DateUtility::isoDateFormat($data['sampleReceivedHubDate'] ?? '', true);
+        $data['sampleTestedDateTime'] = DateUtility::isoDateFormat($data['sampleTestedDateTime'] ?? '', true);
         $data['arrivalDateTime'] = DateUtility::isoDateFormat($data['arrivalDateTime'] ?? '');
-        $data['revisedOn'] = DateUtility::isoDateFormat($data['revisedOn'] ?? '');
-        $data['resultDispatchedOn'] = DateUtility::isoDateFormat($data['resultDispatchedOn'] ?? '');
-        $data['sampleDispatchedOn'] = DateUtility::isoDateFormat($data['sampleDispatchedOn'] ?? '');
+        $data['revisedOn'] = DateUtility::isoDateFormat($data['revisedOn'] ?? '', true);
+        $data['resultDispatchedOn'] = DateUtility::isoDateFormat($data['resultDispatchedOn'] ?? '', true);
+        $data['sampleDispatchedOn'] = DateUtility::isoDateFormat($data['sampleDispatchedOn'] ?? '', true);
         $data['sampleDispatchedDate'] = DateUtility::isoDateFormat($data['sampleDispatchedDate'] ?? '');
         $data['arrivalDateTime'] = DateUtility::isoDateFormat($data['arrivalDateTime'] ?? '');
 
@@ -454,9 +454,9 @@ try {
             'xpert_mtb_result' => empty($data['xpertMtbResult']) ? null : $data['xpertMtbResult'],
             'tested_by' => empty($data['testedBy']) ? null : $data['testedBy'],
             'result_reviewed_by' => empty($data['reviewedBy']) ? null : $data['reviewedBy'],
-            'result_reviewed_datetime' => empty($data['reviewedOn']) ? null : DateUtility::isoDateFormat($data['reviewedOn']),
+            'result_reviewed_datetime' => empty($data['reviewedOn']) ? null : DateUtility::isoDateFormat($data['reviewedOn'], true),
             'result_approved_by' => empty($data['approvedBy']) ? null : $data['approvedBy'],
-            'result_approved_datetime' => empty($data['approvedOn']) ? null : DateUtility::isoDateFormat($data['approvedOn']),
+            'result_approved_datetime' => empty($data['approvedOn']) ? null : DateUtility::isoDateFormat($data['approvedOn'], true),
             'lab_tech_comments' => empty($data['approverComments']) ? null : $data['approverComments'],
             'revised_by' => (isset($data['revisedBy']) && $data['revisedBy'] != "") ? $data['revisedBy'] : "",
             'revised_on' => (isset($data['revisedOn']) && $data['revisedOn'] != "") ? $data['revisedOn'] : null,
