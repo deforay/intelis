@@ -121,7 +121,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                             <option value=""> <?= _translate('-- Select --'); ?> </option>
                                             <?php //echo $facility;
                                             foreach ($healthFacilitiesAllColumns as $hFacility) { ?>
-                                                <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" <?php echo ($eidInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?> data-code="<?php echo $hFacility['facility_code']; ?>"><?php echo $hFacility['facility_name']; ?></option>
+                                                <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" <?php echo ($eidInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?> data-code="<?php echo _escapeRequestValue($hFacility['facility_code']); ?>"><?php echo _escapeRequestValue($hFacility['facility_name']); ?></option>
                                             <?php
                                             } ?>
                                         </select>

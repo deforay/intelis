@@ -153,7 +153,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                        <select class="form-control isRequired" id="facilityId" name="facilityId" title="<?= _htmlTranslate('Select a clinic/health center name'); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this),fillFacilityDetails();">
                                                             <option value=""> <?= _translate('-- Select --'); ?> </option>
                                                             <?php foreach ($healthFacilitiesAllColumns as $hFacility) { ?>
-                                                                 <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" data-code="<?php echo $hFacility['facility_code']; ?>" <?php echo (isset($_SESSION['vlData']['facility_id']) && $_SESSION['vlData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>><?php echo $hFacility['facility_name']; ?></option>
+                                                                 <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" data-code="<?php echo _escapeRequestValue($hFacility['facility_code']); ?>" <?php echo (isset($_SESSION['vlData']['facility_id']) && $_SESSION['vlData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>><?php echo _escapeRequestValue($hFacility['facility_name']); ?></option>
                                                             <?php } ?>
                                                        </select>
                                                   </div>
@@ -205,7 +205,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select lab"); ?>" style="width:100%;">
                                                        <option value="">-- Select --</option>
                                                        <?php foreach ($lResult as $labName) { ?>
-                                                            <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo (isset($_SESSION['vlData']['lab_id']) && $_SESSION['vlData']['lab_id'] == $labName['facility_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
+                                                            <option data-focalperson="<?php echo _escapeRequestValue($labName['contact_person']); ?>" data-focalphone="<?php echo _escapeRequestValue($labName['facility_mobile_numbers']); ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo (isset($_SESSION['vlData']['lab_id']) && $_SESSION['vlData']['lab_id'] == $labName['facility_id']) ? 'selected="selected"' : ''; ?>><?= _escapeRequestValue($labName['facility_name']); ?></option>
                                                        <?php } ?>
                                                   </select>
                                              </div>

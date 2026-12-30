@@ -123,9 +123,9 @@ if (!empty($tableResult)) { ?>
             foreach ($tableResult as $tableRow) {
                 ?>
                 <tr>
-                    <td><?php echo ($tableRow['labname']); ?></td>
-                    <td><?php echo ($tableRow['facility_name']); ?></td>
-                    <td><?php echo ($tableRow['rejection_reason_name']); ?></td>
+                    <td><?php echo _escapeRequestValue($tableRow['labname']); ?></td>
+                    <td><?php echo _escapeRequestValue($tableRow['facility_name']); ?></td>
+                    <td><?php echo _escapeRequestValue($tableRow['rejection_reason_name']); ?></td>
                     <td><?php echo strtoupper((string) $tableRow['rejection_type']); ?></td>
                     <td><?php echo $tableRow['total']; ?></td>
                 </tr>

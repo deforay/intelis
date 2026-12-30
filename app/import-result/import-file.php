@@ -214,7 +214,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 															<option
 																value="<?php echo base64_encode((string) $val['facility_id']); ?>"
 																<?php echo (isset($lastResult['lab_id']) && $lastResult['lab_id'] == $val['facility_id']) ? "selected='selected'" : ""; ?>>
-																<?php echo ($val['facility_name']); ?></option>
+																<?php echo _escapeRequestValue($val['facility_name']); ?></option>
 														<?php } ?>
 													</select>
 												</div>

@@ -25,11 +25,11 @@ if (isset($_POST['districtId'])) {
         $option = "<option value=''>--Select--</option>";
         if (isset($_POST['facilityCode'])) {
             foreach ($facilityList as $facility) {
-                $option .= '<option value="' . $facility['facility_id'] . '">' . $facility['facility_name'] . ' - ' . $facility['facility_code'] . ' </option>';
+                $option .= '<option value="' . $facility['facility_id'] . '">' . _escapeRequestValue($facility['facility_name']) . ' - ' . _escapeRequestValue($facility['facility_code']) . ' </option>';
             }
         } else {
             foreach ($facilityList as $facility) {
-                $option .= '<option value="' . $facility['facility_id'] . '">' . $facility['facility_name'] . '</option>';
+                $option .= '<option value="' . $facility['facility_id'] . '">' . _escapeRequestValue($facility['facility_name']) . '</option>';
             }
         }
         $list['facilities'] = $option;
@@ -40,7 +40,7 @@ if (isset($_POST['districtId'])) {
         $labList = $result['labs'];
         $option = "<option value=''>" . _translate("--Select--") . "</option>";
         foreach ($labList as $lab) {
-            $option .= '<option value="' . $lab['facility_id'] . '">' . $lab['facility_name'] . ' </option>';
+            $option .= '<option value="' . $lab['facility_id'] . '">' . _escapeRequestValue($lab['facility_name']) . ' </option>';
         }
         $list['labs'] = $option;
     }

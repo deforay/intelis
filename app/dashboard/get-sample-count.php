@@ -133,7 +133,7 @@ $tableResult = $db->rawQuery($sQuery);
                     title="<?php echo _htmlTranslate('Select facility name to filter'); ?>"
                     style="width:220px;background:#fff;">
                     <?php foreach ($facilityInfo as $facility) { ?>
-                        <option vlaue="<?php echo $facility['facility_id']; ?>"><?php echo $facility['facility_name']; ?>
+                        <option vlaue="<?php echo $facility['facility_id']; ?>"><?php echo _escapeRequestValue($facility['facility_name']); ?>
                         </option>
                     <?php } ?>
                 </select>
@@ -208,7 +208,7 @@ $tableResult = $db->rawQuery($sQuery);
                         foreach ($tableResult as $tableRow) { ?>
                             <tr>
                                 <td>
-                                    <?= $tableRow['facility_name'] ?? ''; ?>
+                                    <?= _escapeRequestValue($tableRow['facility_name'] ?? ''); ?>
                                 </td>
                                 <td>
                                     <?= $tableRow['totalCount'] ?? 0; ?>
@@ -348,7 +348,7 @@ $tableResult = $db->rawQuery($sQuery);
                 enabled: false
             },
             xAxis: {
-                categories: [<?= "'" . implode("','", array_map('htmlspecialchars', array_column($tableResult, 'facility_name'))) . "'"; ?>],
+                categories: [<?= "'" . implode("','", array_map(static fn($name): string => _jsStringEscape(_escapeRequestValue($name)), array_column($tableResult, 'facility_name'))) . "'"; ?>],
                 crosshair: true,
                 scrollbar: {
                     enabled: true

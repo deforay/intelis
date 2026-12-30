@@ -134,7 +134,7 @@ $sFormat = '';
                                                             <?php //echo $facility;
                                                             foreach ($healthFacilitiesAllColumns as $hFacility) {
                                                             ?>
-                                                                 <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" data-code="<?php echo $hFacility['facility_code']; ?>"><?php echo $hFacility['facility_name']; ?></option>
+                                                                 <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" data-code="<?php echo _escapeRequestValue($hFacility['facility_code']); ?>"><?php echo _escapeRequestValue($hFacility['facility_name']); ?></option>
                                                             <?php
                                                             }
                                                             ?>

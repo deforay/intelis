@@ -94,7 +94,7 @@ if (count($collectionResult) > 0) {
             xAxis: {
                 categories: [<?php
                 foreach ($collectionResult as $tRow) {
-                    echo "'" . htmlspecialchars((string) $tRow['facility_name']) . "',";
+                    echo "'" . _jsStringEscape(_escapeRequestValue($tRow['facility_name'])) . "',";
                 }
                 ?>],
                 crosshair: true,

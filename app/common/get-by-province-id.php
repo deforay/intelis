@@ -22,7 +22,7 @@ if (isset($_POST['provinceId'])) {
             if ($district['geo_id'] == $_POST['districts']) {
                 $selected = "selected='selected'";
             }
-            $option .= '<option value="' . $district['geo_id'] . '" ' . $selected . ' >' . $district['geo_name'] . ' </option>';
+            $option .= '<option value="' . $district['geo_id'] . '" ' . $selected . ' >' . _escapeRequestValue($district['geo_name']) . ' </option>';
         }
         $list['districts'] = $option;
     }
@@ -32,11 +32,11 @@ if (isset($_POST['provinceId'])) {
         $option = "<option value=''>--Select--</option>";
         if (isset($_POST['facilityCode'])) {
             foreach ($facilityList as $facility) {
-                $option .= '<option value="' . $facility['facility_id'] . '">' . $facility['facility_name'] . ' - ' . $facility['facility_code'] . ' </option>';
+                $option .= '<option value="' . $facility['facility_id'] . '">' . _escapeRequestValue($facility['facility_name']) . ' - ' . _escapeRequestValue($facility['facility_code']) . ' </option>';
             }
         } else {
             foreach ($facilityList as $facility) {
-                $option .= '<option value="' . $facility['facility_id'] . '">' . $facility['facility_name'] . '</option>';
+                $option .= '<option value="' . $facility['facility_id'] . '">' . _escapeRequestValue($facility['facility_name']) . '</option>';
             }
         }
 
@@ -47,7 +47,7 @@ if (isset($_POST['provinceId'])) {
         $labList = $result['labs'];
         $option = "<option value=''>--Select--</option>";
         foreach ($labList as $lab) {
-            $option .= '<option value="' . $lab['facility_id'] . '">' . $lab['facility_name'] . ' </option>';
+            $option .= '<option value="' . $lab['facility_id'] . '">' . _escapeRequestValue($lab['facility_name']) . ' </option>';
         }
         $list['labs'] = $option;
     }

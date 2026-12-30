@@ -187,7 +187,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select lab"); ?>" onchange="autoFillFocalDetails();setSampleDispatchDate();" style="width:100%;">
                                                        <option value="">-- Select --</option>
                                                        <?php foreach ($lResult as $labName) { ?>
-                                                            <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>"><?= $labName['facility_name']; ?></option>
+                                                            <option data-focalperson="<?php echo _escapeRequestValue($labName['contact_person']); ?>" data-focalphone="<?php echo _escapeRequestValue($labName['facility_mobile_numbers']); ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>"><?= _escapeRequestValue($labName['facility_name']); ?></option>
                                                        <?php } ?>
                                                   </select>
                                              </div>
@@ -470,7 +470,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                            <select name="labId" id="labId" class="select2 form-control" title="<?= _htmlTranslate("Select the testing lab"); ?>" onchange="autoFillFocalDetails();">
                                                                                 <option value="">-- Select --</option>
                                                                                 <?php foreach ($lResult as $labName) { ?>
-                                                                                     <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>"><?= $labName['facility_name']; ?></option>
+                                                                                     <option data-focalperson="<?php echo _escapeRequestValue($labName['contact_person']); ?>" data-focalphone="<?php echo _escapeRequestValue($labName['facility_mobile_numbers']); ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>"><?= _escapeRequestValue($labName['facility_name']); ?></option>
                                                                                 <?php } ?>
                                                                            </select>
                                                                       </div>
