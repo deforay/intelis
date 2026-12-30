@@ -432,7 +432,7 @@ try {
             $motherVlResult = null;
         }
         if (isset($data['reviewedOn']) && trim((string) $data['reviewedOn']) !== "") {
-            $data['reviewedOn'] = DateUtility::isoDateFormat($data['reviewedOn']);
+            $data['reviewedOn'] = DateUtility::isoDateFormat($data['reviewedOn'], true);
         } else {
             $data['reviewedOn'] = null;
         }
