@@ -11,9 +11,6 @@
 
     var LISTS = '/covid-19/requests/get-province-district-list.php';
 
-    /** The commune and health zone of the picked patient, for the change it triggers. */
-    var picked = null;
-
     /** The district of the picked patient, for the province change it triggers. */
     var pickedDistrict = null;
 
@@ -28,8 +25,11 @@
         return String(value === null || value === undefined ? '' : value).trim();
     }
 
-    /** Selects a place by its name. Some lists hold "id##code" and keep the name aside. */
-    function choose(selector, name) {
+    /**
+     * Selects a place by its name, without a change event. Some lists hold "id##code" and
+     * keep the name aside.
+     */
+    function keep(selector, name) {
         var list = root.document.querySelector(selector);
         name = text(name);
         var option = Array.from(list.options).find(function (each) {
@@ -40,7 +40,13 @@
             option = new root.Option(name, name);
             list.add(option);
         }
-        root.$(selector).val(option ? option.value : '').trigger('change');
+        root.$(selector).val(option ? option.value : '');
+    }
+
+    /** Selects a place by its name, and lets the list below it follow. */
+    function choose(selector, name) {
+        keep(selector, name);
+        root.$(selector).trigger('change');
     }
 
     /**
@@ -64,32 +70,28 @@
         root.$('#patientDistrict').val(option ? option.value : '').trigger('change');
     }
 
-    /** Refills a list when the one above it changes, then runs next. Only the last change counts. */
-    function refill(above, below, field, next) {
+    /**
+     * Empties a list when the one above it changes, and loads its new options. What is chosen
+     * while they load stays, whether by the user or for a picked patient. Only the last
+     * change counts.
+     */
+    function refill(above, below, field) {
         var last = null;
         root.$(above).on('change', function () {
-            var place = picked;
-            picked = null;
-            var fill = function () {
-                if (place) {
-                    next(place);
-                }
-            };
-            var value = text(root.$(this).val());
             var request = last = {};
+            // The place chosen before is not in the new one above it
+            choose(below, '');
+            var value = text(root.$(this).val());
             if (value === '') {
-                fill();
                 return;
             }
             var data = {};
             data[field] = value;
             root.$.post(LISTS, data, function (options) {
                 if (request === last && options !== '') {
+                    var chosen = root.$(below).val();
                     root.$(below).html(options);
-                }
-            }).always(function () {
-                if (request === last) {
-                    fill();
+                    keep(below, chosen);
                 }
             });
         });
@@ -151,19 +153,18 @@
 
         /** The DRC forms: the communes follow the province, the health zones the commune. */
         watch: function () {
-            refill('#patientProvince', '#patientZone', 'pName', function (place) {
-                picked = place;
-                choose('#patientZone', place.zone);
-            });
-            refill('#patientZone', '#patientDistrict', 'zName', function (place) {
-                choose('#patientDistrict', place.district);
-            });
+            refill('#patientProvince', '#patientZone', 'pName');
+            refill('#patientZone', '#patientDistrict', 'zName');
         },
 
-        /** The DRC forms: the province, then the commune and health zone once their lists have loaded. */
+        /**
+         * The DRC forms: the whole place at once, not when the lists have loaded. A save or a
+         * choice of the user can come before that.
+         */
         pick: function (province, zone, district) {
-            picked = { zone: zone, district: district };
             choose('#patientProvince', province);
+            choose('#patientZone', zone);
+            choose('#patientDistrict', district);
         },
     };
 })(window);

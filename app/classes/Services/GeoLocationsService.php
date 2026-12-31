@@ -128,6 +128,20 @@ final class GeoLocationsService
     }
 
     /**
+     * The ids of the provinces with this name, active or not, for finding the records that
+     * hold a province's id instead of its name. As in provinceName(), outer spaces do not count.
+     *
+     * @return list<string>
+     */
+    public function provinceIds(?string $name): array
+    {
+        return array_map(strval(...), array_column($this->db->rawQuery(
+            'SELECT geo_id FROM geographical_divisions WHERE geo_parent = 0 AND TRIM(geo_name) = ?',
+            [trim((string) $name)]
+        ), 'geo_id'));
+    }
+
+    /**
      * The active provinces for a form that lists them by name. The saved one is added when
      * it is not among them, for example a province made inactive, so that a save keeps it.
      *

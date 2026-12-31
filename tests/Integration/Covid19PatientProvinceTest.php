@@ -112,4 +112,34 @@ final class Covid19PatientProvinceTest extends SampleLabScopeTestCase
         sort($names);
         self::assertSame(['Home Province', 'Typed Province'], $names, $page['body']);
     }
+
+    /** An older request holds the province's id. Its commune is offered for the name too. */
+    #[RunInSeparateProcess]
+    public function testTheCommunesOfAProvinceIncludeThoseOfRequestsThatHoldItsId(): void
+    {
+        // The ids 17 and 70 only contain the 7
+        $communes = ['7' => 'A', '7##HP' => 'B', 'Home Province' => 'C', '17' => 'D', '70' => 'E', 'Other' => 'F'];
+        foreach ($communes as $province => $commune) {
+            self::seed('covid19', self::LAB, [
+                'patient_province' => (string) $province, 'patient_zone' => "Commune $commune",
+            ]);
+        }
+        $list = static fn(array $get, array $post): string => LegacyAppHarness::runPageInProcess(
+            '/covid-19/requests/get-province-district-list.php',
+            $post,
+            ['userId' => 'u1', 'roleId' => 1, 'instance' => ['type' => 'remoteuser']],
+            $get
+        )['body'];
+        $expected = ['Commune A', 'Commune B', 'Commune C'];
+
+        $body = $list([], ['pName' => 'Home Province']);
+        preg_match_all('/Commune [A-F]/', strip_tags($body), $found);
+        sort($found[0]);
+        self::assertSame($expected, $found[0], $body);
+
+        $body = $list(['type' => 'zone', 'q' => '', 'zName' => '', 'pName' => 'Home Province'], []);
+        $names = array_column(json_decode($body, true)['result'] ?? [], 'id');
+        sort($names);
+        self::assertSame($expected, $names, $body);
+    }
 }

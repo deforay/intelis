@@ -1310,6 +1310,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
     <!-- /.content -->
 </div>
 
+<script src="<?= _asset('/assets/js/patient-place.js') ?>"></script>
 <script type="text/javascript">
     changeProvince = true;
     changeFacility = true;
@@ -1576,21 +1577,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             decodeText: true
         });
 
-        $("#patientProvince").change(function () {
-            $.blockUI();
-            var pName = $(this).val();
-            if (String(pName ?? '').trim() != '') {
-                $.post("/covid-19/requests/get-province-district-list.php", {
-                    pName: pName,
-                },
-                    function (data) {
-                        if (data != "") {
-                            $("#patientZone").html(data);
-                        }
-                    });
-            }
-            $.unblockUI();
-        });
+        PatientPlace.watch();
 
         $("#patientDistrict").mentat({
             placeholder: "Entrez le Zone de Santé du patient",
@@ -1654,22 +1641,6 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 //cache: true
             },
             decodeText: true
-        });
-
-        $("#patientZone").change(function () {
-            $.blockUI();
-            var zName = $(this).val();
-            if (String(zName ?? '').trim() != '') {
-                $.post("/covid-19/requests/get-province-district-list.php", {
-                    zName: zName,
-                },
-                    function (data) {
-                        if (data != "") {
-                            $("#patientDistrict").html(data);
-                        }
-                    });
-            }
-            $.unblockUI();
         });
     });
 
