@@ -2575,7 +2575,10 @@ $(document).ready(function() {
         var patientId = $(this).val();
 
         if (existingPatientId !== "" && existingPatientId != patientId) {
-            if (confirm("Are you sure you want to change the Patient ID from '" + existingPatientId + "' to '" + patientId + "'? This can lead to data mismatch or data loss.")) {
+            // One pass with a function: an ID that contains $& or %2$s stays as typed.
+            const question = intelisSettings.texts.changePatientId.replace(/%([12])\$s/g,
+                (_match, number) => (number === '1' ? existingPatientId : patientId));
+            if (confirm(question)) {
                 $(this).val(patientId);
             } else {
                 $(this).val(existingPatientId);

@@ -224,6 +224,10 @@ $intelisSettings = [
         'invalidPhone' => _translate(
             'Invalid phone number. Please enter full phone number with the proper country code'
         ),
+        // %1$s is the old Patient ID, %2$s the new one. A translation can put them in any order.
+        'changePatientId' => _translate(
+            "Are you sure you want to change the Patient ID from '%1\$s' to '%2\$s'? This can lead to data mismatch or data loss."
+        ),
         'patientIdLength' => _translate('Please enter minimum length for Patient Id : '),
     ],
 ];
