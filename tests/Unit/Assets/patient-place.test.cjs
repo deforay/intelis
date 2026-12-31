@@ -104,6 +104,9 @@ const drc = () => {
         '#patientDistrict': ['', 'Old zone'],
     });
     form.place.watch();
+    form.byHand = (selector, value) => {
+        form.window.$(selector).val(value).trigger('change');
+    };
     return form;
 };
 const places = (form) => ['#patientProvince', '#patientZone', '#patientDistrict'].map(form.value);
@@ -111,11 +114,13 @@ const places = (form) => ['#patientProvince', '#patientZone', '#patientDistrict'
 test('a picked patient keeps the commune and health zone after their lists load', () => {
     const form = drc();
     form.place.pick('Home', 'Commune A', 'Zone A');
-    assert.deepEqual({ ...form.requests[0].data }, { pName: 'Home' });
+    const all = ['Home', 'Commune A', 'Zone A'];
+    assert.deepEqual(places(form), all, 'a save before the lists load has them too');
+    assert.deepEqual(form.requests.map((each) => ({ ...each.data })), [{ pName: 'Home' }, { zName: 'Commune A' }]);
     form.requests[0].answer(',Commune A,Commune B');
-    assert.deepEqual({ ...form.requests[1].data }, { zName: 'Commune A' });
+    assert.deepEqual(places(form), all);
     form.requests[1].answer(',Zone B');
-    assert.deepEqual(places(form), ['Home', 'Commune A', 'Zone A']);
+    assert.deepEqual(places(form), all);
 });
 
 test('a place missing from its list, or a list that fails to load, loses nothing', () => {
@@ -141,19 +146,67 @@ test('the last patient picked wins when an earlier list arrives late', () => {
     const form = drc();
     form.place.pick('Home', 'Commune A', 'Zone A');
     form.place.pick('Other', 'Commune B', 'Zone B');
-    form.requests[1].answer(',Commune B');
-    form.requests[2].answer(',Zone B');
+    form.requests[2].answer(',Commune B');
+    form.requests[3].answer(',Zone B');
     form.requests[0].answer(',Commune A');
+    form.requests[1].answer(',Zone A');
     assert.deepEqual(places(form), ['Other', 'Commune B', 'Zone B']);
 });
 
 test('a province changed by hand offers its communes and chooses none', () => {
+    for (const province of ['Other', '']) {
+        const form = drc();
+        form.elements['#patientProvince'].value = 'Home';
+        form.elements['#patientZone'].value = 'Old commune';
+        form.elements['#patientDistrict'].value = 'Old zone';
+        form.byHand('#patientProvince', province);
+        assert.deepEqual(places(form), [province, '', '']);
+        form.requests.forEach((each) => each.answer(',Commune B'));
+        assert.deepEqual(places(form), [province, '', '']);
+        assert.equal(form.requests.length, province === '' ? 0 : 1);
+    }
+});
+
+test('a commune chosen while the lists load is not replaced by the one of the picked patient', () => {
+    for (const list of [',Commune A,Old commune', ',Commune A']) {
+        const form = drc();
+        form.place.pick('Home', 'Commune A', 'Zone A');
+        form.byHand('#patientZone', 'Old commune');
+        assert.deepEqual(places(form), ['Home', 'Old commune', ''], 'the health zone was of the other commune');
+        form.requests[0].answer(list);
+        form.requests[1].answer(',Zone A');
+        assert.deepEqual({ ...form.requests[2].data }, { zName: 'Old commune' });
+        form.requests[2].answer(',Zone B');
+        assert.deepEqual(places(form), ['Home', 'Old commune', '']);
+        assert.deepEqual(form.elements['#patientDistrict'].options.map((each) => each.value), ['', 'Zone B']);
+        assert.equal(form.requests.length, 3);
+    }
+});
+
+test('a commune emptied while the lists load stays empty', () => {
     const form = drc();
-    form.elements['#patientProvince'].value = 'Other';
-    form.window.$('#patientProvince').trigger('change');
-    form.requests[0].answer(',Commune B');
-    assert.deepEqual(places(form), ['Other', '', '']);
-    assert.equal(form.requests.length, 1);
+    form.place.pick('Home', 'Commune A', 'Zone A');
+    form.byHand('#patientZone', '');
+    form.requests[0].answer(',Commune A');
+    form.requests[1].answer(',Zone A');
+    assert.deepEqual(places(form), ['Home', '', '']);
+});
+
+test('a health zone chosen while the lists load is not replaced by the one of the picked patient', () => {
+    const form = drc();
+    form.place.pick('Home', 'Commune A', 'Zone A');
+    form.byHand('#patientDistrict', 'Old zone');
+    form.requests[0].answer(',Commune A');
+    form.requests[1].answer(',Zone A');
+    assert.deepEqual(places(form), ['Home', 'Commune A', 'Old zone']);
+});
+
+test('the DRC result page has no list handlers of its own', () => {
+    const file = path.resolve(__dirname, '../../../app/covid-19/results/forms/update-drc-result.php');
+    const result = fs.readFileSync(file, 'utf8');
+    assert.match(result, /_asset\('\/assets\/js\/patient-place\.js'\)/);
+    assert.match(result, /PatientPlace\.watch\(\);/);
+    assert.doesNotMatch(result, /\$\("#patient(Province|Zone)"\)\.(change|on)\(/);
 });
 
 /** A Cameroon form: the province's change asks for its districts. saved is the district of the record. */

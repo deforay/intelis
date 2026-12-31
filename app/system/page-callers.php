@@ -271,6 +271,7 @@ return [
         '/covid-19/requests/forms/edit-png.php',
         '/covid-19/requests/forms/edit-sierraleone.php',
         '/covid-19/requests/forms/edit-southsudan.php',
+        '/covid-19/results/forms/update-drc-result.php',
     ],
     '/assets/js/patient-timeline.js' => [
         '/cd4/management/cd4-clinic-report.php',
