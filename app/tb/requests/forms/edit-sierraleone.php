@@ -1157,8 +1157,6 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 				//$("#sampleCollectionDate").datetimepicker("option", "minDate", $("#dob").datepicker("getDate"));
 				$(this).change();
 			}
-		}).click(function() {
-			$('.ui-datepicker-calendar').show();
 		});
 
 		$("#labId,#facilityId,#sampleCollectionDate").on('change', function() {

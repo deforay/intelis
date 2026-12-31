@@ -106,14 +106,7 @@ require_once($fileArray[$arr['vl_form']]);
                 dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
-                onChangeMonthYear: function(year, month, widget) {
-                    setTimeout(function() {
-                        $('.ui-datepicker-calendar').show();
-                    });
-                },
                 yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')); ?>"
-            }).click(function() {
-                $('.ui-datepicker-calendar').show();
             });
         });
 

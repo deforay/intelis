@@ -1138,8 +1138,6 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
 
 

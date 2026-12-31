@@ -1082,8 +1082,6 @@ $patientProvince = $patientProvinceInfo[0];
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
         $(".select2").mentat();
         $(".select2").mentat({
@@ -1208,8 +1206,6 @@ $patientProvince = $patientProvinceInfo[0];
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
 
         if ($('.kitlabels').is(':visible') == true) {

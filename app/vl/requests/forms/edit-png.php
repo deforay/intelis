@@ -856,8 +856,6 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function() {
-			$('.ui-datepicker-calendar').show();
 		});
 		let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
 		$('.date').mask(dateFormatMask);
@@ -869,14 +867,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 			changeYear: true,
 			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
-			onChangeMonthYear: function(year, month, widget) {
-				setTimeout(function() {
-					$('.ui-datepicker-calendar').show();
-				});
-			},
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function() {
-			$('.ui-datepicker-calendar').show();
 		});
 
 		$('#processTime').timepicker({
@@ -884,8 +875,6 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 			changeYear: true,
 			timeFormat: "HH:mm",
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function() {
-			$('.ui-datepicker-calendar').hide();
 		});
 		getAge();
 

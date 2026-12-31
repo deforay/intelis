@@ -1198,14 +1198,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
             changeYear: true,
             dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
         showDBSRequestedReason($("#secondDBSRequested").val());
         showOtherOption($("#modeOfDelivery").val());

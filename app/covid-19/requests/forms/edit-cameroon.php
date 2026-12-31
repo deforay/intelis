@@ -845,8 +845,6 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
         $(".select2").mentat();
         $(".select2").mentat({
@@ -975,8 +973,6 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
 
         if ($('.kitlabels').is(':visible') == true) {

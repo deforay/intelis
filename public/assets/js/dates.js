@@ -35,8 +35,6 @@ $(document).ready(function () {
         dateFormat: dateSettings.pickerFormat,
         timeFormat: "HH:mm",
         yearRange: dateSettings.yearRange
-    }).click(function () {
-        $('.ui-datepicker-calendar').show();
     });
 
     if ($("#patientDob").length) {
@@ -69,8 +67,6 @@ $(document).ready(function () {
             onSelect: function (dateText, inst) {
                 $(this).change();
             }
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
     }
 
@@ -85,8 +81,6 @@ $(document).ready(function () {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
         // An appointment is in the future. A field with the date class already
         // has initDatePicker's calendar, which ends today, and the call above
@@ -102,14 +96,7 @@ $(document).ready(function () {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             maxDate: "Today",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
 
         $('#sampleCollectionDate').on('change', function () {
@@ -134,14 +121,7 @@ $(document).ready(function () {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             maxDate: "+7d",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
         // Dispatch may be up to a week ahead. A field with the dateTime class
         // already has initDateTimePicker's calendar, which ends today, and the
@@ -161,14 +141,7 @@ $(document).ready(function () {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             maxDate: "Today",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
 
         $('#sampleReceivedDate').on('change', function () {
@@ -186,14 +159,7 @@ $(document).ready(function () {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             maxDate: "Today",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
 
         $('#sampleTestedDateTime, #sampleTestingDateAtLab').on('change', function () {
@@ -213,14 +179,7 @@ $(document).ready(function () {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             maxDate: "Today",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
         $('#approvedOnDateTime').on('change', function () {
             var selectedDate = $(this).datetimepicker('getDate');
@@ -729,8 +688,6 @@ function initDatePicker() {
             dateFormat: dateSettings.pickerFormat,
             maxDate: "Today",
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
     });
 }
@@ -744,14 +701,7 @@ function initDateTimePicker() {
             dateFormat: dateSettings.pickerFormat,
             timeFormat: "HH:mm",
             maxDate: "Today",
-            onChangeMonthYear: function (year, month, widget) {
-                setTimeout(function () {
-                    $('.ui-datepicker-calendar').show();
-                });
-            },
             yearRange: dateSettings.yearRange
-        }).click(function () {
-            $('.ui-datepicker-calendar').show();
         });
     });
 }
