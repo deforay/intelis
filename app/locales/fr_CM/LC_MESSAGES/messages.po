@@ -48860,6 +48860,10 @@ msgstr "Code QR sur les rapports COVID-19"
 msgid "QR Code on Hepatitis Reports"
 msgstr "Code QR sur les rapports d'hépatite"
 
+#: public/assets/js/settings.js.php
+msgid "Are you sure you want to change the Patient ID from '%1$s' to '%2$s'? This can lead to data mismatch or data loss."
+msgstr "Voulez-vous vraiment remplacer l'identifiant du patient '%1$s' par '%2$s' ? Cela peut entraîner une incohérence ou une perte de données."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
