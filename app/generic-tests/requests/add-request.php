@@ -1142,8 +1142,6 @@ $multiTestResults = $general->treatAsLIS();
                timeFormat: "HH:mm",
                maxDate: "Today",
                yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-          }).click(function () {
-               $('.ui-datepicker-calendar').show();
           });
 
           $('.expDate').datepicker({
@@ -1156,8 +1154,6 @@ $multiTestResults = $general->treatAsLIS();
                timeFormat: "HH:mm",
                // minDate: "Today",
                yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-          }).click(function () {
-               $('.ui-datepicker-calendar').show();
           });
 
 

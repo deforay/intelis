@@ -1074,8 +1074,6 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 				//$("#sampleCollectionDate").datetimepicker("option", "minDate", $("#dob").datepicker("getDate"));
 				$(this).change();
 			}
-		}).click(function () {
-			$('.ui-datepicker-calendar').show();
 		});
 
 

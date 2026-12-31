@@ -211,18 +211,11 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			maxDate: "Today",
-			onChangeMonthYear: function (year, month, widget) {
-				setTimeout(function () {
-					$('.ui-datepicker-calendar').show();
-				});
-			},
 			onSelect: function (e) {
 				$('#sampleTestedDateTime').val('');
 				$('#sampleTestedDateTime').datetimepicker('option', 'minDate', e);
 			},
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function () {
-			$('.ui-datepicker-calendar').show();
 		});
 
 

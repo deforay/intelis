@@ -739,8 +739,6 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
 
         $('#isResultAuthorized').change(function(e) {
@@ -827,8 +825,6 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
 
         if ($('.kitlabels').is(':visible') == true) {

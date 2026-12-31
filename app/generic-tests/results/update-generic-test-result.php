@@ -1195,8 +1195,6 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			timeFormat: "HH:mm",
 			maxDate: "Today",
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function() {
-			$('.ui-datepicker-calendar').show();
 		});
 
 		$('.expDate').datepicker({
@@ -1209,8 +1207,6 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			timeFormat: "HH:mm",
 			// minDate: "Today",
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function() {
-			$('.ui-datepicker-calendar').show();
 		});
 
 

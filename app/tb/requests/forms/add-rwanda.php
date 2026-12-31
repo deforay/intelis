@@ -874,8 +874,6 @@ if ($isLisInstance) {
                 dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 maxDate: "Today",
                 yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-            }).click(function() {
-                $('.ui-datepicker-calendar').show();
             });
         });
 
@@ -887,14 +885,7 @@ if ($isLisInstance) {
                 dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
-                onChangeMonthYear: function(year, month, widget) {
-                    setTimeout(function() {
-                        $('.ui-datepicker-calendar').show();
-                    });
-                },
                 yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-            }).click(function() {
-                $('.ui-datepicker-calendar').show();
             });
         });
 

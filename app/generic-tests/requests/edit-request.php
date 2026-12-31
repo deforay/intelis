@@ -1279,9 +1279,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 			timeFormat: "HH:mm",
 			maxDate: "Today",
 			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function () {
-				$('.ui-datepicker-calendar').show();
-			});
+		});
 
 	$('.expDate').datepicker({
 		changeMonth: true,
@@ -1293,8 +1291,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		timeFormat: "HH:mm",
 		// minDate: "Today",
 		yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-		}).click(function () {
-			$('.ui-datepicker-calendar').show();
 		});
 
 

@@ -1032,8 +1032,6 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
 
         $(".select2").mentat();
@@ -1133,8 +1131,6 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             timeFormat: "HH:mm",
             // minDate: "Today",
             yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
-        }).click(function() {
-            $('.ui-datepicker-calendar').show();
         });
 
 
