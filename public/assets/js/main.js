@@ -2086,16 +2086,28 @@ window.FilterPanel = (function() {
     $(document).on('click', '.filter-panel-header', function() {
         toggle($(this).closest('.filter-panel'));
     });
+    // How far down the window the fixed menu bar reaches; 0 without one. The
+    // .main-header around the bar is not fixed: it scrolls away with the page.
+    function menuBarBottom() {
+        const bar = document.querySelector('.main-header .navbar');
+        if (!bar || window.getComputedStyle(bar).position !== 'fixed') {
+            return 0;
+        }
+        return Math.max(0, bar.getBoundingClientRect().bottom);
+    }
+
     // Search sits below the controls, so the page is often scrolled down when it
     // is clicked. Once the controls fold, that same position is far down the
-    // results: go back up to the panel if its top has left the screen.
+    // results: go back up to the panel if its top is off the screen or behind
+    // the menu bar.
     $(document).on('click', '.filter-panel .filter-search', function() {
         const panel = $(this).closest('.filter-panel');
         toggle(panel, true);
         body(panel).promise().done(function() {
             const top = panel[0].getBoundingClientRect().top;
-            if (top < 0) {
-                window.scrollTo({ top: window.scrollY + top - 10, behavior: 'smooth' });
+            const covered = menuBarBottom();
+            if (top < covered) {
+                window.scrollTo({ top: window.scrollY + top - covered - 10, behavior: 'smooth' });
             }
         });
     });
