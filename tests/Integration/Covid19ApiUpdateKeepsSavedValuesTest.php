@@ -141,8 +141,9 @@ final class Covid19ApiUpdateKeepsSavedValuesTest extends TestCase
         $this->post(self::CLINIC_TOKEN, [
             'revisedBy' => 'reviser-user',
             'revisedOn' => '2026-09-22 10:00:00',
-            'comorbidityId' => [1, 2],
-            'comorbidityDetected' => ['yes', 'no'],
+            'comorbidityId' => [1, 2, 3],
+            // The third is not answered
+            'comorbidityDetected' => ['yes', 'no', null],
         ]);
 
         [$form, $comorbidities] = $this->saved();
@@ -151,6 +152,7 @@ final class Covid19ApiUpdateKeepsSavedValuesTest extends TestCase
         self::assertSame([
             ['comorbidity_id' => '1', 'comorbidity_detected' => 'yes'],
             ['comorbidity_id' => '2', 'comorbidity_detected' => 'no'],
+            ['comorbidity_id' => '3', 'comorbidity_detected' => ''],
         ], $comorbidities);
     }
 

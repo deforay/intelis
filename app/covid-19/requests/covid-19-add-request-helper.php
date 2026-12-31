@@ -293,7 +293,9 @@ try {
 			$symptomData = [];
 			$symptomData["covid19_id"] = $_POST['covid19SampleId'];
 			$symptomData["symptom_id"] = $_POST['symptomId'][$i];
-			$symptomData["symptom_detected"] = $_POST['symptomDetected'][$i];
+			// Blank when not answered, for example hidden for an asymptomatic patient. The column
+			// refuses null, and without a row a lab would keep the answer it had before.
+			$symptomData["symptom_detected"] = $_POST['symptomDetected'][$i] ?? '';
 			$symptomData["symptom_details"] = (empty($_POST['symptomDetails'][$_POST['symptomId'][$i]])) ? null : json_encode($_POST['symptomDetails'][$_POST['symptomId'][$i]]);
 			//var_dump($symptomData);
 			$db->insert("covid19_patient_symptoms", $symptomData);
@@ -329,7 +331,7 @@ try {
 			$comorbidityData = [];
 			$comorbidityData["covid19_id"] = $_POST['covid19SampleId'];
 			$comorbidityData["comorbidity_id"] = $_POST['comorbidityId'][$i];
-			$comorbidityData["comorbidity_detected"] = $_POST['comorbidityDetected'][$i];
+			$comorbidityData["comorbidity_detected"] = $_POST['comorbidityDetected'][$i] ?? '';
 			$db->insert("covid19_patient_comorbidities", $comorbidityData);
 		}
 	}

@@ -634,7 +634,7 @@ try {
                 $comorbidityData = [];
                 $comorbidityData["covid19_id"] = $data['covid19SampleId'];
                 $comorbidityData["comorbidity_id"] = $data['comorbidityId'][$i];
-                $comorbidityData["comorbidity_detected"] = $data['comorbidityDetected'][$i];
+                $comorbidityData["comorbidity_detected"] = $data['comorbidityDetected'][$i] ?? '';
                 $db->insert("covid19_patient_comorbidities", $comorbidityData);
             }
         }
