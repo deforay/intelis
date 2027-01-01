@@ -323,13 +323,18 @@ final class InterfaceApiResultsTest extends TestCase
             'instrument_id' => 'c-lab-1', 'machine_name' => 'Only in Lab One', 'lab_id' => 1,
             'lower_limit' => 999, 'max_no_of_samples_in_a_batch' => 96, 'status' => 'active',
         ]);
+        foreach (['a-lab-1', 'b-lab-2'] as $id) {
+            $db->insert('instrument_machines', ['instrument_id' => $id, 'config_machine_name' => 'Second name']);
+        }
         $sample = $this->sample('LIMIT-1', 2);
+        $byAlias = $this->sample('LIMIT-3', 2);
         $other = $this->sample('LIMIT-2', 2);
         $credential = $this->credentialFor(2, 'source-lab-two-05')['credential'];
 
         $this->post($this->request([
             self::row(21, 'LIMIT-1', 'Detected'),
             ['machine_used' => 'Only in Lab One'] + self::row(22, 'LIMIT-2', '1250'),
+            ['machine_used' => 'Second name'] + self::row(23, 'LIMIT-3', 'Detected'),
         ], "Bearer $credential"));
 
         $saved = array_column($db->rawQuery(
@@ -337,6 +342,8 @@ final class InterfaceApiResultsTest extends TestCase
         ), null, 'vl_sample_id');
         self::assertSame('b-lab-2', $saved[$sample]['instrument_id']);
         self::assertSame('40', $saved[$sample]['result_value_absolute']);
+        self::assertSame('b-lab-2', $saved[$byAlias]['instrument_id']);
+        self::assertSame('40', $saved[$byAlias]['result_value_absolute']);
         self::assertNull($saved[$other]['instrument_id'], "another lab's instrument is never used");
         self::assertSame('1250', $saved[$other]['result_value_absolute']);
     }
