@@ -223,6 +223,19 @@ final class LabMetadataBatchReader
     }
 
     /**
+     * The watermarks of the rows that the STS says it stored. An older STS ignores
+     * rows it does not know and still answers with success, so those are sent again.
+     *
+     * @param array<string, array<string, mixed>> $waiting watermarks by payload key
+     * @return array<string, mixed>
+     */
+    public static function confirmed(array $waiting, string $answer): array
+    {
+        $stored = json_decode($answer, true)['stored'] ?? [];
+        return array_merge(...array_values(array_intersect_key($waiting, array_flip((array) $stored))));
+    }
+
+    /**
      * Saves what the STS accepted, for the next run to go on from. Call it only
      * once the STS has the rows: what was not saved is sent again, but a row
      * saved as sent is not.

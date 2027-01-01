@@ -282,10 +282,7 @@ try {
     // Only reached when the post above did not throw, so the watermarks advance solely
     // on a delivery STS accepted. A table with nothing new leaves its watermarks
     // untouched. An id watermark may be set back to empty: see nextBatch().
-    $answer = json_decode((string) ($response['body'] ?? ''), true);
-    foreach ((array) ($answer['stored'] ?? []) as $payloadKey) {
-        $batchedWatermarks += $unconfirmedWatermarks[$payloadKey] ?? [];
-    }
+    $batchedWatermarks += LabMetadataBatchReader::confirmed($unconfirmedWatermarks, (string) ($response['body'] ?? ''));
     $batchReader->saveSent($batchedWatermarks, $syncStartedAt, $general->getInstanceId());
 
     $console->ok(_translate('Lab metadata sent.'));

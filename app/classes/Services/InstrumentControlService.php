@@ -80,6 +80,9 @@ final class InstrumentControlService
     {
         foreach ($rows as $row) {
             if (is_array($row)) {
+                // The receiver cleans the payload, which writes `A & B` as `A &amp; B`
+                $row = array_map(static fn(mixed $value): mixed =>
+                    is_string($value) ? html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8') : $value, $row);
                 $this->store($row, $labId, InstrumentActivityService::VIA_RELAY);
             }
         }

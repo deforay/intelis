@@ -166,13 +166,13 @@ final class LabBackupStatusEndpointTest extends TestCase
     public function testControlResultsAreStoredForTheLabAndConfirmed(): void
     {
         $db = $this->boot();
-        $row = ['control_uid' => 'a', 'lab_id' => 8, 'control_type' => 'negative', 'result' => '0'];
+        $row = ['control_uid' => 'a', 'lab_id' => 8, 'instrument_id' => 'A & B', 'result' => '<20'];
 
         $body = json_encode(['labId' => self::LAB, 'instrumentControlResults' => [$row]], JSON_THROW_ON_ERROR);
         self::assertSame('instrumentControlResults', self::drive($body, key: 'stored'));
 
-        $saved = $db->rawQuery('SELECT lab_id, control_uid FROM instrument_control_results');
-        self::assertEquals([['lab_id' => self::LAB, 'control_uid' => 'a']], $saved);
+        $saved = $db->rawQuery('SELECT lab_id, instrument_id, result FROM instrument_control_results');
+        self::assertEquals([['lab_id' => self::LAB, 'instrument_id' => 'A & B', 'result' => '<20']], $saved);
     }
 
     #[RunInSeparateProcess]
