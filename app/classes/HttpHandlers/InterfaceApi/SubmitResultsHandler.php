@@ -185,5 +185,8 @@ final readonly class SubmitResultsHandler
                 400
             );
         }
+        if (isset($row['notes']) && !is_string($row['notes'])) {
+            throw new InterfaceApiException('invalid_request', "results[$index].notes must be a string.", 400);
+        }
     }
 }

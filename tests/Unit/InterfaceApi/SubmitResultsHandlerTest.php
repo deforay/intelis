@@ -101,6 +101,7 @@ final class SubmitResultsHandlerTest extends TestCase
             'missing required field' => [['results' => [$missingField]]],
             'the test is not named' => [['results' => [array_diff_key(self::VALID_ROW, ['test_type' => ''])]]],
             'the test is null' => [['results' => [['test_type' => null] + self::VALID_ROW]]],
+            'notes is a list' => [['results' => [['notes' => ['RIF Resistance DETECTED']] + self::VALID_ROW]]],
             'id is not an integer' => [['results' => [['id' => 'abc'] + self::VALID_ROW]]],
         ];
     }

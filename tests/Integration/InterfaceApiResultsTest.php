@@ -53,6 +53,7 @@ final class InterfaceApiResultsTest extends TestCase
             'instrument_machines', 'test_result_attempts', 'result_import_stats', 'facility_details',
             'interface_installations', 'interface_activation_codes', 'form_generic', 'generic_test_results',
             'r_test_types', 'r_generic_test_methods', 'r_generic_test_result_units', 'generic_test_result_units_map',
+            'form_tb', 'tb_tests', 'r_tb_results', 'batch_details',
         ]);
         LegacyAppHarness::addMigrationColumns('5.7.82', ['form_vl']);
         LegacyAppHarness::addMigrationColumns('5.7.85', ['form_vl']);
@@ -117,7 +118,7 @@ final class InterfaceApiResultsTest extends TestCase
         // Active modules and the form come from the instance config; pinned to what is seeded.
         $reflection->getProperty('activeModules')->setValue(
             $service,
-            ['vl_sample_id' => 'form_vl', 'sample_id' => 'form_generic']
+            ['vl_sample_id' => 'form_vl', 'tb_id' => 'form_tb', 'sample_id' => 'form_generic']
         );
         $reflection->getProperty('formId')->setValue($service, RWANDA);
         $reflection->getProperty('autoApprove')->setValue($service, false);
@@ -277,6 +278,33 @@ final class InterfaceApiResultsTest extends TestCase
                 'SELECT test_name, result, sample_tested_datetime FROM generic_test_results ORDER BY test_id'
             ))
         );
+    }
+
+    /** The test name and the notes decide where a TB result goes and how it reads. */
+    #[RunInSeparateProcess]
+    public function testADetectedTbResultReachesTheTbSampleAndNotAViralLoadSampleWithTheSameCode(): void
+    {
+        $db = LegacyAppHarness::db();
+        $viralLoad = $this->sample('SAME-CODE', 2);
+        $db->insert('form_tb', [
+            'vlsm_instance_id' => 'test', 'sample_code' => 'SAME-CODE', 'sample_code_key' => 1,
+            'sample_collection_date' => '2026-09-30 09:00:00', 'facility_id' => 10, 'lab_id' => 2,
+            'result_status' => 6,
+        ]);
+        $credential = $this->credentialFor(2, 'source-lab-two-06')['credential'];
+
+        [$status, $body] = $this->post($this->request([[
+            'test_type' => 'UV2', 'test_unit' => '', 'notes' => 'Rif Resistance NOT DETECTED',
+        ] + self::row(31, 'SAME-CODE', 'DETECTED LOW')], "Bearer $credential"));
+
+        self::assertSame(200, $status);
+        self::assertSame('updated', $body['results'][0]['reason']);
+        self::assertSame(
+            ['MTB Detected Low/RIF not detected'],
+            array_column($db->rawQuery('SELECT test_result FROM tb_tests'), 'test_result')
+        );
+        $untouched = $db->rawQueryOne('SELECT result, result_status FROM form_vl WHERE vl_sample_id = ?', [$viralLoad]);
+        self::assertSame([null, '6'], [$untouched['result'], (string) $untouched['result_status']]);
     }
 
     /** Two labs of one server can give their instruments the same name. */
