@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS `instrument_control_results` (
   UNIQUE KEY `uniq_instrument_control_lab_uid` (`lab_id`,`control_uid`),
   KEY `idx_instrument_control_type_time` (`control_type`,`tested_at`),
   KEY `idx_instrument_control_received` (`received_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- What the last lab metadata sync sent of them, as for the instrument activity.
 ALTER TABLE `s_vlsm_instance` ADD COLUMN `last_instrument_control_sync` DATETIME NULL DEFAULT NULL;

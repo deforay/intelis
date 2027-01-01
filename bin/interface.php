@@ -279,7 +279,7 @@ try {
 
         // Controls come with any status. Older versions of the tool do not have the column.
         $hasControls = $db->connection('interface')->rawQuery("SHOW COLUMNS FROM orders LIKE 'control_type'") ?: [];
-        $orControl = $hasControls === [] ? '' : ' OR control_type IS NOT NULL';
+        $orControl = $hasControls === [] ? '' : ' OR TRIM(control_type) <> \'\'';
 
         if (!empty($lastInterfaceSync)) {
             $db->connection('interface')
@@ -308,7 +308,7 @@ try {
         }
         $where = [];
         $columns = $sqliteDb->query('PRAGMA table_info(orders)')->fetchAll(PDO::FETCH_ASSOC);
-        $orControl = in_array('control_type', array_column($columns, 'name'), true) ? ' OR control_type IS NOT NULL' : '';
+        $orControl = in_array('control_type', array_column($columns, 'name'), true) ? ' OR TRIM(control_type) <> \'\'' : '';
         // result_status = 1 means Final (F). Failed runs (ASTM 'X') are stored with
         // result_status = 0 by vlsm-interfacing but carry results = 'Failed' — pull
         // those in too so the VL/EID/Hepatitis branches can mark them TEST_FAILED.

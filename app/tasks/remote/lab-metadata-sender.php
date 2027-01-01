@@ -115,6 +115,8 @@ try {
             'limit' => 5000,
             'idColumn' => 'control_result_id',
             'idWatermark' => 'last_instrument_control_id',
+            // An STS older than 5.9.47 ignores these rows and still answers with success
+            'stsMustConfirm' => true,
         ],
         'instrument_usage_statistics_daily' => [
             'payloadKey' => 'instrumentUsageStatistics',
@@ -200,6 +202,7 @@ try {
     // resends rather than skipping. Re-sending is free: STS matches each row to the one
     // it already holds, so a row it has is updated in place, not added again.
     $batchedWatermarks = [];
+    $unconfirmedWatermarks = [];
     $db->reset();
     $db->whereEq('vlsm_instance_id', $general->getInstanceId());
     $instance = $db->getOne('s_vlsm_instance') ?: [];
@@ -207,7 +210,11 @@ try {
         [$records, $watermarks] = $batchReader->nextBatch($table, $spec, $instance, $forceFlag, $syncStartedAt);
         if ($records !== []) {
             $payload[$spec['payloadKey']] = $records;
-            $batchedWatermarks += $watermarks;
+            if ($spec['stsMustConfirm'] ?? false) {
+                $unconfirmedWatermarks[$spec['payloadKey']] = $watermarks;
+            } else {
+                $batchedWatermarks += $watermarks;
+            }
         }
         $bar->advance();
     }
@@ -275,6 +282,10 @@ try {
     // Only reached when the post above did not throw, so the watermarks advance solely
     // on a delivery STS accepted. A table with nothing new leaves its watermarks
     // untouched. An id watermark may be set back to empty: see nextBatch().
+    $answer = json_decode((string) ($response['body'] ?? ''), true);
+    foreach ((array) ($answer['stored'] ?? []) as $payloadKey) {
+        $batchedWatermarks += $unconfirmedWatermarks[$payloadKey] ?? [];
+    }
     $batchReader->saveSent($batchedWatermarks, $syncStartedAt, $general->getInstanceId());
 
     $console->ok(_translate('Lab metadata sent.'));

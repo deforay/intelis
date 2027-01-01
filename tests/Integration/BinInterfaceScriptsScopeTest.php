@@ -170,9 +170,12 @@ final class BinInterfaceScriptsScopeTest extends TestCase
             'order_id' => 'QC 1', 'result_status' => 0, 'control_type' => 'other', 'ingestion_id' => 'uid-2',
         ]);
 
+        self::order(3, ['result_status' => 0, 'control_type' => ' ']);
+
         self::runScript('bin/interface.php', ['silent']);
 
         self::assertSame([0, null], self::sync(1));
+        self::assertSame([0, null], self::sync(3), 'an empty type is not a control');
         self::assertSame(1, self::sync(2)[0]);
         self::assertSame('QC 1', self::value("SELECT control_name FROM instrument_control_results WHERE lab_id = 10"));
     }

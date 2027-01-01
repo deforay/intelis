@@ -88,8 +88,9 @@ final class InstrumentControlService
     /** @param array<string, mixed> $row */
     private function store(array $row, int $labId, string $receivedVia): ?bool
     {
-        $uid = self::text($row['control_uid'] ?? null, 36);
-        if ($uid === null) {
+        // A longer ID is refused, not cut: cut, it could be the ID of another control
+        $uid = self::text($row['control_uid'] ?? null, 255);
+        if ($uid === null || mb_strlen($uid) > 36) {
             return null;
         }
         $type = (string) ($row['control_type'] ?? '');

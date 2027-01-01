@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\DateUtility;
+use App\Utilities\InputSanitizer;
 use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
 use App\Services\ControlChartService;
@@ -11,7 +12,11 @@ use App\Registries\ContainerRegistry;
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
-$_POST = _sanitizeInput($request->getParsedBody());
+$body = $request->getParsedBody();
+$_POST = _sanitizeInput($body);
+// Names from an instrument are compared as they are stored, so `A & B` stays `A & B`
+$filter = static fn(string $name): string =>
+    is_string($body[$name] ?? null) ? InputSanitizer::withoutTags($body[$name]) : '';
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -24,11 +29,11 @@ $chart = ['days' => [], 'mean' => 0.0, 'sd' => 0.0];
 try {
     [$startDate, $endDate] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
     $chart = ContainerRegistry::get(ControlChartService::class)->vlChart(
-        (string) ($_POST['cType'] ?? ''),
+        $filter('cType'),
         (string) $startDate,
         (string) $endDate,
-        (string) ($_POST['instrument'] ?? ''),
-        (string) ($_POST['testType'] ?? '')
+        $filter('instrument'),
+        $filter('testType')
     );
 } catch (Throwable $e) {
     LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getMessage(), [

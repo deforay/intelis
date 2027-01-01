@@ -252,7 +252,9 @@ try {
 
     $payload = json_encode([
         'status' => 'success',
-        'message' => 'Metadata synced successfully'
+        'message' => 'Metadata synced successfully',
+        // An STS without this line ignores the controls, so the lab sends them again later
+        'stored' => ['instrumentControlResults'],
     ]);
 
     $general->addApiTracking($transactionId, 'intelis-system', $counter, 'system-metadata-sync', 'common', $_SERVER['REQUEST_URI'], $jsonResponse, $payload, 'json', $labId, emptyPoll: $counter === 0);

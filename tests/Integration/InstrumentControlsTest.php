@@ -68,10 +68,14 @@ final class InstrumentControlsTest extends TestCase
             self::control('b', ['results' => '2', 'test_unit' => 'Log (Copies / mL)']),
             self::control('a', ['id' => 7]),
             self::control('', ['id' => 8]),
+            self::control(str_repeat('a', 37), ['id' => 9]),
         ], 1);
 
         self::assertSame(
-            [[1, 'control_stored'], [1, 'control_stored'], [1, 'already_up_to_date'], [2, 'control_without_id']],
+            [
+                [1, 'control_stored'], [1, 'control_stored'], [1, 'already_up_to_date'],
+                [2, 'control_without_id'], [2, 'control_without_id'],
+            ],
             array_map(static fn(array $row): array => [$row['limsSyncStatus'], $row['reason']], $report)
         );
         $saved = $this->db->rawQuery(
@@ -110,6 +114,8 @@ final class InstrumentControlsTest extends TestCase
         $service->storeFromTool(self::control('a', ['results' => '1000']), 1, 'importer');
         $service->storeFromTool(self::control('b', ['results' => '2000']), 1, 'importer');
         $service->storeFromTool(self::control('c', ['results' => 'Failed']), 1, 'importer');
+        $service->storeFromTool(self::control('e', ['results' => '3000', 'test_type' => 'OTHER']), 1, 'importer');
+        $service->storeFromTool(self::control('f', ['results' => '5', 'control_type' => 'positive']), 1, 'importer');
         $service->storeFromTool(
             self::control('d', [
                 'results' => '9000', 'instrument_id' => 'M2000-2', 'analysed_date_time' => '2026-11-14 10:00:00',
@@ -127,13 +133,15 @@ final class InstrumentControlsTest extends TestCase
         $range = ['2026-11-01 00:00:00', '2026-11-30 23:59:59'];
 
         $all = $chart->vlChart('LPC', ...$range);
-        self::assertSame(['2026-11-13' => 2000.0, '2026-11-14' => 9000.0], $all['days']);
-        self::assertSame(3750.0, $all['mean']);
+        self::assertSame(['2026-11-13' => 2250.0, '2026-11-14' => 9000.0], $all['days']);
+        self::assertSame(3600.0, $all['mean']);
 
         $one = $chart->vlChart('LPC', $range[0], $range[1], '1:M2000-1', 'HIV0.6ml');
         self::assertSame(['2026-11-13' => 1500.0], $one['days']);
         self::assertEqualsWithDelta(707.11, $one['sd'], 0.01);
 
+        self::assertTrue($chart->choices()['positive']);
+        self::assertSame(['2026-11-13' => 5.0], $chart->vlChart('PC', ...$range)['days']);
         self::assertSame(['days' => [], 'mean' => 0.0, 'sd' => 0.0], $chart->vlChart('HPC', ...$range));
     }
 
@@ -152,10 +160,38 @@ final class InstrumentControlsTest extends TestCase
         self::assertEqualsWithDelta(1035.95, $days['2026-11-13'], 0.001);
     }
 
+    public function testOnASharedServerALabSeesOnlyItsOwnControls(): void
+    {
+        $service = ContainerRegistry::get(InstrumentControlService::class);
+        $service->storeFromTool(self::control('a', ['results' => '1000']), 1, 'relay');
+        $service->storeFromTool(self::control('b', ['results' => '5000']), 2, 'relay');
+        foreach ([1 => '3000', 2 => '7000'] as $labId => $value) {
+            $this->db->insert('vl_imported_controls', [
+                'control_code' => 'X', 'control_type' => 'LPC', 'result_value_absolute' => $value, 'lab_id' => $labId,
+                'sample_tested_datetime' => '2026-11-13 12:00:00',
+            ]);
+        }
+        $this->db->rawQuery("DELETE FROM system_config WHERE name = 'sc_user_type'");
+        $this->db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        LegacyAppHarness::withSession(['roleId' => 4, 'accessType' => 'testing-lab', 'labId' => 1]);
+        $chart = ContainerRegistry::get(ControlChartService::class);
+
+        $range = ['2026-11-01 00:00:00', '2026-11-30 23:59:59'];
+        self::assertSame(['2026-11-13' => 2000.0], $chart->vlChart('LPC', ...$range)['days']);
+        self::assertSame([], $chart->vlChart('LPC', $range[0], $range[1], '2:M2000-1')['days']);
+        self::assertSame(['1:M2000-1'], array_keys($chart->choices()['instruments']));
+    }
+
     public function testThePageAndItsChartShowTheControls(): void
     {
-        ContainerRegistry::get(InstrumentControlService::class)->storeFromTool(self::control('a'), 1, 'importer');
-        $post = ['sampleTestDate' => '01-Nov-2026 to 30-Nov-2026', 'cType' => 'LPC', 'instrument' => '1:M2000-1'];
+        ContainerRegistry::get(InstrumentControlService::class)->storeFromTool(
+            self::control('a', ['instrument_id' => 'A & B']),
+            1,
+            'importer'
+        );
+        $post = ['sampleTestDate' => '01-Nov-2026 to 30-Nov-2026', 'cType' => 'LPC', 'instrument' => '1:A & B'];
         $session = ['userId' => 1, 'roleCode' => 'AD', 'roleId' => 1, 'privileges' => [
             '/vl/program-management/vl-control-report.php' => '/vl/program-management/vl-control-report.php',
         ]];

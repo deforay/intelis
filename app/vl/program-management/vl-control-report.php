@@ -72,6 +72,12 @@ $choices = ContainerRegistry::get(ControlChartService::class)->choices();
                     <option value="<?= _escapeRequestValue($control['r_sample_control_name']); ?>"><?php echo _escapeRequestValue($control['r_sample_control_name']); ?></option>
                   <?php
                   }
+                  $hasPositive = in_array(ControlChartService::POSITIVE, array_column($sResult, 'r_sample_control_name'), true);
+                  if ($choices['positive'] && !$hasPositive) {
+                  ?>
+                    <option value="<?= ControlChartService::POSITIVE; ?>"><?= ControlChartService::POSITIVE; ?></option>
+                  <?php
+                  }
                   foreach ($choices['names'] as $name) {
                   ?>
                     <option value="<?= _escapeRequestValue(ControlChartService::NAME_PREFIX . $name); ?>"><?= _escapeRequestValue($name); ?></option>

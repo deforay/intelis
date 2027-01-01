@@ -12,7 +12,12 @@ namespace App\Services;
 final class ControlChartService
 {
     /** The control types of the page (r_sample_controls), as the Interface Tool names them. */
-    private const TOOL_TYPES = ['NC' => 'negative', 'LPC' => 'low_positive', 'HPC' => 'high_positive'];
+    private const TOOL_TYPES = [
+        'NC' => 'negative', 'LPC' => 'low_positive', 'HPC' => 'high_positive', self::POSITIVE => 'positive',
+    ];
+
+    /** A positive control that is not called low or high. r_sample_controls does not have it. */
+    public const POSITIVE = 'PC';
 
     /** A control that the tool knows only by the name the lab entered, such as `QC 1`. */
     public const NAME_PREFIX = 'name:';
@@ -26,7 +31,7 @@ final class ControlChartService
     /**
      * What the page offers to choose from: instruments of each lab, tests, and named controls.
      *
-     * @return array{instruments: array<string, string>, tests: list<string>, names: list<string>}
+     * @return array{instruments: array<string, string>, tests: list<string>, names: list<string>, positive: bool}
      */
     public function choices(): array
     {
@@ -57,6 +62,9 @@ final class ControlChartService
                   WHERE c.control_type = 'other' AND c.control_name IS NOT NULL$scope
                   GROUP BY c.control_name HAVING COUNT(*) > 1 ORDER BY c.control_name LIMIT 100"
             ) ?: [], 'control_name'),
+            'positive' => (bool) $this->db->rawQueryOne(
+                "SELECT 1 FROM instrument_control_results AS c WHERE c.control_type = 'positive'$scope LIMIT 1"
+            ),
         ];
     }
 
@@ -74,9 +82,9 @@ final class ControlChartService
         // Imported files do not say which instrument or test a control belongs to
         if ($instrument === '' && $test === '' && !str_starts_with($type, self::NAME_PREFIX)) {
             $rows = array_merge($rows, $this->db->rawQuery(
-                "SELECT sample_tested_datetime AS tested_at, result_value_absolute AS value
-                   FROM vl_imported_controls
-                  WHERE control_type = ? AND sample_tested_datetime BETWEEN ? AND ?",
+                "SELECT c.sample_tested_datetime AS tested_at, c.result_value_absolute AS value
+                   FROM vl_imported_controls AS c
+                  WHERE c.control_type = ? AND c.sample_tested_datetime BETWEEN ? AND ?" . $this->scope(),
                 [$type, $start, $end]
             ) ?: []);
         }
@@ -124,7 +132,7 @@ final class ControlChartService
         return $this->db->rawQuery($sql, $params) ?: [];
     }
 
-    /** On a shared server, a lab sees only its own instruments. */
+    /** On a shared server, a lab sees only its own controls. */
     private function scope(): string
     {
         $scope = $this->commonService->labAdminScopeWhere('lab_id', 'c');
