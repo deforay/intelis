@@ -27,6 +27,7 @@ final class SubmitResultsHandlerTest extends TestCase
         'id' => 4821,
         'order_id' => 'RVL1223167772',
         'test_id' => 'RVL1223167772',
+        'test_type' => 'HIV0.6ml',
         'results' => '1250',
         'test_unit' => 'cp/mL',
         'machine_used' => 'Abbott m2000',
@@ -98,6 +99,9 @@ final class SubmitResultsHandlerTest extends TestCase
             'not a list' => [['results' => ['a' => self::VALID_ROW]]],
             'row is not an object' => [['results' => ['just a string']]],
             'missing required field' => [['results' => [$missingField]]],
+            'the test is not named' => [['results' => [array_diff_key(self::VALID_ROW, ['test_type' => ''])]]],
+            'the test is null' => [['results' => [['test_type' => null] + self::VALID_ROW]]],
+            'notes is a list' => [['results' => [['notes' => ['RIF Resistance DETECTED']] + self::VALID_ROW]]],
             'id is not an integer' => [['results' => [['id' => 'abc'] + self::VALID_ROW]]],
         ];
     }

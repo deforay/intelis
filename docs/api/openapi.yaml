@@ -435,7 +435,7 @@ paths:
                   items:
                     type: object
                     additionalProperties: false
-                    required: [id, order_id, test_id, results, test_unit, machine_used]
+                    required: [id, order_id, test_id, test_type, results, test_unit, machine_used]
                     properties:
                       id:
                         type: integer
@@ -469,7 +469,7 @@ paths:
                         type: string
                         maxLength: 255
                         description: >
-                          Resolved against the facility's configured instruments, first by
+                          Resolved against the facility's own configured instruments, first by
                           machine name and then by machine alias.
                       instrument_id:
                         type: string
@@ -478,13 +478,20 @@ paths:
                         description: Preferred over machine_used for instrument resolution when present.
                       test_type:
                         type: string
-                        nullable: true
                         maxLength: 255
                         description: >
-                          The analyzer's name for the test. Names one result of a panel, so
+                          The analyzer's name for the test, or an empty string when it gave
+                          none. Decides which kind of sample the result belongs to: a TB
+                          result is looked for among TB samples only. Names one result of a panel, so
                           send it for Custom Tests, where it is matched against the test's
                           Analyzer Test Names. A listed name is looked for among the
                           samples of that Custom Test only.
+                      notes:
+                        type: string
+                        nullable: true
+                        description: >
+                          The rest of a result that has more than one part, such as
+                          "Rif Resistance NOT DETECTED". A detected TB result needs it.
                       analysed_date_time:
                         type: string
                         nullable: true
@@ -518,6 +525,7 @@ paths:
               - id: 4821
                 order_id: RVL1223167772
                 test_id: RVL1223167772
+                test_type: HIV0.6ml
                 results: '1250'
                 test_unit: cp/mL
                 machine_used: Abbott m2000
@@ -556,7 +564,8 @@ paths:
                           description: >
                             accepted - the sample was updated, or a TB pool was marked for retest.
                             unchanged - the sample already held these values; nothing was written.
-                            rejected - the row cannot be applied and resending will not help.
+                            rejected - the row cannot be applied. Resending helps only for
+                              no_matching_sample, once the sample is registered.
                             retry - the write failed server-side; send this row again.
                         limsSyncStatus:
                           type: integer

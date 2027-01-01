@@ -53,6 +53,7 @@ final class InterfaceApiResultsTest extends TestCase
             'instrument_machines', 'test_result_attempts', 'result_import_stats', 'facility_details',
             'interface_installations', 'interface_activation_codes', 'form_generic', 'generic_test_results',
             'r_test_types', 'r_generic_test_methods', 'r_generic_test_result_units', 'generic_test_result_units_map',
+            'form_tb', 'tb_tests', 'r_tb_results', 'batch_details',
         ]);
         LegacyAppHarness::addMigrationColumns('5.7.82', ['form_vl']);
         LegacyAppHarness::addMigrationColumns('5.7.85', ['form_vl']);
@@ -117,7 +118,7 @@ final class InterfaceApiResultsTest extends TestCase
         // Active modules and the form come from the instance config; pinned to what is seeded.
         $reflection->getProperty('activeModules')->setValue(
             $service,
-            ['vl_sample_id' => 'form_vl', 'sample_id' => 'form_generic']
+            ['vl_sample_id' => 'form_vl', 'tb_id' => 'form_tb', 'sample_id' => 'form_generic']
         );
         $reflection->getProperty('formId')->setValue($service, RWANDA);
         $reflection->getProperty('autoApprove')->setValue($service, false);
@@ -175,6 +176,7 @@ final class InterfaceApiResultsTest extends TestCase
             'id' => $id,
             'order_id' => $code,
             'test_id' => $code,
+            'test_type' => 'HIV0.6ml',
             'results' => $result,
             'test_unit' => 'cp/mL',
             'machine_used' => 'Abbott m2000',
@@ -276,6 +278,78 @@ final class InterfaceApiResultsTest extends TestCase
                 'SELECT test_name, result, sample_tested_datetime FROM generic_test_results ORDER BY test_id'
             ))
         );
+    }
+
+    /** The test name and the notes decide where a TB result goes and how it reads. */
+    #[RunInSeparateProcess]
+    public function testADetectedTbResultReachesTheTbSampleAndNotAViralLoadSampleWithTheSameCode(): void
+    {
+        $db = LegacyAppHarness::db();
+        $viralLoad = $this->sample('SAME-CODE', 2);
+        $db->insert('form_tb', [
+            'vlsm_instance_id' => 'test', 'sample_code' => 'SAME-CODE', 'sample_code_key' => 1,
+            'sample_collection_date' => '2026-09-30 09:00:00', 'facility_id' => 10, 'lab_id' => 2,
+            'result_status' => 6,
+        ]);
+        $credential = $this->credentialFor(2, 'source-lab-two-06')['credential'];
+
+        [$status, $body] = $this->post($this->request([[
+            'test_type' => 'UV2', 'test_unit' => '', 'notes' => 'Rif Resistance NOT DETECTED',
+        ] + self::row(31, 'SAME-CODE', 'DETECTED LOW')], "Bearer $credential"));
+
+        self::assertSame(200, $status);
+        self::assertSame('updated', $body['results'][0]['reason']);
+        self::assertSame(
+            ['MTB Detected Low/RIF not detected'],
+            array_column($db->rawQuery('SELECT test_result FROM tb_tests'), 'test_result')
+        );
+        $untouched = $db->rawQueryOne('SELECT result, result_status FROM form_vl WHERE vl_sample_id = ?', [$viralLoad]);
+        self::assertSame([null, '6'], [$untouched['result'], (string) $untouched['result_status']]);
+    }
+
+    /** Two labs of one server can give their instruments the same name. */
+    #[RunInSeparateProcess]
+    public function testAResultIsReadWithTheLimitsOfTheLabsOwnInstrument(): void
+    {
+        $db = LegacyAppHarness::db();
+        // Lab One's come first, so an unscoped lookup would find them first.
+        foreach ([['a-lab-1', 1, 999], ['b-lab-2', 2, 40]] as [$id, $labId, $limit]) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => 'Abbott m2000', 'lab_id' => $labId,
+                'lower_limit' => $limit, 'max_no_of_samples_in_a_batch' => 96, 'status' => 'active',
+            ]);
+        }
+        $db->insert('instruments', [
+            'instrument_id' => 'c-lab-1', 'machine_name' => 'Only in Lab One', 'lab_id' => 1,
+            'lower_limit' => 999, 'max_no_of_samples_in_a_batch' => 96, 'status' => 'active',
+        ]);
+        foreach (['a-lab-1', 'b-lab-2'] as $id) {
+            $db->insert('instrument_machines', ['instrument_id' => $id, 'config_machine_name' => 'Second name']);
+        }
+        $db->insert('instrument_machines', ['instrument_id' => 'c-lab-1', 'config_machine_name' => 'Lab One alias']);
+        $sample = $this->sample('LIMIT-1', 2);
+        $byOtherAlias = $this->sample('LIMIT-4', 2);
+        $byAlias = $this->sample('LIMIT-3', 2);
+        $other = $this->sample('LIMIT-2', 2);
+        $credential = $this->credentialFor(2, 'source-lab-two-05')['credential'];
+
+        $this->post($this->request([
+            self::row(21, 'LIMIT-1', 'Detected'),
+            ['machine_used' => 'Only in Lab One'] + self::row(22, 'LIMIT-2', '1250'),
+            ['machine_used' => 'Second name'] + self::row(23, 'LIMIT-3', 'Detected'),
+            ['machine_used' => 'Lab One alias'] + self::row(24, 'LIMIT-4', '1250'),
+        ], "Bearer $credential"));
+
+        $saved = array_column($db->rawQuery(
+            'SELECT vl_sample_id, instrument_id, result_value_absolute FROM form_vl WHERE lab_id = 2'
+        ), null, 'vl_sample_id');
+        self::assertSame('b-lab-2', $saved[$sample]['instrument_id']);
+        self::assertSame('40', $saved[$sample]['result_value_absolute']);
+        self::assertSame('b-lab-2', $saved[$byAlias]['instrument_id']);
+        self::assertSame('40', $saved[$byAlias]['result_value_absolute']);
+        self::assertNull($saved[$byOtherAlias]['instrument_id']);
+        self::assertNull($saved[$other]['instrument_id'], "another lab's instrument is never used");
+        self::assertSame('1250', $saved[$other]['result_value_absolute']);
     }
 
     #[RunInSeparateProcess]

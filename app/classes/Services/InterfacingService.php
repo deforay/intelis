@@ -219,7 +219,7 @@ final class InterfacingService
             // Its test does not list what the analyzer calls this one.
             return $this->customTestOutcome($row, (int) $existing['sample_id'], CustomTestAnalyzerSetup::UNKNOWN_TEST);
         }
-        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
+        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null, $scopedLabId);
 
         $data = match ($table) {
             'form_vl' => $this->buildVlData($row, $existing, $instrument, $labId),
@@ -1047,10 +1047,17 @@ final class InterfacingService
      * back to the configured machine aliases. Carries the approver and reviewer
      * defaults plus the detection limits used to interpret the result.
      *
+     * Two labs of one server can give their instruments the same name. With
+     * `$restrictToLabId` only an instrument of that lab is used: the limits or the
+     * approver of another lab's instrument would change the result.
+     *
      * @return array<string, mixed>|null
      */
-    private function findInstrument(mixed $machineName): ?array
+    private function findInstrument(mixed $machineName, ?int $restrictToLabId = null): ?array
     {
+        $labCondition = $restrictToLabId === null ? '' : ' AND instruments.lab_id = ?';
+        $labParams = $restrictToLabId === null ? [] : [$restrictToLabId];
+
         // Names are stored HTML-encoded, but the LIS API hands them out decoded and
         // the interfacing tool sends them back as typed: match either form.
         $encodedName = is_scalar($machineName)
@@ -1058,16 +1065,16 @@ final class InterfacingService
             : $machineName;
 
         $instrument = $this->db->connection('default')->rawQueryOne(
-            'SELECT * FROM instruments WHERE instruments.machine_name IN (?, ?)',
-            [$machineName, $encodedName]
+            'SELECT * FROM instruments WHERE instruments.machine_name IN (?, ?)' . $labCondition,
+            [$machineName, $encodedName, ...$labParams]
         );
 
         if (empty($instrument)) {
             $instrument = $this->db->connection('default')->rawQueryOne(
                 'SELECT * FROM instruments
                     INNER JOIN instrument_machines ON instruments.instrument_id = instrument_machines.instrument_id
-                    WHERE instrument_machines.config_machine_name IN (?, ?)',
-                [$machineName, $encodedName]
+                    WHERE instrument_machines.config_machine_name IN (?, ?)' . $labCondition,
+                [$machineName, $encodedName, ...$labParams]
             );
         }
 
@@ -1352,7 +1359,7 @@ final class InterfacingService
         }
 
         $sampleId = (int) $sample['row']['sample_id'];
-        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
+        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null, $scopedLabId);
         // An analyzer InteLIS does not know is named as it names itself, as plain text.
         $platform = $instrument['machine_name']
             ?? mb_substr(trim(strip_tags((string) ($row['machine_used'] ?? ''))), 0, 255);
@@ -1685,7 +1692,7 @@ final class InterfacingService
                 if (!empty($sample['ambiguous'])) {
                     return $this->outcome(false, false, 'form_tb', 'ambiguous_sample');
                 }
-                return $this->writeTbResult($row, $sample, $reading, null, $labId, $updateModifiedTime);
+                return $this->writeTbResult($row, $sample, $reading, null, $labId, $updateModifiedTime, $scopedLabId);
             }
 
             // A pool listed by sample codes is applied whole or not at all: every
@@ -1775,7 +1782,7 @@ final class InterfacingService
             $note = $batchPool
                 ? "Pool $runId NOT DETECTED, pooled with " . implode(', ', $others)
                 : 'Pooled with ' . implode(', ', $others) . ': pool NOT DETECTED';
-            $outcome = $this->writeTbResult($row, $sample, $reading, $note, $labId, $updateModifiedTime);
+            $outcome = $this->writeTbResult($row, $sample, $reading, $note, $labId, $updateModifiedTime, $scopedLabId);
             if ($outcome['reason'] === 'update_failed') {
                 // Thrown rather than returned, so the caller rolls back the members
                 // already written instead of committing part of the pool.
@@ -1806,7 +1813,8 @@ final class InterfacingService
         array $reading,
         ?string $poolNote,
         int $labId,
-        bool $updateModifiedTime
+        bool $updateModifiedTime,
+        ?int $scopedLabId
     ): array {
         $existing = $sample['row'];
         $tbId = (int) $existing['tb_id'];
@@ -1817,7 +1825,7 @@ final class InterfacingService
         }
         $testedAt = (string) $this->testedAt($row);
 
-        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
+        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null, $scopedLabId);
         $testedBy = $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
         $comment = $poolNote;
         if ($reading['mtb'] === 'invalid' && trim((string) ($row['notes'] ?? '')) !== '') {
