@@ -326,7 +326,9 @@ final class InterfaceApiResultsTest extends TestCase
         foreach (['a-lab-1', 'b-lab-2'] as $id) {
             $db->insert('instrument_machines', ['instrument_id' => $id, 'config_machine_name' => 'Second name']);
         }
+        $db->insert('instrument_machines', ['instrument_id' => 'c-lab-1', 'config_machine_name' => 'Lab One alias']);
         $sample = $this->sample('LIMIT-1', 2);
+        $byOtherAlias = $this->sample('LIMIT-4', 2);
         $byAlias = $this->sample('LIMIT-3', 2);
         $other = $this->sample('LIMIT-2', 2);
         $credential = $this->credentialFor(2, 'source-lab-two-05')['credential'];
@@ -335,6 +337,7 @@ final class InterfaceApiResultsTest extends TestCase
             self::row(21, 'LIMIT-1', 'Detected'),
             ['machine_used' => 'Only in Lab One'] + self::row(22, 'LIMIT-2', '1250'),
             ['machine_used' => 'Second name'] + self::row(23, 'LIMIT-3', 'Detected'),
+            ['machine_used' => 'Lab One alias'] + self::row(24, 'LIMIT-4', '1250'),
         ], "Bearer $credential"));
 
         $saved = array_column($db->rawQuery(
@@ -344,6 +347,7 @@ final class InterfaceApiResultsTest extends TestCase
         self::assertSame('40', $saved[$sample]['result_value_absolute']);
         self::assertSame('b-lab-2', $saved[$byAlias]['instrument_id']);
         self::assertSame('40', $saved[$byAlias]['result_value_absolute']);
+        self::assertNull($saved[$byOtherAlias]['instrument_id']);
         self::assertNull($saved[$other]['instrument_id'], "another lab's instrument is never used");
         self::assertSame('1250', $saved[$other]['result_value_absolute']);
     }
