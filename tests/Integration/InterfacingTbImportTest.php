@@ -179,6 +179,26 @@ final class InterfacingTbImportTest extends TestCase
         self::assertNull($this->sample($otherId)['sample_tested_datetime'], 'another sample is not changed');
     }
 
+    /** Two labs of one server can give their instruments the same name. */
+    #[RunInSeparateProcess]
+    public function testOverTheApiOnlyAnInstrumentOfTheLabIsUsed(): void
+    {
+        foreach (['a-lab-2' => 2, 'b-lab-1' => 1] as $id => $labId) {
+            LegacyAppHarness::db()->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => 'GeneXpert', 'lab_id' => $labId,
+                'max_no_of_samples_in_a_batch' => 4, 'status' => 'active',
+            ]);
+        }
+        $overApi = $this->seedTb(['lab_assigned_code' => '0801']);
+        $fromMysql = $this->seedTb(['lab_assigned_code' => '0802']);
+
+        $this->service(RWANDA)->importResult($this->ultra('0801', 'NOT DETECTED'), 1, scopeToLab: true);
+        $this->service(RWANDA)->importResult($this->ultra('0802', 'NOT DETECTED'), 1);
+
+        self::assertSame('b-lab-1', $this->sample($overApi)['instrument_id']);
+        self::assertSame('a-lab-2', $this->sample($fromMysql)['instrument_id'], 'the import from MySQL is unchanged');
+    }
+
     #[RunInSeparateProcess]
     public function testTheSameRunIsNotAddedTwiceEvenAfterTheResultPageRecreatedTheRows(): void
     {

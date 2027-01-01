@@ -24,10 +24,19 @@ use Psr\Http\Message\ServerRequestInterface;
 final readonly class SubmitResultsHandler
 {
     private const TOP_LEVEL_FIELDS = ['results'];
-    private const REQUIRED_FIELDS = ['id', 'order_id', 'test_id', 'results', 'test_unit', 'machine_used'];
+    // test_type is what keeps a TB result off a viral load sample with the same code.
+    private const REQUIRED_FIELDS = [
+        'id',
+        'order_id',
+        'test_id',
+        'test_type',
+        'results',
+        'test_unit',
+        'machine_used',
+    ];
     private const OPTIONAL_FIELDS = [
         'instrument_id',
-        'test_type',
+        'notes',
         'tested_by',
         'analysed_date_time',
         'authorised_date_time',
@@ -169,10 +178,10 @@ final readonly class SubmitResultsHandler
         if (!is_int($row['id'])) {
             throw new InterfaceApiException('invalid_request', "results[$index].id must be an integer.", 400);
         }
-        if (!is_string($row['order_id']) || !is_string($row['test_id'])) {
+        if (!is_string($row['order_id']) || !is_string($row['test_id']) || !is_string($row['test_type'])) {
             throw new InterfaceApiException(
                 'invalid_request',
-                "results[$index].order_id and test_id must be strings.",
+                "results[$index].order_id, test_id and test_type must be strings.",
                 400
             );
         }

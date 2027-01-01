@@ -175,6 +175,7 @@ final class InterfaceApiResultsTest extends TestCase
             'id' => $id,
             'order_id' => $code,
             'test_id' => $code,
+            'test_type' => 'HIV0.6ml',
             'results' => $result,
             'test_unit' => 'cp/mL',
             'machine_used' => 'Abbott m2000',
@@ -276,6 +277,40 @@ final class InterfaceApiResultsTest extends TestCase
                 'SELECT test_name, result, sample_tested_datetime FROM generic_test_results ORDER BY test_id'
             ))
         );
+    }
+
+    /** Two labs of one server can give their instruments the same name. */
+    #[RunInSeparateProcess]
+    public function testAResultIsReadWithTheLimitsOfTheLabsOwnInstrument(): void
+    {
+        $db = LegacyAppHarness::db();
+        // Lab One's come first, so an unscoped lookup would find them first.
+        foreach ([['a-lab-1', 1, 999], ['b-lab-2', 2, 40]] as [$id, $labId, $limit]) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => 'Abbott m2000', 'lab_id' => $labId,
+                'lower_limit' => $limit, 'max_no_of_samples_in_a_batch' => 96, 'status' => 'active',
+            ]);
+        }
+        $db->insert('instruments', [
+            'instrument_id' => 'c-lab-1', 'machine_name' => 'Only in Lab One', 'lab_id' => 1,
+            'lower_limit' => 999, 'max_no_of_samples_in_a_batch' => 96, 'status' => 'active',
+        ]);
+        $sample = $this->sample('LIMIT-1', 2);
+        $other = $this->sample('LIMIT-2', 2);
+        $credential = $this->credentialFor(2, 'source-lab-two-05')['credential'];
+
+        $this->post($this->request([
+            self::row(21, 'LIMIT-1', 'Detected'),
+            ['machine_used' => 'Only in Lab One'] + self::row(22, 'LIMIT-2', '1250'),
+        ], "Bearer $credential"));
+
+        $saved = array_column($db->rawQuery(
+            'SELECT vl_sample_id, instrument_id, result_value_absolute FROM form_vl WHERE lab_id = 2'
+        ), null, 'vl_sample_id');
+        self::assertSame('b-lab-2', $saved[$sample]['instrument_id']);
+        self::assertSame('40', $saved[$sample]['result_value_absolute']);
+        self::assertNull($saved[$other]['instrument_id'], "another lab's instrument is never used");
+        self::assertSame('1250', $saved[$other]['result_value_absolute']);
     }
 
     #[RunInSeparateProcess]
