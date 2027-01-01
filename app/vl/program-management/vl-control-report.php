@@ -4,6 +4,7 @@ $title = _translate("VL Control Report");
 require_once APPLICATION_PATH . '/header.php';
 
 use App\Services\CommonService;
+use App\Services\ControlChartService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -15,6 +16,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
 $sQuery = "SELECT * FROM r_sample_controls where r_sample_control_name!='s'";
 $sResult = $db->rawQuery($sQuery);
+$choices = ContainerRegistry::get(ControlChartService::class)->choices();
 ?>
 <style>
   .select2-selection__choice {
@@ -70,7 +72,32 @@ $sResult = $db->rawQuery($sQuery);
                     <option value="<?= _escapeRequestValue($control['r_sample_control_name']); ?>"><?php echo _escapeRequestValue($control['r_sample_control_name']); ?></option>
                   <?php
                   }
+                  foreach ($choices['names'] as $name) {
                   ?>
+                    <option value="<?= _escapeRequestValue(ControlChartService::NAME_PREFIX . $name); ?>"><?= _escapeRequestValue($name); ?></option>
+                  <?php
+                  }
+                  ?>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong><?= _translate("Instrument"); ?></strong></td>
+              <td>
+                <select id="instrument" name="instrument" class="form-control" style="width:220px;">
+                  <option value=""><?= _translate("All"); ?></option>
+                  <?php foreach ($choices['instruments'] as $key => $label) { ?>
+                    <option value="<?= _escapeRequestValue($key); ?>"><?= _escapeRequestValue($label); ?></option>
+                  <?php } ?>
+                </select>
+              </td>
+              <td><strong><?= _translate("Test Type"); ?></strong></td>
+              <td>
+                <select id="testType" name="testType" class="form-control">
+                  <option value=""><?= _translate("All"); ?></option>
+                  <?php foreach ($choices['tests'] as $test) { ?>
+                    <option value="<?= _escapeRequestValue($test); ?>"><?= _escapeRequestValue($test); ?></option>
+                  <?php } ?>
                 </select>
               </td>
             </tr>
@@ -117,7 +144,9 @@ $sResult = $db->rawQuery($sQuery);
       $.blockUI();
       $.post("/vl/program-management/get-control-chart.php", {
           sampleTestDate: $("#sampleTestDate").val(),
-          cType: $("#cType").val()
+          cType: $("#cType").val(),
+          instrument: $("#instrument").val(),
+          testType: $("#testType").val()
         },
         function(data) {
           $("#chart").html(data);

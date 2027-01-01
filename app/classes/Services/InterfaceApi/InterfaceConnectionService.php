@@ -61,6 +61,8 @@ final readonly class InterfaceConnectionService
                 'operations' => [
                     'connectionRead' => true,
                     'resultsWrite' => true,
+                    // The tool sends the type of a control only to a server that says this
+                    'controlsWrite' => true,
                     'activityWrite' => true,
                     'usageStatisticsWrite' => true,
                 ],

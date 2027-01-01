@@ -520,6 +520,20 @@ paths:
                         description: >
                           The raw ASTM/HL7 message. Only read where a country configuration
                           extracts an extra field from it, and never stored verbatim.
+                      control_type:
+                        type: string
+                        nullable: true
+                        enum: [negative, low_positive, high_positive, positive, other, null]
+                        description: >
+                          Only for a control of the instrument. The server stores the row as a
+                          control and never matches it to a sample. Send it only if the
+                          connection has the operation `controlsWrite`.
+                      ingestion_id:
+                        type: string
+                        nullable: true
+                        description: >
+                          Required with control_type: the ID of this result in the Interface
+                          Tool. The server stores a control with the same ID one time.
             example:
               results:
               - id: 4821

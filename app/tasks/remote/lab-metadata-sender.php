@@ -108,6 +108,14 @@ try {
             'idColumn' => 'activity_id',
             'idWatermark' => 'last_instrument_activity_id',
         ],
+        'instrument_control_results' => [
+            'payloadKey' => 'instrumentControlResults',
+            'deltaColumn' => 'received_at',
+            'watermark' => 'last_instrument_control_sync',
+            'limit' => 5000,
+            'idColumn' => 'control_result_id',
+            'idWatermark' => 'last_instrument_control_id',
+        ],
         'instrument_usage_statistics_daily' => [
             'payloadKey' => 'instrumentUsageStatistics',
             'deltaColumn' => 'updated_at',

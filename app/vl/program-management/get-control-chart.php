@@ -3,9 +3,9 @@
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
+use App\Services\ControlChartService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
-use App\Utilities\ListingFilterClauseBuilder;
 
 
 // Sanitized values from $request object
@@ -16,53 +16,20 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+// AJAX requests bypass the access control layer, so the page's own
+// privilege is checked here.
+_requirePrivilege('/vl/program-management/vl-control-report.php');
+
+$chart = ['days' => [], 'mean' => 0.0, 'sd' => 0.0];
 try {
-
-    $sWhere = ListingFilterClauseBuilder::clauses($db, $_POST, [
-        'cType' => ['vl.control_type', ListingFilterClauseBuilder::EQUALS],
-    ]);
-    if (!empty($_POST['sampleTestDate'])) {
-        [$startDate, $endDate] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
-        $sWhere[] = " vl.sample_tested_datetime BETWEEN '$startDate' AND '$endDate' ";
-    }
-
-    $whereConditions = '';
-    if ($sWhere !== []) {
-        $whereConditions = "WHERE " . implode(" AND ", $sWhere);
-    }
-
-    $tsQuery = "SELECT DATE_FORMAT(sample_tested_datetime,'%d-%M-%Y') AS sample_tested_datetime,
-                SUM(CASE WHEN (result_value_absolute != '' AND result_value_absolute IS NOT NULL) THEN result_value_absolute
-                        ELSE 0
-                    END) AS sumTotal,
-                COUNT(CASE WHEN (result_value_absolute != '' AND result_value_absolute IS NOT NULL) THEN 1
-                        ELSE 0
-                END) AS countTotal
-            FROM vl_imported_controls as vl
-            $whereConditions
-            GROUP BY DATE_FORMAT(sample_tested_datetime,'%d-%M-%Y')";
-    $totalControlResult = $db->rawQuery($tsQuery);
-
-    $sQuery = "SELECT control_id,
-                SUM(CASE WHEN (result_value_absolute != '' AND result_value_absolute IS NOT NULL)
-                        THEN result_value_absolute ELSE 0 END)
-                AS sumTotal
-                FROM vl_imported_controls as vl
-                $whereConditions GROUP BY control_id";
-    $controlResult = $db->rawQuery($sQuery);
-
-    $sumTotal = array_column($controlResult, 'sumTotal');
-
-    if ($sumTotal !== []) {
-        $mean = array_sum($sumTotal) / count($sumTotal);
-
-        $sd_square = fn($x): float|int => ($x - $mean) ** 2;
-
-        $sd = (count($sumTotal) > 1) ? sqrt(array_sum(array_map($sd_square, $sumTotal)) / (count($sumTotal) - 1)) : 0;
-    } else {
-        $mean = 0;
-        $sd = 0;
-    }
+    [$startDate, $endDate] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
+    $chart = ContainerRegistry::get(ControlChartService::class)->vlChart(
+        (string) ($_POST['cType'] ?? ''),
+        (string) $startDate,
+        (string) $endDate,
+        (string) ($_POST['instrument'] ?? ''),
+        (string) ($_POST['testType'] ?? '')
+    );
 } catch (Throwable $e) {
     LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getMessage(), [
         'last_db_query' => $db->getLastQuery(),
@@ -73,6 +40,7 @@ try {
         'stacktrace' => $e->getTraceAsString()
     ]);
 }
+['mean' => $mean, 'sd' => $sd] = $chart;
 ?>
 <div id="container" style="height: 400px"></div>
 <script>
@@ -86,8 +54,8 @@ try {
             },
             xAxis: {
                 categories: [<?php
-                foreach ($totalControlResult as $category) {
-                    echo "'" . $category['sample_tested_datetime'] . "',";
+                foreach (array_keys($chart['days']) as $day) {
+                    echo "'" . date('d-F-Y', strtotime($day)) . "',";
                 }
                 ?>]
             },
@@ -164,8 +132,8 @@ try {
 
             series: [{
                 data: [<?php
-                foreach ($totalControlResult as $total) {
-                    echo round($total['sumTotal'] / $total['countTotal'], 2) . ",";
+                foreach ($chart['days'] as $average) {
+                    echo round($average, 2) . ",";
                 }
                 ?>]
             }]

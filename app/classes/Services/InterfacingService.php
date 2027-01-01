@@ -54,6 +54,7 @@ final class InterfacingService
     private ?TestAttemptService $attempts = null;
     private ?TbPoolService $tbPools = null;
     private ?CustomTestAnalyzerImport $customTests = null;
+    private ?InstrumentControlService $controlResults = null;
 
     /**
      * Resolved lazily rather than constructor-injected, so the existing call sites that
@@ -67,6 +68,11 @@ final class InterfacingService
     private function tbPools(): TbPoolService
     {
         return $this->tbPools ??= new TbPoolService($this->db->connection('default'));
+    }
+
+    private function controls(): InstrumentControlService
+    {
+        return $this->controlResults ??= new InstrumentControlService($this->db);
     }
 
     private function customTests(): CustomTestAnalyzerImport
@@ -93,11 +99,16 @@ final class InterfacingService
     public function filterDuplicateUnits(array $rows): array
     {
         $grouped = [];
+        $filtered = [];
         foreach ($rows as $row) {
+            // Every run of a control has the same ID, so they are not one order
+            if (InstrumentControlService::isControl($row)) {
+                $filtered[] = $row;
+                continue;
+            }
             $grouped[($row['order_id'] ?? '') . '::' . ($row['test_id'] ?? '')][] = $row;
         }
 
-        $filtered = [];
         foreach ($grouped as $group) {
             $copies = [];
             foreach ($group as $row) {
@@ -164,6 +175,26 @@ final class InterfacingService
         bool $scopeToLab = false,
         bool $explainMisses = true
     ): array {
+        // First of all, so that a control never reaches a sample with the same ID.
+        if (InstrumentControlService::isControl($row)) {
+            $stored = $this->controls()->storeFromTool(
+                $row,
+                $labId,
+                $scopeToLab ? InstrumentActivityService::VIA_API : InstrumentActivityService::VIA_IMPORTER
+            );
+            // Not counted as an imported result, because it is not the result of a patient
+            return $this->outcome(
+                $stored !== null,
+                false,
+                InstrumentControlService::TABLE,
+                match ($stored) {
+                    true => 'control_stored',
+                    false => 'already_up_to_date',
+                    null => 'control_without_id',
+                }
+            );
+        }
+
         $orderId = trim((string) ($row['order_id'] ?? ''));
         $testId = trim((string) ($row['test_id'] ?? ''));
 

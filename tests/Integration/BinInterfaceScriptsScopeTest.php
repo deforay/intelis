@@ -74,7 +74,7 @@ final class BinInterfaceScriptsScopeTest extends TestCase
         LegacyAppHarness::boot($database, [
             's_vlsm_instance', 'system_config', 'global_config', 'activity_log', 'r_sample_status',
             'facility_details', 'form_vl', 'form_eid', 'roles', 'user_details', 'instruments',
-            'instrument_machines', 'test_result_attempts', 'result_import_stats',
+            'instrument_machines', 'test_result_attempts', 'result_import_stats', 'instrument_control_results',
         ], [
             'modules' => ['vl' => true, 'eid' => true],
             'interfacing' => [
@@ -158,6 +158,23 @@ final class BinInterfaceScriptsScopeTest extends TestCase
         self::assertSame(2, self::sync(1)[0]);
         self::assertSame([1, null], self::sync(2));
         self::assertSame(2, self::sync(3)[0]);
+    }
+
+    /** A control is read with any status, and is saved as a control. */
+    public function testTheImportSavesControlsAlsoWhenTheyAreNotFinal(): void
+    {
+        self::bootInterface();
+        LegacyAppHarness::db()->rawQuery('ALTER TABLE orders ADD COLUMN control_type VARCHAR(20) NULL');
+        self::order(1, ['result_status' => 0]);
+        self::order(2, [
+            'order_id' => 'QC 1', 'result_status' => 0, 'control_type' => 'other', 'ingestion_id' => 'uid-2',
+        ]);
+
+        self::runScript('bin/interface.php', ['silent']);
+
+        self::assertSame([0, null], self::sync(1));
+        self::assertSame(1, self::sync(2)[0]);
+        self::assertSame('QC 1', self::value("SELECT control_name FROM instrument_control_results WHERE lab_id = 10"));
     }
 
     // ---- bin/external/results.php -------------------------------------------

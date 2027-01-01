@@ -16,6 +16,7 @@ use App\Services\STS\TokensService;
 use App\Services\STS\LabMetadataService;
 use App\Registries\ContainerRegistry;
 use App\Services\InstrumentActivityService;
+use App\Services\InstrumentControlService;
 use App\Services\InstrumentUsageStatisticsService;
 use App\Services\RejectionReasonMappingService;
 use JsonMachine\JsonDecoder\ExtJsonDecoder;
@@ -61,6 +62,7 @@ try {
     // labId is known.
     $instrumentActivityRows = [];
     $instrumentUsageRows = [];
+    $instrumentControlRows = [];
     $rejectionReasonRows = [];
     $backupStatus = null;
     $instrumentsWithoutControls = [];
@@ -118,6 +120,10 @@ try {
             }
             if ($name === 'backupStatus') {
                 $backupStatus = BackupStatusService::sanitizeReport($data);
+                continue;
+            }
+            if ($name === 'instrumentControlResults') {
+                $instrumentControlRows = is_array($data) ? $data : [];
                 continue;
             }
             if ($name === 'instrumentUsageStatistics') {
@@ -226,6 +232,11 @@ try {
                     ]);
                 }
             }
+        }
+        if ($instrumentControlRows !== []) {
+            ContainerRegistry::get(InstrumentControlService::class)
+                ->storeRelayed($instrumentControlRows, (int) $labId);
+            $counter += count($instrumentControlRows);
         }
         if ($instrumentUsageRows !== []) {
             /** @var InstrumentUsageStatisticsService $instrumentUsageStatisticsService */

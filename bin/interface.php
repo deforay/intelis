@@ -277,6 +277,10 @@ try {
             echo "Connected to MySQL" . PHP_EOL;
         }
 
+        // Controls come with any status. Older versions of the tool do not have the column.
+        $hasControls = $db->connection('interface')->rawQuery("SHOW COLUMNS FROM orders LIKE 'control_type'") ?: [];
+        $orControl = $hasControls === [] ? '' : ' OR control_type IS NOT NULL';
+
         if (!empty($lastInterfaceSync)) {
             $db->connection('interface')
                 ->whereRaw('added_on > ? OR lims_sync_status = 0', [$lastInterfaceSync]);
@@ -288,7 +292,7 @@ try {
         // result_status = 0 by vlsm-interfacing but carry results = 'Failed' — pull
         // those in too so the VL/EID/Hepatitis branches can mark them TEST_FAILED.
         $db->connection('interface')->whereRaw(
-            "(result_status = 1 OR LOWER(TRIM(IFNULL(results,''))) IN ('failed','fail','failure','invalid','inconclusive','error','err'))"
+            "(result_status = 1 OR LOWER(TRIM(IFNULL(results,''))) IN ('failed','fail','failure','invalid','inconclusive','error','err')$orControl)"
         );
         $db->connection('interface')->orderBy('analysed_date_time', 'asc');
         $mysqlData = $db->connection('interface')->get('orders');
@@ -303,10 +307,12 @@ try {
             echo "Connected to sqlite" . PHP_EOL;
         }
         $where = [];
+        $columns = $sqliteDb->query('PRAGMA table_info(orders)')->fetchAll(PDO::FETCH_ASSOC);
+        $orControl = in_array('control_type', array_column($columns, 'name'), true) ? ' OR control_type IS NOT NULL' : '';
         // result_status = 1 means Final (F). Failed runs (ASTM 'X') are stored with
         // result_status = 0 by vlsm-interfacing but carry results = 'Failed' — pull
         // those in too so the VL/EID/Hepatitis branches can mark them TEST_FAILED.
-        $where[] = " (result_status = 1 OR LOWER(TRIM(IFNULL(results,''))) IN ('failed','fail','failure','invalid','inconclusive','error','err')) ";
+        $where[] = " (result_status = 1 OR LOWER(TRIM(IFNULL(results,''))) IN ('failed','fail','failure','invalid','inconclusive','error','err')$orControl) ";
         // Without a sync marker, only rows not yet synced: the same fallback the MySQL
         // branch uses. Leaving the filter out read back every run the tool had ever
         // stored and offered all of it for import again.

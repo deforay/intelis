@@ -148,7 +148,7 @@ if ($section === 'tests') {
     }
     $sQuery = "SELECT a.occurred_at, f.facility_name, a.instrument_id, a.machine_type,
                           a.event_type, a.outcome, a.failure_code, a.protocol,
-                          a.connection_mode, a.app_version
+                          a.connection_mode, a.app_version, a.event_count
                      FROM instrument_activity_log AS a
                      LEFT JOIN facility_details AS f ON f.facility_id = a.lab_id"
         . (empty($where) ? '' : ' WHERE ' . implode(' AND ', $where))
@@ -158,7 +158,7 @@ if ($section === 'tests') {
         _translate('Occurred On'), _translate('Lab'), _translate('Instrument'),
         _translate('Machine Type'), _translate('Event'), _translate('Outcome'),
         _translate('Failure Code'), _translate('Protocol'), _translate('Connection Mode'),
-        _translate('App Version'),
+        _translate('App Version'), _translate('Count'),
     ];
     $writer->addRow(SpreadsheetUtility::row($headings));
     foreach ($db->rawQueryGenerator($sQuery) as $r) {
@@ -167,7 +167,7 @@ if ($section === 'tests') {
             DateUtility::humanReadableDateFormat($r['occurred_at'], true),
             $r['facility_name'], $r['instrument_id'], $r['machine_type'], $r['event_type'],
             $r['outcome'], $r['failure_code'], $r['protocol'], $r['connection_mode'],
-            $r['app_version'],
+            $r['app_version'], $r['event_count'],
         ])));
     }
 }
