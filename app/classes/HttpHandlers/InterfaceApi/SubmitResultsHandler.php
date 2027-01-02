@@ -42,6 +42,9 @@ final readonly class SubmitResultsHandler
         'authorised_date_time',
         'result_accepted_date_time',
         'raw_text',
+        // Only for a control, see InstrumentControlService
+        'control_type',
+        'ingestion_id',
     ];
 
     public function __construct(
@@ -185,8 +188,10 @@ final readonly class SubmitResultsHandler
                 400
             );
         }
-        if (isset($row['notes']) && !is_string($row['notes'])) {
-            throw new InterfaceApiException('invalid_request', "results[$index].notes must be a string.", 400);
+        foreach (['notes', 'control_type', 'ingestion_id'] as $field) {
+            if (isset($row[$field]) && !is_string($row[$field])) {
+                throw new InterfaceApiException('invalid_request', "results[$index].$field must be a string.", 400);
+            }
         }
     }
 }

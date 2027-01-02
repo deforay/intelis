@@ -88,11 +88,11 @@ final class LabUsersResendMigrationTest extends TestCase
     public function testTheInstrumentBatchesGetTheirIdWatermarksOnce(): void
     {
         $columns = ['last_instrument_activity_id', 'last_instrument_usage_id'];
-        $present = static fn(): array => array_column(
+        $present = static fn(): array => array_values(array_intersect($columns, array_column(
             self::$db->rawQuery("SHOW COLUMNS FROM s_vlsm_instance LIKE 'last_instrument_%_id'"),
             'Field'
-        );
-        foreach (array_intersect($columns, $present()) as $column) {
+        )));
+        foreach ($present() as $column) {
             self::$db->rawQuery("ALTER TABLE s_vlsm_instance DROP COLUMN `$column`");
         }
         self::assertSame([], $present());
@@ -100,9 +100,7 @@ final class LabUsersResendMigrationTest extends TestCase
         $this->runMigration();
         $this->runMigration();
 
-        $found = $present();
-        sort($found);
-        self::assertSame($columns, $found);
+        self::assertSame($columns, $present());
     }
 
     private function runMigration(): void

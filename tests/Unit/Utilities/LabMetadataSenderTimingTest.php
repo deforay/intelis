@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Utilities;
 
+use App\Services\LabMetadataBatchReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,23 @@ final class LabMetadataSenderTimingTest extends TestCase
             '$batchReader->saveSent($batchedWatermarks, $syncStartedAt, ',
             $source,
             'and is the time the sender saves'
+        );
+    }
+
+    /** An STS that does not know the controls ignores them, so the lab sends them again later. */
+    public function testControlsStayWaitingUntilTheStsConfirmsThem(): void
+    {
+        $waiting = ['instrumentControlResults' => ['last_instrument_control_id' => 6]];
+
+        self::assertSame([], LabMetadataBatchReader::confirmed($waiting, '{"status":"success"}'));
+        self::assertSame([], LabMetadataBatchReader::confirmed($waiting, ''));
+        self::assertSame(
+            ['last_instrument_control_id' => 6],
+            LabMetadataBatchReader::confirmed($waiting, '{"stored":["instrumentControlResults"]}')
+        );
+        self::assertStringContainsString(
+            '$batchedWatermarks += LabMetadataBatchReader::confirmed($unconfirmedWatermarks, ',
+            (string) file_get_contents(dirname(__DIR__, 3) . '/app/tasks/remote/lab-metadata-sender.php')
         );
     }
 

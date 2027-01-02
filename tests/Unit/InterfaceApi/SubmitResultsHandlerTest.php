@@ -66,6 +66,15 @@ final class SubmitResultsHandlerTest extends TestCase
         return [['lab_id'], ['facility_id'], ['facilityId'], ['labId']];
     }
 
+    public function testAControlTypeMustBeText(): void
+    {
+        $row = self::VALID_ROW + ['control_type' => 1];
+        [$status, $payload] = $this->invoke($this->jsonRequest(['results' => [$row]]));
+
+        self::assertSame(400, $status);
+        self::assertSame('invalid_request', $payload['error']['code']);
+    }
+
     public function testUnexpectedTopLevelFieldIsRejected(): void
     {
         [$status, $payload] = $this->invoke($this->jsonRequest([

@@ -4172,6 +4172,7 @@ return [
         '/vl/program-management/vl-control-report.php',
     ],
     '/vl/program-management/vl-control-report.php' => [
+        '/vl/program-management/get-control-chart.php',
         '/vl/program-management/upload-vl-control.php',
     ],
     '/vl/program-management/vl-high-viral-load-result-export-in-excel.php' => [

@@ -20,7 +20,8 @@ use Tests\Support\TestRun;
  * remote/remote/lab-metadata-receiver.php and shown on the lab sync status page.
  * It is stored only under the lab whose token sent it, and only in the fixed
  * shape BackupStatusService::sanitizeReport() returns. Also that the endpoint
- * passes on the list of instruments whose controls the lab deleted.
+ * passes on the list of instruments whose controls the lab deleted, and stores the
+ * control results of the lab.
  *
  * One drive per test: the handler uses require_once.
  *
@@ -53,7 +54,7 @@ final class LabBackupStatusEndpointTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'system_config', 'global_config', 's_vlsm_instance', 'facility_details', 'track_api_requests',
-            'roles', 'user_details', 'instruments', 'instrument_controls',
+            'roles', 'user_details', 'instruments', 'instrument_controls', 'instrument_control_results',
         ]);
         $this->booted = true;
         $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'sts-instance']);
@@ -79,7 +80,7 @@ final class LabBackupStatusEndpointTest extends TestCase
      * the body, and the test runs where http_response_code() sets nothing, so a
      * refusal is read from the body rather than the status.
      */
-    private static function drive(string $body, ?string $token = self::TOKEN): string
+    private static function drive(string $body, ?string $token = self::TOKEN, string $key = 'status'): string
     {
         $_SERVER['HTTP_HOST'] = 'tests.local';
         $_SERVER['REQUEST_URI'] = '/remote/remote/lab-metadata-receiver.php';
@@ -96,7 +97,7 @@ final class LabBackupStatusEndpointTest extends TestCase
         } catch (SystemException $e) {
             return 'error';
         }
-        return (string) ($answer['status'] ?? 'no answer');
+        return implode(',', (array) ($answer[$key] ?? 'no answer'));
     }
 
     /** @return array<string, mixed>|null */
@@ -158,6 +159,20 @@ final class LabBackupStatusEndpointTest extends TestCase
 
         $left = array_column($db->rawQuery('SELECT instrument_id FROM instrument_controls'), 'instrument_id');
         self::assertSame(['theirs'], $left);
+    }
+
+    /** The lab keeps its control results until the answer names them. */
+    #[RunInSeparateProcess]
+    public function testControlResultsAreStoredForTheLabAndConfirmed(): void
+    {
+        $db = $this->boot();
+        $row = ['control_uid' => 'a', 'lab_id' => 8, 'instrument_id' => 'A & B', 'result' => '<20'];
+
+        $body = json_encode(['labId' => self::LAB, 'instrumentControlResults' => [$row]], JSON_THROW_ON_ERROR);
+        self::assertSame('instrumentControlResults', self::drive($body, key: 'stored'));
+
+        $saved = $db->rawQuery('SELECT lab_id, instrument_id, result FROM instrument_control_results');
+        self::assertEquals([['lab_id' => self::LAB, 'instrument_id' => 'A & B', 'result' => '<20']], $saved);
     }
 
     #[RunInSeparateProcess]

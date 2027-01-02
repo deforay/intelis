@@ -58,7 +58,7 @@ if ($columnSearch !== null) {
 $sWhere = array_merge($sWhere, InterfaceActivityFilter::clauses($_POST, $db, $general));
 
 $sQuery = "SELECT a.activity_id, a.occurred_at, a.instrument_id, a.machine_type,
-                      a.event_type, a.event_category, a.outcome, a.failure_code,
+                      a.event_type, a.event_category, a.event_count, a.outcome, a.failure_code,
                       a.protocol, a.connection_mode, a.app_version, a.received_via,
                       f.facility_name
                  FROM instrument_activity_log AS a
@@ -106,7 +106,9 @@ foreach ($rResult as $aRow) {
     $row[] = $escape($aRow['instrument_id'] ?? '-')
         . ($aRow['machine_type'] ? "<br><small class='text-muted'>"
             . $escape($aRow['machine_type']) . "</small>" : '');
-    $row[] = $escape($aRow['event_type']);
+    // The daily report of the tool sends one event for a number of results
+    $row[] = $escape($aRow['event_type'])
+        . ((int) $aRow['event_count'] > 1 ? ' (' . (int) $aRow['event_count'] . ')' : '');
     $row[] = "<span class='$outcomeClass'>" . $escape(ucfirst($outcome)) . "</span>";
     $row[] = $aRow['failure_code'] ? $escape($aRow['failure_code']) : '-';
     $row[] = $aRow['protocol']
