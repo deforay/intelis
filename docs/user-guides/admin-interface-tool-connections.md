@@ -21,8 +21,8 @@ To install the tool and add the analyzer in it, see
   testing lab mapped to it
 - The testing lab created under **ADMIN → Facilities**
 - The Interface Tool installed on the lab computer
-- The **Interface API Enabled** setting switched on. No page shows this
-  setting. InteLIS support switches it on. Until then, the **Interface Tool
+- **Allow Interface Tool Connections** set to **Yes** under **ADMIN → Settings →
+  General Configuration → Connections**. Until then, the **Interface Tool
   Connections** panel is missing from every lab
 
 ??? info "On a LIS"

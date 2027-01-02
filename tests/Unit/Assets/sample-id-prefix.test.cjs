@@ -28,7 +28,8 @@ const inputsWithPhp = page.match(/<input\b(?:<\?[\s\S]*?\?>|[^>])*>/g);
 
 const tests = { VL: '', EID: 'eid_', 'COVID-19': 'covid19_', Hepatitis: 'hepatitis_', TB: 'tb_', CD4: 'cd4_' };
 
-const codes = { '': 'VL', eid_: 'EID', covid19_: 'C19', hepatitis_: 'HEP', tb_: 'TB', cd4_: 'CD4' };
+// In the order of the page.
+const codes = { '': 'VL', eid_: 'EID', cd4_: 'CD4', tb_: 'TB', hepatitis_: 'HEP', covid19_: 'C19' };
 const formats = ['YY', 'MMYY', 'auto', 'auto2', 'numeric', 'alphanumeric'];
 
 /**
@@ -42,6 +43,7 @@ const opened = (() => {
     assert.equal(opening.length, 6);
     let php = `use App\\Utilities\\MiscUtility; require '${root}/vendor/autoload.php'; $out = [];`;
     Object.keys(codes).forEach((prefix, index) => {
+        assert.match(opening[index], new RegExp(`'${prefix}sample_code_prefix'`));
         for (const format of formats) {
             for (const stored of ['OWN', '', null]) {
                 php += `$arr = ['${prefix}sample_code' => '${format}', '${prefix}sample_code_prefix' => ${stored === null ? 'null' : `'${stored}'`}];`

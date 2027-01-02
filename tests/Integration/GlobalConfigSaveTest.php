@@ -244,7 +244,7 @@ final class GlobalConfigSaveTest extends TestCase
         return [
             'the form that prints a code on each report' => [7, [
                 'vl_report_qr_code' => 'yes', 'eid_report_qr_code' => 'no',
-                'covid19_report_qr_code' => 'no', 'hepatitis_report_qr_code' => 'no',
+                'hepatitis_report_qr_code' => 'no', 'covid19_report_qr_code' => 'no',
             ]],
             'another form' => [3, ['covid19_report_qr_code' => 'no']],
         ];
@@ -291,7 +291,7 @@ final class GlobalConfigSaveTest extends TestCase
 
         self::assertMatchesRegularExpression(
             "/if \\(\\\$qrCodeOnReports && empty\\(SYSTEM_CONFIG\\['modules'\\]\\['vl'\\]\\)\\) \\{\s+"
-            . "\\\$showQrCodeChoice\\('vl_report_qr_code'/",
+            . "\\\$showYesNo\\('vl_report_qr_code'/",
             $cd4
         );
     }

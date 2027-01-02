@@ -94,11 +94,11 @@ créées.
 | Modification | Emplacement | Effet |
 | --- | --- | --- |
 | Format ou préfixe de l'ID de l'échantillon | Configuration générale, par module | Les nouveaux échantillons prennent le nouveau format. Les échantillons existants gardent l'ancien |
-| Jours de verrouillage des échantillons, Jours d'expiration de l'échantillon | Configuration générale → Paramètres globaux | Décident quand une fiche cesse d'accepter les modifications |
-| Le même utilisateur peut réviser et approuver | Configuration générale → Paramètres globaux | Permet à une même personne de réviser et d'approuver le même résultat |
+| Jours de verrouillage des échantillons, Jours d'expiration de l'échantillon | Configuration générale → Échantillons et résultats | Décident quand une fiche cesse d'accepter les modifications |
+| Le même utilisateur peut réviser et approuver | Configuration générale → Échantillons et résultats | Permet à une même personne de réviser et d'approuver le même résultat |
 | Approbation automatique des résultats API (VL, EID, COVID-19 ou TB) | Configuration générale, par module | Les résultats reçus par l'API sont approuvés sans contrôle humain |
-| Pays d'installation | Configuration générale → Paramètres globaux | Change le formulaire de demande vu par tous |
-| Mode de formation | Configuration générale → Paramètres globaux | Marque l'installation comme un entraînement |
+| Pays d'installation | Configuration générale → Pays et langue | Change le formulaire de demande vu par tous |
+| Mode de formation | Configuration générale → Utilisateurs et confidentialité | Marque l'installation comme un entraînement |
 | Privilèges d'un rôle | Utilisateurs et rôles → Les rôles | S'appliquent aussitôt à tous les utilisateurs de ce rôle |
 | Suppression d'une entrée de liste | Toute liste de Paramètres des tests ou toute page de Listes de référence | Les fiches qui utilisaient l'entrée deviennent illisibles. La passer en inactif à la place |
 | Renommage ou suppression d'une province ou d'un district | Listes de référence → Divisions géographiques | Les structures rattachées perdent leur lien, et les filtres des rapports cessent de correspondre |

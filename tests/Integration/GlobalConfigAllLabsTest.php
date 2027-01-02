@@ -559,6 +559,14 @@ final class GlobalConfigAllLabsTest extends TestCase
             self::assertSame($text === $note, preg_match('/const note = .*' . $text . '/', $body) === 1
                 && !str_contains($body, 'const names = [];'), $text);
         }
+        preg_match_all('/<h[23] class="(?:config-part|panel)-title">([^<]+)</', $body, $titles);
+        self::assertSame([
+            'General', 'Country and Language', 'Users and Privacy', 'Samples and Results', 'Printing and Export',
+            'Connections', 'Tests', 'Viral Load Settings', 'EID Settings', 'CD4 Settings', 'TB Settings',
+            'Hepatitis Settings', 'Covid-19 Settings', 'Custom Tests Settings',
+        ], $titles[1]);
+        // The filter is there only when the server shares settings with others.
+        self::assertSame($note === null ? 0 : 1, substr_count($body, 'type="checkbox" id="onlySharedSettings"'));
         // One number for the three fields of the first row, or its PDF does not go with its test.
         foreach (['test_type', 'report_template', 'header_margin'] as $field) {
             self::assertStringContainsString("name=\"reportFormat[$field][0]\"", $body);

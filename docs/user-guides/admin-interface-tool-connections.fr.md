@@ -22,8 +22,8 @@ Pour installer l'outil et y ajouter l'automate, voir
   auquel le laboratoire d'analyse est rattaché
 - Le laboratoire d'analyse créé sous **ADMIN → Structures sanitaires**
 - L'outil d'interface installé sur l'ordinateur du laboratoire
-- Le paramètre **Interface API Enabled** activé. Aucune page n'affiche ce
-  paramètre. Le support InteLIS l'active. D'ici là, le panneau **Connexions des
+- **Autoriser les connexions de l'Interface Tool** réglé sur **Oui** sous **ADMIN →
+  Paramètres → Configuration générale → Connexions**. D'ici là, le panneau **Connexions des
   outils d'interface** manque sur tous les laboratoires
 
 ??? info "Sur un LIS"

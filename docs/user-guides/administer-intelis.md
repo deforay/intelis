@@ -85,11 +85,11 @@ Setting it back does not undo its effect on records already created.
 | Change | Where | Effect |
 | --- | --- | --- |
 | Sample ID format or prefix | General Configuration, per module | New samples get the new format. Existing samples keep the old one |
-| Sample Lock Days, Sample Expiry Days | General Configuration → Global Settings | Decide when a record stops accepting edits |
-| Same user can Review and Approve | General Configuration → Global Settings | Lets one person review and approve the same result |
+| Sample Lock Days, Sample Expiry Days | General Configuration → Samples and Results | Decide when a record stops accepting edits |
+| Same user can Review and Approve | General Configuration → Samples and Results | Lets one person review and approve the same result |
 | VL, EID, COVID-19 or TB Auto Approve API Results | General Configuration, per module | Results arriving through the API are approved with no human check |
-| Country of Installation | General Configuration → Global Settings | Changes the request form every user sees |
-| Training Mode | General Configuration → Global Settings | Marks the installation as practice |
+| Country of Installation | General Configuration → Country and Language | Changes the request form every user sees |
+| Training Mode | General Configuration → Users and Privacy | Marks the installation as practice |
 | Role privileges | Users & Roles → Roles | Apply at once to every user holding the role |
 | Deleting a list entry | Any Test Settings list or Reference Lists page | Records that used the entry become unreadable. Set it inactive instead |
 | Renaming or removing a province or district | Reference Lists → Geographical Divisions | Facilities under it lose their link, and report filters stop matching |
