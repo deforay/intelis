@@ -1,6 +1,7 @@
 <?php
 
 use GuzzleHttp\Client;
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -51,7 +52,7 @@ if ($refusal !== null) {
 }
 
 try {
-    if (SYSTEM_CONFIG['recency']['crosslogin']) {
+    if (RecencySignInCode::sendsPasswords((array) (SYSTEM_CONFIG['recency'] ?? []))) {
         $salt = base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']);
         $newCrossLoginPassword = CommonService::encrypt($newPassword, $salt);
         $client = new Client();

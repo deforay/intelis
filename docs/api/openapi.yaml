@@ -2187,7 +2187,9 @@ paths:
         password get the same answer. Each failure goes into the same login
         history as the web sign-in. After 5 failures within 15 minutes since the
         last successful sign-in, the login is locked and the password is not
-        checked. One address may send 60 requests a minute.
+        checked. One address may send 60 requests a minute. Where the link
+        between the apps is on, a right password also returns a pass. Recency
+        sends the pass back to open InteLIS for this user without a password.
       security:
       - RecencyKeyAuth: []
       requestBody:
@@ -2242,6 +2244,12 @@ paths:
                             type: string
                           email:
                             type: string
+                      pass:
+                        type: string
+                        description: Present when verified is true and
+                          recency.crosslogin, recency.url and recency.authKey
+                          are set. It works for 12 hours, or until the user's
+                          password changes. Keep it on the server.
                   timestamp:
                     type: integer
               examples:

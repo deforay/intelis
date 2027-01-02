@@ -3,6 +3,7 @@
 use GuzzleHttp\Client;
 use App\Services\ApiService;
 use App\Utilities\SingleLineText;
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -340,7 +341,7 @@ try {
         // and a Recency error is logged without undoing the save.
         if (
             isset($newPassword) && trim((string) $newPassword) !== ""
-            && SYSTEM_CONFIG['recency']['crosslogin'] && !empty(SYSTEM_CONFIG['recency']['url'])
+            && RecencySignInCode::sendsPasswords((array) (SYSTEM_CONFIG['recency'] ?? []))
         ) {
             try {
                 $client = new Client();

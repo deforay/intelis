@@ -398,6 +398,7 @@ if (!function_exists('_invalidateFileCacheByTags')) {
 if (!function_exists('_isPotentiallyMalicious')) {
     function _isPotentiallyMalicious(string $input): bool
     {
-        return false;
+        // A test can name one text to refuse
+        return $input === ($GLOBALS['testRefusedText'] ?? null);
     }
 }

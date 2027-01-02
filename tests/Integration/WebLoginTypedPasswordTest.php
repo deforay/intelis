@@ -128,6 +128,8 @@ final class WebLoginTypedPasswordTest extends TestCase
         self::assertSame(['successful'], self::history(), (string) ($_SESSION['alertMsg'] ?? ''));
         self::assertNotSame('/login/login.php', $url, (string) ($_SESSION['alertMsg'] ?? ''));
         self::assertSame('u-1', $_SESSION['userId'] ?? null);
+        // Only an install with the link to Recency makes a pass
+        self::assertNull($_SESSION['recencyPass']);
     }
 
     #[RunInSeparateProcess]

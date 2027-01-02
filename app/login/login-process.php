@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use App\Utilities\MiscUtility;
 use App\Utilities\CaptchaUtility;
@@ -38,6 +39,31 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);
 
+$recency = (array) (SYSTEM_CONFIG['recency'] ?? []);
+$recencyUser = $fromRecency = null;
+if (isset($_GET['code']) && RecencySignInCode::isSetUp($recency)) {
+    // From Recency, without a password. One state checks one code.
+    $code = $request->getQueryParams()['code'] ?? null;
+    $state = $_SESSION['recencyState'] ?? null;
+    unset($_SESSION['recencyState']);
+    if ($state === null && !empty($_SESSION['userId'])) {
+        // Nobody asked for this code, such as an address that is opened again
+        MiscUtility::redirect($_SESSION['landingPage'] ?? '/');
+    }
+    $fromRecency = RecencySignInCode::open($recency, $code, $state);
+    $recencyUser = $fromRecency === null ? null : RecencySignInCode::user($db, $fromRecency);
+    if (!empty($_SESSION['userId'])) {
+        if ((string) $_SESSION['userId'] !== ($fromRecency['userId'] ?? null)) {
+            // Somebody else is signed in here. If this sign-in is refused, the login page
+            // would open their account.
+            $_SESSION = array_intersect_key($_SESSION, ['APP_LOCALE' => 1, '_systemAdmin' => 1]);
+        } elseif ($recencyUser === null) {
+            // The pass has ended, but this user is still signed in here
+            MiscUtility::redirect($_SESSION['landingPage'] ?? '/');
+        }
+    }
+}
+
 $_SESSION['logged'] = false;
 
 $systemInfo = $general->getSystemConfig();
@@ -52,7 +78,12 @@ try {
         throw new SystemException(_translate("Invalid Login Credentials"));
     }
 
-    if (isset($_GET['u']) && isset($_GET['t']) && SYSTEM_CONFIG['recency']['crosslogin']) {
+    if (isset($_GET['code'])) {
+        $_POST['username'] = (string) ($recencyUser['login_id'] ?? '');
+        if ($recencyUser === null) {
+            throw new SystemException(_translate("The sign-in from Recency did not work. Sign in here."));
+        }
+    } elseif (isset($_GET['u']) && isset($_GET['t']) && SYSTEM_CONFIG['recency']['crosslogin']) {
         $_POST['username'] = base64_decode((string) $_GET['u']);
 
         $decryptedPassword = CommonService::decrypt($_GET['t'], base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']));
@@ -65,7 +96,7 @@ try {
     // drops anything tag-shaped. See UsersService::passwordVerify().
     $typedPassword = isset($decryptedPassword) ? (string) $decryptedPassword : (string) (_rawInput('password') ?? '');
 
-    if (!empty($_POST['username']) && $typedPassword !== '') {
+    if (!empty($_POST['username']) && ($recencyUser !== null || $typedPassword !== '')) {
 
         if (_isPotentiallyMalicious($_POST['username'])) {
             LoggerUtility::logError("Potential malicious login attempt blocked for user: " . $_POST['username']);
@@ -73,7 +104,7 @@ try {
         }
 
 
-        if ($usersService->continuousFailedLogins($_POST['username']) >= 3) {
+        if ($recencyUser === null && $usersService->continuousFailedLogins($_POST['username']) >= 3) {
             // The captcha image puts its code in the session. A session with no code
             // never loaded the image, so it cannot pass. One code checks one sign-in.
             $captchaCode = $_SESSION['captchaCode'] ?? null;
@@ -85,7 +116,7 @@ try {
             }
         }
 
-        $userRow = $db->rawQueryOne(
+        $userRow = $recencyUser ?? $db->rawQueryOne(
             "SELECT * FROM user_details as ud
                                         INNER JOIN roles as r ON ud.role_id=r.role_id
                                         WHERE ud.login_id = ? AND ud.status = ?",
@@ -95,8 +126,8 @@ try {
 
         $loginId = (string) $_POST['username'];
         $storedHash = (string) ($userRow['password'] ?? '');
-        $verified = !empty($userRow)
-            && $usersService->passwordVerify($loginId, $typedPassword, $storedHash, (string) $userRow['user_id']);
+        $verified = $recencyUser !== null || (!empty($userRow)
+            && $usersService->passwordVerify($loginId, $typedPassword, $storedHash, (string) $userRow['user_id']));
         if (!$verified) {
             $usersService->recordLoginAttempt($_POST['username'], 'failed', $userRow['user_id']);
             throw new SystemException(_translate("Please check your login credentials"));
@@ -130,6 +161,15 @@ try {
         }
 
         $_SESSION['formId'] = (int) $general->getGlobalConfig('vl_form');
+        // A sign-in from Recency keeps its pass. A new one would let the user go on without
+        // ever typing the password again.
+        $_SESSION['recencyPass'] = $fromRecency['pass'] ?? RecencySignInCode::passFor(
+            $usersService,
+            $db,
+            $recency,
+            (string) $userRow['user_id'],
+            $typedPassword
+        );
         $_SESSION['userId'] = $userRow['user_id'];
         $_SESSION['loginId'] = $userRow['login_id'];
         $_SESSION['userName'] = $userRow['user_name'];
