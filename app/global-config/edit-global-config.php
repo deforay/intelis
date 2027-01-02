@@ -174,14 +174,14 @@ $showSmartConnectKey = static function (?string $key) use ($general, $showSettin
 	<?php });
 };
 // Whether this server sends data to the National Dashboard. The URL turns this on, so there is no
-// switch. Only a dashboard that uses keys gives a token, so without one the state is not an error.
+// switch.
 $showDashboardConnection = static function () use ($db, $arr, $showSetting): void {
 	$hasUrl = trim((string) ($arr['vldashboard_url'] ?? '')) !== '';
 	$hasToken = !empty($db->getValue('s_vlsm_instance', 'sc_api_token'));
 	$help = match (true) {
 		!$hasUrl => _translate("Enter the URL to turn this on."),
 		$hasToken => _translate("Remove the URL to turn this off."),
-		default => _translate("Older dashboards always show this."),
+		default => _translate("InteLIS tries again at each sync."),
 	};
 	$showSetting('', _translate("National Dashboard Connection"), $help, static function () use ($hasUrl, $hasToken): void { ?>
 		<p class="form-control-static config-key" id="dashboardConnection">
@@ -758,11 +758,13 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		margin-top: 8px;
 	}
 
-	.config-modern #smartConnectKeyResult.is-accepted {
+	.config-modern #smartConnectKeyResult.is-accepted,
+	.config-modern #dashboardUrlResult.is-accepted {
 		color: #00804a;
 	}
 
-	.config-modern #smartConnectKeyResult.is-refused {
+	.config-modern #smartConnectKeyResult.is-refused,
+	.config-modern #dashboardUrlResult.is-refused {
 		color: #c4320a;
 	}
 
@@ -1542,6 +1544,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		updateAddButtonVisibility();
 
 		bindSettings();
+		bindDashboardUrl();
 		bindSmartConnectKey();
 		markSharedSettings();
 		bindAllLabsDialog();
@@ -1882,7 +1885,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		if (flag) {
 			$.blockUI();
 			// The server also checks a new key here, so a wrong one does not lose the other changes.
-			if (<?= $isSts ? 'true' : 'false'; ?> || $('#newSmartConnectKey').val()) {
+			if (<?= $isSts ? 'true' : 'false'; ?> || $('#newSmartConnectKey').val() || isDashboardUrlNew()) {
 				askAboutAllLabs();
 			} else {
 				saveSettings();
@@ -2127,8 +2130,62 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		showTrainingText();
 	}
 
-	// Checks a new key with the National Dashboard as soon as the user leaves its field. A key that
-	// the dashboard accepts connects this server at once. The save checks the key too.
+	function isDashboardUrlNew() {
+		const field = document.getElementById('vldashboard_url');
+		return field.value.trim() !== field.defaultValue.trim();
+	}
+
+	// Shows the answer of the server to a question about the dashboard under a field. Only the
+	// answer to the last question shows. Without a question, it takes the old answer away.
+	function dashboardAnswer(result) {
+		let last = 0;
+		const say = function (text, type = '') {
+			result.textContent = text;
+			result.className = 'help-block ' + type;
+		};
+		return function (question, accepted) {
+			const number = ++last;
+			say('');
+			if (!question) {
+				return;
+			}
+			say(<?= _jsEscape(_translate("Checking...")); ?>);
+			$.ajax({
+				url: 'global-config-helper.php',
+				type: 'POST',
+				dataType: 'json',
+				data: Object.assign({
+					vldashboard_url: document.getElementById('vldashboard_url').value,
+					csrf_token: document.getElementById('csrf_token').value
+				}, question)
+			}).done(function (answer) {
+				if (number === last) {
+					say(answer.problem || accepted, answer.problem ? 'is-refused' : 'is-accepted');
+				}
+			}).fail(function () {
+				if (number === last) {
+					say(<?= _jsEscape(_translate("The dashboard could not be reached. Please try again.")); ?>, 'is-refused');
+				}
+			});
+		};
+	}
+
+	// Checks a new URL as soon as the user leaves its field. The save checks it too.
+	function bindDashboardUrl() {
+		const field = document.getElementById('vldashboard_url');
+		const result = document.createElement('p');
+		result.id = 'dashboardUrlResult';
+		result.setAttribute('aria-live', 'polite');
+		field.after(result);
+		const ask = dashboardAnswer(result);
+		field.addEventListener('change', function () {
+			ask(isDashboardUrlNew() && field.value.trim() ? { checkDashboardUrl: 1 } : null,
+				<?= _jsEscape(_translate("Dashboard found.")); ?>);
+		});
+	}
+
+	// Checks a new key as soon as the user leaves its field. A key that the dashboard accepts
+	// connects this server at once. The save checks the key too.
 	function bindSmartConnectKey() {
 		const button = document.getElementById('changeSmartConnectKey');
 		if (!button) {
@@ -2136,42 +2193,11 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		}
 		const box = document.getElementById('newSmartConnectKeyBox');
 		const field = document.getElementById('newSmartConnectKey');
-		const result = document.getElementById('smartConnectKeyResult');
 		const firstWords = button.textContent;
-		// Only the answer about what is in the field now may show.
-		let last = 0;
-
-		const say = function (text, type = '') {
-			result.textContent = text;
-			result.className = 'help-block ' + type;
-		};
+		const ask = dashboardAnswer(document.getElementById('smartConnectKeyResult'));
 		const check = function () {
-			const number = ++last;
-			if (!field.value.trim()) {
-				say('');
-				return;
-			}
-			say(<?= _jsEscape(_translate("Checking the key...")); ?>);
-			$.ajax({
-				url: 'global-config-helper.php',
-				type: 'POST',
-				dataType: 'json',
-				data: {
-					checkSmartConnectKey: 1,
-					newSmartConnectKey: field.value,
-					vldashboard_url: document.getElementById('vldashboard_url').value,
-					csrf_token: document.getElementById('csrf_token').value
-				}
-			}).done(function (answer) {
-				if (number === last) {
-					say(answer.problem || <?= _jsEscape(_translate("Key accepted. Select Save to keep it.")); ?>,
-						answer.problem ? 'is-refused' : 'is-accepted');
-				}
-			}).fail(function () {
-				if (number === last) {
-					say(<?= _jsEscape(_translate("The key could not be checked. Please try again.")); ?>, 'is-refused');
-				}
-			});
+			ask(field.value.trim() ? { checkSmartConnectKey: 1, newSmartConnectKey: field.value } : null,
+				<?= _jsEscape(_translate("Key accepted. Select Save to keep it.")); ?>);
 		};
 
 		button.addEventListener('click', function () {

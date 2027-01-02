@@ -201,6 +201,28 @@ class SmartConnectService
         return $plain($a) === $plain($b);
     }
 
+    /** Why data cannot go to this URL, as a text for the user. Null when Smart Connect answers there. */
+    public function urlProblem(string $url): ?string
+    {
+        $url = rtrim(trim($url), '/');
+        $notFound = _translate('No dashboard found at this URL.');
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        if (!in_array($scheme, ['http', 'https'], true) || !parse_url($url, PHP_URL_HOST)) {
+            return $notFound;
+        }
+        $result = $this->apiService->getHealth("$url/api/v2/health", true);
+        $status = (int) ($result['httpStatusCode'] ?? 0);
+        // Other software can have a page with this name too, so the answer must name Smart Connect.
+        $answer = json_decode((string) ($result['body'] ?? ''), true);
+        $message = is_array($answer) ? ($answer['message'] ?? '') : '';
+        if ($status === 200 && is_string($message) && str_starts_with($message, 'Smart Connect')) {
+            return null;
+        }
+        return $status === 0 || $status >= 500
+            ? _translate('The dashboard could not be reached. Please try again.')
+            : $notFound;
+    }
+
     /** Whether a text can be a key at all. A header or a log could read other characters in another way. */
     public static function isKeyText(string $key): bool
     {
@@ -230,7 +252,7 @@ class SmartConnectService
         return ['token' => $token ?: null, 'problem' => !empty($token) ? null : match ($status) {
             401 => _translate('The dashboard does not accept this key.'),
             403 => _translate('The dashboard has no key yet.'),
-            404 => _translate('This dashboard does not use keys.'),
+            404 => _translate('No dashboard found at this URL.'),
             default => _translate('The key could not be checked. Please try again.'),
         }];
     }
