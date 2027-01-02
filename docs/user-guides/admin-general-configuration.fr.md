@@ -95,11 +95,11 @@ n'apparaît que si l'installation exécute ce test.
 
 | Paramètre | Contrôle |
 | --- | --- |
-| Le même utilisateur peut réviser et approuver | Si une même personne peut réviser et approuver un résultat |
+| Autoriser le même utilisateur à réviser et approuver | Si une même personne peut réviser et approuver un résultat |
 | Approuver automatiquement les résultats de l'Interface Tool | Si les résultats reçus par l'outil d'interface sont approuvés sans contrôle humain. **Oui** par défaut. Distinct du paramètre API de chaque test |
 | Jours d'expiration de l'échantillon | Nombre de jours après le prélèvement avant qu'un échantillon encore sans résultat passe à Expiré. Obligatoire, au moins 90 |
 | Jours de verrouillage des échantillons | Nombre de jours après la dernière modification avant qu'un échantillon Accepté ou Rejeté soit verrouillé. Obligatoire, au moins 7 |
-| Autoriser les échantillons ne correspondant pas aux ID d'échantillons System lors de l'importation manuelle des résultats | Si un import manuel accepte des lignes dont l'ID de l'échantillon est inconnu d'InteLIS |
+| Importer les résultats dont l'ID de l'échantillon est inconnu | Si un import manuel accepte des lignes dont l'ID de l'échantillon est inconnu d'InteLIS |
 
 !!! warning "Les résultats d'interface sont approuvés automatiquement par défaut"
 
@@ -215,7 +215,7 @@ deux schémas en même temps.
 | Format de date, En-tête, Image du logo | Ouvrir un rapport et le lire |
 | Format de l'ID de l'échantillon | Enregistrer une demande et lire l'ID de l'échantillon attribué |
 | Format du code-barres | Imprimer un PDF de lot et scanner un code-barres |
-| Le même utilisateur peut réviser et approuver | Réviser un résultat, puis tenter d'approuver ce même résultat |
+| Autoriser le même utilisateur à réviser et approuver | Réviser un résultat, puis tenter d'approuver ce même résultat |
 | Approbation automatique des résultats de l'API | Envoyer un résultat par l'API et lire son statut |
 | VL Objectif mensuel | Ouvrir le tableau de bord et trouver les graphiques d'objectifs |
 | Paramètres PDF des résultats | Imprimer un PDF de résultats |

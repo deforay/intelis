@@ -194,7 +194,7 @@ abstract class AbstractTestService
      * Non-referrable types only get the postfix on STS, so a pure-LIS sample-code
      * format is never changed. Returns '' when no lab resolves.
      */
-    protected function labPostfix(array $params): string
+    public function labPostfix(array $params = []): string
     {
         if (TestsService::isReferrable($this->testType ?? '') && $this->commonService->isLISInstance()) {
             $code = $this->labFacilityCode((int) ($this->commonService->getSystemConfig('sc_testing_lab_id') ?? 0));

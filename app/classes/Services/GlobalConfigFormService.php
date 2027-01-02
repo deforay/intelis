@@ -63,6 +63,17 @@ final readonly class GlobalConfigFormService
     }
 
     /**
+     * What an untouched switch sends. The save accepts only yes or no for some settings, and an
+     * older server can hold another word for them. isSame() sees that as no change.
+     */
+    public static function switchValue(string $name, ?string $saved): string
+    {
+        return in_array($name, self::YES_OR_NO, true)
+            ? (self::isOn($name, $saved) ? 'yes' : 'no')
+            : (string) $saved;
+    }
+
+    /**
      * Whether a save leaves a setting as it is. A browser sends no value as '', and a new line as
      * two characters. A Sample ID prefix saved as '' means no prefix, and none at all means the
      * code of the test, so these two differ.

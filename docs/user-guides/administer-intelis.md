@@ -86,7 +86,7 @@ Setting it back does not undo its effect on records already created.
 | --- | --- | --- |
 | Sample ID format or prefix | General Configuration, per module | New samples get the new format. Existing samples keep the old one |
 | Sample Lock Days, Sample Expiry Days | General Configuration → Samples and Results | Decide when a record stops accepting edits |
-| Same user can Review and Approve | General Configuration → Samples and Results | Lets one person review and approve the same result |
+| Allow the Same User to Review and Approve | General Configuration → Samples and Results | Lets one person review and approve the same result |
 | VL, EID, COVID-19 or TB Auto Approve API Results | General Configuration, per module | Results arriving through the API are approved with no human check |
 | Country of Installation | General Configuration → Country and Language | Changes the request form every user sees |
 | Training Mode | General Configuration → Users and Privacy | Marks the installation as practice |

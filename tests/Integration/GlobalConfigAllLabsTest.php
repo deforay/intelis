@@ -516,6 +516,41 @@ final class GlobalConfigAllLabsTest extends TestCase
         yield 'a server alone' => ['standalone', false, null];
     }
 
+    /** @return iterable<string, array{string, ?string, string, bool}> setting, saved, sent, on */
+    public static function switches(): iterable
+    {
+        yield 'yes' => ['user_review_approve', 'yes', 'yes', true];
+        yield 'no' => ['user_review_approve', 'no', 'no', false];
+        yield 'never saved' => ['user_review_approve', null, '', false];
+        yield 'another word for yes' => ['remote_commands_enabled', '1', 'yes', true];
+        yield 'another word for no' => ['remote_commands_enabled', '0', 'no', false];
+        yield 'on until someone turns it off' => ['track_page_usage', null, '', true];
+    }
+
+    /** A save without a touch must be accepted, and must change nothing. */
+    #[DataProvider('switches')]
+    public function testAnUntouchedSwitchChangesNothing(string $name, ?string $saved, string $sent, bool $isOn): void
+    {
+        $this->actAs('vluser');
+        LegacyAppHarness::db()->rawQuery('UPDATE global_config SET value = ? WHERE name = ?', [$saved, $name]);
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            @mkdir(WEB_ROOT . '/assets/js', 0777, true);
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+
+        $body = LegacyAppHarness::runPageInProcess(self::PAGE, [], [
+            'userId' => 'saver', 'roleId' => 1, 'accessType' => 'collection-site', 'csrf_token' => 'token',
+            'instanceId' => 'here', 'privileges' => [self::PAGE => self::PAGE],
+        ], ['e' => '1'])['body'];
+
+        $pattern = '/name="' . $name . '" value="(\w*)" \/>\s*<input type="checkbox"([^>]*)>/';
+        self::assertSame(1, preg_match($pattern, $body, $switch));
+        self::assertSame($sent, $switch[1]);
+        self::assertSame($isOn, str_contains($switch[2], 'checked'));
+        self::assertTrue(GlobalConfigFormService::isAllowed($name, $sent));
+        self::assertTrue(GlobalConfigFormService::isSame($name, $saved, $sent));
+    }
+
     #[DataProvider('servers')]
     public function testThePageShowsTheFieldsAndNeverTheKeys(string $instance, bool $isSts, ?string $note): void
     {
@@ -567,6 +602,13 @@ final class GlobalConfigAllLabsTest extends TestCase
         ], $titles[1]);
         // The filter is there only when the server shares settings with others.
         self::assertSame($note === null ? 0 : 1, substr_count($body, 'type="checkbox" id="onlySharedSettings"'));
+        $named = '/<(?:input|select|textarea)\b[^>]*?\sname="(\w*sample_code_prefix|covid19Pos\w+)"/';
+        preg_match_all($named, $body, $names);
+        self::assertSame([
+            'sample_code_prefix', 'eid_sample_code_prefix', 'cd4_sample_code_prefix', 'tb_sample_code_prefix',
+            'hepatitis_sample_code_prefix', 'covid19_sample_code_prefix',
+            'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
+        ], $names[1]);
         // One number for the three fields of the first row, or its PDF does not go with its test.
         foreach (['test_type', 'report_template', 'header_margin'] as $field) {
             self::assertStringContainsString("name=\"reportFormat[$field][0]\"", $body);

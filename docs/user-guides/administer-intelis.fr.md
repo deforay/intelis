@@ -95,7 +95,7 @@ créées.
 | --- | --- | --- |
 | Format ou préfixe de l'ID de l'échantillon | Configuration générale, par module | Les nouveaux échantillons prennent le nouveau format. Les échantillons existants gardent l'ancien |
 | Jours de verrouillage des échantillons, Jours d'expiration de l'échantillon | Configuration générale → Échantillons et résultats | Décident quand une fiche cesse d'accepter les modifications |
-| Le même utilisateur peut réviser et approuver | Configuration générale → Échantillons et résultats | Permet à une même personne de réviser et d'approuver le même résultat |
+| Autoriser le même utilisateur à réviser et approuver | Configuration générale → Échantillons et résultats | Permet à une même personne de réviser et d'approuver le même résultat |
 | Approbation automatique des résultats API (VL, EID, COVID-19 ou TB) | Configuration générale, par module | Les résultats reçus par l'API sont approuvés sans contrôle humain |
 | Pays d'installation | Configuration générale → Pays et langue | Change le formulaire de demande vu par tous |
 | Mode de formation | Configuration générale → Utilisateurs et confidentialité | Marque l'installation comme un entraînement |
