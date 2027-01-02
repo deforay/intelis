@@ -21,8 +21,8 @@ need the national team's agreement first.
 1. Go to **ADMIN → Settings → General Configuration**. The page opens
    read-only.
 2. Select **Edit General Configuration**.
-3. Find the setting with **Search settings by keyword**, or pick its panel
-   under **Jump to a section**.
+3. Find the setting with **Search settings by keyword**, or select its
+   section in the list on the left.
 4. Change the setting.
 5. Select **Save**.
 6. On the STS, InteLIS may show a list of changes that go to all labs. Check

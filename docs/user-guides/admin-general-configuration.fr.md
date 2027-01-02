@@ -22,7 +22,7 @@ demandent d'abord l'accord de l'équipe nationale.
    en lecture seule.
 2. Sélectionner **Modifier la configuration générale**.
 3. Trouver le paramètre avec **Rechercher les paramètres par mot-clé**, ou
-   choisir son panneau sous **Aller à une section**.
+   choisir sa section dans la liste à gauche.
 4. Modifier le paramètre.
 5. Sélectionner **Enregistrer**.
 6. Sur le STS, InteLIS peut afficher la liste des modifications qui vont à tous

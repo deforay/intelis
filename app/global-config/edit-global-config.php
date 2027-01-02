@@ -209,7 +209,6 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 	.config-shared {
 		display: inline-block;
-		margin-left: 8px;
 		padding: 1px 8px;
 		border-radius: 10px;
 		background: #fdf3e3;
@@ -275,14 +274,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		padding: 0;
 	}
 
-	.config-toolbar {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px 15px;
-	}
-
 	.config-search {
 		position: relative;
+		flex: 0 1 380px;
 	}
 
 	.config-search-icon {
@@ -294,20 +288,14 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		pointer-events: none;
 	}
 
-	.config-modern .config-search input,
-	.config-modern .config-jump select {
+	.config-modern .config-search input {
 		width: 100%;
-		height: 40px;
+		height: 36px;
 	}
 
 	.config-modern .config-search input {
 		padding-left: 40px;
 		padding-right: 40px;
-	}
-
-	/* The searchable jump menu, as high as the search box. */
-	.config-modern .config-jump .select2-selection--single {
-		height: 40px;
 	}
 
 	/* The page has its own button to clear the search. */
@@ -317,7 +305,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 	.config-clear-search {
 		position: absolute;
-		top: 5px;
+		top: 3px;
 		right: 6px;
 		display: none;
 		width: 30px;
@@ -335,15 +323,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		color: #23527c;
 	}
 
-	.config-toolbar-hint {
-		min-height: 18px;
+	.config-search-result {
 		font-size: 13px;
 		color: #72777c;
-	}
-
-	/* Under the jump menu, against the right edge. */
-	#configSearchHint {
-		text-align: right;
 	}
 
 	.config-shared-filter {
@@ -364,11 +346,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		z-index: 15;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: 10px;
-		margin: 7px -20px 15px;
-		padding: 10px 20px;
+		gap: 10px 16px;
+		margin: -15px -20px 20px;
+		padding: 12px 20px;
 		background: #fff;
 		border-bottom: 1px solid #e4e9ee;
 	}
@@ -387,16 +368,65 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		margin-left: auto;
 	}
 
-	.config-section-actions .btn {
-		color: #3c8dbc;
-		background: #fff;
-		border-color: #d5dbe1;
+	/* The list of sections stays in view beside the settings. */
+	.config-layout {
+		display: grid;
+		grid-template-columns: 210px minmax(0, 1fr);
+		gap: 24px;
+		align-items: start;
 	}
 
-	.config-section-actions .btn:hover,
-	.config-section-actions .btn:focus {
+	/* Bootstrap adds these two, and each would take a place in the grid. */
+	.config-layout::before,
+	.config-layout::after {
+		display: none;
+	}
+
+	.config-nav {
+		position: sticky;
+		top: calc(var(--config-top, 110px) + 12px);
+		max-height: calc(100vh - var(--config-top, 110px) - 24px);
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	/* A click in the list moves the focus here, which the scroll already shows. */
+	.config-section:focus {
+		outline: none;
+	}
+
+	.config-nav h2 {
+		margin: 8px 0 4px;
+		padding: 0 12px;
+		font-size: 12px;
+		font-weight: 600;
+		color: #72777c;
+	}
+
+	.config-nav ul {
+		margin: 0 0 18px;
+		padding: 0;
+		list-style: none;
+	}
+
+	.config-nav a {
+		display: block;
+		padding: 7px 12px;
+		border-left: 3px solid #e4e9ee;
+		color: #444;
+	}
+
+	.config-nav a:hover,
+	.config-nav a:focus-visible {
+		background: #f4f7f9;
 		color: #23527c;
+	}
+
+	.config-nav a[aria-current] {
+		border-left-color: #3c8dbc;
 		background: #eaf1f6;
+		color: #23527c;
+		font-weight: 600;
 	}
 
 	/* A section looks like the Filters panel of the request pages (style.css). */
@@ -417,42 +447,12 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		background: #f4f7f9;
 		border-bottom: 1px solid #d5dbe1;
 		border-radius: 5px 5px 0 0;
-		cursor: pointer;
-	}
-
-	.config-modern .panel-heading:hover {
-		background: #eaf1f6;
-	}
-
-	.config-modern .is-collapsed .panel-heading {
-		border-bottom-color: transparent;
-		border-radius: 5px;
 	}
 
 	.config-modern .panel-title {
 		font-size: 15px;
 		font-weight: 600;
 		color: #333;
-	}
-
-	.config-section-toggle {
-		flex: 0 0 auto;
-		padding: 5px;
-		border: none;
-		background: none;
-		color: #3c8dbc;
-		font-size: 14px;
-	}
-
-	.config-section-toggle span {
-		margin-right: 4px;
-		color: #72777c;
-		font-size: 12px;
-	}
-
-	.panel-heading:hover .config-section-toggle,
-	.panel-heading:hover .config-section-toggle span {
-		color: #23527c;
 	}
 
 	.config-modern .panel-body {
@@ -695,46 +695,56 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		color: #7486a6;
 	}
 
+	@media (max-width: 1199px) {
+		.config-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		/* Above the settings, and it scrolls away with them. */
+		.config-nav {
+			position: static;
+			max-height: none;
+		}
+
+		.config-nav ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-bottom: 10px;
+			padding: 0 12px;
+		}
+
+		.config-nav a {
+			padding: 5px 10px;
+			border: 1px solid #d5dbe1;
+			border-radius: 4px;
+		}
+
+		/* This list marks no section, because it is out of sight by then. */
+		.config-nav a[aria-current] {
+			border-color: #d5dbe1;
+			background: none;
+			color: #444;
+			font-weight: 400;
+		}
+	}
+
 	@media (max-width: 767px) {
 		.config-modern {
 			padding: 15px;
 		}
 
-		.config-toolbar {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.config-toolbar-hint {
-			min-height: 0;
-		}
-
-		#configSearchHint {
-			text-align: left;
-		}
-
-		/* The result of a search stays next to the search box. */
-		.config-jump,
-		#configSearchHint {
-			order: 1;
-		}
-
 		.config-sticky-actions {
-			margin: 7px -15px 15px;
+			margin: -15px -15px 15px;
 			padding: 10px 15px;
+		}
+
+		.config-search {
+			flex: 1 1 100%;
 		}
 
 		.config-sticky-actions .btn {
 			min-width: 0;
-		}
-
-		/* Icons only, so that the bar keeps to one row. */
-		.config-section-actions .btn span {
-			display: none;
-		}
-
-		/* The arrow alone leaves room for the title. */
-		.config-section-toggle span {
-			display: none;
 		}
 	}
 </style>
@@ -754,7 +764,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 		<div class="config-modern">
 			<div class="box box-default config-box">
-				<div class="config-toolbar">
+				<div class="config-sticky-actions" id="configActions">
 					<div class="config-search">
 						<em class="fa-solid fa-magnifying-glass config-search-icon" aria-hidden="true"></em>
 						<input type="search" name="configSearch" id="configSearch" class="form-control"
@@ -765,45 +775,18 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 							aria-label="<?php echo _htmlTranslate('Clear'); ?>"><em class="fa-solid fa-xmark"
 								aria-hidden="true"></em></button>
 					</div>
-					<div class="config-jump">
-						<select id="configSectionJump" class="form-control"
-							aria-label="<?php echo _htmlTranslate("Jump to a section"); ?>"
-							data-placeholder="<?php echo _htmlTranslate("Jump to a section"); ?>">
-							<option value=""><?php echo _translate("Jump to a section"); ?></option>
-						</select>
-					</div>
-					<div class="config-toolbar-hint" aria-live="polite">
+					<?php if ($sharedNames !== []) { ?>
+						<label class="config-shared-filter">
+							<input type="checkbox" id="onlySharedSettings" />
+							<?= $isSts
+								? _translate("Only settings sent to all labs")
+								: _translate("Only settings that the STS can replace"); ?>
+						</label>
+					<?php } ?>
+					<div class="config-search-result" aria-live="polite">
 						<span id="configSearchFeedback" style="display:none;"></span>
 						<span id="configSearchNoResults" class="text-danger"
 							style="display:none;"><?php echo _translate("No settings match your search."); ?></span>
-					</div>
-					<div class="config-toolbar-hint" id="configSearchHint">
-						<?php if ($sharedNames !== []) { ?>
-							<label class="config-shared-filter">
-								<input type="checkbox" id="onlySharedSettings" />
-								<?= $isSts
-									? _translate("Only settings sent to all labs")
-									: _translate("Only settings that the STS can replace"); ?>
-							</label>
-						<?php } else {
-							echo _translate("Use search or the jump menu to move directly to any configuration section.");
-						} ?>
-					</div>
-				</div>
-				<div class="config-sticky-actions" id="configActions">
-					<div class="btn-group config-section-actions">
-						<button type="button" class="btn btn-default" id="expandAllConfigSections"
-							title="<?php echo _htmlTranslate("Expand All"); ?>"
-							aria-label="<?php echo _htmlTranslate("Expand All"); ?>">
-							<em class="fa-solid fa-angles-down" aria-hidden="true"></em>
-							<span><?php echo _translate("Expand All"); ?></span>
-						</button>
-						<button type="button" class="btn btn-default" id="collapseAllConfigSections"
-							title="<?php echo _htmlTranslate("Collapse All"); ?>"
-							aria-label="<?php echo _htmlTranslate("Collapse All"); ?>">
-							<em class="fa-solid fa-angles-up" aria-hidden="true"></em>
-							<span><?php echo _translate("Collapse All"); ?></span>
-						</button>
 					</div>
 					<div class="config-page-actions">
 						<?php if (isset($_GET['e'])) { ?>
@@ -821,7 +804,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 						<?php } ?>
 					</div>
 				</div>
-				<div class="box-body">
+				<div class="box-body config-layout">
+					<nav class="config-nav" id="configNav"
+						aria-label="<?= _htmlTranslate("Jump to a section"); ?>"></nav>
 					<!-- form start -->
 					<form class="form-horizontal" method='post' name='editGlobalConfigForm' id='editGlobalConfigForm'
 						enctype="multipart/form-data" autocomplete="off" action="global-config-helper.php">
@@ -1461,153 +1446,137 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 	});
 
 	function initConfigSections() {
-		const $sections = $('.config-modern .panel');
-		if (!$sections.length) {
-			return;
-		}
-
-		$sections.each(function () {
-			const $section = $(this);
-			$section.addClass('config-section');
-
-			const $heading = $section.find('.panel-heading').first();
-			if (!$heading.find('.config-section-toggle').length) {
-				const $toggle = $('<button type="button" class="config-section-toggle"><span></span> <em class="fa-solid" aria-hidden="true"></em></button>');
-				$heading.append($toggle);
-			}
-
-			const sectionTitle = String($heading.find('.panel-title').text() ?? '').trim();
-			if (sectionTitle && !$section.attr('data-section-title')) {
-				$section.attr('data-section-title', sectionTitle);
-			}
+		const sections = [...document.querySelectorAll('.config-part > .panel')];
+		sections.forEach(function (section, index) {
+			section.classList.add('config-section');
+			section.id = `configSection-${index + 1}`;
+			section.dataset.sectionTitle = section.querySelector('.panel-title').textContent.trim();
 		});
 
-		// The whole heading folds the section. A click on its button arrives here too.
-		$('.config-section .panel-heading').off('click').on('click', function () {
-			toggleSection($(this).closest('.config-section'));
-		});
-
-		// Folded at first, as the Filters panel of the request pages is.
-		$sections.each(function () {
-			foldSection($(this), true);
-		});
-
-		$('#collapseAllConfigSections').off('click').on('click', function () {
-			setSectionState(true);
-		});
-
-		$('#expandAllConfigSections').off('click').on('click', function () {
-			setSectionState(false);
-		});
-
-		// The action bar gets a shadow while the page scrolls under it.
+		// On a tablet the page header takes two rows, and the bar can too.
 		const actions = document.getElementById('configActions');
+		const header = document.querySelector('.main-header .navbar');
 		const markStuck = function () {
 			const top = parseFloat(getComputedStyle(actions).top) || 0;
 			actions.classList.toggle('is-stuck', window.scrollY > 0 && actions.getBoundingClientRect().top <= top + 1);
 		};
-		// On a phone the page header takes two rows.
 		const placeActions = function () {
-			actions.style.top = document.querySelector('.main-header .navbar').offsetHeight + 'px';
+			const covered = header.offsetHeight + actions.offsetHeight;
+			actions.style.top = header.offsetHeight + 'px';
+			document.documentElement.style.setProperty('--config-top', covered + 'px');
+			// The browser keeps what it scrolls to below the header and the bar.
+			document.documentElement.style.scrollPaddingTop = (covered + 12) + 'px';
 			markStuck();
 		};
 		window.addEventListener('scroll', markStuck, { passive: true });
-		new ResizeObserver(placeActions).observe(document.querySelector('.main-header .navbar'));
+		const sizes = new ResizeObserver(placeActions);
+		sizes.observe(header);
+		sizes.observe(actions);
 		placeActions();
 
-		buildConfigSectionJump();
+		buildSectionList();
+		followSections(sections);
 	}
 
-	// Marks a section as folded or open, and shows its fields to match.
-	function foldSection($section, collapse, duration = 0) {
-		const hint = collapse
-			? "<?= _jsTranslate('Expand'); ?>"
-			: "<?= _jsTranslate('Collapse'); ?>";
-		const $toggle = $section.find('.config-section-toggle').first();
-		$section.toggleClass('is-collapsed', collapse);
-		$toggle.attr('aria-expanded', String(!collapse))
-			.attr('aria-label', $section.attr('data-section-title') + ': ' + hint);
-		$toggle.find('span').text(hint);
-		$toggle.find('em').toggleClass('fa-chevron-down', collapse).toggleClass('fa-chevron-up', !collapse);
-
-		const $body = $section.find('.panel-body').first().stop(true, true);
-		if (duration === 0) {
-			$body.toggle(!collapse);
-		} else if (collapse) {
-			$body.slideUp(duration);
-		} else {
-			$body.slideDown(duration);
-		}
-	}
-
-	function toggleSection($section, forceCollapse = null) {
-		if (!$section || !$section.length) {
-			return;
-		}
-		const isCollapsed = $section.hasClass('is-collapsed');
-		const collapse = forceCollapse ?? !isCollapsed;
-		if (collapse !== isCollapsed) {
-			foldSection($section, collapse, 150);
-		}
-	}
-
-	function setSectionState(shouldCollapse) {
-		$('.config-section').each(function () {
-			toggleSection($(this), shouldCollapse);
+	function buildSectionList() {
+		const nav = document.getElementById('configNav');
+		document.querySelectorAll('.config-part').forEach(function (part) {
+			const group = document.createElement('div');
+			const title = document.createElement('h2');
+			const list = document.createElement('ul');
+			title.textContent = part.querySelector('.config-part-title').textContent.trim();
+			part.querySelectorAll('.config-section').forEach(function (section) {
+				const item = document.createElement('li');
+				const link = document.createElement('a');
+				link.href = '#' + section.id;
+				link.textContent = section.dataset.sectionTitle;
+				item.append(link);
+				list.append(item);
+			});
+			group.append(title, list);
+			nav.append(group);
 		});
 	}
 
-	function buildConfigSectionJump() {
-		const $select = $('#configSectionJump');
-		if (!$select.length) {
-			return;
+	// Which section the reader is at: the last one that starts above the line. The last
+	// sections can be too short to reach the line, so the end of the page means the last one.
+	function sectionAt(tops, line, isAtEnd) {
+		if (isAtEnd) {
+			return tops.length - 1;
 		}
+		return Math.max(0, tops.findLastIndex(function (top) { return top <= line; }));
+	}
 
-		const placeholder = $select.data('placeholder') || $select.find('option:first').text();
-		$select.empty().append(`<option value="">${placeholder}</option>`);
+	function followSections(sections) {
+		const nav = document.getElementById('configNav');
+		// Set while the page scrolls to the section of a click, so the mark does not run through
+		// the sections between, and stays on a short section near the end.
+		let arriving = null;
 
-		let part = null;
-		let $group = null;
-		$('.config-section').each(function (index) {
-			const $section = $(this);
-			if (this.parentElement !== part) {
-				part = this.parentElement;
-				$group = $('<optgroup></optgroup>')
-					.attr('label', part.querySelector('.config-part-title').textContent.trim()).appendTo($select);
-			}
-			let sectionId = $section.attr('id');
-			if (!sectionId) {
-				sectionId = `configSection-${index + 1}`;
-				$section.attr('id', sectionId);
-			}
-			const label = $section.attr('data-section-title') || String($section.find('.panel-title').text() ?? '').trim();
-			if (label) {
-				$('<option></option>').val(sectionId).text(label).appendTo($group);
-			}
-		});
-
-		$select.off('change').on('change', function () {
-			const targetId = $(this).val();
-			if (!targetId) {
+		const mark = function (id) {
+			nav.querySelectorAll('a').forEach(function (link) {
+				if (link.hash === '#' + id) {
+					link.setAttribute('aria-current', 'true');
+				} else {
+					link.removeAttribute('aria-current');
+				}
+			});
+		};
+		const waitForArrival = function () {
+			clearTimeout(arriving);
+			arriving = setTimeout(function () { arriving = null; }, 200);
+		};
+		const follow = function () {
+			if (arriving !== null) {
+				waitForArrival();
 				return;
 			}
-			const $target = $('#' + targetId);
-			if ($target.length) {
-				if ($target.is(':hidden')) {
-					$('#onlySharedSettings').prop('checked', false);
-					$('#clearConfigSearch').trigger('click');
-				}
-				foldSection($target, false);
-				// Below the page header and the action bar, which cover the top.
-				const actions = document.getElementById('configActions');
-				const covered = (parseFloat(getComputedStyle(actions).top) || 0) + actions.offsetHeight + 12;
-				$('html, body').animate({
-					scrollTop: $target.offset().top - covered
-				}, 250);
+			const shown = sections.filter(function (section) { return section.getClientRects().length > 0; });
+			if (!shown.length) {
+				return;
 			}
+			const page = document.documentElement;
+			const tops = shown.map(function (section) { return section.getBoundingClientRect().top; });
+			const isAtEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 2;
+			mark(shown[sectionAt(tops, parseFloat(page.style.scrollPaddingTop) + 20, isAtEnd)].id);
+		};
+
+		nav.addEventListener('click', function (event) {
+			const link = event.target.closest('a');
+			if (!link || event.ctrlKey || event.metaKey || event.shiftKey) {
+				return;
+			}
+			event.preventDefault();
+			waitForArrival();
+			mark(link.hash.slice(1));
+			const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const section = document.getElementById(link.hash.slice(1));
+			section.scrollIntoView({ behavior: isCalm ? 'auto' : 'smooth' });
+			// The next Tab goes to the first setting of the section.
+			section.tabIndex = -1;
+			section.focus({ preventScroll: true });
 		});
-		// After the off() above, which would also remove the listener this adds.
-		$select.mentat({ placeholder: placeholder, width: '100%' });
+		window.addEventListener('scroll', follow, { passive: true });
+		window.addEventListener('resize', follow);
+		document.addEventListener('settings-shown', follow);
+		follow();
+	}
+
+	// The list has only the sections that the search and the filter show.
+	function matchSectionList() {
+		document.querySelectorAll('#configNav li').forEach(function (item) {
+			const section = document.getElementById(item.firstElementChild.hash.slice(1));
+			item.hidden = section.getClientRects().length === 0;
+		});
+		document.querySelectorAll('#configNav > div').forEach(function (group) {
+			group.hidden = !group.querySelector('li:not([hidden])');
+		});
+		// Results start at the top, also for a reader who was far down the page.
+		const bar = document.getElementById('configActions');
+		if (bar.classList.contains('is-stuck')) {
+			document.querySelector('.config-layout').scrollIntoView();
+		}
+		document.dispatchEvent(new Event('settings-shown'));
 	}
 
 	// Marks the searched words in the section titles and in the text of the settings.
@@ -1689,6 +1658,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 				$feedback.hide().text('');
 				$noResults.hide();
 				$clearBtn.hide();
+				matchSectionList();
 				return;
 			}
 
@@ -1729,12 +1699,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 					matchCount++;
 				}
 
-				if (sectionMatches) {
-					$section.show();
-					toggleSection($section, false);
-				} else {
-					$section.hide();
-				}
+				$section.toggle(sectionMatches);
 			});
 
 			// No title above an empty part.
@@ -1752,6 +1717,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 				$noResults.text(strings.noMatches).show();
 			}
 			$clearBtn.show();
+			matchSectionList();
 		}
 
 		const runSearchDebounced = debounce(runSearch, 150);
@@ -1759,9 +1725,6 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		$searchInput.on('search', runSearch); // handles native clear on some browsers
 		$('#onlySharedSettings').on('change', function () {
 			runSearch();
-			if (this.checked) {
-				setSectionState(false);
-			}
 		});
 
 		$clearBtn.on('click', function () {
@@ -1771,46 +1734,44 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		});
 	}
 
+	// After a mistake: the search box is empty by then, so its result and its marks go too. The
+	// page does not move, because the check has just brought the mistake into view.
+	function showAllSettings() {
+		markFoundText('');
+		$('.config-match').removeClass('config-match');
+		$('#configSearchFeedback, #configSearchNoResults, #clearConfigSearch').hide();
+		document.querySelectorAll('#configNav [hidden]').forEach(function (item) { item.hidden = false; });
+	}
+
 	function validateNow() {
 		if (deleteTemplate) {
 			$('#deleteTemplate').val(deleteTemplate.join(','));
 		}
-		// The check skips fields that are out of sight, so a required field in a folded
-		// section would be saved empty. Open every section for it, then fold the ones
-		// without a mistake again.
+		// The check skips fields that are out of sight, so a required field that the search or the
+		// filter hides would be saved empty. Show every section for the check.
 		const $form = $('#editGlobalConfigForm');
-		const isFiltered = $form.hasClass('config-only-shared');
 		$form.removeClass('config-only-shared');
-		$('.config-part').show();
-		const $outOfSight = $('.config-section').filter('.is-collapsed, :hidden').show();
-		const $folded = $outOfSight.filter('.is-collapsed');
-		$folded.each(function () {
-			foldSection($(this), false);
-		});
+		$('.config-part, .config-section').show();
 		flag = deforayValidator.init({
 			formId: 'editGlobalConfigForm'
 		});
-		$folded.each(function () {
-			if (!$(this).find('.lt-invalid').length) {
-				foldSection($(this), true);
-			}
-		});
-
-		// The filter stays off when it could hide a mistake.
-		if (isFiltered && !flag) {
-			$('#onlySharedSettings').prop('checked', false);
-		} else {
-			$form.toggleClass('config-only-shared', isFiltered);
-		}
-
 		// submit() does not check the smallest and the largest number of days.
 		const wrongNumber = document.querySelector('#editGlobalConfigForm input[type="number"]:invalid');
-		if (flag && wrongNumber) {
+
+		// The search and the filter could hide a mistake, so they stay only when there is none.
+		if (!flag || wrongNumber) {
 			$('#onlySharedSettings').prop('checked', false);
-			$form.removeClass('config-only-shared');
-			foldSection($(wrongNumber).closest('.config-section'), false);
+			$('#configSearch').val('');
+		} else {
+			$('#configSearch').trigger('search');
+		}
+		if (flag && wrongNumber) {
+			showAllSettings();
 			wrongNumber.reportValidity();
 			return;
+		}
+		if (!flag) {
+			showAllSettings();
 		}
 
 		if (flag) {
@@ -1829,7 +1790,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		const names = <?= _jsEscape($sharedNames); ?>;
 		const note = <?= $isSts ? _jsEscape(_translate("Sent to all labs")) : _jsEscape(_translate("The STS can replace this value")); ?>;
 		names.forEach(function (name) {
-			$(settingLabel(name)).append($('<span class="config-shared"></span>').text(note));
+			$(settingLabel(name)).append('  ', $('<span class="config-shared"></span>').text(note));
 		});
 	}
 
