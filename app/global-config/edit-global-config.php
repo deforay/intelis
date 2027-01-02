@@ -243,7 +243,7 @@ $showSampleId = static function (string $prefix, ?string $code, string $labCode 
 						<option value=""><?= _translate("-- Select --"); ?></option>
 					<?php }
 					foreach ($formats as $value => $text) { ?>
-						<option value="<?= $value; ?>" <?= $value === $format ? 'selected' : ''; ?>><?= $text; ?></option>
+						<option value="<?= _escapeRequestValue($value); ?>" <?= $value === $format ? 'selected' : ''; ?>><?= $text; ?></option>
 					<?php } ?>
 				</select>
 			</div>

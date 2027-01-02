@@ -12,6 +12,7 @@ use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Services\PatientKeyService;
 use App\Services\SmartConnectService;
+use App\Services\STS\LabConnectService;
 use App\Services\STS\MetadataTokenGate;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
@@ -248,8 +249,9 @@ $changesId = GlobalConfigFormService::changesId(
     $templateFiles,
     [
         ...($areTemplatesChanged ? [$oldTemplates, $newTemplates] : []),
-        // The list shows only the end of the key, so the whole key is part of what is confirmed.
-        ...($isNewSmartConnectKey ? [hash('sha256', $newSmartConnectKey)] : []),
+        // The list shows only the end of each key, so both whole keys are part of what is confirmed.
+        ...($isNewSmartConnectKey
+            ? [hash('sha256', $oldSmartConnectKey), hash('sha256', $newSmartConnectKey)] : []),
     ]
 );
 
@@ -262,20 +264,28 @@ $mayNotChangeLabs = $general->isCloudLisNonAdmin()
 // the save after the preview uses that answer and does not connect again.
 $dashboardUrl = rtrim(trim(_plainText((string) ($formSettings['vldashboard_url'] ?? $existing['vldashboard_url'] ?? ''))), '/');
 $checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardUrl, $existing): ?string {
-    $checked = hash('sha256', json_encode([$dashboardUrl, $newSmartConnectKey], JSON_THROW_ON_ERROR));
-    if ($newSmartConnectKey === '' || ($_SESSION['smartConnectKey']['checked'] ?? '') === $checked) {
+    if ($newSmartConnectKey === '') {
         return null;
     }
     $smartConnect = ContainerRegistry::get(SmartConnectService::class);
+    $checked = hash('sha256', "$dashboardUrl\n$newSmartConnectKey");
+    $last = $_SESSION['smartConnectKey'] ?? [];
+    // Another user or a sync can connect after the check. The token of the check is no longer valid
+    // then, so the key is checked again.
+    if (($last['checked'] ?? '') === $checked && ($last['tokenId'] ?? '') === $smartConnect->tokenId()) {
+        return null;
+    }
     ['problem' => $problem, 'token' => $token] = $smartConnect->tryKey($dashboardUrl, $newSmartConnectKey);
     if ($problem !== null) {
         return $problem;
     }
-    $_SESSION['smartConnectKey'] = ['checked' => $checked, 'token' => $token];
     // The dashboard has replaced the token of this server already, also if the user cancels now.
-    if ($dashboardUrl === rtrim(trim((string) ($existing['vldashboard_url'] ?? '')), '/')) {
+    if (LabConnectService::sameSts($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))) {
         $smartConnect->saveToken($token);
     }
+    $_SESSION['smartConnectKey'] = [
+        'checked' => $checked, 'token' => $token, 'tokenId' => $smartConnect->tokenId(),
+    ];
     return null;
 };
 
@@ -400,8 +410,11 @@ if ($newSmartConnectKey !== '') {
         $formRules->saveSmartConnectKey($newSmartConnectKey, $currentDateTime, $_SESSION['userId'] ?? null);
     }
     ContainerRegistry::get(SmartConnectService::class)->saveToken($_SESSION['smartConnectKey']['token']);
-    unset($_SESSION['smartConnectKey']);
+} elseif (!LabConnectService::sameSts($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))) {
+    // The token is for the dashboard that was here before. The next sync connects to the new one.
+    ContainerRegistry::get(SmartConnectService::class)->forgetToken();
 }
+unset($_SESSION['smartConnectKey']);
 
 // The label format of the chosen barcode printer. It goes into a JavaScript file between backticks,
 // where get-js-file-content.php finds it again. So no backtick or ${ may end or run the text.
