@@ -174,18 +174,79 @@ final class PatientsService
         return null;
     }
 
+    /** What the patient search of each form table reads, after the table's key. */
+    private const array SEARCH_COLUMNS = [
+        'form_vl' => ['vl_sample_id', 'patient_art_no', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
+        'form_cd4' => ['cd4_id', 'patient_art_no', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
+        'form_eid' => ['eid_id', 'child_id', 'child_name', 'child_surname', 'caretaker_phone_number'],
+        'form_generic' => ['sample_id', 'patient_id', 'patient_first_name', 'patient_middle_name', 'patient_last_name'],
+        'form_covid19' => ['covid19_id', 'patient_id', 'patient_name', 'patient_surname', 'patient_phone_number'],
+        'form_tb' => ['tb_id', 'patient_id', 'patient_name', 'patient_surname'],
+    ];
+
+    private const array MOTHER_COLUMNS = [
+        'eid_id', 'mother_id', 'mother_name', 'mother_surname', 'caretaker_address', 'caretaker_phone_number',
+    ];
+
+    /** The form tables with an index on each column that the search reads. */
+    private const array INDEXED_TABLES = ['form_vl', 'form_cd4'];
+
+    /** A search with more words finds nobody. */
+    private const int MAX_SEARCH_WORDS = 10;
+
+    /**
+     * The patient search on the request forms: the requests that match, as ids of the form
+     * table. The page shows the few with the latest dates. The limit is higher than that,
+     * because an import can give old samples the highest ids. Each word has to be in the patient's ID or in one of the names, so
+     * a full name is found in any order. No text finds nobody.
+     *
+     * @param bool $mother on the EID form, search for the mother in place of the child
+     * @return list<int>
+     */
+    public function searchRequestIds(string $table, string $text, bool $mother = false, int $limit = 500): array
+    {
+        $words = array_unique(preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        if ($words === [] || count($words) > self::MAX_SEARCH_WORDS || $this->commonService->hasNoAssignedLab()) {
+            return [];
+        }
+        $columns = $mother ? self::MOTHER_COLUMNS : self::SEARCH_COLUMNS[$table];
+        $key = array_shift($columns);
+        $scope = $this->searchLimit();
+        $values = [];
+        foreach ($words as $word) {
+            array_push($values, ...array_fill(0, count($columns), '%' . DatabaseService::likeLiteral($word) . '%'));
+        }
+
+        if (in_array($table, self::INDEXED_TABLES, true)) {
+            // The indexes alone give the ids, which is much faster than reading every request
+            $matches = implode(' UNION ', array_map(static fn(string $column): string
+                => "SELECT $key AS id FROM $table WHERE $column LIKE ?", $columns));
+            $from = "($matches) AS m0";
+            for ($word = 1; $word < count($words); $word++) {
+                $from .= " JOIN ($matches) AS m$word ON m$word.id = m0.id";
+            }
+            $query = "SELECT STRAIGHT_JOIN m0.id FROM $from"
+                . ($scope === '' ? '' : " JOIN $table AS vl ON vl.$key = m0.id WHERE $scope")
+                . ' ORDER BY m0.id DESC';
+        } else {
+            $where = array_fill(0, count($words), '(vl.' . implode(' LIKE ? OR vl.', $columns) . ' LIKE ?)');
+            if ($scope !== '') {
+                $where[] = $scope;
+            }
+            $query = "SELECT vl.$key AS id FROM $table AS vl WHERE " . implode(' AND ', $where)
+                . " ORDER BY vl.$key DESC";
+        }
+        return array_map(intval(...), array_column($this->db->rawQuery("$query LIMIT $limit", $values) ?: [], 'id'));
+    }
+
     /**
      * The limit of the patient search on the request forms, as SQL for a form table with
      * the alias vl, or ''. The search finds a patient of any clinic and any lab, because
      * patients move. Only a request with encrypted patient details, which the search
-     * shows in readable form, stays within the user's own clinics and lab. A lab user
-     * with no lab assigned finds nobody, as in every list.
+     * shows in readable form, stays within the user's own clinics and lab.
      */
-    public function searchLimit(): string
+    private function searchLimit(): string
     {
-        if ($this->commonService->hasNoAssignedLab()) {
-            return '1=0';
-        }
         $own = [];
         if ($this->commonService->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
             $own[] = 'vl.facility_id IN (' . $this->db->inIntList($_SESSION['facilityMap']) . ')';

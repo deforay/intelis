@@ -22,16 +22,10 @@ $artNo = (string) $_GET['artNo'];
 
 
 // Built before the query builder below: it runs its own queries on $db.
-$limit = $patientsService->searchLimit();
+$ids = $patientsService->searchRequestIds('form_generic', $artNo);
 
 $db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
-$db->whereRaw(
-    "vl.patient_id LIKE ? OR vl.patient_first_name LIKE ? OR vl.patient_middle_name LIKE ? OR vl.patient_last_name LIKE ?",
-    ["%$artNo%", "%$artNo%", "%$artNo%", "%$artNo%"]
-);
-if ($limit !== '') {
-    $db->whereRaw($limit);
-}
+$db->whereRaw("vl.sample_id IN (" . $db->inIntList($ids) . ")");
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");
 $pResult = $db->get("form_generic vl", 25, "fd.facility_id,
