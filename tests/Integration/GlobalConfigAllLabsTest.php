@@ -823,6 +823,8 @@ final class GlobalConfigAllLabsTest extends TestCase
     }
 
     #[TestWith(['https://sc.example/', 'old-token'])]
+    #[TestWith(['https://SC.example', 'old-token'])]
+    #[TestWith(['https://sc.example/second', null])]
     #[TestWith(['https://other.example', null])]
     #[TestWith(['', null])]
     #[RunInSeparateProcess]
@@ -836,16 +838,21 @@ final class GlobalConfigAllLabsTest extends TestCase
         self::assertSame($token, LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
     }
 
+    #[TestWith(['standalone', 'checkSmartConnectKey', 'problem'])]
+    #[TestWith(['remoteuser', 'previewSharedChanges', 'refused'])]
     #[RunInSeparateProcess]
-    public function testAKeyWithBrokenCharactersIsRefusedWithoutARequest(): void
-    {
-        $this->actAs('standalone');
+    public function testAKeyWithBrokenCharactersIsRefusedWithoutARequest(
+        string $server,
+        string $question,
+        string $answerName
+    ): void {
+        $this->actAs($server);
         $requests = $this->dashboard([]);
 
-        $body = $this->save(["checkSmartConnectKey" => "1", "newSmartConnectKey" => "\xC3\x28"]);
+        $body = $this->save([$question => '1', 'newSmartConnectKey' => "efa3b006d6f58580\xC3\x28"]);
         $answer = json_decode($body, true);
 
-        self::assertSame('The dashboard does not accept this key.', $answer['problem']);
+        self::assertStringStartsWith('The dashboard does not accept this key.', (string) $answer[$answerName]);
         self::assertCount(0, $requests);
     }
 

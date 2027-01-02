@@ -12,7 +12,6 @@ use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Services\PatientKeyService;
 use App\Services\SmartConnectService;
-use App\Services\STS\LabConnectService;
 use App\Services\STS\MetadataTokenGate;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
@@ -228,7 +227,12 @@ $newSmartConnectKey = is_string($newSmartConnectKey) && !$general->isLISInstance
 $oldSmartConnectKey = trim((string) ($existing['smart_connect_enrollment_key'] ?? ''));
 $isNewSmartConnectKey = $newSmartConnectKey !== '' && $newSmartConnectKey !== $oldSmartConnectKey;
 $settingLabels['smart_connect_enrollment_key'] = _translate('National Dashboard Key');
-if ($isNewSmartConnectKey && $formRules->isSmartConnectKeySent()) {
+// Other text is no key. The check below refuses it.
+if (
+    $isNewSmartConnectKey
+    && SmartConnectService::isKeyText($newSmartConnectKey)
+    && $formRules->isSmartConnectKeySent()
+) {
     $sharedChanges['smart_connect_enrollment_key'] = [
         'old' => GlobalConfigFormService::maskedKey($oldSmartConnectKey),
         'new' => GlobalConfigFormService::maskedKey($newSmartConnectKey),
@@ -280,7 +284,7 @@ $checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardU
         return $problem;
     }
     // The dashboard has replaced the token of this server already, also if the user cancels now.
-    if (LabConnectService::sameSts($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))) {
+    if (SmartConnectService::isSameDashboard($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))) {
         $smartConnect->saveToken($token);
     }
     $_SESSION['smartConnectKey'] = [
@@ -410,7 +414,7 @@ if ($newSmartConnectKey !== '') {
         $formRules->saveSmartConnectKey($newSmartConnectKey, $currentDateTime, $_SESSION['userId'] ?? null);
     }
     ContainerRegistry::get(SmartConnectService::class)->saveToken($_SESSION['smartConnectKey']['token']);
-} elseif (!LabConnectService::sameSts($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))) {
+} elseif (!SmartConnectService::isSameDashboard($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))) {
     // The token is for the dashboard that was here before. The next sync connects to the new one.
     ContainerRegistry::get(SmartConnectService::class)->forgetToken();
 }

@@ -47,7 +47,7 @@ final class SmartConnectEnrollmentLogTest extends TestCase
         }
     }
 
-    /** @param list<Response> $answers */
+    /** @param list<Response|callable> $answers */
     private function smartConnect(array $answers, ?string $storedToken = null): SmartConnectService
     {
         if (!getenv('INTELIS_TEST_DB_HOST') || !getenv('INTELIS_TEST_DB_USER')) {
@@ -99,6 +99,28 @@ final class SmartConnectEnrollmentLogTest extends TestCase
             $logs->getRecords(),
             static fn($record): bool => $record->level->value >= \Monolog\Level::Error->value
         ));
+    }
+
+    /** An admin saved another URL while the first dashboard answered. */
+    #[RunInSeparateProcess]
+    public function testATokenIsNotSavedForAnotherDashboard(): void
+    {
+        $sc = $this->smartConnect([static function (): Response {
+            LegacyAppHarness::db()->rawQuery(
+                "UPDATE global_config SET value = 'https://other.example' WHERE name = 'vldashboard_url'"
+            );
+            return new Response(201, [], '{"data":{"token":"first-token"}}');
+        }, new Response(201, [], '{"data":{"token":"second-token"}}')]);
+
+        $sc->enroll();
+        self::assertNull(LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnAcceptedKeySavesTheToken(): void
+    {
+        $this->smartConnect([new Response(201, [], '{"data":{"token":"first-token"}}')])->enroll();
+        self::assertSame('first-token', LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
     }
 
     #[RunInSeparateProcess]
