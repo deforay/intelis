@@ -3,6 +3,7 @@
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\PatientsService;
 use App\Utilities\DateUtility;
 use App\Registries\ContainerRegistry;
 
@@ -11,6 +12,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var PatientsService $patientsService */
+$patientsService = ContainerRegistry::get(PatientsService::class);
 
 
 // Sanitized values from $request object
@@ -21,15 +25,8 @@ $_GET = _sanitizeInput($request->getQueryParams());
 $artNo = (string) ($_GET['id'] ?? $_GET['artNo'] ?? '');
 $motherId = (string) ($_GET['motherId'] ?? '');
 
-// Same scope as the View Requests grid (get-request-list.php).
-// Built before the query builder below: these lookups run their own queries on $db.
-$scopeWhere = [];
-if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
-	$scopeWhere[] = "vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
-}
-if ($labScope = $general->labScopeWhere('vl')) {
-	$scopeWhere[] = $labScope;
-}
+// Built before the query builder below: it runs its own queries on $db.
+$limit = $patientsService->searchLimit();
 
 $db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
 if(!empty($artNo)){
@@ -44,8 +41,8 @@ if(!empty($motherId)){
 		["%$motherId%", "%$motherId%", "%$motherId%", "%$motherId%", "%$motherId%"]
 	);
 }
-foreach ($scopeWhere as $where) {
-	$db->whereRaw($where);
+if ($limit !== '') {
+	$db->whereRaw($limit);
 }
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");

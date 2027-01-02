@@ -156,14 +156,14 @@ final class Covid19PatientProvinceTest extends SampleLabScopeTestCase
     }
 
     /**
-     * A lab user is offered the places of the user's own lab, and of requests not at a lab yet.
+     * A lab user is offered the places of every lab's requests: patients move.
      *
      * @param array<string, string> $get
      * @param array<string, string> $post
      */
     #[RunInSeparateProcess]
     #[DataProvider('lookups')]
-    public function testALabUserIsNotOfferedThePlacesOfAnotherLab(array $get, array $post, string $place): void
+    public function testALabUserIsOfferedThePlacesOfEveryLab(array $get, array $post, string $place): void
     {
         foreach (['Own' => self::LAB, 'Other' => self::OTHER_LAB, 'Waiting' => null] as $name => $lab) {
             // The other lab's request holds the id, and the others the name
@@ -176,22 +176,16 @@ final class Covid19PatientProvinceTest extends SampleLabScopeTestCase
         self::seed('covid19', self::LAB, [
             'patient_province' => 'Far Province', 'patient_zone' => 'Far', 'patient_district' => 'Far Zone',
         ]);
-        $user = static fn(array $session): array => $session + [
-            'userId' => 'u1', 'roleId' => 2, 'accessType' => 'testing-lab', 'instance' => ['type' => 'remoteuser'],
-        ];
-        $offered = static function (array $session) use ($get, $post, $place): array {
-            $path = '/covid-19/requests/get-province-district-list.php';
-            $body = LegacyAppHarness::runPageInProcess($path, $post, $session, $get)['body'];
-            $searched = $post !== [] || implode('', array_diff_key($get, ['type' => ''])) !== '';
-            self::assertSame(!$searched && ($session['labId'] ?? 1) > 0, str_contains($body, 'Far'), $body);
-            preg_match_all("/$place (Own|Other|Waiting)\b/", $body, $found);
-            $names = array_values(array_unique($found[1]));
-            sort($names);
-            return $names;
-        };
+        $body = LegacyAppHarness::runPageInProcess('/covid-19/requests/get-province-district-list.php', $post, [
+            'userId' => 'u1', 'roleId' => 2, 'accessType' => 'testing-lab', 'labId' => self::LAB,
+            'instance' => ['type' => 'remoteuser'],
+        ], $get)['body'];
+        preg_match_all("/$place (Own|Other|Waiting)\b/", $body, $found);
+        $names = array_values(array_unique($found[1]));
+        sort($names);
 
-        self::assertSame(['Own', 'Waiting'], $offered($user(['labId' => self::LAB])));
-        self::assertSame([], $offered($user(['labId' => 0])), 'a lab user with no lab');
-        self::assertSame(['Other', 'Own', 'Waiting'], $offered($user(['roleId' => 1])), 'the admin');
+        self::assertSame(['Other', 'Own', 'Waiting'], $names, $body);
+        $searched = $post !== [] || implode('', array_diff_key($get, ['type' => ''])) !== '';
+        self::assertSame(!$searched, str_contains($body, 'Far'), $body);
     }
 }

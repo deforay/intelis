@@ -45,15 +45,13 @@ $contains = static fn(string $field, string $text): array
     => ["$field LIKE ?", ['%' . DatabaseService::likeLiteral($text) . '%']];
 
 /**
- * The different places that requests hold in the field. A lab user gets those of the
- * user's own lab, and of requests that are not at a lab yet.
+ * The different places that requests hold in the field, from every lab: patients move,
+ * and a place name says nothing about a patient.
  *
  * @param list<string> $values
  * @return list<string>
  */
-$places = static function (string $field, string $where = '1=1', array $values = []) use ($db, $general): array {
-    $labScope = $general->labScopeWhere('');
-    $where .= $labScope === '' ? '' : " AND $labScope";
+$places = static function (string $field, string $where = '1=1', array $values = []) use ($db): array {
     $rows = $db->rawQuery("SELECT DISTINCT $field FROM form_covid19 WHERE $where AND $field IS NOT NULL", $values);
     return array_column($rows ?: [], $field);
 };

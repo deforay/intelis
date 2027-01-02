@@ -2,8 +2,8 @@
 
 
 use App\Registries\AppRegistry;
-use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\PatientsService;
 use App\Services\GeoLocationsService;
 use App\Utilities\DateUtility;
 use App\Registries\ContainerRegistry;
@@ -11,8 +11,8 @@ use App\Registries\ContainerRegistry;
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-/** @var CommonService $general */
-$general = ContainerRegistry::get(CommonService::class);
+/** @var PatientsService $patientsService */
+$patientsService = ContainerRegistry::get(PatientsService::class);
 
 
 // Sanitized values from $request object
@@ -26,12 +26,8 @@ $searchTerm = '%' . $artNo . '%';
 $sWhere = [];
 $sWhere[] = " (vl.patient_id like ? OR vl.patient_name like ? OR vl.patient_surname like ? OR vl.patient_phone_number like ?) ";
 
-// Same scope as the View Requests grid (get-request-list.php)
-if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
-    $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ") ";
-}
-if ($labScope = $general->labScopeWhere('vl')) {
-    $sWhere[] = $labScope;
+if ($limit = $patientsService->searchLimit()) {
+    $sWhere[] = $limit;
 }
 
 $pQuery = "SELECT * FROM form_covid19 as vl inner join facility_details as fd ON fd.facility_id=vl.facility_id  Left JOIN geographical_divisions as gd ON fd.facility_state_id=gd.geo_id
