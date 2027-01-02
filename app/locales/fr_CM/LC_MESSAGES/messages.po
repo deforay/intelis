@@ -48888,6 +48888,112 @@ msgstr "Vous pouvez modifier les paramètres dans ADMIN > Paramètres > Configur
 msgid "Could not add the missing settings. The error log has the details."
 msgstr "Impossible d'ajouter les paramètres manquants. Le journal des erreurs contient les détails."
 
+msgid "Approve Interface Tool Results Automatically"
+msgstr "Approuver automatiquement les résultats de l'Interface Tool"
+
+msgid "Sync Requests of the Last (Days)"
+msgstr "Synchroniser les demandes des derniers (jours)"
+
+msgid "Each sync looks for requests that changed in these days."
+msgstr "Chaque synchronisation cherche les demandes modifiées pendant ces jours."
+
+msgid "Show Tests Table in Result PDF"
+msgstr "Afficher le tableau des tests dans le PDF des résultats"
+
+msgid "API and Remote Access"
+msgstr "API et accès à distance"
+
+msgid "Allow Interface Tool Connections"
+msgstr "Autoriser les connexions de l'Interface Tool"
+
+msgid "Renew API Tokens After (Days)"
+msgstr "Renouveler les jetons API après (jours)"
+
+msgid "0 = never"
+msgstr "0 = jamais"
+
+msgid "Labs Accept Commands from the STS"
+msgstr "Les laboratoires acceptent les commandes du STS"
+
+msgid "Labs Accept Updates Started from the STS"
+msgstr "Les laboratoires acceptent les mises à jour lancées depuis le STS"
+
+msgid "Limit API Users to Their Own Facilities"
+msgstr "Limiter les utilisateurs de l'API à leurs propres FOSA"
+
+msgid "Patient Encryption Key"
+msgstr "Clé de chiffrement des patients"
+
+msgid "Smart Connect Key"
+msgstr "Clé Smart Connect"
+
+msgid "Not set"
+msgstr "Non définie"
+
+#, php-format
+msgid "Set (ID %s)"
+msgstr "Définie (ID %s)"
+
+msgid "Servers with the same ID have the same key."
+msgstr "Les serveurs qui ont le même ID ont la même clé."
+
+msgid "The key comes from the STS with a sync."
+msgstr "La clé vient du STS lors d'une synchronisation."
+
+msgid "This will change all labs"
+msgstr "Ceci va modifier tous les laboratoires"
+
+msgid "Each lab gets these new values with its next sync. They replace the values that the lab has now."
+msgstr "Chaque laboratoire reçoit ces nouvelles valeurs à sa prochaine synchronisation. Elles remplacent les valeurs actuelles du laboratoire."
+
+msgid "Setting"
+msgstr "Paramètre"
+
+#, php-format
+msgid "To continue, type %s"
+msgstr "Pour continuer, tapez %s"
+
+msgid "Change All Labs"
+msgstr "Modifier tous les laboratoires"
+
+msgid "Sent to all labs"
+msgstr "Envoyé à tous les laboratoires"
+
+msgid "The STS can replace this value"
+msgstr "Le STS peut remplacer cette valeur"
+
+msgid "(empty)"
+msgstr "(vide)"
+
+msgid "Could not check the changes. Nothing was saved. Please try again."
+msgstr "Impossible de vérifier les modifications. Rien n'a été enregistré. Veuillez réessayer."
+
+#, php-format
+msgid "header margin %s"
+msgstr "marge d'en-tête %s"
+
+msgid "new file"
+msgstr "nouveau fichier"
+
+msgid "The key of this server"
+msgstr "La clé de ce serveur"
+
+msgid "The settings changed after you opened this page. Please check them again. Nothing was saved."
+msgstr "Les paramètres ont changé depuis l'ouverture de cette page. Veuillez les vérifier à nouveau. Rien n'a été enregistré."
+
+msgid "A new key"
+msgstr "Une nouvelle clé"
+
+msgid "Only an administrator can change settings that affect all labs. Nothing was saved."
+msgstr "Seul un administrateur peut changer les paramètres qui concernent tous les laboratoires. Rien n'a été enregistré."
+
+msgid "This change affects all labs and was not confirmed. Nothing was saved."
+msgstr "Cette modification concerne tous les laboratoires et n'a pas été confirmée. Rien n'a été enregistré."
+
+#, php-format
+msgid "Configuration updated, except these settings. Their values are not allowed: %s"
+msgstr "Configuration mise à jour, sauf ces paramètres. Leurs valeurs ne sont pas autorisées : %s"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

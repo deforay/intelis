@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\GlobalConfigFormService;
 use App\Services\PatientKeyService;
 use App\Utilities\TranslationCatalog;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -86,13 +87,14 @@ final class GlobalConfigSaveTest extends TestCase
         yield 'the empty row of the form' => [null, '', '', false];
         yield 'a file without a test' => [null, '', 'a.pdf', false];
         yield 'a test without a file' => [null, 'vl', '', false];
-        yield 'a setting with a date keeps it, as before' => [self::OLD_STAMP, 'vl', 'a.pdf', false];
+        yield 'a change of a setting with a date' => [self::OLD_STAMP, 'vl', 'a.pdf', true];
+        yield 'nothing changed' => [self::OLD_STAMP, '', '', false];
     }
 
     /** An STS sends its labs no setting without a date, and an update adds a missing one without it. */
     #[DataProvider('reportTemplates')]
     #[RunInSeparateProcess]
-    public function testTheFirstReportTemplateOfAnAddedSettingGetsADate(
+    public function testAChangedReportTemplateGetsADate(
         ?string $had,
         string $test,
         string $file,
@@ -106,11 +108,25 @@ final class GlobalConfigSaveTest extends TestCase
         ]]);
 
         $row = $db->rawQueryOne("SELECT value, updated_datetime FROM global_config WHERE name = 'report_format'");
-        $saved = json_decode((string) $row['value'], true);
-        self::assertSame([$test => ['file' => $file, 'mtop' => '20']], $saved, 'It was saved.');
+        $saved = $dated ? [$test => ['file' => $file, 'mtop' => '20']] : null;
+        self::assertSame($saved, json_decode((string) $row['value'], true));
         $dated
             ? self::assertGreaterThan(self::OLD_STAMP, $row['updated_datetime'])
             : self::assertSame($had, $row['updated_datetime']);
+    }
+
+    /** The page shows the code of the test when there is no prefix. Empty means: use no prefix. */
+    #[RunInSeparateProcess]
+    public function testAPrefixCanBeEmptied(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE global_config SET value = NULL WHERE name IN ('eid_sample_code_prefix', 'header')"
+        );
+
+        $this->save(['eid_sample_code_prefix' => '', 'header' => '']);
+
+        self::assertSame(['', 'saver'], $this->setting('eid_sample_code_prefix'));
+        self::assertSame([null, 'nobody'], $this->setting('header'));
     }
 
     /** The page has no field for them, so only a forged request sends one. */
@@ -140,7 +156,12 @@ final class GlobalConfigSaveTest extends TestCase
             'display_name' => 'User Type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
         ]);
 
-        $this->save(['display_encrypt_pii_option' => 'yes'], $accessType);
+        // The labs get the key too. See GlobalConfigAllLabsTest.
+        $changes = ['key' => ['old' => '', 'new' => 'A new key']];
+        $this->save([
+            'display_encrypt_pii_option' => 'yes', 'confirmAllLabs' => 'ALL LABS',
+            'confirmedChanges' => GlobalConfigFormService::changesId($changes),
+        ], $accessType);
 
         self::assertSame($makes, PatientKeyService::bytes($this->setting('key')[0]) !== null);
     }
@@ -148,10 +169,10 @@ final class GlobalConfigSaveTest extends TestCase
     #[RunInSeparateProcess]
     public function testTheCovidConfirmatorySettingStampsItselfAndNotTheLogo(): void
     {
-        $this->save(['covid19PositiveConfirmatoryTestsRequiredByCentralLab' => ' yes ']);
+        $this->save(['covid19PositiveConfirmatoryTestsRequiredByCentralLab' => ' no ']);
 
         self::assertSame(
-            ['yes', 'saver'],
+            ['no', 'saver'],
             $this->setting('covid19_positive_confirmatory_tests_required_by_central_lab')
         );
         self::assertSame(['old-logo.png', 'nobody'], $this->setting('logo'));
@@ -210,7 +231,7 @@ final class GlobalConfigSaveTest extends TestCase
         $known = array_column(LegacyAppHarness::db()->rawQuery('SELECT name FROM global_config'), 'name');
 
         self::assertEqualsCanonicalizing([
-            'configSearch', 'contentFormat', 'csrf_token', 'removedLogoImage',
+            'configSearch', 'confirmAllLabs', 'confirmedChanges', 'contentFormat', 'csrf_token', 'removedLogoImage',
             'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
             // Shown only on a server that has them.
             'generic_sample_expiry_after_days', 'vl_suppression_target',
@@ -278,6 +299,9 @@ final class GlobalConfigSaveTest extends TestCase
     #[RunInSeparateProcess]
     public function testAQrCodeChoiceIsSaved(): void
     {
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = 'no' WHERE name = 'eid_report_qr_code'");
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = 'yes' WHERE name = 'vl_report_qr_code'");
+
         $this->save(['vl_report_qr_code' => 'no', 'eid_report_qr_code' => 'yes']);
 
         self::assertSame(['no', 'saver'], $this->setting('vl_report_qr_code'));

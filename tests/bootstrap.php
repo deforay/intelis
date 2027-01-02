@@ -163,6 +163,14 @@ if (!function_exists('_plainText')) {
     }
 }
 
+// The real one also checks the type and the size of each file.
+if (!function_exists('_sanitizeFiles')) {
+    function _sanitizeFiles(mixed $files, array $allowedTypes = []): mixed
+    {
+        return $files;
+    }
+}
+
 // Pages load their /assets/ scripts and stylesheets through this.
 if (!function_exists('_asset')) {
     function _asset(string $path): string

@@ -199,12 +199,12 @@ final class MissingSettingsServiceTest extends TestCase
 
     public function testTheScriptDoesNotSendTheOperatorToAPageWithoutTheSetting(): void
     {
-        $this->delete('allow_remote_upgrade');
+        $this->delete('sample_type');
 
         $run = LegacyAppHarness::runCliInProcess('bin/setup/fix-settings.php');
 
         self::assertStringContainsString('This update added 1 setting that was missing', $run['output']);
-        self::assertStringContainsString('allow_remote_upgrade was set to no', $run['output']);
+        self::assertStringContainsString('sample_type was set to disabled', $run['output']);
         self::assertStringNotContainsString('General Configuration', $run['output']);
     }
 
