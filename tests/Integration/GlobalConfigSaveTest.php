@@ -228,11 +228,18 @@ final class GlobalConfigSaveTest extends TestCase
     {
         $page = (string) file_get_contents(APPLICATION_PATH . '/global-config/edit-global-config.php');
         preg_match_all('/\\sname="([A-Za-z0-9_]+)(?:\[\])?"/', $page, $fields);
+        preg_match_all('/\$show(?:YesNo|Days|Number|Text|LongText|Choice)\(\s*\'(\w+)\'/', $page, $rows);
+        preg_match_all("/\\\$showSampleId\('(\w*)'/", $page, $tests);
+        self::assertGreaterThan(50, count($rows[1]));
+        self::assertCount(7, $tests[1]);
+        $fields[1] = [
+            ...$fields[1], ...$rows[1],
+            ...array_map(static fn(string $test): string => "{$test}sample_code", $tests[1]),
+        ];
         $known = array_column(LegacyAppHarness::db()->rawQuery('SELECT name FROM global_config'), 'name');
 
         self::assertEqualsCanonicalizing([
             'configSearch', 'confirmAllLabs', 'confirmedChanges', 'contentFormat', 'csrf_token', 'removedLogoImage',
-            'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
             // Shown only on a server that has them.
             'generic_sample_expiry_after_days', 'vl_suppression_target',
         ], array_values(array_diff(array_unique($fields[1]), $known)));
@@ -277,11 +284,11 @@ final class GlobalConfigSaveTest extends TestCase
         // The config of this test has no instance-name, like the config of an older server.
         self::assertStringNotContainsString('Undefined array key "instance-name"', $page['body']);
         preg_match_all(
-            '/<select id="(\w+_report_qr_code)" name="\1".*?<option value="(\w+)" selected>/s',
+            '/name="(\w+_report_qr_code)" value="\w*" \/>.*?class="config-switch-text"[^>]*>(\w+)</s',
             $page['body'],
             $shown
         );
-        self::assertSame($expected, array_combine($shown[1], $shown[2]));
+        self::assertSame($expected, array_combine($shown[1], array_map(strtolower(...), $shown[2])));
     }
 
     public function testTheCd4SettingsHoldTheChoiceWhenVlIsOff(): void

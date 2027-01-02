@@ -64,11 +64,12 @@ only when the installation runs that test.
 
 | Setting | Controls |
 | --- | --- |
-| Display Encrypt PII Option | Whether the option to encrypt personally identifying information is offered |
-| Patient Encryption Key | Read-only. Shows **Not set**, or an ID. Servers with the same ID have the same key |
+| Offer to Encrypt Patient Details | Whether request and patient forms ask to encrypt the name and ID of the patient. The question appears only when the server has a **Patient Encryption Key**. On some country forms it always appears |
+| Patient Encryption Key | Read-only. Shows **Key saved** with an ID, or **No key yet**. Servers with the same ID have the same key |
 | Allow users to Edit Profile | Whether users may change their own details |
 | Track Page Usage | Whether InteLIS records the pages each user opens. **Yes** by default. Feeds the Page Usage page |
-| Training Mode | Marks the installation as practice, and shows the text set beside it |
+| Training Mode | Marks the installation as practice, and shows a banner |
+| Training Mode Text | The text of the banner. Shown only when **Training Mode** is on |
 
 ??? warning "Country of Installation and Training Mode"
 
@@ -130,11 +131,9 @@ a route that must not carry patient names.
 | Limit API Users to Their Own Facilities | Whether the API refuses samples of facilities that are not mapped to the user. Shown only on the STS |
 | Renew API Tokens After (Days) | The age at which an API token is replaced. `0` means never |
 | Allow Interface Tool Connections | Whether the Interface Tool API is open, and whether the **Interface Tool Connections** panel appears on testing labs. **No** by default |
-| Mobile APP Menu Name | The name the mobile app shows for this installation |
-| Minimum Mobile App Version | The oldest mobile app version allowed to sign in, such as `1.5.0`. Blank allows every version |
 | Show Tablets Page | Whether the menu shows **Admin → Monitoring → Tablets**. **Automatic: once a tablet has connected** is the default. **Yes** always shows it. **No** always hides it |
 | National Dashboard URL | The dashboard this installation links to |
-| Smart Connect Key | Read-only. Shows **Not set**, or the last characters of the key |
+| Smart Connect Key | Read-only. Shows **Key saved** with the last characters of the key, or **No key yet** |
 
 ## Test panels
 
@@ -145,7 +144,7 @@ reach the others.
 
 | Setting | Controls | Panels |
 | --- | --- | --- |
-| Sample ID | How this module's Sample IDs are built. See [Sample ID formats](#sample-id-formats) | All |
+| Sample ID Format | How this module's Sample IDs are built. See [Sample ID formats](#sample-id-formats) | All |
 | Minimum Patient ID Length | The shortest patient identifier the request form accepts | All |
 | Copy Request On Save and Next Form | Whether **Save and Next** carries the previous request's values forward | Viral Load, EID, Covid-19. Only some country forms use it |
 | VL, EID, COVID-19 or TB Auto Approve API Results | Whether results arriving through the API are approved with no human check | Viral Load, EID, Covid-19, TB |
@@ -179,19 +178,20 @@ reach the others.
 
 ## Sample ID formats
 
-Each module has its own format and prefix. The running number has at least four
+Each module has its own format and prefix. The page shows an example of the next
+Sample IDs under the format. The running number has at least four
 digits and restarts each year.
 
 | Format | Builds | Example with prefix `VL` |
 | --- | --- | --- |
-| YY | Prefix, 2-digit year, number | `VL260001` |
-| MMYY | Prefix, month, 2-digit year, number | `VL08260001` |
-| Auto | Province code, date as YYMMDD, number | `122608190001` |
-| Auto 2 | 2-digit year, province code, prefix, number. Only some country forms use it | `2612VL0001` |
+| Year | Prefix, 2-digit year, number | `VL260001` |
+| Month and year | Prefix, month, 2-digit year, number | `VL08260001` |
+| Province code and date | Province code, date as YYMMDD, number | `122608190001` |
+| Year and province code | 2-digit year, province code, prefix, number. Only some country forms use it | `2612VL0001` |
 | Numeric, Alpha Numeric | Prefix, number. No date | `VL0001` |
 
 Samples registered on the STS carry a leading `R`. On some country forms every
-Sample ID carries an extra leading `R`, and **Auto** is labelled **Auto 1**.
+Sample ID carries an extra leading `R`.
 Where a lab code is
 appended, a hyphen separates it from the running number, as in
 `VL0826-NMC-0019`.
@@ -204,7 +204,7 @@ samples keep the old one, so the lab holds two schemes at once.
 | Change | Check |
 | --- | --- |
 | Date Format, Header, Logo Image | Open a report and read it |
-| Sample ID | Register one request and read the Sample ID issued |
+| Sample ID Format | Register one request and read the Sample ID issued |
 | Barcode Format | Print a batch PDF and scan a barcode |
 | Same user can Review and Approve | Review one result, then try to approve that same result |
 | Auto Approve API Results | Send one result through the API and read its status |

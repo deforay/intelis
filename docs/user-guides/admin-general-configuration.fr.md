@@ -66,11 +66,12 @@ n'apparaît que si l'installation exécute ce test.
 
 | Paramètre | Contrôle |
 | --- | --- |
-| Afficher l'option de cryptage des IIP | Si l'option de chiffrement des informations d'identification personnelle est proposée |
-| Clé de chiffrement des patients | Lecture seule. Affiche si la clé est définie, avec un identifiant. Les serveurs qui ont le même identifiant ont la même clé |
+| Proposer le chiffrement des données du patient | Si les formulaires de demande et de patient proposent de chiffrer le nom et l'identifiant du patient. La question n'apparaît que si le serveur a une **Clé de chiffrement des patients**. Sur certains formulaires nationaux, elle apparaît toujours |
+| Clé de chiffrement des patients | Lecture seule. Affiche **Clé enregistrée** avec un identifiant, ou **Pas encore de clé**. Les serveurs qui ont le même identifiant ont la même clé |
 | Permettre aux utilisateurs de modifier leur profil | Si les utilisateurs peuvent modifier leurs propres informations |
 | Suivre l'utilisation des pages | Si InteLIS enregistre les pages ouvertes par chaque utilisateur. **Oui** par défaut. Alimente la page Utilisation des pages |
-| Mode de formation | Marque l'installation comme un entraînement, et affiche le texte saisi à côté |
+| Mode de formation | Marque l'installation comme un entraînement, et affiche une bannière |
+| Texte du mode de formation | Le texte de la bannière. Affiché seulement quand le **Mode de formation** est activé |
 
 ??? warning "Pays d'installation et Mode de formation"
 
@@ -137,11 +138,9 @@ patients.
 | Limiter les utilisateurs de l'API à leurs propres structures | Si l'API refuse les échantillons des structures qui ne sont pas rattachées à l'utilisateur. Affiché seulement sur le STS |
 | Renouveler les jetons API après (jours) | L'âge auquel un jeton API est remplacé. `0` signifie jamais |
 | Autoriser les connexions de l'Interface Tool | Si l'API de l'outil d'interface est ouverte, et si le panneau **Connexions des outils d'interface** apparaît sur les laboratoires d'analyse. **Non** par défaut |
-| Nom du menu de l'APP mobile | Le nom que l'application mobile affiche pour cette installation |
-| Version minimale de l'application mobile | La plus ancienne version de l'application mobile autorisée à se connecter, par exemple `1.5.0`. Vide, toutes les versions sont autorisées |
 | Afficher la page Tablettes | Si le menu affiche **Admin → Surveillance → Tablettes**. **Automatique : dès qu'une tablette s'est connectée** est la valeur par défaut. **Oui** l'affiche toujours. **Non** la masque toujours |
 | URL du tableau de bord national | Le tableau de bord vers lequel pointe cette installation |
-| Clé Smart Connect | Lecture seule. Affiche si la clé est définie, avec ses derniers caractères |
+| Clé Smart Connect | Lecture seule. Affiche **Clé enregistrée** avec les derniers caractères de la clé, ou **Pas encore de clé** |
 
 ## Panneaux des tests
 
@@ -152,7 +151,7 @@ modification dans un panneau n'atteint pas les autres.
 
 | Paramètre | Contrôle | Panneaux |
 | --- | --- | --- |
-| ID de l'échantillon | La construction des ID d'échantillon de ce module. Voir [Formats d'ID d'échantillon](#formats-did-dechantillon) | Tous |
+| Format de l'ID de l'échantillon | La construction des ID d'échantillon de ce module. Voir [Formats d'ID d'échantillon](#formats-did-dechantillon) | Tous |
 | Longueur minimale de l'identifiant du patient | Le plus court identifiant de patient accepté par le formulaire | Tous |
 | Demande de copie sur les formulaires Enregistrer et Suivant | Si **Enregistrer et suivant** reporte les valeurs de la demande précédente | Charge virale, EID, Covid-19. Seuls certains formulaires nationaux l'utilisent |
 | Approbation automatique des résultats API VL, Approbation automatique des résultats API EID, Approbation automatique des résultats API COVID-19, Approbation automatique des résultats de l'API TB | Si les résultats reçus par l'API sont approuvés sans contrôle humain | Charge virale, EID, Covid-19, TB |
@@ -187,20 +186,21 @@ Les **Réglages TB** portent en plus :
 
 ## Formats d'ID d'échantillon
 
-Chaque module a son format et son préfixe. Le numéro courant compte au moins
+Chaque module a son format et son préfixe. La page montre un exemple des prochains
+ID sous le format. Le numéro courant compte au moins
 quatre chiffres et repart à zéro chaque année.
 
 | Format | Construit | Exemple avec le préfixe `VL` |
 | --- | --- | --- |
-| AA | Préfixe, année sur 2 chiffres, numéro | `VL260001` |
-| MMYY | Préfixe, mois, année sur 2 chiffres, numéro | `VL08260001` |
-| Auto | Code de province, date au format AAMMJJ, numéro | `122608190001` |
-| Auto 2 | Année sur 2 chiffres, code de province, préfixe, numéro. Seuls certains formulaires nationaux l'utilisent | `2612VL0001` |
+| Année | Préfixe, année sur 2 chiffres, numéro | `VL260001` |
+| Mois et année | Préfixe, mois, année sur 2 chiffres, numéro | `VL08260001` |
+| Code de la province et date | Code de province, date au format AAMMJJ, numéro | `122608190001` |
+| Année et code de la province | Année sur 2 chiffres, code de province, préfixe, numéro. Seuls certains formulaires nationaux l'utilisent | `2612VL0001` |
 | Numérique, Alphanumérique | Préfixe, numéro. Sans date | `VL0001` |
 
 Les échantillons enregistrés sur le STS portent un `R` initial. Sur certains
 formulaires de pays, chaque ID d'échantillon porte un `R` initial
-supplémentaire, et **Auto** s'appelle **Auto 1**. Lorsqu'un code
+supplémentaire. Lorsqu'un code
 de laboratoire est ajouté, un trait d'union le sépare du numéro courant, comme
 dans `VL0826-NMC-0019`.
 
@@ -213,7 +213,7 @@ deux schémas en même temps.
 | Modification | Contrôle |
 | --- | --- |
 | Format de date, En-tête, Image du logo | Ouvrir un rapport et le lire |
-| ID de l'échantillon | Enregistrer une demande et lire l'ID de l'échantillon attribué |
+| Format de l'ID de l'échantillon | Enregistrer une demande et lire l'ID de l'échantillon attribué |
 | Format du code-barres | Imprimer un PDF de lot et scanner un code-barres |
 | Le même utilisateur peut réviser et approuver | Réviser un résultat, puis tenter d'approuver ce même résultat |
 | Approbation automatique des résultats de l'API | Envoyer un résultat par l'API et lire son statut |

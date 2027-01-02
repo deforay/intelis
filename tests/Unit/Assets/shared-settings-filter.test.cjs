@@ -70,18 +70,18 @@ class Box {
 }
 
 const note = () => new Box('note', 'config-shared');
-const setting = (name, isShared) => new Box(name, '', [new Box(`${name} field`, 'form-group', isShared ? [note()] : [])]);
-const row = (...settings) => new Box('row', 'row config-fields', settings);
+const setting = (name, isShared) => new Box(name, 'config-row', isShared ? [note()] : []);
+const row = (...settings) => new Box('row', '', settings);
 
 test('the filter hides each setting, group, section and part without a shared setting', () => {
     const body = new Box('body', '', [
         new Box('General', 'config-part', [
             new Box('Samples', 'panel', [row(setting('sent', true), setting('local', false))]),
             new Box('Users', 'panel', [row(setting('profile', false))]),
-            new Box('Printing', 'panel', [new Box('row', 'row', [
-                // The templates: one setting, with a row and columns of its own.
-                new Box('templates', '', [new Box('row', 'row', [new Box('title', '', [note()]), new Box('table', '')])]),
-            ])]),
+            new Box('Printing', 'panel', [
+                // The templates: one setting, with a table of its own.
+                new Box('templates', 'config-wide', [new Box('title', '', [note()]), new Box('table', '')]),
+            ]),
             new Box('Connections', 'panel', [
                 new Box('STS', 'config-group', [row(setting('commands', true))]),
                 new Box('API', 'config-group', [row(setting('tokens', false))]),
