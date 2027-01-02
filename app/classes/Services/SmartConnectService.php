@@ -209,7 +209,7 @@ class SmartConnectService
         return ['token' => $token ?: null, 'problem' => !empty($token) ? null : match ($status) {
             401 => _translate('The National Dashboard does not accept this key. Check that you copied all of it.'),
             403 => _translate('The National Dashboard has no key yet. Ask its administrator to create one.'),
-            404 => _translate('No National Dashboard that uses keys was found at this URL. Check the National Dashboard URL.'),
+            404 => _translate('This National Dashboard does not use keys. An older dashboard works without one, so you can leave the key empty. If the dashboard is not an older one, check the National Dashboard URL.'),
             default => _translate('The key could not be checked, because the National Dashboard did not answer as expected. Check the National Dashboard URL and the internet connection, then try again.'),
         }];
     }
