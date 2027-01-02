@@ -49189,8 +49189,8 @@ msgstr "Pas encore de synchronisation"
 msgid "Last sync: %s"
 msgstr "Dernière synchronisation : %s"
 
-msgid "This lab cannot sync. Ask your STS admin for a setup key, then run this command on the server: sudo intelis sts-setup"
-msgstr "Ce laboratoire ne peut pas se synchroniser. Demandez une clé de configuration à votre administrateur STS, puis exécutez cette commande sur le serveur : sudo intelis sts-setup"
+msgid "Ask your STS admin for a setup key, then run: sudo intelis sts-setup"
+msgstr "Demandez une clé de configuration à votre administrateur STS, puis exécutez : sudo intelis sts-setup"
 
 msgid "Sync with Labs"
 msgstr "Synchronisation avec les laboratoires"
@@ -49198,8 +49198,8 @@ msgstr "Synchronisation avec les laboratoires"
 msgid "Sync with the STS"
 msgstr "Synchronisation avec le STS"
 
-msgid "Connects this server to the National Dashboard (Smart Connect). Ask the administrator of the dashboard for the key."
-msgstr "Connecte ce serveur au tableau de bord national (Smart Connect). Demandez la clé à l'administrateur du tableau de bord."
+msgid "From the administrator of the dashboard (Smart Connect)."
+msgstr "Fournie par l'administrateur du tableau de bord (Smart Connect)."
 
 msgid "Add Key"
 msgstr "Ajouter une clé"
@@ -49213,14 +49213,11 @@ msgstr "Nouvelle clé du tableau de bord national"
 msgid "Paste the new key"
 msgstr "Collez la nouvelle clé"
 
-msgid "Checking the key with the National Dashboard..."
-msgstr "Vérification de la clé auprès du tableau de bord national..."
+msgid "Checking the key..."
+msgstr "Vérification de la clé..."
 
-msgid "The National Dashboard accepts this key. Select Save to keep it."
-msgstr "Le tableau de bord national accepte cette clé. Sélectionnez Enregistrer pour la conserver."
-
-msgid "The key could not be checked. It is checked again when you save."
-msgstr "La clé n'a pas pu être vérifiée. Elle sera vérifiée à nouveau lors de l'enregistrement."
+msgid "Key accepted. Select Save to keep it."
+msgstr "Clé acceptée. Sélectionnez Enregistrer pour la conserver."
 
 msgid "Nothing was saved."
 msgstr "Rien n'a été enregistré."
@@ -49228,29 +49225,29 @@ msgstr "Rien n'a été enregistré."
 msgid "Enter the National Dashboard URL first."
 msgstr "Saisissez d'abord l'URL du tableau de bord national."
 
-msgid "The National Dashboard does not accept this key. Check that you copied all of it."
-msgstr "Le tableau de bord national n'accepte pas cette clé. Vérifiez que vous l'avez copiée en entier."
+msgid "The dashboard does not accept this key."
+msgstr "Le tableau de bord n'accepte pas cette clé."
 
-msgid "The National Dashboard has no key yet. Ask its administrator to create one."
-msgstr "Le tableau de bord national n'a pas encore de clé. Demandez à son administrateur d'en créer une."
+msgid "The dashboard has no key yet."
+msgstr "Le tableau de bord n'a pas encore de clé."
 
-msgid "This National Dashboard does not use keys. An older dashboard works without one, so you can leave the key empty. If the dashboard is not an older one, check the National Dashboard URL."
-msgstr "Ce tableau de bord national n'utilise pas de clés. Un ancien tableau de bord fonctionne sans clé, vous pouvez donc laisser la clé vide. Si le tableau de bord n'est pas ancien, vérifiez l'URL du tableau de bord national."
+msgid "This dashboard does not use keys."
+msgstr "Ce tableau de bord n'utilise pas de clés."
 
-msgid "The key could not be checked, because the National Dashboard did not answer as expected. Check the National Dashboard URL and the internet connection, then try again."
-msgstr "La clé n'a pas pu être vérifiée, car le tableau de bord national n'a pas répondu comme prévu. Vérifiez l'URL du tableau de bord national et la connexion Internet, puis réessayez."
+msgid "The key could not be checked. Please try again."
+msgstr "La clé n'a pas pu être vérifiée. Veuillez réessayer."
 
 msgid "National Dashboard Key"
 msgstr "Clé du tableau de bord national"
 
-msgid "InteLIS sends no data to the National Dashboard (Smart Connect). Enter its URL to turn this on."
-msgstr "InteLIS n'envoie pas de données au tableau de bord national (Smart Connect). Saisissez son URL pour activer l'envoi."
+msgid "Enter the URL to turn this on."
+msgstr "Saisissez l'URL pour activer la connexion."
 
-msgid "InteLIS sends data to the National Dashboard (Smart Connect). Remove the URL to turn this off."
-msgstr "InteLIS envoie des données au tableau de bord national (Smart Connect). Supprimez l'URL pour désactiver l'envoi."
+msgid "Remove the URL to turn this off."
+msgstr "Supprimez l'URL pour désactiver la connexion."
 
-msgid "InteLIS tries to connect at each sync. Some older dashboards work without a key, and always show this."
-msgstr "InteLIS essaie de se connecter à chaque synchronisation. Certains anciens tableaux de bord fonctionnent sans clé et affichent toujours cet état."
+msgid "Older dashboards always show this."
+msgstr "Les anciens tableaux de bord affichent toujours cet état."
 
 msgid "National Dashboard Connection"
 msgstr "Connexion au tableau de bord national"
