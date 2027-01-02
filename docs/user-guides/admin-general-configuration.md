@@ -90,11 +90,11 @@ only when the installation runs that test.
 
 | Setting | Controls |
 | --- | --- |
-| Same user can Review and Approve | Whether one person may both review and approve a result |
+| Allow the Same User to Review and Approve | Whether one person may both review and approve a result |
 | Approve Interface Tool Results Automatically | Whether results that arrive through the Interface Tool are approved with no human check. **Yes** by default. It is separate from the API setting of each test |
 | Sample Expiry Days | Days after collection before a sample still awaiting a result is marked Expired. Required, at least 90 |
 | Sample Lock Days | Days after the last change before an Accepted or Rejected sample is locked against edits. Required, at least 7 |
-| Allow Samples not matching the System Sample IDs while importing results manually | Whether a manual import accepts rows whose Sample ID InteLIS does not hold |
+| Import Results with Unknown Sample IDs | Whether a manual import accepts rows whose Sample ID InteLIS does not hold |
 
 !!! warning "Interface Tool results are approved automatically by default"
 
@@ -206,7 +206,7 @@ samples keep the old one, so the lab holds two schemes at once.
 | Date Format, Header, Logo Image | Open a report and read it |
 | Sample ID Format | Register one request and read the Sample ID issued |
 | Barcode Format | Print a batch PDF and scan a barcode |
-| Same user can Review and Approve | Review one result, then try to approve that same result |
+| Allow the Same User to Review and Approve | Review one result, then try to approve that same result |
 | Auto Approve API Results | Send one result through the API and read its status |
 | VL Monthly Target | Open the dashboard and find the target charts |
 | Result PDF settings | Print one result PDF |

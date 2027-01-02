@@ -6,6 +6,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Services\GlobalConfigFormService;
+use App\Services\TbService;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\ContainerRegistry;
 
@@ -76,7 +77,7 @@ $showYesNo = static function (string $setting, string $label, string $help = '',
 	$field = $field === '' ? $setting : $field;
 	$showSetting($field, $label, $help, static function () use ($setting, $field, $help, $default, $arr): void {
 		$isOn = GlobalConfigFormService::isOn($setting, $arr[$setting] ?? $default); ?>
-		<input type="hidden" name="<?= $field; ?>" value="<?= _escapeRequestValue($arr[$setting] ?? ''); ?>" />
+		<input type="hidden" name="<?= $field; ?>" value="<?= _escapeRequestValue(GlobalConfigFormService::switchValue($setting, $arr[$setting] ?? null)); ?>" />
 		<input type="checkbox" role="switch" class="config-switch readPage" id="<?= $field; ?>"
 			<?= $help === '' ? '' : "aria-describedby=\"{$field}_help\""; ?> <?= $isOn ? 'checked' : ''; ?> />
 		<span class="config-switch-text" aria-hidden="true"><?= $isOn ? _translate("Yes") : _translate("No"); ?></span>
@@ -138,10 +139,11 @@ $showKey = static function (string $label, ?string $text, string $help = '') use
 		</p>
 	<?php });
 };
-// How a test builds its Sample IDs. $code is the prefix of a test that has none saved.
-$showSampleId = static function (string $prefix, ?string $code) use ($arr, $savedConfig, $showSetting): void {
+// How a test builds its Sample IDs. $code is the prefix of a test that has none saved, and
+// $labCode is what this lab adds before the number.
+$showSampleId = static function (string $prefix, ?string $code, string $labCode = '') use ($arr, $savedConfig, $showSetting): void {
 	$setting = "{$prefix}sample_code";
-	$showSetting($setting, _translate("Sample ID Format"), _translate("For new samples. Existing samples keep their Sample ID."), static function () use ($prefix, $code, $setting, $arr, $savedConfig): void {
+	$showSetting($setting, _translate("Sample ID Format"), _translate("For new samples. Existing samples keep their Sample ID."), static function () use ($prefix, $code, $labCode, $setting, $arr, $savedConfig): void {
 		$isPng = (int) ($arr['vl_form'] ?? 0) === COUNTRY\PNG;
 		$format = (string) ($arr[$setting] ?? '');
 		$formats = [
@@ -158,6 +160,7 @@ $showSampleId = static function (string $prefix, ?string $code) use ($arr, $save
 		<div class="config-sample-id">
 			<div>
 				<select id="<?= $setting; ?>" name="<?= $setting; ?>" class="form-control readPage isRequired config-sample-format"
+					data-lab-code="<?= _escapeRequestValue($labCode); ?>"
 					title="<?= _htmlTranslate("Sample ID Format"); ?>">
 					<?php if (!isset($formats[$format])) { ?>
 						<option value=""><?= _translate("-- Select --"); ?></option>
@@ -851,7 +854,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									</div>
 									<div class="panel-body">
 										<?php
-										$showYesNo('display_encrypt_pii_option', _translate("Offer to Encrypt Patient Details"), _translate("Forms ask whether to encrypt the name and ID of the patient. This needs a Patient Encryption Key."));
+										$showYesNo('display_encrypt_pii_option', _translate("Offer to Encrypt Patient Details"), _translate("Forms ask whether to encrypt the patient's name and ID. The question appears only if this server has a Patient Encryption Key."));
 										if (!$general->isCloudLisNonAdmin()) {
 											$keyId = GlobalConfigFormService::keyId($arr['key'] ?? null);
 											$showKey(
@@ -877,11 +880,11 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									</div>
 									<div class="panel-body">
 										<?php
-										$showYesNo('user_review_approve', _translate("Same user can Review and Approve"), _translate("One person may review and approve the same result."));
+										$showYesNo('user_review_approve', _translate("Allow the Same User to Review and Approve"), _translate("One person may review and approve the same result."));
 										$showYesNo('auto_approve_interface_results', _translate("Approve Interface Tool Results Automatically"), _translate("Results from the Interface Tool are approved without a person checking them."));
-										$showNumber('sample_expiry_after_days', _translate("Sample Expiry Days"), _translate("A sample without a result expires this long after its collection. At least 90 days."), _translate("days"), 'forceNumeric isRequired', 'onblur="validateLessThanDays(\'sample_expiry_after_days_error\',90,\'' . _jsTranslate('Expiry days cannot be less than 90 days') . '\')"');
-										$showNumber('sample_lock_after_days', _translate("Sample Lock Days"), _translate("An accepted or rejected sample can no longer be edited this long after its last change. At least 7 days."), _translate("days"), 'forceNumeric isRequired', 'onblur="validateLessThanDays(\'sample_lock_after_days_error\',7,\'' . _jsTranslate('Lock days cannot be less than 7 days') . '\')"');
-										$showYesNo('import_non_matching_sample', _translate("Allow Samples not matching the System Sample IDs while importing results manually"), _translate("The import also accepts results whose Sample ID is not in InteLIS."));
+										$showNumber('sample_expiry_after_days', _translate("Sample Expiry Days"), _translate("If a sample has no result after this many days from collection, it expires. Enter 90 or more."), _translate("days"), 'forceNumeric isRequired', 'onblur="validateLessThanDays(\'sample_expiry_after_days_error\',90,\'' . _jsTranslate('Expiry days cannot be less than 90 days') . '\')"');
+										$showNumber('sample_lock_after_days', _translate("Sample Lock Days"), _translate("After this many days without a change, an accepted or rejected sample cannot be edited. Enter 7 or more."), _translate("days"), 'forceNumeric isRequired', 'onblur="validateLessThanDays(\'sample_lock_after_days_error\',7,\'' . _jsTranslate('Lock days cannot be less than 7 days') . '\')"');
+										$showYesNo('import_non_matching_sample', _translate("Import Results with Unknown Sample IDs"), _translate("The import also accepts results whose Sample ID is not in InteLIS."));
 										?>
 									</div>
 								</div>
@@ -892,7 +895,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									<div class="panel-body">
 										<?php
 										$showLongText('header', _translate("Header"), _translate("The heading printed on reports."));
-										$showSetting('logo', _translate("Logo Image"), _translate("Please make sure logo image size of") . ': 80x80', static function () use ($arr): void { ?>
+										$showSetting('logo', _translate("Logo Image"), _translate("Use an image of 80 x 80 pixels."), static function () use ($arr): void { ?>
 											<div class="image-picker logo">
 												<div class="image-picker-preview thumbnail" style="width:200px; height:100px;">
 													<?php
@@ -952,7 +955,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 										</div>
 										<?php
 										$showText('default_csv_delimiter', _translate("CSV Delimiter"), _translate("Separates the values in exported CSV files."), '', 'config-short');
-										$showText('default_csv_enclosure', _translate("CSV Enclosure"), _translate("Goes around each value in exported CSV files."), '', 'config-short');
+										$showText('default_csv_enclosure', _translate("CSV Enclosure"), _translate("The character before and after each value in exported CSV files."), '', 'config-short');
 										?>
 										<div class="config-wide">
 											<div class="row testTypeFileSection">
@@ -1183,7 +1186,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 												if ($isSts) {
 													$showYesNo('api_facility_scope_enforce', _translate("Limit API Users to Their Own Facilities"), _translate("The API refuses samples of facilities that are not mapped to the user."));
 												}
-												$showDays('api_token_renewal_days', _translate("Renew API Tokens After (Days)"), _translate("0 = never"));
+												$showDays('api_token_renewal_days', _translate("Renew API Tokens After (Days)"), _translate("Enter 0 to never renew them."));
 												$showYesNo('interface_api_enabled', _translate("Allow Interface Tool Connections"), '');
 												?>
 											</div>
@@ -1228,7 +1231,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 											if ($arr['vl_form'] == COUNTRY\CAMEROON && ($arr['vl_copy_request_save_and_next'] ?? '') != '') {
 												$showYesNo('vl_copy_request_save_and_next', _translate("Copy Request On Save and Next Form"), _translate("The next form starts with the values of the request that was saved."));
 											}
-											$showNumber('viral_load_threshold_limit', _translate("Viral Load Threshold Limit"), _translate("A result from this value up counts as high."), _translate("cp/mL"), 'forceNumeric isNumeric isRequired', '');
+											$showNumber('viral_load_threshold_limit', _translate("Viral Load Threshold Limit"), _translate("A result at or above this value counts as high."), _translate("cp/mL"), 'forceNumeric isNumeric isRequired', '');
 											$showYesNo('vl_auto_approve_api_results', _translate("VL Auto Approve API Results"), _translate("Results from the API are approved without a person checking them."));
 											$showYesNo('vl_interpret_and_convert_results', _translate("Interpret and Convert VL Results"), _translate("InteLIS converts and interprets imported viral load values."));
 											if (($arr['vl_suppression_target'] ?? '') != '') {
@@ -1301,10 +1304,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 										</div>
 										<div class="panel-body">
 											<?php
-											$showSampleId('tb_', 'TB');
+											$showSampleId('tb_', 'TB', ContainerRegistry::get(TbService::class)->labPostfix());
 											$showNumber('tb_min_patient_id_length', _translate("Minimum Patient ID Length"), _translate("Request forms do not accept a shorter Patient ID. 0 = no minimum."), '', 'forceNumeric isNumeric isRequired', '', '0');
 											$showYesNo('tb_auto_approve_api_results', _translate("TB Auto Approve API Results"), _translate("Results from the API are approved without a person checking them."));
-											$showYesNo('tb_interface_release_negative_pools', _translate("Record a negative GeneXpert pool on every sample in it"), _translate("Only if your programme accepts pooled testing for release. A pool that is not negative is never recorded; test its samples one by one."));
+											$showYesNo('tb_interface_release_negative_pools', _translate("Record a negative GeneXpert pool on every sample in it"), _translate("Turn this on only if your programme accepts pooled testing for release. If a pool is not negative, InteLIS does not record it. Test each of its samples separately."));
 											$showYesNo('tb_show_participant_name_in_manifest', _translate("Show Participant Name in TB Manifest"), '');
 											?>
 										</div>
@@ -1365,7 +1368,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 											$showSampleId('generic_', null);
 											$showNumber('generic_min_patient_id_length', _translate("Minimum Patient ID Length"), _translate("Request forms do not accept a shorter Patient ID. 0 = no minimum."), '', 'forceNumeric isNumeric isRequired', '', '0');
 											if (($arr['generic_sample_expiry_after_days'] ?? '') != '') {
-												$showNumber('generic_sample_expiry_after_days', _translate("Sample Expiry Days"), _translate("A sample without a result expires this long after its collection."), _translate("days"), '', '');
+												$showNumber('generic_sample_expiry_after_days', _translate("Sample Expiry Days"), _translate("If a sample has no result after this many days from collection, it expires."), _translate("days"), '', '');
 											}
 											$showYesNo('generic_show_participant_name_in_manifest', _translate("Show Participant Name in Custom Lab Tests Manifest"), '');
 											$showYesNo('generic_tests_table_in_results_pdf', _translate("Show Tests Table in Result PDF"), '');
@@ -1999,7 +2002,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 
 	// A Sample ID as InteLIS builds it today, for the chosen format and prefix.
-	function sampleIdExample(format, prefix, date, start) {
+	function sampleIdExample(format, prefix, date, start, labCode) {
 		const two = function (number) {
 			return String(number % 100).padStart(2, '0');
 		};
@@ -2013,7 +2016,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			numeric: prefix,
 			alphanumeric: prefix
 		}[format];
-		return middle === undefined ? '' : start + middle + '0001';
+		return middle === undefined ? '' : start + middle + (labCode ? labCode + '-' : '') + '0001';
 	}
 
 	// "Province code and date" has no prefix. Its box is closed, so the saved prefix stays.
@@ -2026,7 +2029,8 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		}
 		prefix.disabled = format.disabled || format.value === 'auto';
 		example.querySelector('code').textContent = sampleIdExample(
-			format.value, prefix.value.trim(), new Date(), <?= _jsEscape(($isSts ? 'R' : '') . ((int) ($arr['vl_form'] ?? 0) === COUNTRY\PNG ? 'R' : '')); ?>
+			format.value, prefix.value.trim(), new Date(), <?= _jsEscape(($isSts ? 'R' : '') . ((int) ($arr['vl_form'] ?? 0) === COUNTRY\PNG ? 'R' : '')); ?>,
+			format.dataset.labCode
 		);
 		example.querySelector('span').textContent = format.value.startsWith('auto')
 			? <?= _jsEscape(_translate("(01 = province code)")); ?> : '';

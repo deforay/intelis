@@ -49067,9 +49067,6 @@ msgstr "Sans le préfixe téléphonique."
 msgid "Offer to Encrypt Patient Details"
 msgstr "Proposer le chiffrement des données du patient"
 
-msgid "Forms ask whether to encrypt the name and ID of the patient. This needs a Patient Encryption Key."
-msgstr "Les formulaires demandent s'il faut chiffrer le nom et l'identifiant du patient. Une clé de chiffrement des patients est nécessaire."
-
 msgid "InteLIS records which pages each user opens."
 msgstr "InteLIS enregistre les pages ouvertes par chaque utilisateur."
 
@@ -49087,12 +49084,6 @@ msgstr "Une même personne peut réviser et approuver le même résultat."
 
 msgid "Results from the Interface Tool are approved without a person checking them."
 msgstr "Les résultats de l'Interface Tool sont approuvés sans vérification par une personne."
-
-msgid "A sample without a result expires this long after its collection. At least 90 days."
-msgstr "Un échantillon sans résultat expire après ce délai, compté depuis le prélèvement. Au moins 90 jours."
-
-msgid "An accepted or rejected sample can no longer be edited this long after its last change. At least 7 days."
-msgstr "Un échantillon accepté ou rejeté ne peut plus être modifié après ce délai, compté depuis sa dernière modification. Au moins 7 jours."
 
 msgid "The import also accepts results whose Sample ID is not in InteLIS."
 msgstr "L'importation accepte aussi les résultats dont l'ID de l'échantillon n'est pas dans InteLIS."
@@ -49112,9 +49103,6 @@ msgstr "L'imprimante d'étiquettes. Choisissez Désactivé si vous n'imprimez pa
 msgid "Separates the values in exported CSV files."
 msgstr "Sépare les valeurs dans les fichiers CSV exportés."
 
-msgid "Goes around each value in exported CSV files."
-msgstr "Entoure chaque valeur dans les fichiers CSV exportés."
-
 msgid "The API refuses samples of facilities that are not mapped to the user."
 msgstr "L'API refuse les échantillons des structures qui ne sont pas rattachées à l'utilisateur."
 
@@ -49126,9 +49114,6 @@ msgstr "Les formulaires de demande n'acceptent pas un identifiant de patient plu
 
 msgid "The next form starts with the values of the request that was saved."
 msgstr "Le formulaire suivant reprend les valeurs de la demande enregistrée."
-
-msgid "A result from this value up counts as high."
-msgstr "Un résultat à partir de cette valeur est considéré comme élevé."
 
 msgid "Results from the API are approved without a person checking them."
 msgstr "Les résultats de l'API sont approuvés sans vérification par une personne."
@@ -49148,15 +49133,45 @@ msgstr "Imprimé sur un résultat inférieur à la limite du seuil."
 msgid "A positive result needs a confirmatory test."
 msgstr "Un résultat positif demande un test de confirmation."
 
-msgid "A sample without a result expires this long after its collection."
-msgstr "Un échantillon sans résultat expire après ce délai, compté depuis le prélèvement."
-
 msgid "(01 = province code)"
 msgstr "(01 = code de la province)"
 
 #, php-format
 msgid "ID %s"
 msgstr "ID %s"
+
+msgid "A result at or above this value counts as high."
+msgstr "Un résultat égal ou supérieur à cette valeur est considéré comme élevé."
+
+msgid "If a sample has no result after this many days from collection, it expires. Enter 90 or more."
+msgstr "Si un échantillon n'a pas de résultat après ce nombre de jours depuis le prélèvement, il expire. Saisissez 90 ou plus."
+
+msgid "After this many days without a change, an accepted or rejected sample cannot be edited. Enter 7 or more."
+msgstr "Après ce nombre de jours sans modification, un échantillon accepté ou rejeté ne peut plus être modifié. Saisissez 7 ou plus."
+
+msgid "Forms ask whether to encrypt the patient's name and ID. The question appears only if this server has a Patient Encryption Key."
+msgstr "Les formulaires demandent s'il faut chiffrer le nom et l'identifiant du patient. La question n'apparaît que si ce serveur a une clé de chiffrement des patients."
+
+msgid "Turn this on only if your programme accepts pooled testing for release. If a pool is not negative, InteLIS does not record it. Test each of its samples separately."
+msgstr "Activez ce paramètre uniquement si votre programme accepte les tests en pool pour la validation des résultats. Si un pool n'est pas négatif, InteLIS ne l'enregistre pas. Testez chacun de ses échantillons séparément."
+
+msgid "Enter 0 to never renew them."
+msgstr "Saisissez 0 pour ne jamais les renouveler."
+
+msgid "The character before and after each value in exported CSV files."
+msgstr "Le caractère placé avant et après chaque valeur dans les fichiers CSV exportés."
+
+msgid "Use an image of 80 x 80 pixels."
+msgstr "Utilisez une image de 80 x 80 pixels."
+
+msgid "Import Results with Unknown Sample IDs"
+msgstr "Importer les résultats dont l'ID de l'échantillon est inconnu"
+
+msgid "Allow the Same User to Review and Approve"
+msgstr "Autoriser le même utilisateur à réviser et approuver"
+
+msgid "If a sample has no result after this many days from collection, it expires."
+msgstr "Si un échantillon n'a pas de résultat après ce nombre de jours depuis le prélèvement, il expire."
 
 #, fuzzy
 #~| msgid "Manifest"

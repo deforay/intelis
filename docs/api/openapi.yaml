@@ -1031,10 +1031,9 @@ paths:
       description: Unauthenticated. Answers 200 with the server version when the
         database round-trips and 503 otherwise, including while an upgrade is in
         progress. Servers built before this path existed answer 400 to it; a client
-        should fall back to /version.php. minAppVersion is null until an
-        administrator sets Minimum Mobile App Version on the Global Configuration
-        page (global_config row min_app_version, from 5.7.51), and null means no
-        minimum is enforced.
+        should fall back to /version.php. minAppVersion comes from the
+        global_config row min_app_version, from 5.7.51. null means no minimum is
+        enforced.
       security: []
       responses:
         '200':

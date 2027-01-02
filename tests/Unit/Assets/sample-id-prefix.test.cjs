@@ -33,7 +33,7 @@ const element = (values) => ({
     ...values,
 });
 
-function open(format, prefix, isReadOnly = false) {
+function open(format, prefix, isReadOnly = false, labCode = '') {
     const box = { value: prefix, disabled: isReadOnly };
     const code = {};
     const note = {};
@@ -41,7 +41,7 @@ function open(format, prefix, isReadOnly = false) {
     const row = element({
         querySelector: (one) => ({ '.config-sample-prefix input': box, '.config-example': example })[one],
     });
-    const list = element({ value: format, disabled: isReadOnly, closest: () => row });
+    const list = element({ value: format, disabled: isReadOnly, closest: () => row, dataset: { labCode } });
     const saved = { value: '' };
     const word = {};
     const button = element({
@@ -71,7 +71,9 @@ test('the example is a Sample ID as InteLIS builds it', () => {
     for (const [format, example] of Object.entries(expected)) {
         assert.equal(context.sampleIdExample(format, 'VL', date, 'R'), example, format);
     }
-    assert.equal(context.sampleIdExample('MMYY', '', date, ''), '01270001');
+    assert.equal(context.sampleIdExample('MMYY', '', date, '', ''), '01270001');
+    assert.equal(context.sampleIdExample('YY', 'TB', date, '', '-NMC'), 'TB27-NMC-0001');
+    assert.match(open('numeric', 'TB', false, '-NMC').code.textContent, /^RTB-NMC-0001$/);
 });
 
 test('the prefix keeps its text in every format, and is closed only where the format has none', () => {
@@ -99,9 +101,8 @@ test('nothing opens on the page that only shows the settings', () => {
     assert.equal(open('MMYY', 'OWN', true).box.disabled, true);
 });
 
-test('a switch sends the saved value until someone uses it', () => {
+test('a switch changes its value and its word when someone uses it', () => {
     const settings = open('YY', 'VL');
-    assert.equal(settings.saved.value, '');
     for (const [isOn, value, word] of [[true, 'yes', 'Yes'], [false, 'no', 'No']]) {
         settings.button.checked = isOn;
         settings.button.fire('change');
@@ -125,6 +126,6 @@ test('a prefix saved empty stays empty, and only a missing one becomes the code 
     assert.match(page, /\$savedConfig\["\{\$prefix\}sample_code_prefix"\] \?\? \$code/);
     const codes = { '': 'VL', eid_: 'EID', cd4_: 'CD4', tb_: 'TB', hepatitis_: 'HEP', covid19_: 'C19' };
     for (const [prefix, code] of Object.entries(codes)) {
-        assert.ok(page.includes(`$showSampleId('${prefix}', '${code}');`), code);
+        assert.ok(page.includes(`$showSampleId('${prefix}', '${code}'`), code);
     }
 });
