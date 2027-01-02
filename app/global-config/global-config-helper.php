@@ -97,7 +97,7 @@ $saveSetting = static function (
 // The form also sends these. They are not settings with this name.
 $notSettings = [
     'csrf_token', 'configSearch', 'contentFormat', 'removedLogoImage', 'reportFormat',
-    'previewSharedChanges', 'checkSmartConnectKey', 'confirmAllLabs', 'confirmedChanges',
+    'previewSharedChanges', 'checkSmartConnectKey', 'checkDashboardUrl', 'confirmAllLabs', 'confirmedChanges',
     'covid19PositiveConfirmatoryTestsRequiredByCentralLab', 'newSmartConnectKey',
 ];
 
@@ -293,8 +293,23 @@ $checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardU
     return null;
 };
 
+// Only a URL where Smart Connect answers is saved. An unchanged one is not checked, so the other
+// settings can be saved while the dashboard does not answer. An empty one turns the connection off.
+$checkDashboardUrl = static fn(): ?string => $dashboardUrl === ''
+    || SmartConnectService::isSameDashboard($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))
+        ? null
+        : ContainerRegistry::get(SmartConnectService::class)->urlProblem($dashboardUrl);
+
 $withNothingSaved = static fn(?string $problem): ?string
     => $problem === null ? null : $problem . ' ' . _translate('Nothing was saved.');
+
+// The page asks this when the user leaves the field of the URL.
+if (($_POST['checkDashboardUrl'] ?? '') !== '') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['problem' => $mayNotChangeLabs ?? $checkDashboardUrl()], JSON_THROW_ON_ERROR);
+    return;
+}
 
 // The page asks this when the user leaves the field of the key.
 if (($_POST['checkSmartConnectKey'] ?? '') !== '') {
@@ -314,7 +329,8 @@ if (($_POST['previewSharedChanges'] ?? '') !== '') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     echo json_encode([
-        'refused' => $mayNotChangeLabs ?? $withNothingSaved($checkSmartConnectKey()),
+        'refused' => $mayNotChangeLabs
+            ?? $withNothingSaved($checkDashboardUrl() ?? $checkSmartConnectKey()),
         'changes' => $listed,
         'changesId' => $changesId,
     ], JSON_THROW_ON_ERROR);
@@ -331,9 +347,9 @@ if ($mayNotChangeLabs !== null || ($sharedChanges !== [] && !($isConfirmed && $i
     return;
 }
 
-$keyProblem = $withNothingSaved($checkSmartConnectKey());
-if ($keyProblem !== null) {
-    $_SESSION['alertMsg'] = $keyProblem;
+$dashboardProblem = $withNothingSaved($checkDashboardUrl() ?? $checkSmartConnectKey());
+if ($dashboardProblem !== null) {
+    $_SESSION['alertMsg'] = $dashboardProblem;
     header("Location:/global-config/edit-global-config.php?e=1");
     return;
 }

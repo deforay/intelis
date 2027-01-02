@@ -49209,9 +49209,6 @@ msgstr "Nouvelle clé du tableau de bord national"
 msgid "Paste the new key"
 msgstr "Collez la nouvelle clé"
 
-msgid "Checking the key..."
-msgstr "Vérification de la clé..."
-
 msgid "Key accepted. Select Save to keep it."
 msgstr "Clé acceptée. Sélectionnez Enregistrer pour la conserver."
 
@@ -49227,9 +49224,6 @@ msgstr "Le tableau de bord n'accepte pas cette clé."
 msgid "The dashboard has no key yet."
 msgstr "Le tableau de bord n'a pas encore de clé."
 
-msgid "This dashboard does not use keys."
-msgstr "Ce tableau de bord n'utilise pas de clés."
-
 msgid "The key could not be checked. Please try again."
 msgstr "La clé n'a pas pu être vérifiée. Veuillez réessayer."
 
@@ -49242,14 +49236,26 @@ msgstr "Saisissez l'URL pour activer la connexion."
 msgid "Remove the URL to turn this off."
 msgstr "Supprimez l'URL pour désactiver la connexion."
 
-msgid "Older dashboards always show this."
-msgstr "Les anciens tableaux de bord affichent toujours cet état."
-
 msgid "National Dashboard Connection"
 msgstr "Connexion au tableau de bord national"
 
 msgid "Not connected yet"
 msgstr "Pas encore connecté"
+
+msgid "No dashboard found at this URL."
+msgstr "Aucun tableau de bord trouvé à cette URL."
+
+msgid "InteLIS tries again at each sync."
+msgstr "InteLIS réessaie à chaque synchronisation."
+
+msgid "Checking..."
+msgstr "Vérification..."
+
+msgid "The dashboard could not be reached. Please try again."
+msgstr "Le tableau de bord n'a pas pu être contacté. Veuillez réessayer."
+
+msgid "Dashboard found."
+msgstr "Tableau de bord trouvé."
 
 #, fuzzy
 #~| msgid "Manifest"

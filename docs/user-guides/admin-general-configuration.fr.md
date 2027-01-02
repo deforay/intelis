@@ -140,8 +140,8 @@ patients.
 | Renouveler les jetons API après (jours) | L'âge auquel un jeton API est remplacé. `0` signifie jamais |
 | Autoriser les connexions de l'Interface Tool | Si l'API de l'outil d'interface est ouverte, et si le panneau **Connexions des outils d'interface** apparaît sur les laboratoires d'analyse. **Non** par défaut |
 | Afficher la page Tablettes | Si le menu affiche **Admin → Surveillance → Tablettes**. **Automatique : dès qu'une tablette s'est connectée** est la valeur par défaut. **Oui** l'affiche toujours. **Non** la masque toujours |
-| Connexion au tableau de bord national | Lecture seule. **Désactivé** signifie qu'il n'y a pas d'URL, donc InteLIS n'envoie rien. **Connecté** signifie qu'InteLIS envoie des données au tableau de bord (Smart Connect). **Pas encore connecté** signifie qu'InteLIS réessaie à chaque synchronisation. Un ancien tableau de bord qui fonctionne sans clé affiche toujours cet état. Pour désactiver la connexion, supprimez l'URL. La clé reste enregistrée |
-| URL du tableau de bord national | Le tableau de bord vers lequel pointe cette installation |
+| Connexion au tableau de bord national | Lecture seule. **Désactivé** signifie qu'il n'y a pas d'URL, donc InteLIS n'envoie rien. **Connecté** signifie qu'InteLIS envoie des données au tableau de bord (Smart Connect). **Pas encore connecté** signifie qu'InteLIS réessaie à chaque synchronisation. Pour désactiver la connexion, supprimez l'URL. La clé reste enregistrée |
+| URL du tableau de bord national | L'adresse de Smart Connect. InteLIS vérifie une nouvelle URL quand vous quittez le champ, et ne l'enregistre que si Smart Connect y répond |
 | Clé du tableau de bord national | La clé qui connecte ce serveur au tableau de bord national (Smart Connect). Affiche **Clé enregistrée** avec les derniers caractères de la clé, ou **Pas encore de clé**. Dans un laboratoire, elle est en lecture seule, car elle vient du STS. Voir [Ajouter ou remplacer la clé du tableau de bord national](#ajouter-ou-remplacer-la-clé-du-tableau-de-bord-national) |
 
 ## Ajouter ou remplacer la clé du tableau de bord national

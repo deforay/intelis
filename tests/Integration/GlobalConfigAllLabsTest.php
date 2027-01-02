@@ -693,7 +693,10 @@ final class GlobalConfigAllLabsTest extends TestCase
         foreach (['test_type', 'report_template', 'header_margin'] as $field) {
             self::assertStringContainsString("name=\"reportFormat[$field][0]\"", $body);
         }
-        self::assertSame($isSts, str_contains($body, "if (true || $('#newSmartConnectKey').val()) {"));
+        self::assertSame($isSts, str_contains(
+            $body,
+            "if (true || $('#newSmartConnectKey').val() || isDashboardUrlNew()) {"
+        ));
     }
 
     private const string NEW_KEY = 'efa3b006d6f58580e5d4305e81843ba7&<x';
@@ -705,7 +708,7 @@ final class GlobalConfigAllLabsTest extends TestCase
         yield 'an accepted key' => ['standalone', [$accepted], self::NEW_KEY, 'new-token'];
         yield 'a wrong key' => ['standalone', [[401, '{}']], 'old-key', 'old-token'];
         yield 'a dashboard without a key' => ['standalone', [[403, '{}']], 'old-key', 'old-token'];
-        yield 'an older dashboard' => ['standalone', [[404, '']], 'old-key', 'old-token'];
+        yield 'no dashboard' => ['standalone', [[404, '']], 'old-key', 'old-token'];
         yield 'a broken dashboard' => ['standalone', [[502, '']], 'old-key', 'old-token'];
         yield 'no token in the answer' => ['standalone', [[201, '{}']], 'old-key', 'old-token'];
         // No answer is prepared, so a request would fail the test.
@@ -831,11 +834,69 @@ final class GlobalConfigAllLabsTest extends TestCase
     public function testTheTokenOfADashboardIsNotKeptForAnotherOne(string $url, ?string $token): void
     {
         $this->actAs('standalone');
-        $this->dashboard([]);
+        $this->dashboard([self::DASHBOARD]);
 
         $this->save(['vldashboard_url' => $url]);
 
         self::assertSame($token, LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+    }
+
+    private const array DASHBOARD = [200, '{"status":"success","message":"Smart Connect API is reachable"}'];
+
+    /** @return iterable<string, array{string, list<array{int, string}>, ?string}> URL, answers, problem */
+    public static function dashboardUrls(): iterable
+    {
+        $new = 'https://other.example/dashboard/';
+        $notFound = 'No dashboard found at this URL.';
+        $noAnswer = 'The dashboard could not be reached. Please try again.';
+        yield 'Smart Connect' => [$new, [self::DASHBOARD], null];
+        yield 'InteLIS or an old dashboard' => [$new, [[404, '{"error":{"code":404}}']], $notFound];
+        yield 'a page of other software' => [$new, [[200, '<html></html>']], $notFound];
+        yield 'the health page of other software' => [$new, [[200, '{"message":"OK"}']], $notFound];
+        yield 'a broken server' => [$new, [[502, '']], $noAnswer];
+        // No answer is prepared for these, so a request would be counted.
+        yield 'not a URL' => ['dashboard', [], $notFound];
+        yield 'another scheme' => ['ftp://other.example', [], $notFound];
+        yield 'the saved URL' => ['https://sc.example/', [], null];
+        yield 'no URL' => ['', [], null];
+    }
+
+    /** @param list<array{int, string}> $answers */
+    #[DataProvider('dashboardUrls')]
+    #[RunInSeparateProcess]
+    public function testOnlyAUrlWhereSmartConnectAnswersIsSaved(string $url, array $answers, ?string $problem): void
+    {
+        $this->actAs('standalone');
+        $requests = $this->dashboard($answers);
+
+        $this->save(['vldashboard_url' => $url, 'sample_type' => 'changed']);
+
+        self::assertSame($problem === null ? $url : 'https://sc.example', $this->setting('vldashboard_url')[0]);
+        self::assertSame(
+            $problem === null ? 'Configuration updated successfully' : "$problem Nothing was saved.",
+            $_SESSION['alertMsg']
+        );
+        self::assertCount(count($answers), $requests);
+        if ($answers !== []) {
+            self::assertSame(
+                'https://other.example/dashboard/api/v2/health',
+                (string) $requests[0]['request']->getUri()
+            );
+        }
+    }
+
+    #[TestWith(['checkDashboardUrl', 'problem', 'No dashboard found at this URL.'])]
+    #[TestWith(['previewSharedChanges', 'refused', 'No dashboard found at this URL. Nothing was saved.'])]
+    #[RunInSeparateProcess]
+    public function testThePageAsksAboutTheUrlWithoutASave(string $question, string $answerName, string $text): void
+    {
+        $this->actAs('remoteuser');
+        $this->dashboard([[404, '']]);
+
+        $answer = json_decode($this->save([$question => '1', 'vldashboard_url' => 'https://other.example']), true);
+
+        self::assertSame($text, $answer[$answerName]);
+        self::assertSame('https://sc.example', $this->setting('vldashboard_url')[0]);
     }
 
     #[TestWith(['standalone', 'checkSmartConnectKey', 'problem'])]
