@@ -23,7 +23,7 @@ use Tests\Support\TestRun;
  */
 final class StsMetadataReceiverWebFailureTest extends TestCase
 {
-    private const DATABASE = 'intelis_sts_metadata_receiver_web_failure_test';
+    private const DATABASE = 'intelis_sts_receiver_web_failure_test';
 
     private const PATH = '/tasks/remote/sts-metadata-receiver.php';
 

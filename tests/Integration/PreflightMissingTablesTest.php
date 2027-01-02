@@ -258,6 +258,18 @@ final class PreflightMissingTablesTest extends TestCase
             $this->assertStringContainsString('absent_setting', $out);
             $this->assertStringNotContainsString('not_a_setting', $out);
 
+            $this->assertStringContainsString('run: intelis fix-settings', $out);
+
+            // The repair leaves some settings out. The check says why, or does not name them.
+            mkdir(self::$root . '/sys/settings', 0777, true);
+            file_put_contents(self::$root . '/sys/settings/missing-settings.php', "<?php return [
+                'needs_a_person' => ['absent_setting' => 'ask the support team'], 'never_added' => ['secret'],
+            ];");
+            [$out] = $this->check(rtrim($seed, ";\n") . ',' . $row('Secret', 'secret', '') . ";\n");
+            $this->assertMatchesRegularExpression('/WARN\s+Settings\s+1 setting\(s\)/', $out, $out);
+            $this->assertStringContainsString('ask the support team', $out);
+            $this->assertStringNotContainsString('intelis fix-settings', $out);
+
             $db->rawQuery("INSERT INTO global_config VALUES ('absent_setting')");
             [$out] = $this->check($seed);
             $this->assertMatchesRegularExpression('/PASS\s+Settings/', $out, $out);
@@ -266,6 +278,8 @@ final class PreflightMissingTablesTest extends TestCase
             $this->assertMatchesRegularExpression('/SKIP\s+Settings/', $out, $out);
         } finally {
             $db->rawQuery('DROP TABLE system_config, global_config');
+            @unlink(self::$root . '/sys/settings/missing-settings.php');
+            @rmdir(self::$root . '/sys/settings');
         }
     }
 

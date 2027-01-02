@@ -179,7 +179,8 @@ final class OutreachPagesTest extends TestCase
     {
         $body = self::page('/generic-tests/requests/add-request.php', []);
         self::assertStringContainsString('id="outreach"', $body);
-        self::assertStringContainsString('/assets/js/outreach.js', $body);
+        // The small copy, when an earlier test linked the real scripts into WEB_ROOT.
+        self::assertMatchesRegularExpression('#/assets/js/outreach(\.min)?\.js#', $body);
         self::assertMatchesRegularExpression('/value="1"[^>]*data-outreach="yes"/', $body);
         self::assertMatchesRegularExpression('/value="2"[^>]*data-outreach="no"/', $body);
         // The list every request form uses, with a quote that would end the attribute.

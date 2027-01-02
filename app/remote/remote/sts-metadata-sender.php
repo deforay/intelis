@@ -206,8 +206,7 @@ if ($shouldSend('cd4')) {
 }
 
 // Global Config
-$condition = $sinceCondition('globalConfigLastModified') ?: "updated_datetime > '1970-01-01 00:00:00'";
-$condition = "COALESCE(remote_sync_needed, 'no') = 'yes' AND $condition";
+$condition = MetadataSyncScope::globalConfigCondition($data);
 
 $condition = MetadataTokenGate::globalConfigCondition($answer, $condition);
 $response['globalConfig'] = $general->fetchDataFromTable('global_config', $condition);

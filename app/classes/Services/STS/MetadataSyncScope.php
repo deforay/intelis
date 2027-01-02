@@ -56,6 +56,21 @@ final class MetadataSyncScope
     }
 
     /**
+     * The global_config rows that a lab gets: those marked for the labs, and newer than what
+     * the lab has. A row without a date is never sent. The repair of missing settings
+     * (MissingSettingsService) depends on that.
+     *
+     * @param array<string, mixed> $request
+     */
+    public static function globalConfigCondition(array $request): string
+    {
+        $since = self::sinceCondition($request, 'globalConfigLastModified')
+            ?: "updated_datetime > '1970-01-01 00:00:00'";
+
+        return "COALESCE(remote_sync_needed, 'no') = 'yes' AND $since";
+    }
+
+    /**
      * "$column > '<date the lab sent for $key>'", or [] when there is no usable
      * date, which fetches the whole table.
      *

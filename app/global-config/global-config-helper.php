@@ -181,7 +181,16 @@ if (
             $fileResponse[$test]['mtop'] = $_POST['reportFormat']['header_margin'][$key];
         }
     }
-    $saveSetting('report_format', json_encode($fileResponse), false);
+    // A missing setting that an update added has no date, and an STS sends its labs no row without
+    // one. So the first template gives it a date. A row without a test or a file is no template.
+    $savedOn = $db->rawQueryOne("SELECT updated_datetime FROM global_config WHERE name = 'report_format'");
+    $templates = array_filter(
+        $fileResponse,
+        static fn(array $template, int|string $test): bool => $test !== '' && !empty($template['file']),
+        ARRAY_FILTER_USE_BOTH
+    );
+    $isFirstTemplate = empty($savedOn['updated_datetime']) && $templates !== [];
+    $saveSetting('report_format', json_encode($fileResponse), $isFirstTemplate);
 }
 
 unset($_POST['reportFormat']);
