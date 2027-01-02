@@ -774,25 +774,78 @@ final class GlobalConfigAllLabsTest extends TestCase
     }
 
     /** The save after the preview does not connect again, and needs the confirmation for this key. */
-    #[TestWith([self::NEW_KEY, true])]
-    #[TestWith(['another-key-that-also-ends-with-x<x', false])]
+    #[TestWith([self::NEW_KEY, 'old-key', true])]
+    #[TestWith(['another-key-that-also-ends-with-x<x', 'old-key', false])]
+    #[TestWith([self::NEW_KEY, 'key-old', false])]
     #[RunInSeparateProcess]
-    public function testAnStsSendsTheLabsOnlyTheKeyThatWasConfirmed(string $confirmedKey, bool $saves): void
-    {
+    public function testAnStsSendsTheLabsOnlyTheKeyThatWasConfirmed(
+        string $confirmedKey,
+        string $replacedKey,
+        bool $saves
+    ): void {
         $this->actAs('remoteuser');
         $requests = $this->dashboard([]);
         $changes = ['smart_connect_enrollment_key' => ['old' => '••••••••', 'new' => '••••••••<x']];
-        $checked = hash('sha256', json_encode(['https://sc.example', self::NEW_KEY]));
+        $checked = hash('sha256', "https://sc.example\n" . self::NEW_KEY);
 
         $this->save([
             'newSmartConnectKey' => self::NEW_KEY, 'confirmAllLabs' => 'ALL LABS',
-            'confirmedChanges' => GlobalConfigFormService::changesId($changes, [], [hash('sha256', $confirmedKey)]),
-        ], ['smartConnectKey' => ['checked' => $checked, 'token' => 'new-token']]);
+            'confirmedChanges' => GlobalConfigFormService::changesId(
+                $changes,
+                [],
+                [hash('sha256', $replacedKey), hash('sha256', $confirmedKey)]
+            ),
+        ], ['smartConnectKey' => [
+            'checked' => $checked, 'token' => 'new-token', 'tokenId' => hash('sha256', 'old-token'),
+        ]]);
 
         self::assertSame(
             $saves ? [self::NEW_KEY, 'saver'] : ['old-key', 'nobody'],
             $this->setting('smart_connect_enrollment_key')
         );
+        self::assertCount(0, $requests);
+    }
+
+    /** Another user connected after the check, so its token is no longer valid. */
+    #[RunInSeparateProcess]
+    public function testAnOldCheckOfAKeyIsRepeatedAtTheSave(): void
+    {
+        $this->actAs('standalone');
+        $requests = $this->dashboard([[201, '{"data":{"token":"new-token"}}']]);
+
+        $this->save(['newSmartConnectKey' => self::NEW_KEY], ['smartConnectKey' => [
+            'checked' => hash('sha256', "https://sc.example\n" . self::NEW_KEY),
+            'token' => 'stale-token', 'tokenId' => hash('sha256', 'the-token-at-the-check'),
+        ]]);
+
+        self::assertCount(1, $requests);
+        self::assertSame('new-token', LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+    }
+
+    #[TestWith(['https://sc.example/', 'old-token'])]
+    #[TestWith(['https://other.example', null])]
+    #[TestWith(['', null])]
+    #[RunInSeparateProcess]
+    public function testTheTokenOfADashboardIsNotKeptForAnotherOne(string $url, ?string $token): void
+    {
+        $this->actAs('standalone');
+        $this->dashboard([]);
+
+        $this->save(['vldashboard_url' => $url]);
+
+        self::assertSame($token, LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAKeyWithBrokenCharactersIsRefusedWithoutARequest(): void
+    {
+        $this->actAs('standalone');
+        $requests = $this->dashboard([]);
+
+        $body = $this->save(["checkSmartConnectKey" => "1", "newSmartConnectKey" => "\xC3\x28"]);
+        $answer = json_decode($body, true);
+
+        self::assertSame('The dashboard does not accept this key.', $answer['problem']);
         self::assertCount(0, $requests);
     }
 

@@ -214,6 +214,12 @@ class SmartConnectService
         }];
     }
 
+    /** A short name for the token that this server has now, to see later whether another replaced it. */
+    public function tokenId(): string
+    {
+        return hash('sha256', (string) $this->db->getValue('s_vlsm_instance', 'sc_api_token'));
+    }
+
     public function saveToken(string $token): void
     {
         $this->db->update('s_vlsm_instance', ['sc_api_token' => $token]);

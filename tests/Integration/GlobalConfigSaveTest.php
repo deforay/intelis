@@ -235,6 +235,11 @@ final class GlobalConfigSaveTest extends TestCase
         $fields[1] = [
             ...$fields[1], ...$rows[1],
             ...array_map(static fn(string $test): string => "{$test}sample_code", $tests[1]),
+            // Custom Tests has no prefix.
+            ...array_map(
+                static fn(string $test): string => "{$test}sample_code_prefix",
+                array_diff($tests[1], ['generic_'])
+            ),
         ];
         $known = array_column(LegacyAppHarness::db()->rawQuery('SELECT name FROM global_config'), 'name');
 
