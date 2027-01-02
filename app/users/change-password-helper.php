@@ -53,7 +53,7 @@ if ($refusal !== null) {
 try {
     if (SYSTEM_CONFIG['recency']['crosslogin']) {
         $salt = base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']);
-        $_SESSION['crossLoginPass'] = $newCrossLoginPassword = CommonService::encrypt($newPassword, $salt);
+        $newCrossLoginPassword = CommonService::encrypt($newPassword, $salt);
         $client = new Client();
         $url = rtrim((string) SYSTEM_CONFIG['recency']['url'], "/");
         $result = $client->post("$url/api/update-password", [

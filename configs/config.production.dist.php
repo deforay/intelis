@@ -88,6 +88,7 @@ $systemConfig['recency']['crossloginSalt'] = "VALID LIBSODIUM KEY";
 
 // The key Recency sends to check its users' InteLIS logins at
 // /api/v2/user/verify-login, so both apps take the same login and password.
+// The Recency link in the header also needs it, to sign the user in there.
 // Empty (or under 32 characters) keeps that endpoint off. Set the same key in
 // Recency. Generate one with: openssl rand -hex 32
 $systemConfig['recency']['authKey'] = '';

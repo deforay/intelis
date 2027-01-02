@@ -88,7 +88,6 @@ try {
             if (SYSTEM_CONFIG['recency']['crosslogin']) {
                 $salt = base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']);
                 $newCrossLoginPassword = CommonService::encrypt($submittedPassword, $salt);
-                $_SESSION['crossLoginPass'] = $newCrossLoginPassword;
                 $client = new Client();
                 $url = rtrim((string) SYSTEM_CONFIG['recency']['url'], "/");
                 $result = $client->post("$url/api/update-password", [
