@@ -294,7 +294,7 @@ final class GlobalConfigSaveTest extends TestCase
 
         self::assertFileDoesNotExist($logo);
         self::assertSame([null, 'saver'], $this->setting('logo'));
-        self::assertSame('nobody', $this->setting('instance_type')[1]);
+        self::assertSame('nobody', $this->setting('vl_form')[1]);
     }
 
     #[RunInSeparateProcess]

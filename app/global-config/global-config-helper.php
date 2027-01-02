@@ -266,14 +266,13 @@ $general->activityLog('general-config-update', 'Updated general settings', 'gene
     // Settings that change how results are read, approved or locked, or how
     // sample codes are made.
     'importantFields' => [
-        'viral_load_threshold_limit', 'vl_interpret_and_convert_results', 'low_vl_text_results',
-        'auto_approval', 'auto_approve_interface_results', 'user_review_approve',
-        'lock_approved_vl_samples', 'lock_approved_eid_samples', 'lock_approved_covid19_samples',
-        'lock_approved_tb_samples', 'sample_lock_after_days', 'import_non_matching_sample',
+        'viral_load_threshold_limit', 'vl_interpret_and_convert_results',
+        'auto_approve_interface_results', 'user_review_approve',
+        'sample_lock_after_days', 'import_non_matching_sample',
         'sample_code', 'sample_code_prefix', 'eid_sample_code', 'eid_sample_code_prefix',
         'cd4_sample_code', 'cd4_sample_code_prefix', 'tb_sample_code', 'tb_sample_code_prefix',
         'covid19_sample_code', 'covid19_sample_code_prefix', 'hepatitis_sample_code',
-        'hepatitis_sample_code_prefix', 'generic_sample_code', 'instance_type', 'vl_form',
+        'hepatitis_sample_code_prefix', 'generic_sample_code', 'vl_form',
     ],
     'reason' => 'Changes how results or sample codes are handled',
 ]);
