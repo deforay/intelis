@@ -11,6 +11,7 @@ use App\Middlewares\App\AclMiddleware;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -74,7 +75,7 @@ final class RecencySignInTest extends TestCase
             [$userLogin, $status] = $user;
             $db->insert('user_details', [
                 'user_id' => $userId, 'login_id' => $userLogin, 'role_id' => 2, 'status' => $status,
-                'force_password_reset' => $user[2] ?? 0,
+                'force_password_reset' => $user[2] ?? 0, 'password' => 'saved-hash',
             ]);
         }
         $_SESSION = $session;
@@ -99,9 +100,11 @@ final class RecencySignInTest extends TestCase
 
     public function testTheCodeNamesTheSignedInUserAndNothingElse(): void
     {
+        // Made an hour ago: opening Recency must not make it last longer
+        $pass = RecencySignInCode::pass('u-1', 'saved-hash', time() - 3600);
         $address = $this->open(
             self::ON,
-            ['loginId' => 'tester', 'userId' => 'u-1'],
+            ['loginId' => 'tester', 'userId' => 'u-1', 'recencyPass' => $pass],
             ['state' => self::STATE, 'loginId' => 'other']
         );
 
@@ -112,9 +115,36 @@ final class RecencySignInTest extends TestCase
         self::assertSame('', CommonService::decrypt($query['code'], self::KEY));
         $key = hash_hkdf('sha256', self::KEY, 32, 'recency-sign-in');
         $data = json_decode(CommonService::decrypt($query['code'], $key), true);
-        self::assertSame(['loginId', 'state', 'time'], array_keys($data));
+        self::assertSame(['loginId', 'state', 'time', 'pass'], array_keys($data));
+        self::assertSame($pass, $data['pass']);
         self::assertSame(['tester', self::STATE], [$data['loginId'], $data['state']]);
         self::assertEqualsWithDelta(time(), $data['time'], 5);
+    }
+
+    #[DataProvider('uselessPasses')]
+    public function testRecencyGetsNoUselessPass(?string $hash, int $age): void
+    {
+        $pass = $hash === null ? null : RecencySignInCode::pass('u-1', $hash, time() - $age);
+        $session = ['loginId' => 'tester', 'userId' => 'u-1', 'recencyPass' => $pass];
+
+        parse_str(
+            (string) parse_url((string) $this->open(self::ON, $session, ['state' => self::STATE]), PHP_URL_QUERY),
+            $query
+        );
+
+        $key = hash_hkdf('sha256', self::KEY, 32, 'recency-sign-in');
+        $data = json_decode(CommonService::decrypt($query['code'], $key), true);
+        self::assertSame(['tester', null], [$data['loginId'], $data['pass']]);
+    }
+
+    /** @return array<string, array{?string, int}> */
+    public static function uselessPasses(): array
+    {
+        return [
+            'signed in before this update' => [null, 0],
+            'password changed since' => ['older-hash', 0],
+            'older than 12 hours' => ['saved-hash', 43205],
+        ];
     }
 
     #[DataProvider('unusableStates')]

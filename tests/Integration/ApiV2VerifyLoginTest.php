@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\Api\V2\VerifyLoginHandler;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -56,12 +57,12 @@ final class ApiV2VerifyLoginTest extends TestCase
         }
     }
 
-    private function start(string $key = self::KEY): void
+    private function start(string $key = self::KEY, array $recency = []): void
     {
         $db = LegacyAppHarness::boot(
             TestRun::database(self::DATABASE),
             ['roles', 'user_details', 'user_login_history'],
-            ['recency' => ['authKey' => $key]]
+            ['recency' => ['authKey' => $key] + $recency]
         );
         $db->insert('roles', ['role_id' => 2, 'role_name' => 'Lab', 'role_code' => 'lab', 'status' => 'active']);
         $this->addUser('u-1', 'tester', ['email' => 'tester@example.org', 'api_token' => 'mobile-token']);
@@ -131,6 +132,30 @@ final class ApiV2VerifyLoginTest extends TestCase
                 'login_attempted_datetime' => date('Y-m-d H:i:s', strtotime('-1 minute')),
             ]);
         }
+    }
+
+    /** The password check saves a new hash here, and the pass has to fit that one. */
+    #[RunInSeparateProcess]
+    public function testARightPasswordGivesAPassOnlyWhereTheLinkIsOn(): void
+    {
+        $this->start(recency: ['crosslogin' => true, 'url' => 'https://recency.example.org']);
+        $oldHash = password_hash(self::PASSWORD, PASSWORD_BCRYPT, ['cost' => 4]);
+        $this->addUser('u-2', 'old.hash', ['password' => $oldHash]);
+
+        $pass = $this->check('old.hash', self::PASSWORD)['payload']['data']['pass'];
+
+        $row = LegacyAppHarness::db()->rawQueryOne("SELECT password FROM user_details WHERE user_id = 'u-2'");
+        self::assertStringStartsNotWith('$2y$04$', $row['password']);
+        self::assertSame(RecencySignInCode::pass('u-2', $row['password'], (int) $pass), $pass);
+        self::assertArrayNotHasKey('pass', $this->check('old.hash', 'wrongPass123')['payload']['data']);
+        // As when somebody sets another password while this one is checked
+        self::assertNull(RecencySignInCode::passFor(
+            ContainerRegistry::get(UsersService::class),
+            LegacyAppHarness::db(),
+            ContainerRegistry::get('applicationConfig')['recency'],
+            'u-2',
+            'wrongPass123'
+        ));
     }
 
     #[RunInSeparateProcess]

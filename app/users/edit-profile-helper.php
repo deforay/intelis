@@ -2,6 +2,7 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use GuzzleHttp\Client;
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use App\Utilities\SingleLineText;
 use App\Utilities\DateUtility;
@@ -85,7 +86,7 @@ try {
                 MiscUtility::redirect("edit-profile.php");
             }
 
-            if (SYSTEM_CONFIG['recency']['crosslogin']) {
+            if (RecencySignInCode::sendsPasswords((array) (SYSTEM_CONFIG['recency'] ?? []))) {
                 $salt = base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']);
                 $newCrossLoginPassword = CommonService::encrypt($submittedPassword, $salt);
                 $client = new Client();

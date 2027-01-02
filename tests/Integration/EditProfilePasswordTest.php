@@ -43,7 +43,12 @@ final class EditProfilePasswordTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         if (!defined('SYSTEM_CONFIG')) {
-            define('SYSTEM_CONFIG', ['recency' => ['crosslogin' => false], 'system' => ['debug_mode' => false]]);
+            // Without the old salt no password may go to Recency. Nothing answers at this
+            // address, so a password that is sent fails the change.
+            define('SYSTEM_CONFIG', [
+                'recency' => ['crosslogin' => true, 'url' => 'http://127.0.0.1:1', 'crossloginSalt' => ''],
+                'system' => ['debug_mode' => false],
+            ]);
         }
 
         $db = LegacyAppHarness::boot(

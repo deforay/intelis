@@ -21,7 +21,7 @@ if ($loginId === '' || !RecencySignInCode::isSetUp($recency)) {
 // After this user signed in, the login ID can change or go to somebody else, and an
 // administrator can ask for a new password
 $users = ContainerRegistry::get(DatabaseService::class)->rawQuery(
-    "SELECT user_id, force_password_reset FROM user_details WHERE login_id = ? AND status = 'active'",
+    "SELECT user_id, password, force_password_reset FROM user_details WHERE login_id = ? AND status = 'active'",
     [$loginId]
 );
 if (
@@ -34,7 +34,15 @@ if (
 
 // Without a state, Recency starts the sign-in and comes back with one
 $state = AppRegistry::get('request')->getQueryParams()['state'] ?? null;
-$code = RecencySignInCode::isState($state) ? RecencySignInCode::create($recency, $loginId, $state) : null;
+$code = null;
+if (RecencySignInCode::isState($state)) {
+    // With the pass, Recency can open InteLIS again after this session ends
+    $pass = $_SESSION['recencyPass'] ?? null;
+    if (!is_string($pass) || !RecencySignInCode::isGood($pass, $users[0]['user_id'], (string) $users[0]['password'])) {
+        $pass = null;
+    }
+    $code = RecencySignInCode::create($recency, $loginId, $state, $pass);
+}
 
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');

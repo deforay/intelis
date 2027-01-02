@@ -8,6 +8,7 @@ use App\Http\ApiV2Response;
 use App\Registries\ContainerRegistry;
 use App\Services\ApiService;
 use App\Services\DatabaseService;
+use App\Services\RecencySignInCode;
 use App\Services\UsersService;
 use App\Utilities\LoggerUtility;
 use App\Utilities\RateLimitUtility;
@@ -22,7 +23,8 @@ use Throwable;
  * user has one password for both apps and InteLIS is the only place it is kept.
  * Recency sends {"loginId": "...", "password": "..."} and learns whether they
  * are right; nothing else changes here. No session is started, and no API token
- * is issued or rotated.
+ * is issued or rotated. Where the link between the apps is on, a right password also
+ * gives a pass, with which Recency can open InteLIS for this user: RecencySignInCode.
  *
  * Off unless the install sets recency.authKey, so other installs answer 404.
  * The caller proves it is Recency by sending that key as its Bearer token.
@@ -129,7 +131,15 @@ final readonly class VerifyLoginHandler
                 'name' => (string) ($user['user_name'] ?? ''),
                 'email' => (string) ($user['email'] ?? ''),
             ],
-        ];
+        ] + $this->pass((string) $user['user_id'], $password);
+    }
+
+    /** @return array{pass?: string} */
+    private function pass(string $userId, string $password): array
+    {
+        $recency = (array) ContainerRegistry::get('applicationConfig')['recency'];
+        $pass = RecencySignInCode::passFor($this->users, $this->db, $recency, $userId, $password);
+        return $pass === null ? [] : ['pass' => $pass];
     }
 
     private function record(string $loginId, string $status, ?string $userId): void

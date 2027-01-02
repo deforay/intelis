@@ -68,9 +68,13 @@ $systemConfig['interfacing']['sqlite3Path'] = '';
 
 $systemConfig['recency'] = [];
 
-// Enable/Disable Cross Login with Recency
-// true => Enabled
-// false => Disabled
+// One sign-in for InteLIS and Recency. Skip this part if you do not use Recency.
+// 1. Here: set crosslogin to true, url to the address of Recency, and authKey to a new key.
+// 2. In Recency, in config/autoload/custom.local.php under 'vlsm': set crosslogin to true,
+//    domain to the https address of InteLIS, and auth-key to the same key.
+// 3. Use the same login ID for a user in both apps.
+
+// true => on, false => off
 $systemConfig['recency']['crosslogin'] = false;
 
 // Domain URL of the Recency Web Application
@@ -83,8 +87,8 @@ $systemConfig['recency']['url'] = '';
 $systemConfig['recency']['vlsync'] = false;
 
 
-// This Salt should match the Salt on Recency Web app
-$systemConfig['recency']['crossloginSalt'] = "VALID LIBSODIUM KEY";
+// Only for the old link, which sent the password. Leave it empty in a new install.
+$systemConfig['recency']['crossloginSalt'] = '';
 
 // The key Recency sends to check its users' InteLIS logins at
 // /api/v2/user/verify-login, so both apps take the same login and password.
