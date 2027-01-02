@@ -142,6 +142,7 @@ return [
     // When only these were missing, the repair does not point to that page.
     'not_on_the_page' => [
         'api_skip_unchanged_updates',
+        'app_menu_name',
         'backup_encryption_enabled',
         'backup_key_recovery_enabled',
         'cd4_copy_request_save_and_next',
@@ -151,6 +152,7 @@ return [
         'generic_copy_request_save_and_next',
         'hepatitis_copy_request_save_and_next',
         'max_length',
+        'min_app_version',
         'min_length',
         'min_phone_length',
         'r_mandatory_fields',

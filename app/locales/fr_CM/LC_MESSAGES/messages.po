@@ -49021,6 +49021,139 @@ msgstr "Uniquement les paramètres envoyés à tous les laboratoires"
 msgid "Only settings that the STS can replace"
 msgstr "Uniquement les paramètres que le STS peut remplacer"
 
+msgid "No key yet"
+msgstr "Pas encore de clé"
+
+msgid "Key saved"
+msgstr "Clé enregistrée"
+
+msgid "Sample ID Format"
+msgstr "Format de l'ID de l'échantillon"
+
+msgid "For new samples. Existing samples keep their Sample ID."
+msgstr "Pour les nouveaux échantillons. Les échantillons existants gardent leur ID."
+
+msgid "Year"
+msgstr "Année"
+
+msgid "Month and year"
+msgstr "Mois et année"
+
+msgid "Province code and date"
+msgstr "Code de la province et date"
+
+msgid "Year and province code"
+msgstr "Année et code de la province"
+
+msgid "Prefix"
+msgstr "Préfixe"
+
+msgid "Example"
+msgstr "Exemple"
+
+msgid "Decides which request forms everyone sees."
+msgstr "Détermine les formulaires de demande que tout le monde voit."
+
+msgid "The language of InteLIS for users who did not choose one."
+msgstr "La langue d'InteLIS pour les utilisateurs qui n'en ont pas choisi."
+
+msgid "Without the phone prefix."
+msgstr "Sans le préfixe téléphonique."
+
+msgid "Offer to Encrypt Patient Details"
+msgstr "Proposer le chiffrement des données du patient"
+
+msgid "Forms ask whether to encrypt the name and ID of the patient. This needs a Patient Encryption Key."
+msgstr "Les formulaires demandent s'il faut chiffrer le nom et l'identifiant du patient. Une clé de chiffrement des patients est nécessaire."
+
+msgid "InteLIS records which pages each user opens."
+msgstr "InteLIS enregistre les pages ouvertes par chaque utilisateur."
+
+msgid "Shows a banner. Use it only on a practice server, without real patients."
+msgstr "Affiche une bannière. À utiliser uniquement sur un serveur d'entraînement, sans vrais patients."
+
+msgid "Training Mode Text"
+msgstr "Texte du mode de formation"
+
+msgid "The text of the banner."
+msgstr "Le texte de la bannière."
+
+msgid "One person may review and approve the same result."
+msgstr "Une même personne peut réviser et approuver le même résultat."
+
+msgid "Results from the Interface Tool are approved without a person checking them."
+msgstr "Les résultats de l'Interface Tool sont approuvés sans vérification par une personne."
+
+msgid "A sample without a result expires this long after its collection. At least 90 days."
+msgstr "Un échantillon sans résultat expire après ce délai, compté depuis le prélèvement. Au moins 90 jours."
+
+msgid "An accepted or rejected sample can no longer be edited this long after its last change. At least 7 days."
+msgstr "Un échantillon accepté ou rejeté ne peut plus être modifié après ce délai, compté depuis sa dernière modification. Au moins 7 jours."
+
+msgid "The import also accepts results whose Sample ID is not in InteLIS."
+msgstr "L'importation accepte aussi les résultats dont l'ID de l'échantillon n'est pas dans InteLIS."
+
+msgid "The heading printed on reports."
+msgstr "Le titre imprimé sur les rapports."
+
+msgid "On result PDFs."
+msgstr "Sur les PDF de résultats."
+
+msgid "On result PDFs that support it."
+msgstr "Sur les PDF de résultats qui le permettent."
+
+msgid "The label printer. Choose Off if you do not print labels."
+msgstr "L'imprimante d'étiquettes. Choisissez Désactivé si vous n'imprimez pas d'étiquettes."
+
+msgid "Separates the values in exported CSV files."
+msgstr "Sépare les valeurs dans les fichiers CSV exportés."
+
+msgid "Goes around each value in exported CSV files."
+msgstr "Entoure chaque valeur dans les fichiers CSV exportés."
+
+msgid "The API refuses samples of facilities that are not mapped to the user."
+msgstr "L'API refuse les échantillons des structures qui ne sont pas rattachées à l'utilisateur."
+
+msgid "The page under Monitoring that lists the tablets."
+msgstr "La page sous Surveillance qui liste les tablettes."
+
+msgid "Request forms do not accept a shorter Patient ID. 0 = no minimum."
+msgstr "Les formulaires de demande n'acceptent pas un identifiant de patient plus court. 0 = pas de minimum."
+
+msgid "The next form starts with the values of the request that was saved."
+msgstr "Le formulaire suivant reprend les valeurs de la demande enregistrée."
+
+msgid "A result from this value up counts as high."
+msgstr "Un résultat à partir de cette valeur est considéré comme élevé."
+
+msgid "Results from the API are approved without a person checking them."
+msgstr "Les résultats de l'API sont approuvés sans vérification par une personne."
+
+msgid "InteLIS converts and interprets imported viral load values."
+msgstr "InteLIS convertit et interprète les valeurs de charge virale importées."
+
+msgid "The dashboard compares each testing lab with its target."
+msgstr "Le tableau de bord compare chaque laboratoire d'analyse à son objectif."
+
+msgid "Printed on a result at or above the threshold limit."
+msgstr "Imprimé sur un résultat égal ou supérieur à la limite du seuil."
+
+msgid "Printed on a result below the threshold limit."
+msgstr "Imprimé sur un résultat inférieur à la limite du seuil."
+
+msgid "A positive result needs a confirmatory test."
+msgstr "Un résultat positif demande un test de confirmation."
+
+msgid "A sample without a result expires this long after its collection."
+msgstr "Un échantillon sans résultat expire après ce délai, compté depuis le prélèvement."
+
+msgid "(01 = province code)"
+msgstr "(01 = code de la province)"
+
+#, php-format
+msgid "ID %s"
+msgstr "ID %s"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

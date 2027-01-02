@@ -72,8 +72,10 @@ final class MissingSettingsListTest extends TestCase
         $hidden = [];
         foreach ([...$rules['same_as_new_installation'], ...array_keys($rules['other_value'])] as $name) {
             $field = $ownName[$name] ?? $name;
+            $test = preg_match('/^(\w*?)sample_code(?:_prefix)?$/D', $name, $parts) === 1 ? $parts[1] : 'no test';
             $isField = '/name="' . preg_quote($field, '/') . '"'
-                . '|\$show(?:QrCodeChoice|YesNo|Days)\(\s*\'' . $name . '\'/';
+                . '|\$show(?:YesNo|Days|Number|Text|LongText|Choice)\(\s*\'' . $name . '\''
+                . '|\$showSampleId\(\'' . $test . '\'/';
             if (preg_match($isField, $page) !== 1) {
                 $hidden[] = $name;
             }
