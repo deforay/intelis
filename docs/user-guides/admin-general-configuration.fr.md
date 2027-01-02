@@ -132,6 +132,7 @@ patients.
 
 | Paramètre | Contrôle |
 | --- | --- |
+| Connexion au STS | Lecture seule, affiché seulement sur un LIS. **Connecté** signifie que le laboratoire a un jeton que le STS accepte. Vérifiez l'heure de la dernière synchronisation à côté. **Non connecté** signifie que le laboratoire ne peut pas se synchroniser avant de recevoir une clé de configuration de l'administrateur STS |
 | Synchroniser les demandes des derniers (jours) | La période dans laquelle chaque synchronisation cherche les demandes modifiées |
 | Les laboratoires acceptent les commandes du STS | Si un laboratoire exécute les commandes envoyées par le STS |
 | Les laboratoires acceptent les mises à jour lancées depuis le STS | Si le STS peut lancer une mise à jour d'InteLIS dans un laboratoire |

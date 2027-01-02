@@ -516,6 +516,50 @@ final class GlobalConfigAllLabsTest extends TestCase
         yield 'a server alone' => ['standalone', false, null];
     }
 
+    /** @return iterable<string, array{string, ?string, ?string, ?string}> server, token, refused at, words */
+    public static function connections(): iterable
+    {
+        yield 'a token the STS accepts' => ['vluser', 'the-secret-token', null, 'Connected Last sync: 02-Jan-2027'];
+        yield 'a token the STS refused' => ['vluser', 'the-secret-token', '2027-01-01 10:00:00', 'Not connected Last'];
+        yield 'no token' => ['vluser', null, null, 'Not connected Last sync: 02-Jan-2027'];
+        yield 'an STS connects to no STS' => ['remoteuser', 'the-secret-token', null, null];
+    }
+
+    #[DataProvider('connections')]
+    public function testALabSeesWhetherItIsConnectedToItsSts(
+        string $server,
+        ?string $token,
+        ?string $refusedAt,
+        ?string $words
+    ): void {
+        $this->actAs($server);
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("DELETE FROM system_config WHERE name = 'sc_testing_lab_id'");
+        $db->insert('system_config', ['display_name' => 'Lab', 'name' => 'sc_testing_lab_id', 'value' => '16']);
+        $db->rawQuery('DELETE FROM s_vlsm_instance');
+        $db->insert('s_vlsm_instance', [
+            'vlsm_instance_id' => 'here', 'sts_token' => $token, 'sts_token_refused_at' => $refusedAt,
+            'last_remote_requests_sync' => '2027-01-02 09:30:00',
+        ]);
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            @mkdir(WEB_ROOT . '/assets/js', 0777, true);
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+
+        $body = LegacyAppHarness::runPageInProcess(self::PAGE, [], [
+            'userId' => 'saver', 'roleId' => 1, 'accessType' => 'collection-site', 'csrf_token' => 'token',
+            'instanceId' => 'here', 'privileges' => [self::PAGE => self::PAGE],
+        ], [])['body'];
+
+        $isShown = preg_match('/id="stsConnection">(.*?)<\/p>/s', $body, $row);
+        self::assertSame($words === null ? 0 : 1, $isShown);
+        if ($words !== null) {
+            self::assertStringStartsWith($words, trim((string) preg_replace('/\s+/', ' ', strip_tags($row[1]))));
+        }
+        self::assertSame(str_starts_with((string) $words, 'Not'), str_contains($body, 'intelis sts-setup'));
+        self::assertStringNotContainsString('the-secret-token', $body);
+    }
+
     /** @return iterable<string, array{string, ?string, string, bool}> setting, saved, sent, on */
     public static function switches(): iterable
     {

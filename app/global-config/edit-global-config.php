@@ -6,6 +6,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Services\GlobalConfigFormService;
+use App\Services\STS\LabConnectService;
 use App\Services\TbService;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\ContainerRegistry;
@@ -136,6 +137,28 @@ $showKey = static function (string $label, ?string $text, string $help = '') use
 				<em class="fa-solid fa-circle-check" aria-hidden="true"></em>
 				<?= _translate("Key saved"); ?> <span class="config-unit"><?= htmlspecialchars($text); ?></span>
 			<?php } ?>
+		</p>
+	<?php });
+};
+// Whether this lab can sync, and what to do when it cannot. No part of its token is shown.
+$showStsConnection = static function () use ($general, $showSetting): void {
+	$lab = ContainerRegistry::get(LabConnectService::class)->connectedLab();
+	$help = $lab === null
+		? _translate("This lab cannot sync. Ask your STS admin for a setup key, then run this command on the server: sudo intelis sts-setup")
+		: '';
+	$showSetting('', _translate("STS Connection"), $help, static function () use ($general, $lab): void {
+		$lastSync = $general->getLastSTSSyncDateTime(); ?>
+		<p class="form-control-static config-key" id="stsConnection">
+			<?php if ($lab === null) { ?>
+				<em class="fa-solid fa-triangle-exclamation config-problem" aria-hidden="true"></em>
+				<?= _translate("Not connected"); ?>
+			<?php } else { ?>
+				<em class="fa-solid fa-circle-check" aria-hidden="true"></em>
+				<?= _translate("Connected"); ?>
+			<?php } ?>
+			<span class="config-unit"><?= $lastSync === null
+				? _translate("No sync yet")
+				: sprintf(_translate("Last sync: %s"), htmlspecialchars((string) $lastSync)); ?></span>
 		</p>
 	<?php });
 };
@@ -666,6 +689,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		color: #00804a;
 	}
 
+	.config-key .config-problem {
+		color: #c4320a;
+	}
+
 	.config-off {
 		display: none !important;
 	}
@@ -695,7 +722,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		color: #7486a6;
 	}
 
-	@media (max-width: 1199px) {
+	@media (max-width: 1023px) {
 		.config-layout {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -748,6 +775,10 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		}
 	}
 </style>
+<script>
+	// The page has a list of its own, so the main menu starts folded, as on the API dashboard.
+	document.body.classList.add('sidebar-collapse');
+</script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -1157,6 +1188,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 										<div class="config-group">
 											<h4><?= _translate("STS"); ?></h4>
 											<?php
+											if ($general->isLISInstance()) {
+												$showStsConnection();
+											}
 											$showDays('data_sync_interval', _translate("Sync Requests of the Last (Days)"), _translate("Each sync looks for requests that changed in these days."));
 											if (!$general->isCloudLisNonAdmin()) {
 												$showYesNo('remote_commands_enabled', _translate("Labs Accept Commands from the STS"), '');
@@ -1790,7 +1824,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		const names = <?= _jsEscape($sharedNames); ?>;
 		const note = <?= $isSts ? _jsEscape(_translate("Sent to all labs")) : _jsEscape(_translate("The STS can replace this value")); ?>;
 		names.forEach(function (name) {
-			$(settingLabel(name)).append('  ', $('<span class="config-shared"></span>').text(note));
+			$(settingLabel(name)).append('\u00a0 ', $('<span class="config-shared"></span>').text(note));
 		});
 	}
 
