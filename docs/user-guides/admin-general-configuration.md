@@ -125,6 +125,7 @@ a route that must not carry patient names.
 
 | Setting | Controls |
 | --- | --- |
+| STS Connection | Read-only, and shown only on a LIS. **Connected** means that the lab has a token that the STS accepts. Check the time of the last sync beside it. **Not connected** means that the lab cannot sync until it gets a setup key from the STS admin |
 | Sync Requests of the Last (Days) | How far back each sync looks for requests that changed |
 | Labs Accept Commands from the STS | Whether a lab runs the commands that the STS sends |
 | Labs Accept Updates Started from the STS | Whether the STS can start an InteLIS update at a lab |

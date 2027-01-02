@@ -49169,6 +49169,25 @@ msgstr "Autoriser le même utilisateur à réviser et approuver"
 msgid "If a sample has no result after this many days from collection, it expires."
 msgstr "Si un échantillon n'a pas de résultat après ce nombre de jours depuis le prélèvement, il expire."
 
+msgid "STS Connection"
+msgstr "Connexion au STS"
+
+msgid "Not connected"
+msgstr "Non connecté"
+
+msgid "Connected"
+msgstr "Connecté"
+
+msgid "No sync yet"
+msgstr "Pas encore de synchronisation"
+
+#, php-format
+msgid "Last sync: %s"
+msgstr "Dernière synchronisation : %s"
+
+msgid "This lab cannot sync. Ask your STS admin for a setup key, then run this command on the server: sudo intelis sts-setup"
+msgstr "Ce laboratoire ne peut pas se synchroniser. Demandez une clé de configuration à votre administrateur STS, puis exécutez cette commande sur le serveur : sudo intelis sts-setup"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
