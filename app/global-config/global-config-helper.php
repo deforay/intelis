@@ -226,7 +226,7 @@ $newSmartConnectKey = $request->getParsedBody()['newSmartConnectKey'] ?? '';
 $newSmartConnectKey = is_string($newSmartConnectKey) && !$general->isLISInstance() ? trim($newSmartConnectKey) : '';
 $oldSmartConnectKey = trim((string) ($existing['smart_connect_enrollment_key'] ?? ''));
 $isNewSmartConnectKey = $newSmartConnectKey !== '' && $newSmartConnectKey !== $oldSmartConnectKey;
-$settingLabels['smart_connect_enrollment_key'] = _translate('Smart Connect Key');
+$settingLabels['smart_connect_enrollment_key'] = _translate('National Dashboard Key');
 if ($isNewSmartConnectKey && $formRules->isSmartConnectKeySent()) {
     $sharedChanges['smart_connect_enrollment_key'] = [
         'old' => GlobalConfigFormService::maskedKey($oldSmartConnectKey),

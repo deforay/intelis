@@ -147,8 +147,8 @@ $showSmartConnectKey = static function (?string $key) use ($general, $showSettin
 	$isLab = $general->isLISInstance();
 	$help = $isLab
 		? _translate("The key comes from the STS with a sync.")
-		: _translate("Connects this server to the National Dashboard. Ask the administrator of the dashboard for the key.");
-	$showSetting('', _translate("Smart Connect Key"), $help, static function () use ($shown, $isLab): void { ?>
+		: _translate("Connects this server to the National Dashboard (Smart Connect). Ask the administrator of the dashboard for the key.");
+	$showSetting('', _translate("National Dashboard Key"), $help, static function () use ($shown, $isLab): void { ?>
 		<p class="form-control-static config-key">
 			<?php if ($shown === '') {
 				echo _translate("No key yet");
@@ -166,11 +166,32 @@ $showSmartConnectKey = static function (?string $key) use ($general, $showSettin
 			<div id="newSmartConnectKeyBox" hidden>
 				<input type="text" id="newSmartConnectKey" name="newSmartConnectKey" class="form-control readPage"
 					maxlength="255" autocomplete="off" autocapitalize="off" spellcheck="false"
-					aria-label="<?= _htmlTranslate("New Smart Connect Key"); ?>" aria-describedby="smartConnectKeyResult"
+					aria-label="<?= _htmlTranslate("New National Dashboard Key"); ?>" aria-describedby="smartConnectKeyResult"
 					placeholder="<?= _htmlTranslate("Paste the new key"); ?>" />
 				<p class="help-block" id="smartConnectKeyResult" aria-live="polite"></p>
 			</div>
 		<?php } ?>
+	<?php });
+};
+// Whether this server sends data to the National Dashboard. The URL turns this on, so there is no
+// switch. Only a dashboard that uses keys gives a token, so without one the state is not an error.
+$showDashboardConnection = static function () use ($db, $arr, $showSetting): void {
+	$hasUrl = trim((string) ($arr['vldashboard_url'] ?? '')) !== '';
+	$hasToken = !empty($db->getValue('s_vlsm_instance', 'sc_api_token'));
+	$help = match (true) {
+		!$hasUrl => _translate("InteLIS sends no data to the National Dashboard (Smart Connect). Enter its URL to turn this on."),
+		$hasToken => _translate("InteLIS sends data to the National Dashboard (Smart Connect). Remove the URL to turn this off."),
+		default => _translate("InteLIS tries to connect at each sync. Some older dashboards work without a key, and always show this."),
+	};
+	$showSetting('', _translate("National Dashboard Connection"), $help, static function () use ($hasUrl, $hasToken): void { ?>
+		<p class="form-control-static config-key" id="dashboardConnection">
+			<?php if ($hasUrl && $hasToken) { ?>
+				<em class="fa-solid fa-circle-check" aria-hidden="true"></em>
+				<?= _translate("Connected"); ?>
+			<?php } else {
+				echo $hasUrl ? _translate("Not connected yet") : _translate("Off");
+			} ?>
+		</p>
 	<?php });
 };
 // Whether this lab can sync, and what to do when it cannot. No part of its token is shown.
@@ -1275,6 +1296,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 										<div class="config-group">
 											<h4><?= _translate("Dashboard"); ?></h4>
 											<?php
+											$showDashboardConnection();
 											$showText('vldashboard_url', _translate("National Dashboard URL"), '', 'https://dashboard.example.org', '');
 											if (!$general->isCloudLisNonAdmin()) {
 												$showSmartConnectKey($arr['smart_connect_enrollment_key'] ?? null);
