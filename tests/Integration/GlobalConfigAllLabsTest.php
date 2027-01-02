@@ -558,6 +558,8 @@ final class GlobalConfigAllLabsTest extends TestCase
         }
         self::assertSame(str_starts_with((string) $words, 'Not'), str_contains($body, 'intelis sts-setup'));
         self::assertStringNotContainsString('the-secret-token', $body);
+        $heading = $server === 'remoteuser' ? 'Sync with Labs' : 'Sync with the STS';
+        self::assertStringContainsString("<h4>$heading</h4>", $body);
     }
 
     /** @return iterable<string, array{string, ?string, string, bool}> setting, saved, sent, on */

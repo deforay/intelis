@@ -49188,6 +49188,12 @@ msgstr "Dernière synchronisation : %s"
 msgid "This lab cannot sync. Ask your STS admin for a setup key, then run this command on the server: sudo intelis sts-setup"
 msgstr "Ce laboratoire ne peut pas se synchroniser. Demandez une clé de configuration à votre administrateur STS, puis exécutez cette commande sur le serveur : sudo intelis sts-setup"
 
+msgid "Sync with Labs"
+msgstr "Synchronisation avec les laboratoires"
+
+msgid "Sync with the STS"
+msgstr "Synchronisation avec le STS"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

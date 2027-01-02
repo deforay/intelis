@@ -1186,7 +1186,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									</div>
 									<div class="panel-body">
 										<div class="config-group">
-											<h4><?= _translate("STS"); ?></h4>
+											<h4><?= $isSts ? _translate("Sync with Labs") : _translate("Sync with the STS"); ?></h4>
 											<?php
 											if ($general->isLISInstance()) {
 												$showStsConnection();
