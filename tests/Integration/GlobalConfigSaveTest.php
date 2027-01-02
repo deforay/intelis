@@ -79,6 +79,40 @@ final class GlobalConfigSaveTest extends TestCase
         self::assertSame('nobody', $this->setting('eid_sample_code')[1]);
     }
 
+    /** @return iterable<string, array{?string, string, string, bool}> */
+    public static function reportTemplates(): iterable
+    {
+        yield 'the first template' => [null, 'vl', 'a.pdf', true];
+        yield 'the empty row of the form' => [null, '', '', false];
+        yield 'a file without a test' => [null, '', 'a.pdf', false];
+        yield 'a test without a file' => [null, 'vl', '', false];
+        yield 'a setting with a date keeps it, as before' => [self::OLD_STAMP, 'vl', 'a.pdf', false];
+    }
+
+    /** An STS sends its labs no setting without a date, and an update adds a missing one without it. */
+    #[DataProvider('reportTemplates')]
+    #[RunInSeparateProcess]
+    public function testTheFirstReportTemplateOfAnAddedSettingGetsADate(
+        ?string $had,
+        string $test,
+        string $file,
+        bool $dated
+    ): void {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET updated_datetime = ? WHERE name = 'report_format'", [$had]);
+
+        $this->save(['reportFormat' => [
+            'test_type' => [$test], 'old_template' => [$file], 'header_margin' => ['20'],
+        ]]);
+
+        $row = $db->rawQueryOne("SELECT value, updated_datetime FROM global_config WHERE name = 'report_format'");
+        $saved = json_decode((string) $row['value'], true);
+        self::assertSame([$test => ['file' => $file, 'mtop' => '20']], $saved, 'It was saved.');
+        $dated
+            ? self::assertGreaterThan(self::OLD_STAMP, $row['updated_datetime'])
+            : self::assertSame($had, $row['updated_datetime']);
+    }
+
     /** The page has no field for them, so only a forged request sends one. */
     #[RunInSeparateProcess]
     public function testASaveCannotChangeTheSecretsTheLabsShare(): void

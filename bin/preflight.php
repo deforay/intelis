@@ -670,7 +670,11 @@ if ($scVersion === null) {
     try {
         $settings = $pdo->query('SELECT LOWER(`name`) FROM global_config')->fetchAll(PDO::FETCH_COLUMN);
         $expected = pf_parse_init_settings($root . '/sql/init.sql');
-        $missingSettings = array_diff($expected, $settings);
+        // bin/setup/fix-settings.php adds the others at every update, and leaves these out.
+        $rulesFile = $root . '/sys/settings/missing-settings.php';
+        $rules = is_file($rulesFile) ? require $rulesFile : [];
+        $missingSettings = array_diff($expected, $settings, $rules['never_added'] ?? []);
+        $forAPerson = array_intersect_key($rules['needs_a_person'] ?? [], array_flip($missingSettings));
         if ($expected === []) {
             check('Settings', PF_SKIP, 'sql/init.sql has no readable list of settings');
         } elseif ($missingSettings !== []) {
@@ -680,7 +684,8 @@ if ($scVersion === null) {
                 count($missingSettings) . ' setting(s) of a new installation are absent here: '
                     . implode(', ', $missingSettings)
                     . "\n  the General Configuration page cannot save them"
-                    . "\n  send this output to the InteLIS support team",
+                    . (count($forAPerson) < count($missingSettings) ? "\n  run: intelis fix-settings" : '')
+                    . implode('', array_map(static fn(string $hint): string => "\n  $hint", $forAPerson)),
             );
         } else {
             check('Settings', PF_OK, 'every setting of a new installation is present');

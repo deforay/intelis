@@ -224,6 +224,7 @@ function bin_help_category_map(): array
         'setup/update-privileges.php' => 'Setup & install',
         'setup/encryption-key.php' => 'Setup & install',
         'setup/fix-app-menu.php' => 'Setup & install',
+        'setup/fix-settings.php' => 'Setup & install',
         'setup/regenerate-audit-triggers.php' => 'Setup & install',
         'setup/change-db-collation.php' => 'Setup & install',
 

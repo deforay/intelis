@@ -48864,6 +48864,30 @@ msgstr "Code QR sur les rapports d'hépatite"
 msgid "Are you sure you want to change the Patient ID from '%1$s' to '%2$s'? This can lead to data mismatch or data loss."
 msgstr "Voulez-vous vraiment remplacer l'identifiant du patient '%1$s' par '%2$s' ? Cela peut entraîner une incohérence ou une perte de données."
 
+msgid "This update added 1 setting that was missing on this server:"
+msgstr "Cette mise à jour a ajouté 1 paramètre qui manquait sur ce serveur :"
+
+#, php-format
+msgid "This update added %d settings that were missing on this server:"
+msgstr "Cette mise à jour a ajouté %d paramètres qui manquaient sur ce serveur :"
+
+#, php-format
+msgid "%s was left empty"
+msgstr "%s a été laissé vide"
+
+#, php-format
+msgid "%1$s was set to %2$s"
+msgstr "%1$s a été défini sur %2$s"
+
+msgid "You do not need to do anything. Your other settings did not change."
+msgstr "Vous n'avez rien à faire. Vos autres paramètres n'ont pas changé."
+
+msgid "You can change settings in Admin > Settings > General Configuration."
+msgstr "Vous pouvez modifier les paramètres dans ADMIN > Paramètres > Configuration générale."
+
+msgid "Could not add the missing settings. The error log has the details."
+msgstr "Impossible d'ajouter les paramètres manquants. Le journal des erreurs contient les détails."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

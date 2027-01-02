@@ -4,7 +4,7 @@
     "homepage": "https://github.com/deforay/intelis",
     "type": "project",
     "license": "AGPL-3.0-or-later",
-    "version": "5.9.47",
+    "version": "5.9.48",
     "authors": [
         {
             "name": "Deforay",
@@ -165,7 +165,8 @@
         "clear-logs": "@php bin/clear-logs.php",
         "fixes": [
             "@php bin/setup/update-privileges.php",
-            "@php bin/setup/fix-app-menu.php"
+            "@php bin/setup/fix-app-menu.php",
+            "@php bin/setup/fix-settings.php"
         ],
         "audit-triggers-drop": "@php bin/setup/regenerate-audit-triggers.php --apply drop-all",
         "audit-triggers-install": "@php bin/setup/regenerate-audit-triggers.php --apply install",
@@ -204,6 +205,7 @@
         "pending-commands": "@php app/tasks/remote/pending-commands.php",
         "generate-translation-strings": "@php app/system/generate-translation-strings.php",
         "fix-app-menu": "@php bin/setup/fix-app-menu.php",
+        "fix-settings": "@php bin/setup/fix-settings.php",
         "sync-sts": [
             "@token",
             "@backup-key",
@@ -326,6 +328,7 @@
         "receive-requests": "Receive test requests from connected STS server",
         "generate-translation-strings": "Generate translation strings from source code",
         "fix-app-menu": "Fix application menu entries",
+        "fix-settings": "Add the settings that a new installation has and this server lacks. Never changes a saved setting",
         "lock-samples": "Lock sample records that have been completed",
         "vl-recompute-derived": "Report, and with --apply repair, viral load rows whose derived log and copies columns cannot be true (never writes the result itself)",
         "housekeeping": "Housekeeping \u2014 remove old backups, temporary files, logs, and stale DB rows",
