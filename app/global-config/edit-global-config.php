@@ -147,7 +147,7 @@ $showSmartConnectKey = static function (?string $key) use ($general, $showSettin
 	$isLab = $general->isLISInstance();
 	$help = $isLab
 		? _translate("The key comes from the STS with a sync.")
-		: _translate("Connects this server to the National Dashboard (Smart Connect). Ask the administrator of the dashboard for the key.");
+		: _translate("From the administrator of the dashboard (Smart Connect).");
 	$showSetting('', _translate("National Dashboard Key"), $help, static function () use ($shown, $isLab): void { ?>
 		<p class="form-control-static config-key">
 			<?php if ($shown === '') {
@@ -179,9 +179,9 @@ $showDashboardConnection = static function () use ($db, $arr, $showSetting): voi
 	$hasUrl = trim((string) ($arr['vldashboard_url'] ?? '')) !== '';
 	$hasToken = !empty($db->getValue('s_vlsm_instance', 'sc_api_token'));
 	$help = match (true) {
-		!$hasUrl => _translate("InteLIS sends no data to the National Dashboard (Smart Connect). Enter its URL to turn this on."),
-		$hasToken => _translate("InteLIS sends data to the National Dashboard (Smart Connect). Remove the URL to turn this off."),
-		default => _translate("InteLIS tries to connect at each sync. Some older dashboards work without a key, and always show this."),
+		!$hasUrl => _translate("Enter the URL to turn this on."),
+		$hasToken => _translate("Remove the URL to turn this off."),
+		default => _translate("Older dashboards always show this."),
 	};
 	$showSetting('', _translate("National Dashboard Connection"), $help, static function () use ($hasUrl, $hasToken): void { ?>
 		<p class="form-control-static config-key" id="dashboardConnection">
@@ -198,7 +198,7 @@ $showDashboardConnection = static function () use ($db, $arr, $showSetting): voi
 $showStsConnection = static function () use ($general, $showSetting): void {
 	$lab = ContainerRegistry::get(LabConnectService::class)->connectedLab();
 	$help = $lab === null
-		? _translate("This lab cannot sync. Ask your STS admin for a setup key, then run this command on the server: sudo intelis sts-setup")
+		? _translate("Ask your STS admin for a setup key, then run: sudo intelis sts-setup")
 		: '';
 	$showSetting('', _translate("STS Connection"), $help, static function () use ($general, $lab): void {
 		$lastSync = $general->getLastSTSSyncDateTime(); ?>
@@ -2151,7 +2151,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 				say('');
 				return;
 			}
-			say(<?= _jsEscape(_translate("Checking the key with the National Dashboard...")); ?>);
+			say(<?= _jsEscape(_translate("Checking the key...")); ?>);
 			$.ajax({
 				url: 'global-config-helper.php',
 				type: 'POST',
@@ -2164,12 +2164,12 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 				}
 			}).done(function (answer) {
 				if (number === last) {
-					say(answer.problem || <?= _jsEscape(_translate("The National Dashboard accepts this key. Select Save to keep it.")); ?>,
+					say(answer.problem || <?= _jsEscape(_translate("Key accepted. Select Save to keep it.")); ?>,
 						answer.problem ? 'is-refused' : 'is-accepted');
 				}
 			}).fail(function () {
 				if (number === last) {
-					say(<?= _jsEscape(_translate("The key could not be checked. It is checked again when you save.")); ?>, 'is-refused');
+					say(<?= _jsEscape(_translate("The key could not be checked. Please try again.")); ?>, 'is-refused');
 				}
 			});
 		};
