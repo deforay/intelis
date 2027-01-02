@@ -207,14 +207,19 @@ class SmartConnectService
         $url = rtrim(trim($url), '/');
         $notFound = _translate('No dashboard found at this URL.');
         $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        if (!in_array($scheme, ['http', 'https'], true) || !parse_url($url, PHP_URL_HOST)) {
+        // InteLIS adds a path to the URL, and a path after ? or # does not reach the server as one.
+        if (
+            !in_array($scheme, ['http', 'https'], true)
+            || !parse_url($url, PHP_URL_HOST)
+            || strpbrk($url, '?#') !== false
+        ) {
             return $notFound;
         }
         $result = $this->apiService->getHealth("$url/api/v2/health", true);
         $status = (int) ($result['httpStatusCode'] ?? 0);
         // Other software can have a page with this name too, so the answer must name Smart Connect.
         $answer = json_decode((string) ($result['body'] ?? ''), true);
-        $message = is_array($answer) ? ($answer['message'] ?? '') : '';
+        $message = is_array($answer) && ($answer['status'] ?? '') === 'success' ? ($answer['message'] ?? '') : '';
         if ($status === 200 && is_string($message) && str_starts_with($message, 'Smart Connect')) {
             return null;
         }

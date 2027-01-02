@@ -266,7 +266,8 @@ $mayNotChangeLabs = $general->isCloudLisNonAdmin()
 
 // Only a key that the dashboard accepts is saved. The check connects this server with the key, so
 // the save after the preview uses that answer and does not connect again.
-$dashboardUrl = rtrim(trim(_plainText((string) ($formSettings['vldashboard_url'] ?? $existing['vldashboard_url'] ?? ''))), '/');
+$enteredUrl = trim(_plainText((string) ($formSettings['vldashboard_url'] ?? $existing['vldashboard_url'] ?? '')));
+$dashboardUrl = rtrim($enteredUrl, '/');
 $checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardUrl, $existing): ?string {
     if ($newSmartConnectKey === '') {
         return null;
@@ -295,7 +296,7 @@ $checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardU
 
 // Only a URL where Smart Connect answers is saved. An unchanged one is not checked, so the other
 // settings can be saved while the dashboard does not answer. An empty one turns the connection off.
-$checkDashboardUrl = static fn(): ?string => $dashboardUrl === ''
+$checkDashboardUrl = static fn(): ?string => $enteredUrl === ''
     || SmartConnectService::isSameDashboard($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))
         ? null
         : ContainerRegistry::get(SmartConnectService::class)->urlProblem($dashboardUrl);
