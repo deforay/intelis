@@ -48998,6 +48998,33 @@ msgstr "Cette modification concerne tous les laboratoires et n'a pas été confi
 msgid "Configuration updated, except these settings. Their values are not allowed: %s"
 msgstr "Configuration mise à jour, sauf ces paramètres. Leurs valeurs ne sont pas autorisées : %s"
 
+msgid "General"
+msgstr "Général"
+
+msgid "Country and Language"
+msgstr "Pays et langue"
+
+msgid "Users and Privacy"
+msgstr "Utilisateurs et confidentialité"
+
+msgid "Samples and Results"
+msgstr "Échantillons et résultats"
+
+msgid "Printing and Export"
+msgstr "Impression et exportation"
+
+msgid "Connections"
+msgstr "Connexions"
+
+msgid "Custom Tests Settings"
+msgstr "Paramètres des tests personnalisés"
+
+msgid "Only settings sent to all labs"
+msgstr "Uniquement les paramètres envoyés à tous les laboratoires"
+
+msgid "Only settings that the STS can replace"
+msgstr "Uniquement les paramètres que le STS peut remplacer"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

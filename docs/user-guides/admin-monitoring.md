@@ -123,7 +123,7 @@ length of the sign-in.
 ??? info "Page Usage is empty"
 
     Recording is switched by **Track Page Usage** in
-    [General configuration](admin-general-configuration.md#global-settings).
+    [General configuration](admin-general-configuration.md#users-and-privacy).
     It is on by default.
 
 ## Check that data reached the STS

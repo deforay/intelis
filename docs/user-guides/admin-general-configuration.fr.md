@@ -3,8 +3,8 @@ description: Référence de chaque paramètre de la page Configuration général
 audience: [system-admin, lab-admin]
 module: [all]
 type: reference
-reviewed: 2026-11-19
-reviewed_against: 5.8.9
+reviewed: 2027-01-02
+reviewed_against: 5.9.49
 ---
 
 # Paramètres de la configuration générale
@@ -25,45 +25,52 @@ demandent d'abord l'accord de l'équipe nationale.
    choisir son panneau sous **Aller à une section**.
 4. Modifier le paramètre.
 5. Sélectionner **Enregistrer**.
-6. Vérifier l'effet avec la ligne correspondante de
+6. Sur le STS, InteLIS peut afficher la liste des modifications qui vont à tous
+   les laboratoires. Vérifier la liste, saisir `ALL LABS`, puis sélectionner
+   **Modifier tous les laboratoires**. Voir
+   [Paramètres envoyés à tous les laboratoires](#parametres-envoyes-a-tous-les-laboratoires).
+7. Vérifier l'effet avec la ligne correspondante de
    [Vérifier une modification](#verifier-une-modification).
 
-Les panneaux ci-dessous suivent l'ordre de la page. Le panneau d'un module
-n'apparaît que si l'installation exécute ce module.
+Sur un LIS en ligne partagé par plusieurs laboratoires, un utilisateur d'un seul
+laboratoire peut lire cette page mais ne peut pas l'enregistrer.
 
-## Réglages de l’instance
+## Paramètres envoyés à tous les laboratoires
 
-| Paramètre | Contrôle |
-| --- | --- |
-| Format de date | L'affichage des dates dans InteLIS : **DD-MMM-YYYY** (22-Sep-2026) ou **DD-MM-YYYY** (22-09-2026) |
-| Afficher l'option de cryptage des IIP | Si l'option de chiffrement des informations d'identification personnelle est proposée |
+Le STS envoie certains paramètres à chaque laboratoire à la synchronisation
+suivante. Sur le STS, ces paramètres portent **Envoyé à tous les laboratoires**
+sous leur nom. Sur un LIS, ils portent **Le STS peut remplacer cette valeur**,
+car une modification ultérieure sur le STS écrase la valeur du laboratoire.
 
-## Paramètres globaux
+Pour ne voir que ces paramètres, cocher **Uniquement les paramètres envoyés à
+tous les laboratoires** sur le STS, ou **Uniquement les paramètres que le STS
+peut remplacer** sur un LIS.
+
+Les panneaux ci-dessous suivent l'ordre de la page. Les panneaux sous **Général**
+s'appliquent à tous les tests. Chaque test a son panneau sous **Tests**, qui
+n'apparaît que si l'installation exécute ce test.
+
+## Pays et langue
 
 | Paramètre | Contrôle |
 | --- | --- |
 | Pays d'installation | La mise en page du formulaire de demande. Chaque pays a son formulaire |
 | Fuseau horaire par défaut | Le fuseau horaire porté par chaque fiche |
 | Paramètres régionaux du système | La langue de l'interface |
-| En-tête | Le titre imprimé sur les rapports |
-| Image du logo | Le logo imprimé sur les rapports |
+| Format de date | L'affichage des dates dans InteLIS : **DD-MMM-YYYY** (22-Sep-2026) ou **DD-MM-YYYY** (22-09-2026) |
+| Email du support | L'adresse qui reçoit les demandes d'assistance. Vide, le lien **Support** est masqué. Les demandes partent par le même serveur de messagerie que les e-mails de résultats, depuis l'adresse de **Modifier la configuration de l'e-mail des résultats du test** |
+| Préfixe téléphonique par défaut | L'indicatif téléphonique du pays |
+| Longueur maximale du numéro de téléphone | Le plus long numéro accepté par les formulaires, sans le préfixe |
+
+## Utilisateurs et confidentialité
+
+| Paramètre | Contrôle |
+| --- | --- |
+| Afficher l'option de cryptage des IIP | Si l'option de chiffrement des informations d'identification personnelle est proposée |
+| Clé de chiffrement des patients | Lecture seule. Affiche si la clé est définie, avec un identifiant. Les serveurs qui ont le même identifiant ont la même clé |
 | Permettre aux utilisateurs de modifier leur profil | Si les utilisateurs peuvent modifier leurs propres informations |
 | Suivre l'utilisation des pages | Si InteLIS enregistre les pages ouvertes par chaque utilisateur. **Oui** par défaut. Alimente la page Utilisation des pages |
 | Mode de formation | Marque l'installation comme un entraînement, et affiche le texte saisi à côté |
-| Format du code-barres | `C39`, `C39+`, `C128` ou `QRCODE` |
-| Le même utilisateur peut réviser et approuver | Si une même personne peut réviser et approuver un résultat |
-| Impression d'étiquettes code-barres des échantillons | **Désactivé**, **Imprimante Zebra** ou **Dymo LabelWriter 450**. Zebra et Dymo ajoutent une zone obligatoire **Format des étiquettes Zebra** ou **Format des étiquettes DYMO** contenant le modèle d'étiquette |
-| Autoriser les échantillons ne correspondant pas aux ID d'échantillons System lors de l'importation manuelle des résultats | Si un import manuel accepte des lignes dont l'ID de l'échantillon est inconnu d'InteLIS |
-| Email du support | L'adresse qui reçoit les demandes d'assistance. Vide, le lien **Support** est masqué. Les demandes partent par le même serveur de messagerie que les e-mails de résultats, depuis l'adresse de **Modifier la configuration de l'e-mail des résultats du test** |
-| Version minimale de l'application mobile | La plus ancienne version de l'application mobile autorisée à se connecter, par exemple `1.5.0`. Vide, toutes les versions sont autorisées |
-| Afficher la page Tablettes | Si le menu affiche **Admin → Surveillance → Tablettes**. **Automatique : dès qu'une tablette s'est connectée** est la valeur par défaut. **Oui** l'affiche toujours. **Non** la masque toujours |
-| Séparateur CSV, CSV Enveloppe | Le séparateur et les guillemets des fichiers CSV exportés |
-| Préfixe téléphonique par défaut | L'indicatif téléphonique du pays |
-| Longueur minimale du numéro de téléphone, Longueur maximale du numéro de téléphone | Les longueurs de numéro acceptées |
-| Mise en page PDF par lots | **Standard** ou **Compact** |
-| Jours d'expiration de l'échantillon | Nombre de jours après le prélèvement avant qu'un échantillon encore sans résultat passe à Expiré. Obligatoire, au moins 90 |
-| Jours de verrouillage des échantillons | Nombre de jours après la dernière modification avant qu'un échantillon Accepté ou Rejeté soit verrouillé. Obligatoire, au moins 7 |
-| Modèles de type de test | Un modèle PDF par type de test, avec sa **Marge de l'en-tête**, pour les rapports de résultats |
 
 ??? warning "Pays d'installation et Mode de formation"
 
@@ -83,21 +90,75 @@ n'apparaît que si l'installation exécute ce module.
     d'instance** sur **Mode autonome** dans **System Admin**. Voir
     [Utiliser l'espace System Admin](admin-system-administration.md).
 
-## Panneaux des modules
+## Échantillons et résultats
 
-Chaque module a son panneau : **Réglages de la charge virale**, **Paramètres
-EID**, **Paramètres Covid-19**, **Paramètres de l'hépatite**, **Réglages TB**,
-**Paramètres CD4** et **Paramètres des autres tests de laboratoire**. Une
+| Paramètre | Contrôle |
+| --- | --- |
+| Le même utilisateur peut réviser et approuver | Si une même personne peut réviser et approuver un résultat |
+| Approuver automatiquement les résultats de l'Interface Tool | Si les résultats reçus par l'outil d'interface sont approuvés sans contrôle humain. **Oui** par défaut. Distinct du paramètre API de chaque test |
+| Jours d'expiration de l'échantillon | Nombre de jours après le prélèvement avant qu'un échantillon encore sans résultat passe à Expiré. Obligatoire, au moins 90 |
+| Jours de verrouillage des échantillons | Nombre de jours après la dernière modification avant qu'un échantillon Accepté ou Rejeté soit verrouillé. Obligatoire, au moins 7 |
+| Autoriser les échantillons ne correspondant pas aux ID d'échantillons System lors de l'importation manuelle des résultats | Si un import manuel accepte des lignes dont l'ID de l'échantillon est inconnu d'InteLIS |
+
+!!! warning "Les résultats d'interface sont approuvés automatiquement par défaut"
+
+    Avec la valeur par défaut **Oui**, les résultats de l'outil d'interface sont
+    acceptés sans revue, même lorsque chaque paramètre d'approbation
+    automatique des résultats de l'API est désactivé. Si une personne doit revoir
+    ces résultats, régler **Approuver automatiquement les résultats de
+    l'Interface Tool** sur **Non**. Vérifier ensuite que le résultat suivant de
+    l'automate attend l'approbation et n'est pas Accepté.
+
+## Impression et exportation
+
+| Paramètre | Contrôle |
+| --- | --- |
+| En-tête | Le titre imprimé sur les rapports |
+| Image du logo | Le logo imprimé sur les rapports |
+| Format du nom du patient | **Prénom + Nom**, **Nom complet** ou **Cacher le nom du patient** |
+| Afficher l'émoticône/l'émoticône | Si les PDF de résultats portent un smiley. Seuls certains formulaires nationaux l'utilisent |
+| Mise en page PDF par lots | **Standard** ou **Compact** |
+| Format du code-barres | `C39`, `C39+`, `C128` ou `QRCODE` |
+| Impression d'étiquettes code-barres des échantillons | **Désactivé**, **Imprimante Zebra** ou **Dymo LabelWriter 450**. Zebra et Dymo ajoutent une zone obligatoire **Format des étiquettes Zebra** ou **Format des étiquettes DYMO** contenant le modèle d'étiquette |
+| Séparateur CSV, CSV Enveloppe | Le séparateur et les guillemets des fichiers CSV exportés |
+| Modèles de type de test | Un modèle PDF par type de test, avec sa **Marge de l'en-tête**, pour les rapports de résultats |
+
+Régler **Format du nom du patient** sur **Cacher le nom du patient** lorsque les
+PDF de résultats passent par un circuit qui ne doit pas porter de noms de
+patients.
+
+## Connexions
+
+| Paramètre | Contrôle |
+| --- | --- |
+| Synchroniser les demandes des derniers (jours) | La période dans laquelle chaque synchronisation cherche les demandes modifiées |
+| Les laboratoires acceptent les commandes du STS | Si un laboratoire exécute les commandes envoyées par le STS |
+| Les laboratoires acceptent les mises à jour lancées depuis le STS | Si le STS peut lancer une mise à jour d'InteLIS dans un laboratoire |
+| Limiter les utilisateurs de l'API à leurs propres structures | Si l'API refuse les échantillons des structures qui ne sont pas rattachées à l'utilisateur. Affiché seulement sur le STS |
+| Renouveler les jetons API après (jours) | L'âge auquel un jeton API est remplacé. `0` signifie jamais |
+| Autoriser les connexions de l'Interface Tool | Si l'API de l'outil d'interface est ouverte, et si le panneau **Connexions des outils d'interface** apparaît sur les laboratoires d'analyse. **Non** par défaut |
+| Nom du menu de l'APP mobile | Le nom que l'application mobile affiche pour cette installation |
+| Version minimale de l'application mobile | La plus ancienne version de l'application mobile autorisée à se connecter, par exemple `1.5.0`. Vide, toutes les versions sont autorisées |
+| Afficher la page Tablettes | Si le menu affiche **Admin → Surveillance → Tablettes**. **Automatique : dès qu'une tablette s'est connectée** est la valeur par défaut. **Oui** l'affiche toujours. **Non** la masque toujours |
+| URL du tableau de bord national | Le tableau de bord vers lequel pointe cette installation |
+| Clé Smart Connect | Lecture seule. Affiche si la clé est définie, avec ses derniers caractères |
+
+## Panneaux des tests
+
+Chaque test a son panneau : **Réglages de la charge virale**, **Paramètres EID**,
+**Paramètres CD4**, **Réglages TB**, **Paramètres de l'hépatite**, **Paramètres
+Covid-19** et **Paramètres des tests personnalisés**. Une
 modification dans un panneau n'atteint pas les autres.
 
 | Paramètre | Contrôle | Panneaux |
 | --- | --- | --- |
 | ID de l'échantillon | La construction des ID d'échantillon de ce module. Voir [Formats d'ID d'échantillon](#formats-did-dechantillon) | Tous |
 | Longueur minimale de l'identifiant du patient | Le plus court identifiant de patient accepté par le formulaire | Tous |
-| Demande de copie sur les formulaires Enregistrer et Suivant | Si **Enregistrer et suivant** reporte les valeurs de la demande précédente | Tous. Seuls certains formulaires nationaux l'utilisent |
+| Demande de copie sur les formulaires Enregistrer et Suivant | Si **Enregistrer et suivant** reporte les valeurs de la demande précédente | Charge virale, EID, Covid-19. Seuls certains formulaires nationaux l'utilisent |
 | Approbation automatique des résultats API VL, Approbation automatique des résultats API EID, Approbation automatique des résultats API COVID-19, Approbation automatique des résultats de l'API TB | Si les résultats reçus par l'API sont approuvés sans contrôle humain | Charge virale, EID, Covid-19, TB |
 | Afficher le nom du participant dans le manifeste VL / EID / COVID-19 / TB / CD4, Afficher le nom du participant dans le manifeste hépatite, Afficher le nom du participant dans le manifeste des tests de laboratoire personnalisés | Si le nom du participant s'imprime sur le manifeste de ce module | Tous |
 | Tests de confirmation positifs Covid-19 requis | Si un résultat COVID-19 positif demande un test de confirmation | Covid-19 |
+| Afficher le tableau des tests dans le PDF des résultats | Si le PDF de résultats liste chaque test réalisé | Covid-19, Tests personnalisés |
 
 Les **Réglages de la charge virale** portent en plus :
 
@@ -106,6 +167,9 @@ Les **Réglages de la charge virale** portent en plus :
 | Limite du seuil de charge virale | La valeur à partir de laquelle un résultat est élevé |
 | VL Objectif mensuel | **Activer** ou **Désactiver**. Activé, le tableau de bord montre le travail de chaque laboratoire face à ses objectifs. Les objectifs eux-mêmes se règlent par laboratoire d'analyse, sous [Configurer un laboratoire d'analyse](admin-facilities.md#configurer-un-laboratoire-danalyse) |
 | Interpréter et convertir les résultats de la LV | Si InteLIS convertit et interprète les valeurs de charge virale importées |
+| Afficher le résultat du journal VL | Si la valeur logarithmique s'imprime à côté des copies par millilitre |
+| Message sur la charge virale élevée | Le message imprimé sur un résultat égal ou supérieur au seuil |
+| Message de faible charge virale | Le message imprimé sur un résultat inférieur au seuil |
 | Format d'exportation de la charge virale | **Format par défaut** ou **Format CRESAR**. Seuls certains formulaires nationaux l'utilisent |
 
 Les **Réglages TB** portent en plus :
@@ -143,51 +207,6 @@ dans `VL0826-NMC-0019`.
 Un nouveau format ou préfixe s'applique aux échantillons enregistrés à partir de
 ce moment. Les échantillons existants gardent l'ancien : le laboratoire a alors
 deux schémas en même temps.
-
-## Paramètres de l'application mobile
-
-| Paramètre | Contrôle |
-| --- | --- |
-| Nom du menu de l'APP mobile | Le nom que l'application mobile affiche pour cette installation |
-
-## Connecter
-
-| Paramètre | Contrôle |
-| --- | --- |
-| URL du tableau de bord national | Le tableau de bord vers lequel pointe cette installation |
-
-## Paramètres PDF des résultats de charge virale
-
-| Paramètre | Contrôle |
-| --- | --- |
-| Afficher l'émoticône/l'émoticône | Si le PDF de résultats porte un smiley pour un résultat supprimé |
-| Afficher le résultat du journal VL | Si la valeur logarithmique s'imprime à côté des copies par millilitre |
-| Message sur la charge virale élevée | Le message imprimé sur un résultat égal ou supérieur au seuil |
-| Message de faible charge virale | Le message imprimé sur un résultat inférieur au seuil |
-| Format du nom du patient | **Prénom + Nom**, **Nom complet** ou **Cacher le nom du patient** |
-
-Régler **Format du nom du patient** sur **Cacher le nom du patient** lorsque les
-PDF de résultats passent par un circuit qui ne doit pas porter de noms de
-patients.
-
-## Paramètres absents de cette page
-
-| Paramètre | Par défaut | Contrôle |
-| --- | --- | --- |
-| Auto Approve Interface Results | `yes` | Si les résultats reçus par l'outil d'interface sont approuvés sans contrôle humain. Distinct des paramètres API de chaque module |
-| Interface API Enabled | `no` | Si l'API de l'outil d'interface est ouverte, et si le panneau **Connexions des outils d'interface** apparaît sur les laboratoires d'analyse |
-
-Le support InteLIS modifie ces deux paramètres sur demande.
-
-!!! warning "Les résultats d'interface sont approuvés automatiquement par défaut"
-
-    Avec la valeur par défaut `yes`, les résultats de l'outil d'interface sont
-    acceptés sans revue, même lorsque chaque paramètre d'approbation
-    automatique des résultats de l'API est désactivé. Un laboratoire qui exige
-    une revue humaine des résultats d'interface demande au support de régler
-    Auto Approve Interface Results sur `no`. Vérifier ensuite que le résultat
-    suivant de l'automate arrive dans la file d'approbation, et non comme
-    Accepté.
 
 ## Vérifier une modification
 

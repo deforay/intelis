@@ -132,7 +132,7 @@ l'utilisateur. Ce n'est pas la durée de la connexion.
 ??? info "Utilisation des pages est vide"
 
     L'enregistrement dépend de **Suivre l'utilisation des pages** dans la
-    [Configuration générale](admin-general-configuration.md#parametres-globaux).
+    [Configuration générale](admin-general-configuration.md#utilisateurs-et-confidentialite).
     Il est activé par défaut.
 
 ## Vérifier que les données ont atteint le STS
