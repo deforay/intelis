@@ -126,6 +126,10 @@ foreach ($_POST as $fieldName => $fieldValue) {
         continue;
     }
     $fieldName = strtolower((string) $fieldName);
+    // No field of the page has this name. It is saved only from the checked templates below.
+    if ($fieldName === 'report_format') {
+        continue;
+    }
     unset($formSettings[$fieldName]);
     if ($fieldName === 'r_mandatory_fields') {
         $fieldValue = implode(',', (array) $fieldValue);
