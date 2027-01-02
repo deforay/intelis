@@ -297,7 +297,8 @@ $checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardU
 // Only a URL where Smart Connect answers is saved. An unchanged one is not checked, so the other
 // settings can be saved while the dashboard does not answer. An empty one turns the connection off.
 $checkDashboardUrl = static fn(): ?string => $enteredUrl === ''
-    || SmartConnectService::isSameDashboard($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? '')))
+    || ($dashboardUrl !== ''
+        && SmartConnectService::isSameDashboard($dashboardUrl, _plainText((string) ($existing['vldashboard_url'] ?? ''))))
         ? null
         : ContainerRegistry::get(SmartConnectService::class)->urlProblem($dashboardUrl);
 

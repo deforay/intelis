@@ -847,12 +847,13 @@ final class GlobalConfigAllLabsTest extends TestCase
     public static function dashboardUrls(): iterable
     {
         $new = 'https://other.example/dashboard/';
+        $other = '{"status":"success","message":"OK"}';
         $notFound = 'No dashboard found at this URL.';
         $noAnswer = 'The dashboard could not be reached. Please try again.';
         yield 'Smart Connect' => [$new, [self::DASHBOARD], null];
         yield 'InteLIS or an old dashboard' => [$new, [[404, '{"error":{"code":404}}']], $notFound];
         yield 'a page of other software' => [$new, [[200, '<html></html>']], $notFound];
-        yield 'the health page of other software' => [$new, [[200, '{"message":"OK"}']], $notFound];
+        yield 'the health page of other software' => [$new, [[200, $other]], $notFound];
         $unwell = '{"status":"error","message":"Smart Connect is unavailable"}';
         yield 'Smart Connect with a problem' => [$new, [[200, $unwell]], $notFound];
         yield 'a broken server' => [$new, [[502, '']], $noAnswer];
@@ -892,6 +893,20 @@ final class GlobalConfigAllLabsTest extends TestCase
                 (string) $requests[0]['request']->getUri()
             );
         }
+    }
+
+    #[RunInSeparateProcess]
+    public function testASlashIsRefusedAlsoWhenNoUrlIsSaved(): void
+    {
+        $this->actAs('standalone');
+        $requests = $this->dashboard([]);
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = '' WHERE name = 'vldashboard_url'");
+
+        $this->save(['vldashboard_url' => '///']);
+
+        self::assertSame('', $this->setting('vldashboard_url')[0]);
+        self::assertSame('No dashboard found at this URL. Nothing was saved.', $_SESSION['alertMsg']);
+        self::assertCount(0, $requests);
     }
 
     #[TestWith(['checkDashboardUrl', 'problem', 'No dashboard found at this URL.'])]
