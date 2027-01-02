@@ -30,10 +30,32 @@ $inProvince = static function (string $name) use ($geoDb): array {
     $values = ['%' . DatabaseService::likeLiteral($name) . '%'];
     $ids = $geoDb->provinceIds($name);
     if ($ids !== []) {
-        $where .= " OR SUBSTRING_INDEX(patient_province, '##', 1) IN (" . implode(', ', array_fill(0, count($ids), '?')) . ')';
+        $where .= " OR TRIM(SUBSTRING_INDEX(patient_province, '##', 1)) IN (" . implode(', ', array_fill(0, count($ids), '?')) . ')';
         array_push($values, ...$ids);
     }
     return ["($where)", $values];
+};
+
+/**
+ * The requests whose field contains the text.
+ *
+ * @return array{string, list<string>}
+ */
+$contains = static fn(string $field, string $text): array
+    => ["$field LIKE ?", ['%' . DatabaseService::likeLiteral($text) . '%']];
+
+/**
+ * The different places that requests hold in the field. A lab user gets those of the
+ * user's own lab, and of requests that are not at a lab yet.
+ *
+ * @param list<string> $values
+ * @return list<string>
+ */
+$places = static function (string $field, string $where = '1=1', array $values = []) use ($db, $general): array {
+    $labScope = $general->labScopeWhere('');
+    $where .= $labScope === '' ? '' : " AND $labScope";
+    $rows = $db->rawQuery("SELECT DISTINCT $field FROM form_covid19 WHERE $where AND $field IS NOT NULL", $values);
+    return array_column($rows ?: [], $field);
 };
 
 $text = '';
@@ -47,23 +69,19 @@ if (isset($_GET['type']) && $_GET['type'] == 'district') {
 
 if (!isset($_POST['pName']) && !isset($_POST['zName'])) {
     $text = $_GET['q'];
-    $values = [];
 
     if ($text != "") {
-        $cQuery = "SELECT DISTINCT $field FROM form_covid19 WHERE $field like '%" . $db->escapeLike($text) . "%' AND $field is not null";
+        $names = $places($field, ...$contains($field, (string) $text));
     } elseif ($_GET['zName'] != "") {
-        $cQuery = "SELECT DISTINCT $field FROM form_covid19 WHERE patient_zone like '%" . $db->escapeLike($_GET['zName']) . "%' AND $field is not null";
+        $names = $places($field, ...$contains('patient_zone', (string) $_GET['zName']));
     } elseif ($_GET['pName'] != "") {
-        [$where, $values] = $inProvince((string) $_GET['pName']);
-        $cQuery = "SELECT DISTINCT $field FROM form_covid19 WHERE $where AND $field is not null";
+        $names = $places($field, ...$inProvince((string) $_GET['pName']));
     } else {
-        $cQuery = "SELECT DISTINCT $field FROM form_covid19 WHERE $field is not null";
+        $names = $places($field);
     }
-    $cResult = $db->rawQuery($cQuery, $values);
     $echoResult = [];
-    if (!empty($cResult)) {
+    if ($names !== []) {
         // An older request holds its province's id, so two rows can name the same province
-        $names = array_column($cResult, $field);
         if ($field === 'patient_province') {
             $names = array_unique(array_map($geoDb->provinceName(...), $names));
         }
@@ -77,25 +95,11 @@ if (!isset($_POST['pName']) && !isset($_POST['zName'])) {
     $result = ["result" => $echoResult];
     echo json_encode($result);
 } elseif (isset($_POST['pName']) && $_POST['pName'] != "") {
-    [$where, $values] = $inProvince((string) $_POST['pName']);
-    $cResult = $db->rawQuery("SELECT DISTINCT patient_zone FROM form_covid19 WHERE $where AND patient_zone is not null", $values);
-    $option = [];
-    if (!empty($cResult)) {
-        foreach ($cResult as $row) {
-            $option[$row['patient_zone']] = $row['patient_zone'];
-        }
-        $option["other"] = "Other";
-    }
+    $names = $places('patient_zone', ...$inProvince((string) $_POST['pName']));
+    $option = $names === [] ? [] : array_combine($names, $names) + ['other' => 'Other'];
     echo $general->generateSelectOptions($option, null, '-- Sélectionner --');
 } elseif (isset($_POST['zName']) && $_POST['zName'] != "") {
-    $cQuery = "SELECT DISTINCT patient_district FROM form_covid19 WHERE patient_zone like '%" . $db->escapeLike($_POST['zName']) . "%' AND patient_district is not null";
-    $cResult = $db->rawQuery($cQuery);
-    $option = [];
-    if (!empty($cResult)) {
-        foreach ($cResult as $row) {
-            $option[$row['patient_district']] = $row['patient_district'];
-        }
-        $option["other"] = "Other";
-    }
+    $names = $places('patient_district', ...$contains('patient_zone', (string) $_POST['zName']));
+    $option = $names === [] ? [] : array_combine($names, $names) + ['other' => 'Other'];
     echo $general->generateSelectOptions($option, null, '-- Sélectionner --');
 }
