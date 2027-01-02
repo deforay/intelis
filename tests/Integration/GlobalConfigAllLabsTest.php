@@ -853,10 +853,15 @@ final class GlobalConfigAllLabsTest extends TestCase
         yield 'InteLIS or an old dashboard' => [$new, [[404, '{"error":{"code":404}}']], $notFound];
         yield 'a page of other software' => [$new, [[200, '<html></html>']], $notFound];
         yield 'the health page of other software' => [$new, [[200, '{"message":"OK"}']], $notFound];
+        $unwell = '{"status":"error","message":"Smart Connect is unavailable"}';
+        yield 'Smart Connect with a problem' => [$new, [[200, $unwell]], $notFound];
         yield 'a broken server' => [$new, [[502, '']], $noAnswer];
         // No answer is prepared for these, so a request would be counted.
         yield 'not a URL' => ['dashboard', [], $notFound];
         yield 'another scheme' => ['ftp://other.example', [], $notFound];
+        yield 'a URL with a fragment' => ['https://other.example/api/v2/health#a', [], $notFound];
+        yield 'a URL with a query' => ['https://other.example/?a=b', [], $notFound];
+        yield 'only a slash' => ['/', [], $notFound];
         yield 'the saved URL' => ['https://sc.example/', [], null];
         yield 'no URL' => ['', [], null];
     }
@@ -868,8 +873,12 @@ final class GlobalConfigAllLabsTest extends TestCase
     {
         $this->actAs('standalone');
         $requests = $this->dashboard($answers);
+        $sampleType = $this->setting('sample_type')[0];
+        self::assertNotSame('changed', $sampleType);
 
         $this->save(['vldashboard_url' => $url, 'sample_type' => 'changed']);
+
+        self::assertSame($problem === null ? 'changed' : $sampleType, $this->setting('sample_type')[0]);
 
         self::assertSame($problem === null ? $url : 'https://sc.example', $this->setting('vldashboard_url')[0]);
         self::assertSame(
