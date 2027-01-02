@@ -162,6 +162,7 @@ class SmartConnectService
             return null;
         }
 
+        $savedUrl = (string) $this->general->getGlobalConfig('vldashboard_url');
         ['status' => $status, 'message' => $message, 'token' => $token] = $this->requestToken(
             $this->baseUrl(),
             $this->general->getGlobalConfig('smart_connect_enrollment_key') ?: null
@@ -179,9 +180,31 @@ class SmartConnectService
             return null;
         }
 
-        $this->saveToken($token);
+        // The URL can change while the dashboard answers. Its token must not stay for the next one.
+        $this->db->rawQuery(
+            "UPDATE s_vlsm_instance SET sc_api_token = ?
+             WHERE EXISTS (SELECT 1 FROM global_config WHERE name = 'vldashboard_url' AND value = ?)",
+            [$token, $savedUrl]
+        );
 
         return $token;
+    }
+
+    /** Whether two URLs are one dashboard. One server can have several, each with its own path. */
+    public static function isSameDashboard(string $a, string $b): bool
+    {
+        $plain = static function (string $url): string {
+            $url = rtrim(trim($url), '/');
+            $path = (string) parse_url($url, PHP_URL_PATH);
+            return strtolower(substr($url, 0, strlen($url) - strlen($path))) . $path;
+        };
+        return $plain($a) === $plain($b);
+    }
+
+    /** Whether a text can be a key at all. A header or a log could read other characters in another way. */
+    public static function isKeyText(string $key): bool
+    {
+        return preg_match('/^[\x21-\x7E]{1,255}$/D', $key) === 1;
     }
 
     /**
@@ -200,9 +223,7 @@ class SmartConnectService
         if (!in_array($scheme, ['http', 'https'], true) || !parse_url($dashboardUrl, PHP_URL_HOST)) {
             return ['problem' => _translate('Enter the National Dashboard URL first.'), 'token' => null];
         }
-        // Not text that a key can be, and a header or a log could read it in another way.
-        $isText = preg_match('/^[\x21-\x7E]{1,255}$/D', $key) === 1;
-        ['status' => $status, 'token' => $token] = $isText
+        ['status' => $status, 'token' => $token] = self::isKeyText($key)
             ? $this->requestToken($dashboardUrl, $key)
             : ['status' => 401, 'token' => null];
 
