@@ -216,11 +216,11 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 				</ul>
 				<div class="navbar-custom-menu">
 					<ul class="nav navbar-nav">
-						<?php if (!empty(SYSTEM_CONFIG['recency']['crosslogin']) && SYSTEM_CONFIG['recency']['crosslogin'] === true && !empty(SYSTEM_CONFIG['recency']['url'])) {
+						<?php if (\App\Services\RecencySignInCode::isSetUp((array) (SYSTEM_CONFIG['recency'] ?? []))) {
 							?>
 							<li class="user-menu">
 								<a onclick="setCrossLogin();"
-									href="<?= rtrim((string) SYSTEM_CONFIG['recency']['url'], "/") . '/login?u=' . base64_encode((string) $_SESSION['loginId']) . '&t=' . ($_SESSION['crossLoginPass']) . '&name=' . base64_encode((string) $_SESSION['userName']); ?>"
+									href="<?= htmlspecialchars(\App\Services\RecencySignInCode::address(SYSTEM_CONFIG['recency'])); ?>"
 									class="btn btn-link"><i class="fa-solid fa-arrow-up-right-from-square"></i>
 									<?= _translate('Recency'); ?>
 								</a>

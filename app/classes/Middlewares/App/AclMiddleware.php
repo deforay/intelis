@@ -44,6 +44,9 @@ class AclMiddleware implements MiddlewareInterface
         // the session user's password, and only after checking the current one.
         '/users/change-password.php',
         '/users/change-password-helper.php',
+        // Every signed-in user may open Recency, also in a session from before this page
+        // existed. It names only the session's own user.
+        '/users/recency-sign-in.php',
         // A sendBeacon carries no X-Requested-With header, so the AJAX bypass
         // above does not cover the last flush of a page being unloaded. The
         // endpoint authorizes itself: it only updates rows belonging to the

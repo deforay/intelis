@@ -167,11 +167,6 @@ try {
                                                     WHERE f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
             $_SESSION['mappedProvinces'] = implode(',', array_column($provinceResult, 'facility_state_id'));
         }
-        $_SESSION['crossLoginPass'] = null;
-        if (SYSTEM_CONFIG['recency']['crosslogin'] === true && !empty(SYSTEM_CONFIG['recency']['url'])) {
-            $crossLoginSalt = base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']);
-            $_SESSION['crossLoginPass'] = CommonService::encrypt($typedPassword, $crossLoginSalt);
-        }
         //Add event log
         $eventType = 'login';
         $action = $userRow['user_name'] . ' logged in';
