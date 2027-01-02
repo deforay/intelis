@@ -6,3 +6,15 @@
 UPDATE `global_config` SET `value` = 'en_US' WHERE `name` = 'app_locale' AND `value` = 'en_EN';
 
 UPDATE `system_config` SET `value` = '5.9.48' WHERE `system_config`.`name` = 'sc_version';
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

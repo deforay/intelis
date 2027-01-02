@@ -727,8 +727,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									<div class="row" style="margin-top:10px;">
 										<div class="col-md-6">
 											<div class="form-group">
-												<label for="auto_approval"
-													class="col-lg-4 control-label"><?php echo _translate("Same user can Review and Approve"); ?>
+												<label class="col-lg-4 control-label"><?php echo _translate("Same user can Review and Approve"); ?>
 												</label>
 												<div class="col-lg-8">
 													<br>
@@ -743,7 +742,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									<div class="row">
 										<div class="col-md-6">
 											<div class="form-group">
-												<label for="instance_type"
+												<label for="bar_code_printing"
 													class="col-lg-4 control-label"><?php echo _translate("Sample ID Barcode Label Printing"); ?>
 													<span class="mandatory">*</span> </label>
 												<div class="col-lg-8">
@@ -1224,8 +1223,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 										<div class="row">
 											<div class="col-md-12">
 												<div class="form-group">
-													<label for="auto_approval"
-														class="col-lg-2 control-label"><?php echo _translate("Sample ID"); ?><br><?php echo _translate("Format"); ?>
+													<label class="col-lg-2 control-label"><?php echo _translate("Sample ID"); ?><br><?php echo _translate("Format"); ?>
 														<span class="mandatory">*</span> </label>
 													<div class="col-lg-10">
 														<?php
