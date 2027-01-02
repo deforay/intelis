@@ -26,24 +26,10 @@ $artNo = (string) ($_GET['id'] ?? $_GET['artNo'] ?? '');
 $motherId = (string) ($_GET['motherId'] ?? '');
 
 // Built before the query builder below: it runs its own queries on $db.
-$limit = $patientsService->searchLimit();
+$ids = $patientsService->searchRequestIds('form_eid', $artNo !== '' ? $artNo : $motherId, $artNo === '');
 
 $db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
-if(!empty($artNo)){
-	$db->whereRaw(
-		"vl.child_id LIKE ? OR vl.child_name LIKE ? OR vl.child_surname LIKE ? OR vl.caretaker_phone_number LIKE ?",
-		["%$artNo%", "%$artNo%", "%$artNo%", "%$artNo%"]
-	);
-}
-if(!empty($motherId)){
-	$db->whereRaw(
-		"vl.mother_id LIKE ? OR vl.mother_name LIKE ? OR vl.mother_surname LIKE ? OR vl.caretaker_address LIKE ? OR vl.caretaker_phone_number LIKE ?",
-		["%$motherId%", "%$motherId%", "%$motherId%", "%$motherId%", "%$motherId%"]
-	);
-}
-if ($limit !== '') {
-	$db->whereRaw($limit);
-}
+$db->whereRaw("vl.eid_id IN (" . $db->inIntList($ids) . ")");
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");
 

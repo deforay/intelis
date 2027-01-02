@@ -25,16 +25,10 @@ $_GET = _sanitizeInput($request->getQueryParams());
 $artNo = (string) $_GET['artNo'];
 
 // Built before the query builder below: it runs its own queries on $db.
-$limit = $patientsService->searchLimit();
+$ids = $patientsService->searchRequestIds('form_vl', $artNo);
 
 $db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
-$db->whereRaw(
-    "vl.patient_art_no LIKE ? OR vl.patient_first_name LIKE ? OR vl.patient_middle_name LIKE ? OR vl.patient_last_name LIKE ?",
-    ["%$artNo%", "%$artNo%", "%$artNo%", "%$artNo%"]
-);
-if ($limit !== '') {
-    $db->whereRaw($limit);
-}
+$db->whereRaw("vl.vl_sample_id IN (" . $db->inIntList($ids) . ")");
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");
 

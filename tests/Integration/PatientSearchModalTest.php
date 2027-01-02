@@ -36,7 +36,7 @@ final class PatientSearchModalTest extends TestCase
     /** Module => [page, table, id column, name column, search parameter]. */
     private const array MODULES = [
         'vl' => ['/vl/requests/patient-modal.php', 'form_vl', 'vl_sample_id', 'patient_first_name', 'artNo'],
-        'eid' => ['/eid/requests/patient-modal.php', 'form_eid', 'eid_id', 'child_name', 'artNo'],
+        'eid' => ['/eid/requests/patient-modal.php', 'form_eid', 'eid_id', 'child_name', 'id'],
         'cd4' => ['/cd4/requests/patient-modal.php', 'form_cd4', 'cd4_id', 'patient_first_name', 'artNo'],
         'generic-tests' => [
             '/generic-tests/requests/patient-modal.php', 'form_generic', 'sample_id', 'patient_first_name', 'artNo',
@@ -72,13 +72,16 @@ final class PatientSearchModalTest extends TestCase
         ?string $patientProvince = null,
         array $extraRow = [],
         array $encrypted = [],
-        bool $countOnly = false,
-        array $session = []
+        bool $answerOnly = false,
+        array $session = [],
+        bool $mother = false,
+        int $oldImports = 0
     ): string {
         if (!self::booted()) {
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         [$page, $table, $idColumn, $nameColumn, $parameter] = self::MODULES[$module];
+        $parameter = $mother ? 'motherId' : $parameter;
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'roles', 'user_details', 'system_config', 'global_config', 'facility_details', 'geographical_divisions',
             'r_sample_status', $table,
@@ -125,6 +128,14 @@ final class PatientSearchModalTest extends TestCase
             $db->insert($table, $extraRow + [
                 $idColumn => 7, 'unique_id' => "$module-7", 'vlsm_instance_id' => 'test',
                 'facility_id' => 1, 'lab_id' => 10, 'sample_collection_date' => '2026-11-01 00:00:00',
+            ] + ($table === 'form_generic' ? ['request_created_by' => 'u'] : []));
+        }
+
+        for ($id = 101; $id <= 100 + $oldImports; $id++) {
+            $db->insert($table, [
+                $idColumn => $id, 'unique_id' => "$module-$id", 'vlsm_instance_id' => 'test', 'result_status' => 6,
+                'facility_id' => 1, 'lab_id' => 10, $nameColumn => 'Asha-old-import',
+                'sample_collection_date' => '2019-01-01 00:00:00',
             ]);
         }
 
@@ -136,11 +147,11 @@ final class PatientSearchModalTest extends TestCase
         }
 
         LegacyAppHarness::withSession(self::LAB_10_OPERATOR);
-        if ($countOnly) {
-            $count = str_replace('patient-modal.php', 'search-patients.php', $page);
+        if ($answerOnly) {
+            $answer = str_replace('patient-modal.php', 'search-patients.php', $page);
             return trim(LegacyAppHarness::runPageInProcess(
-                $count,
-                ['artPatientNo' => $term],
+                $answer,
+                [['motherId' => 'motherNo', 'id' => 'childIdNo'][$parameter] ?? 'artPatientNo' => $term],
                 $session + self::LAB_10_OPERATOR
             )['body']);
         }
@@ -171,31 +182,142 @@ final class PatientSearchModalTest extends TestCase
     public function testEncryptedPatientsOfOtherClinicsAndLabsStayOut(string $module): void
     {
         // Request 1 is the user's own, 3 is at another lab, and 4 comes from another clinic
-        self::assertSame('5', $this->search($module, 'Asha', encrypted: [1, 3, 4], countOnly: true));
+        $found = fn(string $name): string => $this->search($module, $name, encrypted: [1, 3, 4], answerOnly: true);
+
+        self::assertSame('1', $found('Asha-secret-own-lab'));
+        self::assertSame('0', $found('Asha-secret-other-lab'));
+        self::assertSame('0', $found('Asha-secret-other-facility'));
+        self::assertSame('1', $found('Asha-other-lab'), 'plain details are found');
     }
 
-    /** @return iterable<string, array{array<string, mixed>, int}> the session, and the request it must not find */
+    /** @return iterable<string, array{array<string, mixed>, string}> the session, and the name it must not find */
     public static function singleLimits(): iterable
     {
-        yield 'a lab user, who has no list of clinics' => [['facilityMap' => null], 3];
-        yield 'a clinic user, who has no lab' => [['accessType' => 'collection-site', 'labId' => null], 4];
+        yield 'a lab user, who has no list of clinics' => [['facilityMap' => null], 'Asha-secret-other-lab'];
+        yield 'a clinic user, who has no lab' => [
+            ['accessType' => 'collection-site', 'labId' => null], 'Asha-secret-other-facility',
+        ];
     }
 
     /** @param array<string, mixed> $session */
     #[DataProvider('singleLimits')]
     #[RunInSeparateProcess]
-    public function testEachLimitAloneKeepsEncryptedPatientsOut(array $session, int $hidden): void
+    public function testEachLimitAloneKeepsEncryptedPatientsOut(array $session, string $hidden): void
     {
-        $count = $this->search('vl', 'Asha', encrypted: [1, $hidden], countOnly: true, session: $session);
+        $found = fn(string $name): string
+            => $this->search('vl', $name, encrypted: [1, 3, 4], answerOnly: true, session: $session);
 
-        // The four plain requests, and the user's own encrypted one
-        self::assertSame('5', $count);
+        self::assertSame('1', $found('Asha-secret-own-lab'));
+        self::assertSame('0', $found($hidden));
+    }
+
+    private const array SURNAME_COLUMNS = [
+        'vl' => 'patient_last_name', 'cd4' => 'patient_last_name', 'generic-tests' => 'patient_last_name',
+        'eid' => 'child_surname', 'covid-19' => 'patient_surname', 'tb' => 'patient_surname',
+    ];
+
+    /** Staff type a full name. Each word can be in another field, in any order. */
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testAFullNameIsFoundInAnyOrder(string $module): void
+    {
+        $patient = [self::MODULES[$module][3] => 'Ada', self::SURNAME_COLUMNS[$module] => 'Lovelace']
+            + ($module === 'eid' ? [] : ['result_status' => 6]);
+        $search = fn(string $text, bool $answerOnly): string
+            => $this->search($module, $text, extraRow: $patient, answerOnly: $answerOnly);
+
+        self::assertStringContainsString('Lovelace', $search('ada  lovelace ', false));
+        self::assertSame('1', $search('Lovelace Ada', true));
+        self::assertSame('0', $search('Ada Asha', true), 'both words have to fit one patient');
+        self::assertSame('0', $search('Lovelace Asha', true), 'also when the longer word fits');
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function textsThatNameNobody(): iterable
+    {
+        $texts = ['nothing' => '', 'spaces' => '  ', 'any text' => '%', 'any letter' => 'Ash_-own-lab'];
+        foreach (array_keys(self::MODULES) as $module) {
+            foreach ($texts as $name => $text) {
+                yield "$module, $name" => [$module, $text];
+            }
+        }
+    }
+
+    /** A search has to name a patient. It cannot list the patients of every lab. */
+    #[DataProvider('textsThatNameNobody')]
+    #[RunInSeparateProcess]
+    public function testATextThatNamesNobodyListsNobody(string $module, string $text): void
+    {
+        self::assertSame('0', $this->search($module, $text, answerOnly: true));
+        self::assertStringNotContainsString('onclick="getPatientDetails(', $this->search($module, $text));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function idsWithLiteralCharacters(): iterable
+    {
+        foreach (array_keys(self::MODULES) as $module) {
+            yield "$module, percent" => [$module, 'P%77'];
+            yield "$module, underscore" => [$module, 'P_77'];
+        }
+    }
+
+    #[DataProvider('idsWithLiteralCharacters')]
+    #[RunInSeparateProcess]
+    public function testAPercentOrUnderscoreInAnIdIsFound(string $module, string $id): void
+    {
+        $idColumn = match ($module) {
+            'vl', 'cd4' => 'patient_art_no',
+            'eid' => 'child_id',
+            default => 'patient_id',
+        };
+        $search = fn(string $saved, bool $answerOnly): string => $this->search(
+            $module,
+            $id,
+            extraRow: [$idColumn => $saved, self::MODULES[$module][3] => 'Lovelace']
+                + ($module === 'eid' ? [] : ['result_status' => 6]),
+            answerOnly: $answerOnly
+        );
+
+        self::assertSame('1', $search($id, true));
+        self::assertStringContainsString('Lovelace', $search($id, false));
+        self::assertSame('0', $search('PX77', true), 'another character in its place');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnImportOfOldSamplesDoesNotHideTheLatestOnes(): void
+    {
+        self::assertStringContainsString('Asha-own-lab', $this->search('vl', 'Asha', oldImports: 30));
+    }
+
+    /** No word is dropped in silence: that would list patients who do not match. */
+    #[RunInSeparateProcess]
+    public function testASearchWithTooManyWordsFindsNobody(): void
+    {
+        self::assertSame('1', $this->search('vl', 'A s h a - o w n l', answerOnly: true));
+        self::assertSame('0', $this->search('vl', 'A s h a - o w n l b Asha own lab', answerOnly: true));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheEidSearchFindsAChildByItsMother(): void
+    {
+        $search = fn(string $text, bool $answerOnly): string => $this->search(
+            'eid',
+            $text,
+            extraRow: ['child_name' => 'Ada', 'mother_id' => 'MOTHER-7', 'mother_name' => 'Anne'],
+            answerOnly: $answerOnly,
+            mother: true
+        );
+
+        self::assertStringContainsString('Ada', $search('Anne MOTHER-7', false));
+        self::assertSame('1', $search('MOTHER-7', true));
+        self::assertSame('0', $search('Ada', true), 'the name of the child');
+        self::assertSame('0', $search('', true));
     }
 
     #[RunInSeparateProcess]
     public function testALabUserWithNoLabFindsNobody(): void
     {
-        self::assertSame('0', $this->search('vl', 'Asha', countOnly: true, session: [
+        self::assertSame('0', $this->search('vl', 'Asha', answerOnly: true, session: [
             'labId' => null, 'facilityMap' => null,
         ]));
     }
