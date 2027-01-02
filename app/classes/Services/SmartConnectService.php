@@ -247,7 +247,7 @@ class SmartConnectService
     private static function enrollmentHint(?int $status): string
     {
         return match ($status) {
-            401 => 'Check the Smart Connect Key in General Configuration > Connections. A lab gets it from its STS.',
+            401 => 'Check the National Dashboard Key in General Configuration > Connections. A lab gets it from its STS.',
             403 => 'The Smart Connect dashboard has no enrollment key set.',
             422 => 'This instance has no instance ID.',
             201 => 'The dashboard accepted the enrollment but sent no token.',

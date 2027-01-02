@@ -49194,8 +49194,8 @@ msgstr "Synchronisation avec les laboratoires"
 msgid "Sync with the STS"
 msgstr "Synchronisation avec le STS"
 
-msgid "Connects this server to the National Dashboard. Ask the administrator of the dashboard for the key."
-msgstr "Connecte ce serveur au tableau de bord national. Demandez la clé à l'administrateur du tableau de bord."
+msgid "Connects this server to the National Dashboard (Smart Connect). Ask the administrator of the dashboard for the key."
+msgstr "Connecte ce serveur au tableau de bord national (Smart Connect). Demandez la clé à l'administrateur du tableau de bord."
 
 msgid "Add Key"
 msgstr "Ajouter une clé"
@@ -49203,8 +49203,8 @@ msgstr "Ajouter une clé"
 msgid "Replace Key"
 msgstr "Remplacer la clé"
 
-msgid "New Smart Connect Key"
-msgstr "Nouvelle clé Smart Connect"
+msgid "New National Dashboard Key"
+msgstr "Nouvelle clé du tableau de bord national"
 
 msgid "Paste the new key"
 msgstr "Collez la nouvelle clé"
@@ -49235,6 +49235,24 @@ msgstr "Aucun tableau de bord national utilisant des clés n'a été trouvé à 
 
 msgid "The key could not be checked, because the National Dashboard did not answer as expected. Check the National Dashboard URL and the internet connection, then try again."
 msgstr "La clé n'a pas pu être vérifiée, car le tableau de bord national n'a pas répondu comme prévu. Vérifiez l'URL du tableau de bord national et la connexion Internet, puis réessayez."
+
+msgid "National Dashboard Key"
+msgstr "Clé du tableau de bord national"
+
+msgid "InteLIS sends no data to the National Dashboard (Smart Connect). Enter its URL to turn this on."
+msgstr "InteLIS n'envoie pas de données au tableau de bord national (Smart Connect). Saisissez son URL pour activer l'envoi."
+
+msgid "InteLIS sends data to the National Dashboard (Smart Connect). Remove the URL to turn this off."
+msgstr "InteLIS envoie des données au tableau de bord national (Smart Connect). Supprimez l'URL pour désactiver l'envoi."
+
+msgid "InteLIS tries to connect at each sync. Some older dashboards work without a key, and always show this."
+msgstr "InteLIS essaie de se connecter à chaque synchronisation. Certains anciens tableaux de bord fonctionnent sans clé et affichent toujours cet état."
+
+msgid "National Dashboard Connection"
+msgstr "Connexion au tableau de bord national"
+
+msgid "Not connected yet"
+msgstr "Pas encore connecté"
 
 #, fuzzy
 #~| msgid "Manifest"

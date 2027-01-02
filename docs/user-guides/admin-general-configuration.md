@@ -133,10 +133,11 @@ a route that must not carry patient names.
 | Renew API Tokens After (Days) | The age at which an API token is replaced. `0` means never |
 | Allow Interface Tool Connections | Whether the Interface Tool API is open, and whether the **Interface Tool Connections** panel appears on testing labs. **No** by default |
 | Show Tablets Page | Whether the menu shows **Admin → Monitoring → Tablets**. **Automatic: once a tablet has connected** is the default. **Yes** always shows it. **No** always hides it |
+| National Dashboard Connection | Read-only. **Off** means that there is no URL, so InteLIS sends nothing. **Connected** means that InteLIS sends data to the dashboard (Smart Connect). **Not connected yet** means that InteLIS tries again at each sync. An older dashboard that works without a key always shows this. To turn the connection off, remove the URL. The key stays saved |
 | National Dashboard URL | The dashboard this installation links to |
-| Smart Connect Key | The key that connects this server to the National Dashboard. Shows **Key saved** with the last characters of the key, or **No key yet**. On a lab it is read-only, because the key comes from the STS. See [Add or replace the Smart Connect Key](#add-or-replace-the-smart-connect-key) |
+| National Dashboard Key | The key that connects this server to the National Dashboard (Smart Connect). Shows **Key saved** with the last characters of the key, or **No key yet**. On a lab it is read-only, because the key comes from the STS. See [Add or replace the National Dashboard Key](#add-or-replace-the-national-dashboard-key) |
 
-## Add or replace the Smart Connect Key
+## Add or replace the National Dashboard Key
 
 Do this on the STS. A server without an STS has its own key.
 

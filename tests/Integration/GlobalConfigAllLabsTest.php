@@ -570,6 +570,31 @@ final class GlobalConfigAllLabsTest extends TestCase
         self::assertStringContainsString("<h4>$heading</h4>", $body);
     }
 
+    #[TestWith(['', 'a-token', 'Off'])]
+    #[TestWith(['https://sc.example', null, 'Not connected yet'])]
+    #[TestWith(['https://sc.example', 'a-token', 'Connected'])]
+    public function testThePageShowsWhetherTheDashboardGetsData(string $url, ?string $token, string $words): void
+    {
+        $this->actAs('remoteuser');
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vldashboard_url'", [$url]);
+        $db->rawQuery('DELETE FROM s_vlsm_instance');
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'here', 'sc_api_token' => $token]);
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            @mkdir(WEB_ROOT . '/assets/js', 0777, true);
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+
+        $body = LegacyAppHarness::runPageInProcess(self::PAGE, [], [
+            'userId' => 'saver', 'roleId' => 1, 'accessType' => 'collection-site', 'csrf_token' => 'token',
+            'instanceId' => 'here', 'privileges' => [self::PAGE => self::PAGE],
+        ], [])['body'];
+
+        self::assertSame(1, preg_match('/id="dashboardConnection">(.*?)<\/p>/s', $body, $row));
+        self::assertSame($words, trim(strip_tags($row[1])));
+        self::assertStringNotContainsString('a-token', $body);
+    }
+
     /** @return iterable<string, array{string, ?string, string, bool}> setting, saved, sent, on */
     public static function switches(): iterable
     {
