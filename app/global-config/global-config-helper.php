@@ -6,6 +6,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Services\GlobalConfigFormService;
 use App\Services\ActivityLogService;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
@@ -27,10 +28,7 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 // Get the uploaded files from the request object
 $uploadedFiles = $request->getUploadedFiles();
-$sanitizedInstanceLogo = $sanitizedLogo = $sanitizedReportTemplate = null;
-if (isset($_FILES['reportFormat']['name']) && isset($uploadedFiles['reportFormat']['report_template'])) {
-    $sanitizedReportTemplate = _sanitizeFiles($uploadedFiles['reportFormat']['report_template'], ['pdf']);
-}
+$sanitizedInstanceLogo = $sanitizedLogo = null;
 if (isset($_FILES['instanceLogo']) && isset($uploadedFiles['instanceLogo'])) {
     $sanitizedInstanceLogo = _sanitizeFiles($uploadedFiles['instanceLogo'], ['png', 'jpg', 'jpeg', 'gif']);
 }
@@ -55,16 +53,21 @@ $currentDateTime = DateUtility::getCurrentDateTime();
 $readSettings = static fn(): array => array_column($db->rawQuery("SELECT `name`, `value` FROM global_config") ?: [], 'value', 'name');
 $activityBefore = $readSettings();
 
+/** @var GlobalConfigFormService $formRules */
+$formRules = ContainerRegistry::get(GlobalConfigFormService::class);
+
 // An update changes existing rows only. A setting without a row goes on this list, so its change is not lost silently.
 $notSaved = [];
 // MySQL compares the names without their case, so "Logo" is "logo" here too.
 $existing = array_change_key_case($activityBefore);
 
-// Writes one setting by name. A stamped write also records who changed it and when.
+// Writes one setting by name. A stamped write also records who changed it and when. A setting that
+// did not change keeps its date, so an STS sends its labs only what the user changed.
 $saveSetting = static function (
     string $name,
     mixed $value,
-    bool $stamp = true
+    bool $stamp = true,
+    bool $evenIfSame = false
 ) use (
     $db,
     $currentDateTime,
@@ -73,6 +76,9 @@ $saveSetting = static function (
 ): void {
     if (!array_key_exists(strtolower($name), $existing)) {
         $notSaved[] = $name;
+        return;
+    }
+    if ($stamp && !$evenIfSame && GlobalConfigFormService::isSame(strtolower($name), $existing[strtolower($name)], $value)) {
         return;
     }
     $data = ['value' => $value];
@@ -89,9 +95,173 @@ $saveSetting = static function (
 
 // The form also sends these. They are not settings with this name.
 $notSettings = [
-    'csrf_token', 'configSearch', 'contentFormat', 'removedLogoImage',
+    'csrf_token', 'configSearch', 'contentFormat', 'removedLogoImage', 'reportFormat',
+    'previewSharedChanges', 'confirmAllLabs', 'confirmedChanges',
     'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
 ];
+
+// Several modules share a display name ("Minimum Patient ID Length"), so a
+// module's own setting is labelled with the module.
+$modules = ['vl' => 'VL', 'eid' => 'EID', 'cd4' => 'CD4', 'tb' => 'TB', 'covid19' => 'COVID-19', 'hepatitis' => 'Hepatitis', 'generic' => 'Custom Tests'];
+$settingLabels = [];
+foreach ($db->rawQuery("SELECT `name`, `display_name` FROM global_config") ?: [] as $setting) {
+    $label = trim((string) ($setting['display_name'] ?? '')) ?: $setting['name'];
+    $module = strtok((string) $setting['name'], '_');
+    if (isset($modules[$module]) && stripos($label, $modules[$module]) === false) {
+        $label = $modules[$module] . ' › ' . $label;
+    }
+    $settingLabels[$setting['name']] = $label;
+}
+
+// The names that the page gives them, for the message about a value that is not allowed.
+$settingLabels['data_sync_interval'] = _translate('Sync Requests of the Last (Days)');
+$settingLabels['api_token_renewal_days'] = _translate('Renew API Tokens After (Days)');
+
+// The settings of the form, as they will be saved. MySQL takes "KEY" for "key", so each name is here
+// in small letters, and once: the checks below and the save see the same value.
+$formSettings = [];
+$notAllowed = [];
+foreach ($_POST as $fieldName => $fieldValue) {
+    if (in_array((string) $fieldName, $notSettings, true)) {
+        continue;
+    }
+    $fieldName = strtolower((string) $fieldName);
+    unset($formSettings[$fieldName]);
+    if ($fieldName === 'r_mandatory_fields') {
+        $fieldValue = implode(',', (array) $fieldValue);
+    }
+    if (GlobalConfigFormService::isAllowed($fieldName, $fieldValue)) {
+        $formSettings[$fieldName] = $fieldValue;
+    } else {
+        $notAllowed[] = $settingLabels[$fieldName] ?? $fieldName;
+    }
+}
+
+// The report templates before and after this save. A row without a test or a file is no template.
+// A test is also a folder name, so only the known ones count: not "../../..", and not "*".
+$postedTemplates = is_array($_POST['reportFormat'] ?? null) ? $_POST['reportFormat'] : [];
+$deletedTemplates = array_intersect(
+    GlobalConfigFormService::TEMPLATE_TESTS,
+    array_map(trim(...), explode(',', (string) ($postedTemplates['deleteTemplate'] ?? '')))
+);
+$newTemplates = [];
+$newFiles = [];
+foreach ((array) ($postedTemplates['test_type'] ?? []) as $key => $test) {
+    // The form can have a second row for a test. An uploaded PDF counts before a saved one.
+    if (!in_array($test, GlobalConfigFormService::TEMPLATE_TESTS, true) || isset($newFiles[$test])) {
+        continue;
+    }
+    // The form still sends the file name of a deleted template.
+    $file = basename((string) ($postedTemplates['old_template'][$key] ?? ''));
+    if (in_array($test, $deletedTemplates, true) || preg_match('/^[\w-][\w. -]*\.pdf$/iD', $file) !== 1) {
+        $file = '';
+    }
+    $upload = $uploadedFiles['reportFormat']['report_template'][$key] ?? null;
+    if ($upload instanceof UploadedFile && $upload->getError() === UPLOAD_ERR_OK) {
+        $upload = _sanitizeFiles($upload, ['pdf']);
+        if ($upload instanceof UploadedFile) {
+            $file = GlobalConfigFormService::TEMPLATE_FILE;
+            $newFiles[$test] = $upload;
+        }
+    }
+    if ($file !== '') {
+        $newTemplates[$test] = ['file' => $file, 'mtop' => $postedTemplates['header_margin'][$key] ?? ''];
+    }
+}
+$savedTemplates = $db->rawQueryOne("SELECT value, updated_datetime FROM global_config WHERE name = 'report_format'");
+$oldTemplates = GlobalConfigFormService::templates(json_decode((string) ($savedTemplates['value'] ?? ''), true));
+$newTemplates = GlobalConfigFormService::templates($newTemplates);
+$areTemplatesChanged = $postedTemplates !== []
+    && ($newFiles !== [] || $deletedTemplates !== [] || $newTemplates !== $oldTemplates)
+    // A missing setting that an update added has no date, and an STS sends its labs no row without
+    // one. The first template gives it a date.
+    && ($newTemplates !== [] || !empty($savedTemplates['updated_datetime']));
+
+// What this save changes on all labs.
+$sharedChanges = $formRules->sharedChanges($existing, $formSettings);
+if ($general->isSTSInstance()) {
+    if ($areTemplatesChanged) {
+        $inWords = static function (array $templates, array $newFiles = []): string {
+            $words = [];
+            foreach ($templates as $test => ['mtop' => $margin]) {
+                $about = array_filter([
+                    $margin === '' ? '' : sprintf(_translate('header margin %s'), $margin),
+                    isset($newFiles[$test]) ? _translate('new file') : '',
+                ]);
+                $words[] = $test . ($about === [] ? '' : ' (' . implode(', ', $about) . ')');
+            }
+            return implode('; ', $words);
+        };
+        $sharedChanges['report_format'] = [
+            'old' => $inWords($oldTemplates),
+            'new' => $inWords($newTemplates, $newFiles),
+        ];
+    }
+    // Encrypt PII makes the key that the labs get too, or sends them one that they do not have.
+    // See createIfMissing() below.
+    $isKeySent = ($db->rawQueryOne(
+        "SELECT remote_sync_needed FROM global_config WHERE name = 'key'"
+    )['remote_sync_needed'] ?? 'no') === 'yes';
+    $hasKey = trim((string) ($existing['key'] ?? '')) !== '';
+    if (
+        ($_POST['display_encrypt_pii_option'] ?? '') === 'yes'
+        && !$general->isCloudLisNonAdmin()
+        && (!$hasKey || (!$isKeySent && PatientKeyService::bytes($existing['key']) !== null))
+    ) {
+        $sharedChanges['key'] = [
+            'old' => '',
+            'new' => $hasKey ? _translate('The key of this server') : _translate('A new key'),
+        ];
+        $settingLabels['key'] = _translate('Patient Encryption Key');
+    }
+}
+// The PDFs behind a template change: the saved ones, and the new ones.
+$templateFiles = [];
+foreach ($areTemplatesChanged ? [...array_keys($newFiles), ...$deletedTemplates] : [] as $test) {
+    $templateFiles[] = implode(DIRECTORY_SEPARATOR, [
+        UPLOAD_PATH, 'labs', 'report-template', $test, basename($oldTemplates[$test]['file'] ?? 'default.pdf'),
+    ]);
+}
+foreach ($newFiles as $upload) {
+    $templateFiles[] = (string) $upload->getStream()->getMetadata('uri');
+}
+$changesId = GlobalConfigFormService::changesId(
+    $sharedChanges,
+    $templateFiles,
+    $areTemplatesChanged ? [$oldTemplates, $newTemplates] : []
+);
+
+// On a cloud LIS all labs use these settings, so a user of one lab cannot change any of them.
+$mayNotChangeLabs = $general->isCloudLisNonAdmin()
+    ? _translate('Only an administrator can change settings that affect all labs. Nothing was saved.')
+    : null;
+
+// The page asks this before it saves. Nothing is saved here.
+if (($_POST['previewSharedChanges'] ?? '') !== '') {
+    $listed = [];
+    foreach ($sharedChanges as $name => $change) {
+        // The purifier saves "&" as "&amp;". The box shows plain text.
+        $listed[] = ['name' => $name, 'label' => $settingLabels[$name] ?? $name] + array_map(_plainText(...), $change);
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode([
+        'refused' => $mayNotChangeLabs,
+        'changes' => $listed,
+        'changesId' => $changesId,
+    ], JSON_THROW_ON_ERROR);
+    return;
+}
+
+$isConfirmed = trim((string) ($_POST['confirmAllLabs'] ?? '')) === GlobalConfigFormService::CONFIRMATION;
+$isSameList = hash_equals($changesId, (string) ($_POST['confirmedChanges'] ?? ''));
+if ($mayNotChangeLabs !== null || ($sharedChanges !== [] && !($isConfirmed && $isSameList))) {
+    $_SESSION['alertMsg'] = $mayNotChangeLabs ?? ($isConfirmed
+        ? _translate('The settings changed after you opened this page. Please check them again. Nothing was saved.')
+        : _translate('This change affects all labs and was not confirmed. Nothing was saved.'));
+    header("Location:/global-config/edit-global-config.php?e=1");
+    return;
+}
 
 // unset global config cache so that it can be reloaded with new values
 // this is set in CommonService::getGlobalConfig()
@@ -138,89 +308,46 @@ if ($sanitizedLogo instanceof UploadedFile && $sanitizedLogo->getError() === UPL
 
     $saveSetting('logo', $imageName);
 }
-if (
-    (isset($_POST['reportFormat']['test_type']) && !empty($_POST['reportFormat']['test_type'])) ||
-    (isset($_POST['reportFormat']['old_template']) && !empty($_POST['reportFormat']['old_template']))
-    || isset($_FILES['reportFormat']['name'])
-) {
-    $fileResponse = [];
-    $directories = [UPLOAD_PATH, 'labs', 'report-template'];
-    $currentPath = '';
-    foreach ($directories as $directory) {
-        $currentPath = $currentPath === '' ? $directory : $currentPath . DIRECTORY_SEPARATOR . $directory;
-        MiscUtility::makeDirectory($currentPath, 0777); // will just skip if exists
-    }
-    if (isset($_POST['reportFormat']['deleteTemplate']) && !empty($_POST['reportFormat']['deleteTemplate'])) {
-        foreach (explode(',', (string) $_POST['reportFormat']['deleteTemplate']) as $testToRemove) {
-            // basename() confines deletion to a single template folder, blocking
-            // traversal (e.g. "../../..") out of the report-template directory.
-            $testToRemove = basename(trim($testToRemove));
-            if ($testToRemove === '' || $testToRemove === '.' || $testToRemove === '..') {
-                continue;
+// Only under the condition that the checks above saw, so no template changes without them.
+if ($areTemplatesChanged) {
+    $templatesFolder = implode(DIRECTORY_SEPARATOR, [UPLOAD_PATH, 'labs', 'report-template']);
+    foreach ($deletedTemplates as $test) {
+        // Only the files of this page. The folders in here have the templates of single facilities.
+        foreach (glob($templatesFolder . DIRECTORY_SEPARATOR . $test . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
+            if (is_file($file)) {
+                MiscUtility::deleteFile($file);
             }
-            MiscUtility::removeDirectory(UPLOAD_PATH . DIRECTORY_SEPARATOR . "labs" . DIRECTORY_SEPARATOR . "report-template" . DIRECTORY_SEPARATOR . $testToRemove);
         }
     }
-    foreach ($_POST['reportFormat']['test_type'] as $key => $test) {
-        $template = $uploadedFiles['reportFormat']['report_template'][$key] ?? null;
-        $sanitizedReportTemplate = $template === null ? null : _sanitizeFiles($template, ['pdf']);
-
-        if ($sanitizedReportTemplate instanceof UploadedFile && $sanitizedReportTemplate->getError() === UPLOAD_ERR_OK) {
-            $directoryPath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "labs" . DIRECTORY_SEPARATOR . "report-template" . DIRECTORY_SEPARATOR . $test;
-            MiscUtility::makeDirectory($directoryPath, 0777, true);
-            $extension = MiscUtility::getFileExtension($sanitizedReportTemplate->getClientFilename());
-            $fileName = "default." . $extension;
-            $filePath = $directoryPath . DIRECTORY_SEPARATOR . $fileName;
-            $fileResponse[$test]['file'] = $fileName;
-            $fileResponse[$test]['mtop'] = $_POST['reportFormat']['header_margin'][$key];
-
-            // Move the uploaded file to the desired location
-            $sanitizedReportTemplate->moveTo($filePath);
-        } else {
-            $fileResponse[$test]['file'] = $_POST['reportFormat']['old_template'][$key];
-            $fileResponse[$test]['mtop'] = $_POST['reportFormat']['header_margin'][$key];
-        }
+    foreach ($newFiles as $test => $upload) {
+        $folder = $templatesFolder . DIRECTORY_SEPARATOR . $test;
+        MiscUtility::makeDirectory($folder, 0777, true);
+        $upload->moveTo($folder . DIRECTORY_SEPARATOR . GlobalConfigFormService::TEMPLATE_FILE);
     }
-    // A missing setting that an update added has no date, and an STS sends its labs no row without
-    // one. So the first template gives it a date. A row without a test or a file is no template.
-    $savedOn = $db->rawQueryOne("SELECT updated_datetime FROM global_config WHERE name = 'report_format'");
-    $templates = array_filter(
-        $fileResponse,
-        static fn(array $template, int|string $test): bool => $test !== '' && !empty($template['file']),
-        ARRAY_FILTER_USE_BOTH
-    );
-    $isFirstTemplate = empty($savedOn['updated_datetime']) && $templates !== [];
-    $saveSetting('report_format', json_encode($fileResponse), $isFirstTemplate);
+    $saveSetting('report_format', json_encode($newTemplates), evenIfSame: $newFiles !== []);
 }
 
 unset($_POST['reportFormat']);
 // A setting can show or hide a page in the menu, which the session keeps.
 unset($_SESSION['menuItems']);
-foreach ($_POST as $fieldName => $fieldValue) {
-    if (!in_array($fieldName, $notSettings, true)) {
-        if ($fieldName == 'r_mandatory_fields') {
-            $fieldValue = implode(',', $fieldValue);
-        }
-        $saveSetting((string) $fieldName, $fieldValue);
-    }
-    $barcode = $_POST['bar_code_printing'] ?? null;
-    $message = $_POST['contentFormat'] ?? null;
-    if ($barcode == "zebra-printer") {
-        $content = "let zebraFormat = `$message`;";
-        $fileName = "zebra-format.js";
-    } elseif ($barcode == "dymo-labelwriter-450") {
-        $content = "let dymoFormat = `$message`;";
-        $fileName = "dymo-format.js";
-    }
+foreach ($formSettings as $fieldName => $fieldValue) {
+    $saveSetting((string) $fieldName, $fieldValue);
+}
 
+// The label format of the chosen barcode printer. It goes into a JavaScript file between backticks,
+// where get-js-file-content.php finds it again. So no backtick or ${ may end or run the text.
+$message = str_replace(['`', '${'], ['', '$\\{'], (string) ($_POST['contentFormat'] ?? ''));
+$barcodeFormat = match ($_POST['bar_code_printing'] ?? null) {
+    'zebra-printer' => ['zebra-format.js', "let zebraFormat = `$message`;"],
+    'dymo-labelwriter-450' => ['dymo-format.js', "let dymoFormat = `$message`;"],
+    default => null,
+};
+if ($barcodeFormat !== null) {
     $path = 'public/uploads' . DIRECTORY_SEPARATOR . 'barcode-formats';
-
     if (!file_exists($path)) {
         mkdir($path, 0777, true);
     }
-    if (isset($fileName) && !empty($fileName)) {
-        file_put_contents($path . DIRECTORY_SEPARATOR . $fileName, $content);
-    }
+    file_put_contents($path . DIRECTORY_SEPARATOR . $barcodeFormat[0], $barcodeFormat[1]);
 }
 
 // Encrypt PII needs a key. A lab gets its key from the STS.
@@ -239,32 +366,28 @@ if (isset($_POST['covid19PositiveConfirmatoryTestsRequiredByCentralLab']) && tri
     );
 }
 
-$_SESSION['alertMsg'] = _translate("Configuration updated successfully");
+$warnings = [];
 if ($notSaved !== []) {
-    $_SESSION['alertMsg'] = sprintf(
+    $warnings[] = sprintf(
         _translate("Configuration updated, except these settings. They are missing from the database: %s"),
         implode(', ', $notSaved)
     );
 }
-
-// Several modules share a display name ("Minimum Patient ID Length"), so a
-// module's own setting is labelled with the module.
-$modules = ['vl' => 'VL', 'eid' => 'EID', 'cd4' => 'CD4', 'tb' => 'TB', 'covid19' => 'COVID-19', 'hepatitis' => 'Hepatitis', 'generic' => 'Custom Tests'];
-$settingLabels = [];
-foreach ($db->rawQuery("SELECT `name`, `display_name` FROM global_config") ?: [] as $setting) {
-    $label = trim((string) ($setting['display_name'] ?? '')) ?: $setting['name'];
-    $module = strtok((string) $setting['name'], '_');
-    if (isset($modules[$module]) && stripos($label, $modules[$module]) === false) {
-        $label = $modules[$module] . ' › ' . $label;
-    }
-    $settingLabels[$setting['name']] = $label;
+if ($notAllowed !== []) {
+    $warnings[] = sprintf(
+        _translate("Configuration updated, except these settings. Their values are not allowed: %s"),
+        implode(', ', $notAllowed)
+    );
 }
+$_SESSION['alertMsg'] = $warnings === []
+    ? _translate("Configuration updated successfully")
+    : implode("\n\n", $warnings);
 
 $general->activityLog('general-config-update', 'Updated general settings', 'general-config', null, [
     'entity' => ['type' => 'global-config', 'id' => 'general', 'label' => 'General settings'],
     'changes' => ActivityLogService::changes($activityBefore, $readSettings(), $settingLabels),
-    // Settings that change how results are read, approved or locked, or how
-    // sample codes are made.
+    // Settings that change how results are read, approved or locked, how
+    // sample codes are made, or what the API and the STS can do.
     'importantFields' => [
         'viral_load_threshold_limit', 'vl_interpret_and_convert_results',
         'auto_approve_interface_results', 'user_review_approve',
@@ -273,8 +396,10 @@ $general->activityLog('general-config-update', 'Updated general settings', 'gene
         'cd4_sample_code', 'cd4_sample_code_prefix', 'tb_sample_code', 'tb_sample_code_prefix',
         'covid19_sample_code', 'covid19_sample_code_prefix', 'hepatitis_sample_code',
         'hepatitis_sample_code_prefix', 'generic_sample_code', 'vl_form',
+        'api_facility_scope_enforce', 'api_token_renewal_days', 'interface_api_enabled',
+        'remote_commands_enabled', 'allow_remote_upgrade',
     ],
-    'reason' => 'Changes how results or sample codes are handled',
+    'reason' => 'Changes how results or sample codes are handled, or who can use the server',
 ]);
 // The next page reads the language again. The message above still needs it.
 unset($_SESSION['APP_LOCALE']);

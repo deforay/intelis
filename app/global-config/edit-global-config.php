@@ -5,6 +5,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
+use App\Services\GlobalConfigFormService;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\ContainerRegistry;
 
@@ -75,6 +76,58 @@ $showQrCodeChoice = static function (string $setting, string $label) use ($arr):
 		</div>
 	</div>
 <?php };
+// One half of a row: a Yes/No choice, or a number of days.
+$showYesNo = static function (string $setting, string $label) use ($arr): void {
+	$chosen = GlobalConfigFormService::isOn($setting, $arr[$setting] ?? null) ? 'yes' : 'no'; ?>
+	<div class="col-md-6">
+		<div class="form-group">
+			<label for="<?= $setting; ?>" class="col-lg-4 control-label"><?= $label; ?></label>
+			<div class="col-lg-8">
+				<select id="<?= $setting; ?>" name="<?= $setting; ?>" class="form-control readPage">
+					<option value="yes" <?= $chosen === 'yes' ? 'selected' : ''; ?>><?= _translate("Yes"); ?></option>
+					<option value="no" <?= $chosen === 'no' ? 'selected' : ''; ?>><?= _translate("No"); ?></option>
+				</select>
+			</div>
+		</div>
+	</div>
+<?php };
+$showDays = static function (string $setting, string $label, string $help) use ($arr): void { ?>
+	<div class="col-md-6">
+		<div class="form-group">
+			<label for="<?= $setting; ?>" class="col-lg-4 control-label"><?= $label; ?></label>
+			<div class="col-lg-8">
+				<input type="number" id="<?= $setting; ?>" name="<?= $setting; ?>"
+					class="form-control readPage isRequired" title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?>"
+					min="<?= GlobalConfigFormService::DAYS[$setting]; ?>"
+					max="<?= GlobalConfigFormService::MOST_DAYS; ?>" step="1"
+					aria-describedby="<?= $setting; ?>_help"
+					value="<?= _escapeRequestValue($arr[$setting] ?? ''); ?>" />
+				<span class="help-block" id="<?= $setting; ?>_help"><?= $help; ?></span>
+			</div>
+		</div>
+	</div>
+<?php };
+// A key is never sent to the browser, and no field saves it.
+$showKey = static function (string $label, string $text, string $help = ''): void { ?>
+	<div class="col-md-6">
+		<div class="form-group">
+			<span class="col-lg-4 control-label"><strong><?= $label; ?></strong></span>
+			<div class="col-lg-8">
+				<p class="form-control-static config-key"><?= htmlspecialchars($text); ?></p>
+				<?php if ($help !== '') { ?>
+					<span class="help-block"><?= $help; ?></span>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+<?php };
+
+/** @var GlobalConfigFormService $formRules */
+$formRules = ContainerRegistry::get(GlobalConfigFormService::class);
+$isSts = $general->isSTSInstance();
+$isLis = $general->isLISInstance();
+$sharedNames = $isSts || $isLis ? array_keys($formRules->sharedSettings()) : [];
+
 // Only this form prints a code on these reports.
 $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
@@ -93,6 +146,51 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 	   below from staying in view. "clip" hides the same without that effect. */
 	.wrapper {
 		overflow: clip;
+	}
+
+	.config-shared {
+		display: block;
+		font-weight: normal;
+		color: #8a4b00;
+	}
+
+	.config-modern .config-key {
+		min-height: 0;
+		margin: 0;
+		padding-top: 8px;
+	}
+
+	.all-labs-dialog {
+		width: min(680px, calc(100vw - 30px));
+		max-height: calc(100vh - 40px);
+		padding: 20px;
+		border: 0;
+		border-top: 4px solid #c4320a;
+		border-radius: 4px;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+	}
+
+	.all-labs-dialog::backdrop {
+		background: rgba(0, 0, 0, 0.5);
+	}
+
+	.all-labs-dialog h3 {
+		margin-top: 0;
+		color: #c4320a;
+	}
+
+	.all-labs-changes {
+		max-height: 40vh;
+		overflow: auto;
+	}
+
+	.all-labs-changes td {
+		overflow-wrap: anywhere;
+	}
+
+	.all-labs-buttons {
+		margin-top: 15px;
+		text-align: right;
 	}
 
 	.config-modern {
@@ -980,11 +1078,21 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 										</div>
 									</div>
 									<div class="row">
+										<?php
+										$showYesNo('auto_approve_interface_results', _translate("Approve Interface Tool Results Automatically"));
+										$showDays(
+											'data_sync_interval',
+											_translate("Sync Requests of the Last (Days)"),
+											_translate("Each sync looks for requests that changed in these days.")
+										);
+										?>
+									</div>
+									<div class="row">
 										<div class="col-md-12">
 											<div class="row testTypeFileSection">
 												<div class="col-md-12">
 													<hr>
-													<h4><?php echo _translate("Test Type Templates"); ?></h4>
+													<h4 id="testTypeTemplatesTitle"><?php echo _translate("Test Type Templates"); ?></h4>
 													<table class="table table-bordered" id="testTypeFileTable">
 														<thead>
 															<tr>
@@ -1115,8 +1223,8 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 																	<td style="text-align: center;">
 																		<select
 																			class="form-control readPage testTypeFileSelect"
-																			name="reportFormat[test_type][<?php echo ($n - 1); ?>]"
-																			id="testTypeFile<?php echo $n; ?>"
+																			name="reportFormat[test_type][0]"
+																			id="testTypeFile1"
 																			onchange="handleTestTypeChange()">
 																			<option value="">
 																				<?php echo _translate("Select Test Type"); ?>
@@ -1160,13 +1268,13 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 																	</td>
 																	<td>
 																		<input type="file" class="readPage form-control"
-																			name="reportFormat[report_template][]"
+																			name="reportFormat[report_template][0]"
 																			id="reportTemplate1" accept=".pdf"
 																			title="<?php echo _htmlTranslate('Upload a PDF file'); ?>">
 																	</td>
 																	<td>
 																		<input type="text" class="readPage form-control"
-																			name="reportFormat[header_margin][]"
+																			name="reportFormat[header_margin][0]"
 																			id="headerMargin1"
 																			placeholder="<?php echo _htmlTranslate('Top margin'); ?>"
 																			title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
@@ -1900,6 +2008,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 												</div>
 											</div>
 										</div>
+										<div class="row">
+											<?php $showYesNo('covid19_tests_table_in_results_pdf', _translate("Show Tests Table in Result PDF")); ?>
+										</div>
 
 									</div>
 								</div>
@@ -2614,6 +2725,9 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 												</div>
 											</div>
 										</div>
+										<div class="row">
+											<?php $showYesNo('generic_tests_table_in_results_pdf', _translate("Show Tests Table in Result PDF")); ?>
+										</div>
 
 									</div>
 								</div>
@@ -2640,6 +2754,60 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 									</div>
 								</div>
 							</div>
+							<?php if (!$general->isCloudLisNonAdmin()) { ?>
+							<div class="panel panel-default">
+								<div class="panel-heading">
+									<h3 class="panel-title"><?= _translate("API and Remote Access"); ?></h3>
+								</div>
+								<div class="panel-body">
+									<div class="row">
+										<?php
+										$showYesNo('interface_api_enabled', _translate("Allow Interface Tool Connections"));
+										$showDays(
+											'api_token_renewal_days',
+											_translate("Renew API Tokens After (Days)"),
+											_translate("0 = never")
+										);
+										?>
+									</div>
+									<div class="row">
+										<?php
+										$showYesNo('remote_commands_enabled', _translate("Labs Accept Commands from the STS"));
+										$showYesNo('allow_remote_upgrade', _translate("Labs Accept Updates Started from the STS"));
+										?>
+									</div>
+									<?php if ($isSts) { ?>
+										<div class="row">
+											<?php $showYesNo(
+												'api_facility_scope_enforce',
+												_translate("Limit API Users to Their Own Facilities")
+											); ?>
+										</div>
+									<?php } ?>
+									<div class="row">
+										<?php
+										$keyId = GlobalConfigFormService::keyId($arr['key'] ?? null);
+										$showKey(
+											_translate("Patient Encryption Key"),
+											$keyId === null ? _translate("Not set") : sprintf(_translate('Set (ID %s)'), $keyId),
+											match (true) {
+												$keyId !== null => _translate("Servers with the same ID have the same key."),
+												$isLis => _translate("The key comes from the STS with a sync."),
+												default => '',
+											}
+										);
+										$smartConnectKey = (string) ($arr['smart_connect_enrollment_key'] ?? '');
+										$showKey(
+											_translate("Smart Connect Key"),
+											$smartConnectKey === ''
+												? _translate("Not set")
+												: '••••••••' . GlobalConfigFormService::keyEnd($smartConnectKey)
+										);
+										?>
+									</div>
+								</div>
+							</div>
+							<?php } ?>
 							<div class="panel panel-default">
 								<div class="panel-heading">
 									<h3 class="panel-title"><?php echo _translate("Connect"); ?></h3>
@@ -2761,6 +2929,8 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 							</div>
 							<!-- /.box-body -->
 							<input type="hidden" class="readPage" name="removedLogoImage" id="removedLogoImage" />
+							<input type="hidden" name="confirmAllLabs" id="confirmAllLabs" value="" />
+							<input type="hidden" name="confirmedChanges" id="confirmedChanges" value="" />
 							<input type="hidden" class="" name="csrf_token" id="csrf_token"
 								value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
 					</form>
@@ -2773,6 +2943,37 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 	</section>
 	<!-- /.content -->
 </div>
+<dialog id="allLabsDialog" class="all-labs-dialog" aria-labelledby="allLabsTitle" aria-describedby="allLabsWarning">
+	<form id="allLabsForm" method="dialog">
+		<h3 id="allLabsTitle"><em class="fa-solid fa-triangle-exclamation" aria-hidden="true"></em>
+			<?= _translate("This will change all labs"); ?></h3>
+		<p id="allLabsWarning">
+			<?= _translate("Each lab gets these new values with its next sync. They replace the values that the lab has now."); ?>
+		</p>
+		<div class="all-labs-changes">
+			<table class="table table-bordered" aria-describedby="allLabsTitle">
+				<thead>
+					<tr>
+						<th scope="col"><?= _translate("Setting"); ?></th>
+						<th scope="col"><?= _translate("Now"); ?></th>
+						<th scope="col"><?= _translate("New"); ?></th>
+					</tr>
+				</thead>
+				<tbody id="allLabsChanges"></tbody>
+			</table>
+		</div>
+		<label for="allLabsText"><?= sprintf(
+			_translate('To continue, type %s'),
+			'<strong>' . GlobalConfigFormService::CONFIRMATION . '</strong>'
+		); ?></label>
+		<input type="text" id="allLabsText" class="form-control" autocomplete="off" autocapitalize="characters"
+			spellcheck="false" />
+		<div class="all-labs-buttons">
+			<button type="button" class="btn btn-default" id="allLabsCancel"><?= _translate("Cancel"); ?></button>
+			<button type="submit" class="btn btn-danger" id="allLabsSave" disabled><?= _translate("Change All Labs"); ?></button>
+		</div>
+	</form>
+</dialog>
 <script type="text/javascript" src="<?= _asset('/assets/js/image-picker.js') ?>"></script>
 <script type="text/javascript">
 	let deleteTemplate = [];
@@ -2786,7 +2987,8 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			echo htmlspecialchars((string) $_GET['e']);
 		} ?>'
 		// alert(editSet)
-		if (editSet == 1) {
+		// On a cloud LIS a user of one lab can only look. The save refuses them too.
+		if (editSet == 1 && <?= $general->isCloudLisNonAdmin() ? 'false' : 'true'; ?>) {
 
 		} else {
 			$(".readPage").prop('disabled', true);
@@ -2800,6 +3002,8 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		// updateDropdownOptions();
 		updateAddButtonVisibility();
 
+		markSharedSettings();
+		bindAllLabsDialog();
 		initConfigSections();
 		bindConfigSearch();
 	});
@@ -3107,10 +3311,146 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			}
 		});
 
+		// submit() does not check the smallest and the largest number of days.
+		const wrongNumber = document.querySelector('#editGlobalConfigForm input[type="number"]:invalid');
+		if (flag && wrongNumber) {
+			foldSection($(wrongNumber).closest('.config-section'), false);
+			wrongNumber.reportValidity();
+			return;
+		}
+
 		if (flag) {
 			$.blockUI();
-			document.getElementById('editGlobalConfigForm').submit();
+			<?= $isSts ? 'askAboutAllLabs();' : 'saveSettings();'; ?>
+
 		}
+	}
+
+	function saveSettings() {
+		document.getElementById('editGlobalConfigForm').submit();
+	}
+
+	// Writes under the label of each shared setting where its value goes, or comes from.
+	function markSharedSettings() {
+		const names = <?= _jsEscape($sharedNames); ?>;
+		const note = <?= $isSts ? _jsEscape(_translate("Sent to all labs")) : _jsEscape(_translate("The STS can replace this value")); ?>;
+		names.forEach(function (name) {
+			$(settingLabel(name)).append($('<span class="config-shared"></span>').text(note));
+		});
+	}
+
+	function settingLabel(name) {
+		if (name === 'report_format') {
+			return document.getElementById('testTypeTemplatesTitle');
+		}
+		const field = document.getElementsByName(name)[0];
+		const group = field ? field.closest('.form-group') : null;
+		return group ? group.querySelector('label') : null;
+	}
+
+	// The words of the page for a setting and its value, or what the server calls them.
+	function settingName(change) {
+		const label = settingLabel(change.name);
+		if (!label) {
+			return change.label;
+		}
+		const words = label.cloneNode(true);
+		words.querySelectorAll('.config-shared, .mandatory').forEach(function (extra) {
+			extra.remove();
+		});
+		words.querySelectorAll('br').forEach(function (line) {
+			line.replaceWith(' ');
+		});
+		// Several tests have a setting with the same label, so the section goes first.
+		const section = label.closest('.panel').querySelector('.panel-title');
+		return [section, words].map(function (part) {
+			return part ? part.textContent.replace(/\s+/g, ' ').trim() : '';
+		}).filter(Boolean).join(' › ');
+	}
+
+	function settingValue(name, value) {
+		const field = document.getElementsByName(name)[0];
+		const option = field instanceof HTMLSelectElement
+			? Array.from(field.options).find(function (item) { return item.value === value; })
+			: null;
+		if (value === '') {
+			return <?= _jsEscape(_translate("(empty)")); ?>;
+		}
+		if (option) {
+			return option.textContent.trim();
+		}
+		// The words of a radio button are the text after it.
+		const radio = Array.from(document.getElementsByName(name)).find(function (item) {
+			return item.type === 'radio' && item.value === value;
+		});
+		return radio && radio.nextSibling && radio.nextSibling.textContent.trim() || value;
+	}
+
+	// The server says which changes go to all labs. It checks the same again at the save.
+	function askAboutAllLabs() {
+		const data = new FormData(document.getElementById('editGlobalConfigForm'));
+		data.set('previewSharedChanges', '1');
+		$.ajax({
+			url: 'global-config-helper.php',
+			type: 'POST',
+			data: data,
+			processData: false,
+			contentType: false,
+			dataType: 'json'
+		}).done(function (answer) {
+			if (answer.refused) {
+				$.unblockUI();
+				alert(answer.refused);
+			} else if (answer.changes.length === 0) {
+				saveSettings();
+			} else {
+				$.unblockUI();
+				$('#confirmedChanges').val(answer.changesId);
+				showAllLabsDialog(answer.changes);
+			}
+		}).fail(function () {
+			$.unblockUI();
+			alert(<?= _jsEscape(_translate("Could not check the changes. Nothing was saved. Please try again.")); ?>);
+		});
+	}
+
+	function showAllLabsDialog(changes) {
+		const $rows = $('#allLabsChanges').empty();
+		changes.forEach(function (change) {
+			$('<tr></tr>').append(
+				$('<td></td>').text(settingName(change)),
+				$('<td></td>').text(settingValue(change.name, change.old)),
+				$('<td></td>').text(settingValue(change.name, change.new))
+			).appendTo($rows);
+		});
+		$('#allLabsText').val('');
+		$('#allLabsSave').prop('disabled', true);
+		document.getElementById('allLabsDialog').showModal();
+		$('#allLabsText').trigger('focus');
+	}
+
+	function bindAllLabsDialog() {
+		const dialog = document.getElementById('allLabsDialog');
+		const isTyped = function () {
+			return $('#allLabsText').val().trim() === <?= _jsEscape(GlobalConfigFormService::CONFIRMATION); ?>;
+		};
+		$('#allLabsText').on('input', function () {
+			$('#allLabsSave').prop('disabled', !isTyped());
+		});
+		// Cancel and Escape only close the box. What the user entered stays on the page.
+		$('#allLabsCancel').on('click', function () {
+			dialog.close();
+		});
+		$('#allLabsForm').on('submit', function (event) {
+			event.preventDefault();
+			if (!isTyped()) {
+				return;
+			}
+			$('#confirmAllLabs').val($('#allLabsText').val().trim());
+			dialog.close();
+			$.blockUI();
+			saveSettings();
+		});
 	}
 
 	function clearImage(img) {

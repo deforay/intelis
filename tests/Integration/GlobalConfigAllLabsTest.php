@@ -1,0 +1,653 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\HttpHandlers\LegacyRequestHandler;
+use App\Registries\AppRegistry;
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
+use App\Services\GlobalConfigFormService;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\TestCase;
+use Slim\Psr7\UploadedFile;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+use App\Utilities\TranslationCatalog;
+
+/**
+ * An STS sends some settings to all its labs. A save that changes one of them needs the typed
+ * confirmation, and sends nothing more than what the user confirmed.
+ */
+final class GlobalConfigAllLabsTest extends TestCase
+{
+    private const string OLD_STAMP = '2020-01-01 00:00:00';
+
+    private const string PAGE = '/global-config/edit-global-config.php';
+
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        if (!defined('UPLOAD_PATH')) {
+            define('UPLOAD_PATH', VAR_PATH . DIRECTORY_SEPARATOR . 'uploads-' . getmypid());
+        }
+        $db = LegacyAppHarness::boot(TestRun::database('intelis_global_config_all_labs_test'), [
+            's_vlsm_instance', 'system_config', 'global_config', 'facility_details', 'roles', 'user_details',
+            'activity_log', 's_app_menu', 's_available_country_forms', 'privileges', 'roles_privileges_map',
+            'track_api_requests', 's_lis_remote_commands', 'testing_labs', 'instruments',
+        ], ['modules' => [
+            'vl' => true, 'eid' => true, 'covid19' => true, 'hepatitis' => true, 'tb' => true, 'cd4' => true,
+            'generic-tests' => true,
+        ]]);
+        LegacyAppHarness::seedDefaults('global_config');
+        $db->rawQuery(
+            'UPDATE global_config SET updated_datetime = ?, updated_by = ?',
+            [self::OLD_STAMP, 'nobody']
+        );
+        $db->rawQuery("UPDATE global_config SET value = 'no' WHERE name = 'remote_commands_enabled'");
+        $db->rawQuery("UPDATE global_config SET value = '5' WHERE name = 'app_menu_name'");
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    /** @return iterable<string, array{array<string, string>, bool}> */
+    public static function confirmations(): iterable
+    {
+        yield 'not typed' => [[], false];
+        $list = self::confirmed('remote_commands_enabled', 'no', 'yes')['confirmedChanges'];
+        yield 'typed in small letters' => [['confirmAllLabs' => 'all labs', 'confirmedChanges' => $list], false];
+        yield 'typed' => [['confirmAllLabs' => 'ALL LABS', 'confirmedChanges' => $list], true];
+    }
+
+    /**
+     * @param array<string, string> $typed
+     */
+    #[DataProvider('confirmations')]
+    #[RunInSeparateProcess]
+    public function testAnStsSavesNothingBeforeAllLabsIsTyped(array $typed, bool $saves): void
+    {
+        $this->actAs('remoteuser');
+
+        $this->save(['remote_commands_enabled' => 'yes', 'app_menu_name' => 'Other'] + $typed);
+
+        self::assertSame($saves ? ['yes', 'saver'] : ['no', 'nobody'], $this->setting('remote_commands_enabled'));
+        self::assertSame($saves ? ['Other', 'saver'] : ['5', 'nobody'], $this->setting('app_menu_name'));
+        self::assertSame(
+            $saves ? 'Configuration updated successfully'
+                : 'This change affects all labs and was not confirmed. Nothing was saved.',
+            $_SESSION['alertMsg']
+        );
+    }
+
+    /** The form sends every setting. Those that did not change must not replace what the labs have. */
+    #[RunInSeparateProcess]
+    public function testASaveSendsTheLabsOnlyWhatChanged(): void
+    {
+        $this->actAs('remoteuser');
+
+        $this->save(['remote_commands_enabled' => 'no', 'vldashboard_url' => '', 'app_menu_name' => 'Other']);
+
+        self::assertSame('Configuration updated successfully', $_SESSION['alertMsg']);
+        self::assertSame(['Other', 'saver'], $this->setting('app_menu_name'));
+        self::assertSame(['no', 'nobody'], $this->setting('remote_commands_enabled'));
+        self::assertSame('nobody', $this->setting('vldashboard_url')[1]);
+    }
+
+    #[TestWith(['vluser'])]
+    #[TestWith(['standalone'])]
+    #[RunInSeparateProcess]
+    public function testAServerWithoutLabsNeedsNoConfirmation(string $instance): void
+    {
+        $this->actAs($instance);
+
+        $this->save(['remote_commands_enabled' => 'yes']);
+
+        self::assertSame(['yes', 'saver'], $this->setting('remote_commands_enabled'));
+    }
+
+    /** Before, this user could change all labs with the privilege for the page alone. */
+    #[TestWith([2, false])]
+    #[TestWith([1, true])]
+    #[RunInSeparateProcess]
+    public function testAUserOfOneLabOfACloudLisCannotChangeTheOtherLabs(int $role, bool $saves): void
+    {
+        $this->actAs('remoteuser');
+
+        $this->save(
+            ['remote_commands_enabled' => 'yes'] + self::confirmed('remote_commands_enabled', 'no', 'yes'),
+            ['accessType' => 'testing-lab', 'roleId' => $role]
+        );
+
+        self::assertSame($saves ? 'yes' : 'no', $this->setting('remote_commands_enabled')[0]);
+    }
+
+    /** MySQL takes both names for one setting, so the check must see the value that is saved. */
+    #[TestWith([['REMOTE_COMMANDS_ENABLED' => 'yes', 'remote_commands_enabled' => 'no']])]
+    #[TestWith([['remote_commands_enabled' => 'no', 'REMOTE_COMMANDS_ENABLED' => 'yes']])]
+    #[TestWith([['remote_commands_enabled' => 'yes', 'Remote_Commands_Enabled' => 'maybe']])]
+    #[RunInSeparateProcess]
+    public function testASettingSentTwiceCannotSkipTheConfirmation(array $post): void
+    {
+        $this->actAs('remoteuser');
+
+        $this->save($post);
+
+        self::assertSame(['no', 'nobody'], $this->setting('remote_commands_enabled'));
+    }
+
+    /** On a cloud LIS all labs use these settings, also those that are not sent to labs. */
+    #[TestWith(['api_facility_scope_enforce', 'no'])]
+    #[TestWith(['API_Facility_Scope_Enforce', 'no'])]
+    #[TestWith(['interface_api_enabled', 'yes'])]
+    #[TestWith(['api_token_renewal_days', '0'])]
+    #[TestWith(['data_sync_interval', '1'])]
+    #[TestWith(['covid19_tests_table_in_results_pdf', 'yes'])]
+    #[TestWith(['vl_auto_approve_api_results', 'yes'])]
+    #[TestWith(['generic_tests_table_in_results_pdf', 'yes'])]
+    #[RunInSeparateProcess]
+    public function testAUserOfOneLabOfACloudLisCannotChangeWhoCanUseTheServer(string $name, string $value): void
+    {
+        $this->actAs('remoteuser');
+        $user = ['accessType' => 'testing-lab', 'roleId' => 2];
+        $before = $this->setting($name);
+
+        $this->save([$name => $value, 'app_menu_name' => 'Other'], $user);
+
+        self::assertSame($before, $this->setting($name));
+        self::assertSame('5', $this->setting('app_menu_name')[0]);
+        self::assertSame(
+            'Only an administrator can change settings that affect all labs. Nothing was saved.',
+            $_SESSION['alertMsg']
+        );
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, bool}> */
+    public static function templates(): iterable
+    {
+        $form = static fn(string $test, string $file, string $margin, string $delete = ''): array => [
+            'test_type' => [$test, ''], 'old_template' => [$file, ''], 'header_margin' => [$margin, ''],
+            'deleteTemplate' => $delete,
+        ];
+        yield 'the same' => [$form('vl', 'default.pdf', '20'), false];
+        yield 'another margin' => [$form('vl', 'default.pdf', '30'), true];
+        yield 'another test' => [$form('eid', 'default.pdf', '20'), true];
+        yield 'none' => [$form('', '', ''), true];
+        yield 'deleted' => [$form('vl', 'default.pdf', '20', 'vl'), true];
+    }
+
+    /**
+     * Labs download the templates again when they get this setting.
+     *
+     * @param array<string, mixed> $form
+     */
+    #[DataProvider('templates')]
+    #[RunInSeparateProcess]
+    public function testAChangeOfAReportTemplateNeedsTheConfirmation(array $form, bool $isChange): void
+    {
+        $this->actAs('remoteuser');
+        $saved = '{"vl":{"file":"default.pdf","mtop":"20"}}';
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = ? WHERE name = 'report_format'", [$saved]);
+        $folder = UPLOAD_PATH . '/labs/report-template/vl';
+        @mkdir($folder, 0777, true);
+        file_put_contents("$folder/default.pdf", 'pdf');
+
+        $this->save(['reportFormat' => $form, 'app_menu_name' => 'Other']);
+
+        self::assertSame($isChange ? '5' : 'Other', $this->setting('app_menu_name')[0]);
+        self::assertSame([$saved, 'nobody'], $this->setting('report_format'));
+        self::assertFileExists("$folder/default.pdf");
+    }
+
+    /** The page always sends the tests with the files. Without them no template changes. */
+    #[RunInSeparateProcess]
+    public function testAFileWithoutATestChangesNoTemplate(): void
+    {
+        $this->actAs('remoteuser');
+        $saved = '{"vl":{"file":"default.pdf","mtop":"20"}}';
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = ? WHERE name = 'report_format'", [$saved]);
+        $_FILES['reportFormat'] = ['name' => ['report_template' => ['mine.pdf']]];
+
+        $this->save(['app_menu_name' => 'Other']);
+
+        self::assertSame([$saved, 'nobody'], $this->setting('report_format'));
+        self::assertSame('Other', $this->setting('app_menu_name')[0]);
+    }
+
+    /** Each test is a folder name, so "*" must not stand for all of them. */
+    #[TestWith(['*'])]
+    #[TestWith(['../report-template/vl'])]
+    #[TestWith(['v?'])]
+    #[RunInSeparateProcess]
+    public function testOnlyAKnownTestCanBeDeleted(string $test): void
+    {
+        $this->actAs('vluser');
+        $file = UPLOAD_PATH . '/labs/report-template/vl/default.pdf';
+        mkdir(dirname($file), 0777, true);
+        file_put_contents($file, 'pdf');
+
+        $this->save(['reportFormat' => [
+            'test_type' => ['eid'], 'old_template' => ['default.pdf'], 'header_margin' => ['1'],
+            'deleteTemplate' => $test,
+        ]]);
+
+        self::assertSame('saver', $this->setting('report_format')[1]);
+        self::assertFileExists($file);
+    }
+
+    /** A second row for the same test must not say where the uploaded file goes. */
+    #[TestWith([['vl', 'vl'], ['', '../../../escaped.pdf']])]
+    #[TestWith([['vl', 'vl'], ['', 'escaped.php']])]
+    #[TestWith([['vl'], ['../../../escaped.pdf']])]
+    #[RunInSeparateProcess]
+    public function testTheRequestNeverNamesTheFileToWrite(array $tests, array $names): void
+    {
+        $this->actAs('vluser');
+        $pdf = VAR_PATH . '/new-template-' . getmypid() . '.pdf';
+        file_put_contents($pdf, "%PDF-1.4\n%new\n%%EOF\n");
+
+        $this->save(
+            ['reportFormat' => ['test_type' => $tests, 'old_template' => $names, 'header_margin' => ['20', '20']]],
+            files: ['reportFormat' => ['report_template' => [
+                new UploadedFile($pdf, 'mine.pdf', 'application/pdf', filesize($pdf), UPLOAD_ERR_OK),
+            ]]]
+        );
+
+        self::assertSame('{"vl":{"file":"default.pdf","mtop":"20"}}', $this->setting('report_format')[0]);
+        self::assertFileExists(UPLOAD_PATH . '/labs/report-template/vl/default.pdf');
+        self::assertSame([], glob(UPLOAD_PATH . '/{,*/,*/*/,*/*/*/}escaped.*', GLOB_BRACE));
+        self::assertFileDoesNotExist(dirname(UPLOAD_PATH) . '/escaped.pdf');
+    }
+
+    /** A new PDF has the name of the old one, so the setting itself stays the same. */
+    #[TestWith([false])]
+    #[TestWith([true])]
+    #[RunInSeparateProcess]
+    public function testANewFileOfATemplateIsSentToTheLabs(bool $saves): void
+    {
+        $this->actAs('remoteuser');
+        $saved = '{"vl":{"file":"default.pdf","mtop":"20"}}';
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = ? WHERE name = 'report_format'", [$saved]);
+        $pdf = VAR_PATH . '/new-template-' . getmypid() . '.pdf';
+        file_put_contents($pdf, "%PDF-1.4\n%new\n%%EOF\n");
+        $file = UPLOAD_PATH . '/labs/report-template/vl/default.pdf';
+        mkdir(dirname($file), 0777, true);
+        file_put_contents($file, 'the PDF in the box');
+        $typed = self::confirmed(
+            'report_format',
+            'vl (header margin 20)',
+            'vl (header margin 20, new file)',
+            [$file, $pdf],
+            array_fill(0, 2, ['vl' => ['file' => 'default.pdf', 'mtop' => '20']])
+        );
+        if (!$saves) {
+            file_put_contents($file, 'the PDF of somebody else');
+        }
+
+        $this->save(
+            ['reportFormat' => ['test_type' => ['vl'], 'header_margin' => ['20']]] + $typed,
+            files: ['reportFormat' => ['report_template' => [
+                new UploadedFile($pdf, 'mine.pdf', 'application/pdf', filesize($pdf), UPLOAD_ERR_OK),
+            ]]]
+        );
+
+        self::assertSame($saves, str_contains((string) file_get_contents($file), '%new'));
+        self::assertSame($saves ? 'saver' : 'nobody', $this->setting('report_format')[1]);
+        // A lab asks for what is newer than what it has.
+        $date = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT updated_datetime FROM global_config WHERE name = 'report_format'"
+        )['updated_datetime'];
+        self::assertSame($saves, $date > self::OLD_STAMP);
+    }
+
+    /** A lab that gets the name of a deleted template would keep that template. */
+    #[RunInSeparateProcess]
+    public function testADeletedTemplateIsNotSentToTheLabs(): void
+    {
+        $this->actAs('remoteuser');
+        $saved = '{"vl":{"file":"default.pdf","mtop":"20"},"eid":{"file":"default.pdf","mtop":"30"}}';
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = ? WHERE name = 'report_format'", [$saved]);
+        $folder = UPLOAD_PATH . '/labs/report-template/vl';
+        mkdir("$folder/7", 0777, true);
+        file_put_contents("$folder/default.pdf", 'pdf');
+        file_put_contents("$folder/7/of-one-facility.pdf", 'pdf');
+
+        $this->save(['reportFormat' => [
+            'test_type' => ['vl', 'eid'], 'old_template' => ['default.pdf', 'default.pdf'],
+            'header_margin' => ['20', '30'], 'deleteTemplate' => 'vl',
+        ]] + self::confirmed(
+            'report_format',
+            'eid (header margin 30); vl (header margin 20)',
+            'eid (header margin 30)',
+            ["$folder/default.pdf"],
+            [
+                ['eid' => ['file' => 'default.pdf', 'mtop' => '30'], 'vl' => ['file' => 'default.pdf', 'mtop' => '20']],
+                ['eid' => ['file' => 'default.pdf', 'mtop' => '30']],
+            ]
+        ));
+
+        self::assertSame(
+            ['{"eid":{"file":"default.pdf","mtop":"30"}}', 'saver'],
+            $this->setting('report_format')
+        );
+        self::assertFileDoesNotExist("$folder/default.pdf");
+        self::assertFileExists("$folder/7/of-one-facility.pdf");
+    }
+
+    /** Somebody else saved after the box was shown. */
+    #[RunInSeparateProcess]
+    public function testAConfirmationCountsOnlyForTheListInTheBox(): void
+    {
+        $this->actAs('remoteuser');
+
+        $this->save([
+            'remote_commands_enabled' => 'yes', 'vldashboard_url' => 'https://dashboard.example.org',
+        ] + self::confirmed('remote_commands_enabled', 'no', 'yes'));
+
+        self::assertSame('no', $this->setting('remote_commands_enabled')[0]);
+        self::assertStringStartsWith('The settings changed after you opened this page.', $_SESSION['alertMsg']);
+    }
+
+    /** createIfMissing() also sends a key that somebody put on this server by hand. */
+    #[RunInSeparateProcess]
+    public function testAKeyThatTheLabsDoNotHaveNeedsTheConfirmation(): void
+    {
+        $this->actAs('remoteuser');
+        $key = base64_encode(str_repeat('k', 32));
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE global_config SET value = ?, remote_sync_needed = 'no' WHERE name = 'key'",
+            [$key]
+        );
+
+        $answer = $this->save(['previewSharedChanges' => '1', 'display_encrypt_pii_option' => 'yes']);
+
+        $changes = json_decode($answer, true, flags: JSON_THROW_ON_ERROR)['changes'];
+        self::assertSame(['key'], array_column($changes, 'name'));
+        self::assertStringNotContainsString($key, $answer);
+    }
+
+    /** @return iterable<string, array{string, ?string, bool}> */
+    public static function savedSwitches(): iterable
+    {
+        yield 'another word for yes' => ['remote_commands_enabled', '1', true];
+        yield 'on' => ['allow_remote_upgrade', 'on', true];
+        yield 'another case' => ['interface_api_enabled', 'YES', true];
+        yield 'not a yes for this one' => ['api_facility_scope_enforce', '1', false];
+        yield 'nothing saved' => ['remote_commands_enabled', null, false];
+    }
+
+    /** The page must show what the server does, or a save of something else switches it. */
+    #[DataProvider('savedSwitches')]
+    public function testASwitchIsOnWhenTheServerTakesItSo(string $name, ?string $saved, bool $isOn): void
+    {
+        self::assertSame($isOn, GlobalConfigFormService::isOn($name, $saved));
+        self::assertTrue(GlobalConfigFormService::isSame($name, $saved, $isOn ? 'yes' : 'no'));
+        self::assertFalse(GlobalConfigFormService::isSame($name, $saved, $isOn ? 'no' : 'yes'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testThePreviewListsTheChangesAndSavesNothing(): void
+    {
+        $this->actAs('remoteuser');
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE global_config SET updated_datetime = NULL WHERE name = 'report_format'"
+        );
+        $before = $this->allSettings();
+
+        $answer = json_decode($this->save([
+            'previewSharedChanges' => '1',
+            'remote_commands_enabled' => 'yes',
+            'app_menu_name' => 'Other',
+            'display_encrypt_pii_option' => 'yes',
+            'reportFormat' => [
+                'test_type' => ['vl', ''], 'old_template' => ['a.pdf', ''], 'header_margin' => ['20', ''],
+            ],
+        ]), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertNull($answer['refused']);
+        $changes = array_column($answer['changes'], null, 'name');
+        self::assertSame(['key', 'remote_commands_enabled', 'report_format'], $this->sorted(array_keys($changes)));
+        self::assertSame(
+            ['name' => 'remote_commands_enabled', 'label' => 'Remote Commands Enabled', 'old' => 'no', 'new' => 'yes'],
+            $changes['remote_commands_enabled']
+        );
+        self::assertSame(['old' => '', 'new' => 'vl (header margin 20)'], array_intersect_key(
+            $changes['report_format'],
+            ['old' => 1, 'new' => 1]
+        ));
+        self::assertSame('Patient Encryption Key', $changes['key']['label']);
+        self::assertSame($before, $this->allSettings());
+        self::assertArrayNotHasKey('alertMsg', $_SESSION);
+    }
+
+    #[RunInSeparateProcess]
+    public function testBothWarningsAreShown(): void
+    {
+        $this->actAs('vluser');
+
+        $this->save(['not_a_setting' => 'x', 'data_sync_interval' => '0']);
+
+        self::assertStringContainsString('missing from the database: not_a_setting', $_SESSION['alertMsg']);
+        self::assertStringContainsString('not allowed: Sync Requests', $_SESSION['alertMsg']);
+    }
+
+    /** Each page with barcodes runs this file, so the text must stay text. */
+    #[RunInSeparateProcess]
+    public function testTheLabelFormatCannotRunAsAScript(): void
+    {
+        $this->actAs('vluser');
+        $folder = VAR_PATH . '/label-format-' . getmypid();
+        mkdir($folder);
+        $back = (string) getcwd();
+        chdir($folder);
+        try {
+            $this->save(['bar_code_printing' => 'zebra-printer', 'contentFormat' => '^XA`;a();`${b()}^XZ']);
+        } finally {
+            chdir($back);
+        }
+
+        self::assertSame(
+            'let zebraFormat = `^XA;a();$\\{b()}^XZ`;',
+            file_get_contents("$folder/public/uploads/barcode-formats/zebra-format.js")
+        );
+    }
+
+    /** @return iterable<string, array{string, string, bool}> */
+    public static function values(): iterable
+    {
+        yield 'days' => ['data_sync_interval', '45', true];
+        yield 'a sync of no days' => ['data_sync_interval', '0', false];
+        yield 'no number' => ['data_sync_interval', '', false];
+        yield 'too many days' => ['data_sync_interval', '3651', false];
+        yield 'never renew' => ['api_token_renewal_days', '0', true];
+        yield 'less than never' => ['api_token_renewal_days', '-1', false];
+        yield 'part of a day' => ['api_token_renewal_days', '1.5', false];
+        yield 'another word' => ['interface_api_enabled', 'maybe', false];
+        yield 'another case of the name' => ['INTERFACE_API_ENABLED', 'maybe', false];
+        yield 'yes' => ['interface_api_enabled', 'yes', true];
+    }
+
+    #[DataProvider('values')]
+    #[RunInSeparateProcess]
+    public function testASaveRefusesAValueThatTheSettingCannotHave(string $name, string $value, bool $saves): void
+    {
+        $this->actAs('vluser');
+        LegacyAppHarness::db()->rawQuery("UPDATE global_config SET value = '30' WHERE name LIKE '%days'
+            OR name = 'data_sync_interval'");
+        $before = $this->setting($name)[0];
+
+        $this->save([$name => $value, 'app_menu_name' => 'Other']);
+
+        self::assertSame($saves ? $value : $before, $this->setting($name)[0]);
+        self::assertSame('Other', $this->setting('app_menu_name')[0], 'The other settings are saved.');
+        self::assertSame($saves, $_SESSION['alertMsg'] === 'Configuration updated successfully');
+    }
+
+    /** @return iterable<string, array{string, bool, ?string}> */
+    public static function servers(): iterable
+    {
+        yield 'an STS' => ['remoteuser', true, 'Sent to all labs'];
+        yield 'a lab' => ['vluser', false, 'The STS can replace this value'];
+        yield 'a server alone' => ['standalone', false, null];
+    }
+
+    #[DataProvider('servers')]
+    public function testThePageShowsTheFieldsAndNeverTheKeys(string $instance, bool $isSts, ?string $note): void
+    {
+        $this->actAs($instance);
+        $keys = [
+            'key' => 'the-secret-patient-key-of-32-byt',
+            'smart_connect_enrollment_key' => 'st_0123456789abcdefQZ',
+        ];
+        foreach ($keys as $name => $value) {
+            LegacyAppHarness::db()->rawQuery('UPDATE global_config SET value = ? WHERE name = ?', [$value, $name]);
+        }
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            @mkdir(WEB_ROOT . '/assets/js', 0777, true);
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+
+        $page = LegacyAppHarness::runPageInProcess(self::PAGE, [], [
+            'userId' => 'saver', 'roleId' => 1, 'accessType' => 'collection-site', 'csrf_token' => 'token',
+            'instanceId' => 'here', 'privileges' => [self::PAGE => self::PAGE],
+        ], ['e' => '1']);
+
+        self::assertSame(200, $page['status'], substr($page['body'], 0, 2000));
+        $body = $page['body'];
+        foreach (
+            [
+                'auto_approve_interface_results', 'data_sync_interval', 'covid19_tests_table_in_results_pdf',
+                'generic_tests_table_in_results_pdf', 'interface_api_enabled', 'api_token_renewal_days',
+                'remote_commands_enabled', 'allow_remote_upgrade',
+            ] as $name
+        ) {
+            self::assertSame(1, substr_count($body, "name=\"$name\""), $name);
+        }
+        self::assertSame($isSts ? 1 : 0, substr_count($body, 'name="api_facility_scope_enforce"'));
+        foreach ($keys as $name => $value) {
+            self::assertStringNotContainsString($value, $body);
+            self::assertStringNotContainsString("name=\"$name\"", $body);
+        }
+        self::assertStringContainsString((string) GlobalConfigFormService::keyId($keys['key']), $body);
+        self::assertStringContainsString('••••••••QZ', $body);
+        foreach (['Sent to all labs', 'The STS can replace this value'] as $text) {
+            self::assertSame($text === $note, preg_match('/const note = .*' . $text . '/', $body) === 1
+                && !str_contains($body, 'const names = [];'), $text);
+        }
+        // One number for the three fields of the first row, or its PDF does not go with its test.
+        foreach (['test_type', 'report_template', 'header_margin'] as $field) {
+            self::assertStringContainsString("name=\"reportFormat[$field][0]\"", $body);
+        }
+        self::assertSame($isSts, preg_match('/\$\.blockUI\(\);\s+askAboutAllLabs\(\);/', $body) === 1);
+    }
+
+    public function testTheShortIdOfAKeyTellsNothingAboutIt(): void
+    {
+        self::assertNull(GlobalConfigFormService::keyId(' '));
+        $id = (string) GlobalConfigFormService::keyId('a');
+        self::assertMatchesRegularExpression('/^[0-9A-F]{4}-[0-9A-F]{4}$/', $id);
+        self::assertNotSame(GlobalConfigFormService::keyId('a'), GlobalConfigFormService::keyId('b'));
+        self::assertSame('', GlobalConfigFormService::keyEnd('123456789012345'));
+        self::assertSame('56', GlobalConfigFormService::keyEnd('1234567890123456'));
+    }
+
+    public function testTheNewTextsAreInFrench(): void
+    {
+        $files = ['edit-global-config.php', 'global-config-helper.php'];
+        $texts = [];
+        foreach ($files as $file) {
+            $code = (string) file_get_contents(APPLICATION_PATH . "/global-config/$file");
+            preg_match_all('/_(?:html|js)?[tT]ranslate\(\s*(?:"([^"]+)"|\'([^\']+)\')/', $code, $found);
+            $texts = [...$texts, ...array_filter([...$found[1], ...$found[2]])];
+        }
+        self::assertContains('This will change all labs', $texts);
+        foreach (['fr_FR', 'fr_CM'] as $locale) {
+            $catalog = TranslationCatalog::get($locale);
+            $missing = array_filter(array_unique($texts), static fn(string $text): bool => empty($catalog[$text]));
+            self::assertSame([], array_values($missing), $locale);
+        }
+    }
+
+    /**
+     * @param list<string> $files
+     * @param array<mixed> $templates
+     * @return array<string, string> what the page sends once the user typed ALL LABS
+     */
+    private static function confirmed(
+        string $name,
+        string $old,
+        string $new,
+        array $files = [],
+        array $templates = []
+    ): array {
+        $changes = [$name => ['old' => $old, 'new' => $new]];
+
+        return [
+            'confirmAllLabs' => 'ALL LABS',
+            'confirmedChanges' => GlobalConfigFormService::changesId($changes, $files, $templates),
+        ];
+    }
+
+    private function actAs(string $instance): void
+    {
+        LegacyAppHarness::db()->insert('system_config', [
+            'display_name' => 'User Type', 'name' => 'sc_user_type', 'value' => $instance,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $post
+     * @param array<string, mixed> $session
+     * @param array<string, mixed> $files
+     */
+    private function save(array $post, array $session = [], array $files = []): string
+    {
+        LegacyAppHarness::withSession($session + [
+            'userId' => 'saver', 'roleId' => 1, 'accessType' => 'collection-site',
+            'privileges' => [self::PAGE => self::PAGE],
+        ]);
+        $request = LegacyAppHarness::withPost($post, '/global-config/global-config-helper.php');
+        if ($files !== []) {
+            $request = $request->withUploadedFiles($files);
+            AppRegistry::set('request', $request);
+        }
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+
+        return (string) $handler->handle($request)->getBody();
+    }
+
+    /** @return array{0: ?string, 1: ?string} the value and who last changed it */
+    private function setting(string $name): array
+    {
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT value, updated_by FROM global_config WHERE name = ?',
+            [$name]
+        );
+        return [$row['value'], $row['updated_by']];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function allSettings(): array
+    {
+        return LegacyAppHarness::db()->rawQuery('SELECT * FROM global_config ORDER BY name');
+    }
+
+    /**
+     * @param list<string> $names
+     * @return list<string>
+     */
+    private function sorted(array $names): array
+    {
+        sort($names);
+        return $names;
+    }
+}
