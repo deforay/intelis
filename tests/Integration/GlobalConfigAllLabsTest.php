@@ -244,6 +244,22 @@ final class GlobalConfigAllLabsTest extends TestCase
         self::assertFileExists($file);
     }
 
+    /** The templates come from the rows of the form, which are checked, and never as the raw setting. */
+    #[TestWith(['report_format'])]
+    #[TestWith(['REPORT_FORMAT'])]
+    #[RunInSeparateProcess]
+    public function testTheRawTemplateSettingIsNotSaved(string $name): void
+    {
+        $this->actAs('vluser');
+
+        $this->save([
+            $name => '{"vl":{"file":"../../other.pdf","mtop":"1"}}',
+            'reportFormat' => ['test_type' => ['eid'], 'old_template' => ['a.pdf'], 'header_margin' => ['20']],
+        ]);
+
+        self::assertSame('{"eid":{"file":"a.pdf","mtop":"20"}}', $this->setting('report_format')[0]);
+    }
+
     /** A second row for the same test must not say where the uploaded file goes. */
     #[TestWith([['vl', 'vl'], ['', '../../../escaped.pdf']])]
     #[TestWith([['vl', 'vl'], ['', 'escaped.php']])]
