@@ -49234,8 +49234,8 @@ msgstr "Le tableau de bord national n'accepte pas cette clé. Vérifiez que vous
 msgid "The National Dashboard has no key yet. Ask its administrator to create one."
 msgstr "Le tableau de bord national n'a pas encore de clé. Demandez à son administrateur d'en créer une."
 
-msgid "No National Dashboard that uses keys was found at this URL. Check the National Dashboard URL."
-msgstr "Aucun tableau de bord national utilisant des clés n'a été trouvé à cette URL. Vérifiez l'URL du tableau de bord national."
+msgid "This National Dashboard does not use keys. An older dashboard works without one, so you can leave the key empty. If the dashboard is not an older one, check the National Dashboard URL."
+msgstr "Ce tableau de bord national n'utilise pas de clés. Un ancien tableau de bord fonctionne sans clé, vous pouvez donc laisser la clé vide. Si le tableau de bord n'est pas ancien, vérifiez l'URL du tableau de bord national."
 
 msgid "The key could not be checked, because the National Dashboard did not answer as expected. Check the National Dashboard URL and the internet connection, then try again."
 msgstr "La clé n'a pas pu être vérifiée, car le tableau de bord national n'a pas répondu comme prévu. Vérifiez l'URL du tableau de bord national et la connexion Internet, puis réessayez."
