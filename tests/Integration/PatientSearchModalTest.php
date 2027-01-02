@@ -16,8 +16,9 @@ use Tests\Support\TestRun;
 
 /**
  * The patient search on the VL, EID, CD4 and Custom Tests request forms. It
- * finds earlier requests by patient ID or name, within the same scope as the
- * View Requests grid: the user's facilities, and on cloud-LIS the user's lab.
+ * finds earlier requests by patient ID or name at every clinic and lab, because
+ * patients move. Requests with encrypted patient details stay within the user's
+ * facilities, and on cloud-LIS the user's lab.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -69,7 +70,10 @@ final class PatientSearchModalTest extends TestCase
         string $term,
         string $extraName = '',
         ?string $patientProvince = null,
-        array $extraRow = []
+        array $extraRow = [],
+        array $encrypted = [],
+        bool $countOnly = false,
+        array $session = []
     ): string {
         if (!self::booted()) {
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
@@ -96,6 +100,9 @@ final class PatientSearchModalTest extends TestCase
             4 => [3, 10, 'Asha-other-facility'],
             5 => [1, 10, 'Bina-not-searched'],
         ];
+        foreach ($encrypted as $id) {
+            $rows[$id + 10] = [$rows[$id][0], $rows[$id][1], str_replace('Asha', 'Asha-secret', $rows[$id][2])];
+        }
         if ($extraName !== '') {
             $rows[6] = [1, 10, $extraName];
         }
@@ -103,7 +110,7 @@ final class PatientSearchModalTest extends TestCase
             $row = [
                 $idColumn => $id, 'unique_id' => "$module-$id", 'vlsm_instance_id' => 'test',
                 'facility_id' => $facility, 'lab_id' => $lab, $nameColumn => $name,
-                'sample_collection_date' => '2026-11-01 00:00:00',
+                'sample_collection_date' => '2026-11-01 00:00:00', 'is_encrypted' => $id > 10 ? 'yes' : 'no',
             ];
             if ($table !== 'form_eid') {
                 $row['result_status'] = 6;
@@ -129,6 +136,14 @@ final class PatientSearchModalTest extends TestCase
         }
 
         LegacyAppHarness::withSession(self::LAB_10_OPERATOR);
+        if ($countOnly) {
+            $count = str_replace('patient-modal.php', 'search-patients.php', $page);
+            return trim(LegacyAppHarness::runPageInProcess(
+                $count,
+                ['artPatientNo' => $term],
+                $session + self::LAB_10_OPERATOR
+            )['body']);
+        }
         $_GET = [$parameter => $term];
         $request = (new ServerRequestFactory())->createServerRequest('GET', $page)->withQueryParams($_GET)
             ->withHeader('User-Agent', 'intelis-tests')->withHeader('X-Forwarded-For', '127.0.0.1');
@@ -139,15 +154,60 @@ final class PatientSearchModalTest extends TestCase
 
     #[DataProvider('modules')]
     #[RunInSeparateProcess]
-    public function testTheSearchFindsMatchingPatientsInTheUsersScope(string $module): void
+    public function testTheSearchFindsThePatientsOfEveryClinicAndLab(string $module): void
     {
         $page = $this->search($module, 'Asha');
 
         self::assertStringContainsString('Asha-own-lab', $page);
-        self::assertStringContainsString('Asha-no-lab-yet', $page, 'a sample not yet at a lab shows');
-        self::assertStringNotContainsString('Asha-other-lab', $page, "another lab's sample stays out");
-        self::assertStringNotContainsString('Asha-other-facility', $page, 'an unmapped facility stays out');
+        self::assertStringContainsString('Asha-no-lab-yet', $page, 'a sample not yet at a lab');
+        self::assertStringContainsString('Asha-other-lab', $page, 'a patient who was at another lab');
+        self::assertStringContainsString('Asha-other-facility', $page, 'a patient who was at another clinic');
         self::assertStringNotContainsString('Bina-not-searched', $page, 'a patient who does not match stays out');
+    }
+
+    /** The search shows encrypted details in readable form, so they stay with the user's own clinics and lab. */
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testEncryptedPatientsOfOtherClinicsAndLabsStayOut(string $module): void
+    {
+        // Request 1 is the user's own, 3 is at another lab, and 4 comes from another clinic
+        self::assertSame('5', $this->search($module, 'Asha', encrypted: [1, 3, 4], countOnly: true));
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, int}> the session, and the request it must not find */
+    public static function singleLimits(): iterable
+    {
+        yield 'a lab user, who has no list of clinics' => [['facilityMap' => null], 3];
+        yield 'a clinic user, who has no lab' => [['accessType' => 'collection-site', 'labId' => null], 4];
+    }
+
+    /** @param array<string, mixed> $session */
+    #[DataProvider('singleLimits')]
+    #[RunInSeparateProcess]
+    public function testEachLimitAloneKeepsEncryptedPatientsOut(array $session, int $hidden): void
+    {
+        $count = $this->search('vl', 'Asha', encrypted: [1, $hidden], countOnly: true, session: $session);
+
+        // The four plain requests, and the user's own encrypted one
+        self::assertSame('5', $count);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserWithNoLabFindsNobody(): void
+    {
+        self::assertSame('0', $this->search('vl', 'Asha', countOnly: true, session: [
+            'labId' => null, 'facilityMap' => null,
+        ]));
+    }
+
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testTheListLeavesOutTheSameEncryptedPatients(string $module): void
+    {
+        $page = $this->search($module, 'Asha', encrypted: [1, 3, 4]);
+
+        // One Select button for each patient in the list
+        self::assertSame(5, substr_count($page, 'onclick="getPatientDetails('));
     }
 
     #[DataProvider('modules')]

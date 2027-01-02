@@ -108,7 +108,10 @@ against them without running a review.
 
 - **Lab scope.** Every read of test, patient or user data on a multi-lab instance goes
   through `labScopeWhere` / `labAdminScopeWhere`. A missing scope is a data-leak bug, not a
-  style issue.
+  style issue. One exception is deliberate: the patient search on the request forms, with the
+  patient's request count and the lists of patient places, covers every clinic and lab, because
+  patients move. `PatientsService::searchLimit()` keeps encrypted patient details within the
+  user's own clinics and lab.
 - **Schema changes live in `sys/migrations/`.** `sql/init.sql` is a seed for fresh installs
   and is not edited to change the schema; migrations replay on fresh installs too, so they
   must be re-runnable and must not assume an upgraded database. `init.sql` is never edited

@@ -174,6 +174,29 @@ final class PatientsService
         return null;
     }
 
+    /**
+     * The limit of the patient search on the request forms, as SQL for a form table with
+     * the alias vl, or ''. The search finds a patient of any clinic and any lab, because
+     * patients move. Only a request with encrypted patient details, which the search
+     * shows in readable form, stays within the user's own clinics and lab. A lab user
+     * with no lab assigned finds nobody, as in every list.
+     */
+    public function searchLimit(): string
+    {
+        if ($this->commonService->hasNoAssignedLab()) {
+            return '1=0';
+        }
+        $own = [];
+        if ($this->commonService->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
+            $own[] = 'vl.facility_id IN (' . $this->db->inIntList($_SESSION['facilityMap']) . ')';
+        }
+        $labScope = $this->commonService->labScopeWhere('vl');
+        if ($labScope !== '') {
+            $own[] = $labScope;
+        }
+        return $own === [] ? '' : "(COALESCE(vl.is_encrypted, 'no') <> 'yes' OR (" . implode(' AND ', $own) . '))';
+    }
+
     public function getLastRequestForPatientID(string $testType, string $patientId)
     {
         try {
@@ -183,17 +206,13 @@ final class PatientsService
             return null; // Invalid test type
         }
 
-        // The patient's own requests, in the user's scope as on the patient
-        // search: on the STS their facilities, on cloud-LIS their lab. Matched
+        if ($this->commonService->hasNoAssignedLab()) {
+            return null;
+        }
+
+        // The patient's own requests, at any clinic and lab: patients move. Matched
         // exactly: with LIKE, a _ in a patient ID matched any character.
         $where = "`$patientIdColumn` = ?";
-        if ($this->commonService->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
-            $where .= ' AND facility_id IN (' . $this->db->inIntList($_SESSION['facilityMap']) . ')';
-        }
-        $labScope = $this->commonService->labScopeWhere('');
-        if ($labScope !== '') {
-            $where .= " AND $labScope";
-        }
 
         $sQuery = "
         SELECT

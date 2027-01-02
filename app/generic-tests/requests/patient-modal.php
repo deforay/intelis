@@ -3,15 +3,15 @@
 
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
-use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\PatientsService;
 use App\Utilities\DateUtility;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-/** @var CommonService $general */
-$general = ContainerRegistry::get(CommonService::class);
+/** @var PatientsService $patientsService */
+$patientsService = ContainerRegistry::get(PatientsService::class);
 
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
@@ -21,23 +21,16 @@ $_GET = _sanitizeInput($request->getQueryParams());
 $artNo = (string) $_GET['artNo'];
 
 
-// Same scope as the View Requests grid (get-request-list.php).
-// Built before the query builder below: these lookups run their own queries on $db.
-$scopeWhere = [];
-if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
-    $scopeWhere[] = "vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
-}
-if ($labScope = $general->labScopeWhere('vl')) {
-    $scopeWhere[] = $labScope;
-}
+// Built before the query builder below: it runs its own queries on $db.
+$limit = $patientsService->searchLimit();
 
 $db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
 $db->whereRaw(
     "vl.patient_id LIKE ? OR vl.patient_first_name LIKE ? OR vl.patient_middle_name LIKE ? OR vl.patient_last_name LIKE ?",
     ["%$artNo%", "%$artNo%", "%$artNo%", "%$artNo%"]
 );
-foreach ($scopeWhere as $where) {
-    $db->whereRaw($where);
+if ($limit !== '') {
+    $db->whereRaw($limit);
 }
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");

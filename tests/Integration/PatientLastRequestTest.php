@@ -16,7 +16,7 @@ use Tests\Support\TestRun;
  * The patient's request history on the VL and CD4 request forms
  * (PatientsService::getLastRequestForPatientID()): how often the patient was
  * requested and tested, and their last request. Only that patient's requests
- * count, in the user's scope as on the patient search. Also the patient
+ * count, from every clinic and lab as on the patient search. Also the patient
  * register (savePatient()), which keeps who registered a patient and when.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
@@ -85,7 +85,7 @@ final class PatientLastRequestTest extends TestCase
         self::assertSame('26-Nov-2026', $history['request_created_datetime']);
     }
 
-    public function testACloudLisOperatorSeesOnlyTheirLabAndFacilities(): void
+    public function testACloudLisOperatorSeesThePatientsRequestsAtEveryClinicAndLab(): void
     {
         LegacyAppHarness::db()->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
@@ -97,9 +97,14 @@ final class PatientLastRequestTest extends TestCase
 
         $history = self::history('ART_1');
 
-        self::assertSame(2, (int) $history['no_of_req_time'], "lab 12's and facility 2's requests stay out");
-        self::assertSame(1, (int) $history['no_of_tested_time']);
-        self::assertSame('01-Nov-2026', $history['request_created_datetime']);
+        self::assertSame(4, (int) $history['no_of_req_time'], "lab 12's and facility 2's requests count too");
+        self::assertSame(3, (int) $history['no_of_tested_time']);
+        self::assertSame('26-Nov-2026', $history['request_created_datetime']);
+
+        LegacyAppHarness::withSession([
+            'roleId' => 2, 'accessType' => 'testing-lab', 'labId' => null, 'instance' => ['type' => 'remoteuser'],
+        ]);
+        self::assertNull(self::history('ART_1'), 'a lab user with no lab assigned');
     }
 
     public function testAPatientWithNoRequestsHasNoHistory(): void
