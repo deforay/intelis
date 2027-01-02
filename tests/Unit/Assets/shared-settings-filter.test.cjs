@@ -105,3 +105,12 @@ test('the page marks the settings after their notes are there, and the box turns
     assert.match(page, /const onlyShared = \$\('#onlySharedSettings'\)\.is\(':checked'\);\s+\$\('#editGlobalConfigForm'\)\.toggleClass\('config-only-shared', onlyShared\);/);
     assert.match(page, /\$\('#onlySharedSettings'\)\.on\('change', function \(\) \{\s+runSearch\(\);/);
 });
+
+test('the list marks the section at the top, and the last one at the end of the page', () => {
+    const code = page.match(/\tfunction sectionAt\([\s\S]*?\n\t\}/)[0];
+    const sectionAt = vm.runInNewContext(`${code}\nsectionAt;`);
+    assert.equal(sectionAt([200, 600, 900], 130, false), 0);
+    assert.equal(sectionAt([-400, 130, 900], 130, false), 1);
+    assert.equal(sectionAt([-900, -300, 250], 130, false), 1);
+    assert.equal(sectionAt([-900, -300, 250], 130, true), 2);
+});
