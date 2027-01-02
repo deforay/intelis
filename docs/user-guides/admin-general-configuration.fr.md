@@ -141,7 +141,23 @@ patients.
 | Autoriser les connexions de l'Interface Tool | Si l'API de l'outil d'interface est ouverte, et si le panneau **Connexions des outils d'interface** apparaît sur les laboratoires d'analyse. **Non** par défaut |
 | Afficher la page Tablettes | Si le menu affiche **Admin → Surveillance → Tablettes**. **Automatique : dès qu'une tablette s'est connectée** est la valeur par défaut. **Oui** l'affiche toujours. **Non** la masque toujours |
 | URL du tableau de bord national | Le tableau de bord vers lequel pointe cette installation |
-| Clé Smart Connect | Lecture seule. Affiche **Clé enregistrée** avec les derniers caractères de la clé, ou **Pas encore de clé** |
+| Clé Smart Connect | La clé qui connecte ce serveur au tableau de bord national. Affiche **Clé enregistrée** avec les derniers caractères de la clé, ou **Pas encore de clé**. Dans un laboratoire, elle est en lecture seule, car elle vient du STS. Voir [Ajouter ou remplacer la clé Smart Connect](#ajouter-ou-remplacer-la-clé-smart-connect) |
+
+## Ajouter ou remplacer la clé Smart Connect
+
+Faites-le sur le STS. Un serveur sans STS a sa propre clé.
+
+1. Demandez la clé à l'administrateur du tableau de bord national.
+2. Sélectionnez **Modifier la configuration générale** et allez à **Connexions**.
+3. Vérifiez que **URL du tableau de bord national** est correcte.
+4. Sélectionnez **Ajouter une clé** ou **Remplacer la clé**, et collez la clé.
+5. Quittez le champ. InteLIS vérifie la clé auprès du tableau de bord et affiche
+   le résultat sous le champ. Une clé correcte connecte ce serveur aussitôt.
+6. Sélectionnez **Enregistrer**. Sur le STS, confirmez la modification pour tous
+   les laboratoires.
+
+InteLIS enregistre seulement une clé que le tableau de bord accepte. Les
+laboratoires déjà connectés au tableau de bord restent connectés.
 
 ## Panneaux des tests
 

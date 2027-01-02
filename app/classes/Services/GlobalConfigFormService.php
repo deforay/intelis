@@ -176,6 +176,34 @@ final readonly class GlobalConfigFormService
         return implode('-', str_split(strtoupper(substr(hash('sha256', "key id:$key"), 0, 8)), 4));
     }
 
+    /** What the page and the list of changes show of a key. */
+    public static function maskedKey(?string $key): string
+    {
+        return trim((string) $key) === '' ? '' : '••••••••' . self::keyEnd($key);
+    }
+
+    /** Whether an STS sends the Smart Connect key to its labs. A row that is added here is sent. */
+    public function isSmartConnectKeySent(): bool
+    {
+        $row = $this->db->rawQueryOne(
+            "SELECT remote_sync_needed FROM global_config WHERE name = 'smart_connect_enrollment_key'"
+        );
+        return $this->general->isSTSInstance() && (empty($row) || $row['remote_sync_needed'] === 'yes');
+    }
+
+    /** Saves the one key that this page can change. A lab gets it from its STS instead. */
+    public function saveSmartConnectKey(string $key, string $now, ?string $userId): void
+    {
+        $this->db->rawQuery(
+            "INSERT INTO global_config
+                (display_name, name, value, category, remote_sync_needed, updated_datetime, updated_by, status)
+             VALUES ('Smart Connect Enrollment Key', 'smart_connect_enrollment_key', ?, 'general', 'yes', ?, ?, 'active')
+             ON DUPLICATE KEY UPDATE
+                value = VALUES(value), updated_datetime = VALUES(updated_datetime), updated_by = VALUES(updated_by)",
+            [$key, $now, $userId]
+        );
+    }
+
     /** The last two characters, only of a key too long to guess from them. */
     public static function keyEnd(?string $key): string
     {

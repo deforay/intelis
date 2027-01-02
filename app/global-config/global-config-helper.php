@@ -11,6 +11,7 @@ use App\Services\ActivityLogService;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Services\PatientKeyService;
+use App\Services\SmartConnectService;
 use App\Services\STS\MetadataTokenGate;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
@@ -96,8 +97,8 @@ $saveSetting = static function (
 // The form also sends these. They are not settings with this name.
 $notSettings = [
     'csrf_token', 'configSearch', 'contentFormat', 'removedLogoImage', 'reportFormat',
-    'previewSharedChanges', 'confirmAllLabs', 'confirmedChanges',
-    'covid19PositiveConfirmatoryTestsRequiredByCentralLab',
+    'previewSharedChanges', 'checkSmartConnectKey', 'confirmAllLabs', 'confirmedChanges',
+    'covid19PositiveConfirmatoryTestsRequiredByCentralLab', 'newSmartConnectKey',
 ];
 
 // Several modules share a display name ("Minimum Patient ID Length"), so a
@@ -219,6 +220,19 @@ if ($general->isSTSInstance()) {
         $settingLabels['key'] = _translate('Patient Encryption Key');
     }
 }
+// A new Smart Connect key. As the user typed it, because the purifier changes some characters.
+// A lab gets its key from the STS.
+$newSmartConnectKey = $request->getParsedBody()['newSmartConnectKey'] ?? '';
+$newSmartConnectKey = is_string($newSmartConnectKey) && !$general->isLISInstance() ? trim($newSmartConnectKey) : '';
+$oldSmartConnectKey = trim((string) ($existing['smart_connect_enrollment_key'] ?? ''));
+$isNewSmartConnectKey = $newSmartConnectKey !== '' && $newSmartConnectKey !== $oldSmartConnectKey;
+$settingLabels['smart_connect_enrollment_key'] = _translate('Smart Connect Key');
+if ($isNewSmartConnectKey && $formRules->isSmartConnectKeySent()) {
+    $sharedChanges['smart_connect_enrollment_key'] = [
+        'old' => GlobalConfigFormService::maskedKey($oldSmartConnectKey),
+        'new' => GlobalConfigFormService::maskedKey($newSmartConnectKey),
+    ];
+}
 // The PDFs behind a template change: the saved ones, and the new ones.
 $templateFiles = [];
 foreach ($areTemplatesChanged ? [...array_keys($newFiles), ...$deletedTemplates] : [] as $test) {
@@ -232,7 +246,11 @@ foreach ($newFiles as $upload) {
 $changesId = GlobalConfigFormService::changesId(
     $sharedChanges,
     $templateFiles,
-    $areTemplatesChanged ? [$oldTemplates, $newTemplates] : []
+    [
+        ...($areTemplatesChanged ? [$oldTemplates, $newTemplates] : []),
+        // The list shows only the end of the key, so the whole key is part of what is confirmed.
+        ...($isNewSmartConnectKey ? [hash('sha256', $newSmartConnectKey)] : []),
+    ]
 );
 
 // On a cloud LIS all labs use these settings, so a user of one lab cannot change any of them.
@@ -240,7 +258,39 @@ $mayNotChangeLabs = $general->isCloudLisNonAdmin()
     ? _translate('Only an administrator can change settings that affect all labs. Nothing was saved.')
     : null;
 
-// The page asks this before it saves. Nothing is saved here.
+// Only a key that the dashboard accepts is saved. The check connects this server with the key, so
+// the save after the preview uses that answer and does not connect again.
+$dashboardUrl = rtrim(trim(_plainText((string) ($formSettings['vldashboard_url'] ?? $existing['vldashboard_url'] ?? ''))), '/');
+$checkSmartConnectKey = static function () use ($newSmartConnectKey, $dashboardUrl, $existing): ?string {
+    $checked = hash('sha256', json_encode([$dashboardUrl, $newSmartConnectKey], JSON_THROW_ON_ERROR));
+    if ($newSmartConnectKey === '' || ($_SESSION['smartConnectKey']['checked'] ?? '') === $checked) {
+        return null;
+    }
+    $smartConnect = ContainerRegistry::get(SmartConnectService::class);
+    ['problem' => $problem, 'token' => $token] = $smartConnect->tryKey($dashboardUrl, $newSmartConnectKey);
+    if ($problem !== null) {
+        return $problem;
+    }
+    $_SESSION['smartConnectKey'] = ['checked' => $checked, 'token' => $token];
+    // The dashboard has replaced the token of this server already, also if the user cancels now.
+    if ($dashboardUrl === rtrim(trim((string) ($existing['vldashboard_url'] ?? '')), '/')) {
+        $smartConnect->saveToken($token);
+    }
+    return null;
+};
+
+$withNothingSaved = static fn(?string $problem): ?string
+    => $problem === null ? null : $problem . ' ' . _translate('Nothing was saved.');
+
+// The page asks this when the user leaves the field of the key.
+if (($_POST['checkSmartConnectKey'] ?? '') !== '') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['problem' => $mayNotChangeLabs ?? $checkSmartConnectKey()], JSON_THROW_ON_ERROR);
+    return;
+}
+
+// The page asks this before it saves. No setting is saved here.
 if (($_POST['previewSharedChanges'] ?? '') !== '') {
     $listed = [];
     foreach ($sharedChanges as $name => $change) {
@@ -250,7 +300,7 @@ if (($_POST['previewSharedChanges'] ?? '') !== '') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     echo json_encode([
-        'refused' => $mayNotChangeLabs,
+        'refused' => $mayNotChangeLabs ?? $withNothingSaved($checkSmartConnectKey()),
         'changes' => $listed,
         'changesId' => $changesId,
     ], JSON_THROW_ON_ERROR);
@@ -263,6 +313,13 @@ if ($mayNotChangeLabs !== null || ($sharedChanges !== [] && !($isConfirmed && $i
     $_SESSION['alertMsg'] = $mayNotChangeLabs ?? ($isConfirmed
         ? _translate('The settings changed after you opened this page. Please check them again. Nothing was saved.')
         : _translate('This change affects all labs and was not confirmed. Nothing was saved.'));
+    header("Location:/global-config/edit-global-config.php?e=1");
+    return;
+}
+
+$keyProblem = $withNothingSaved($checkSmartConnectKey());
+if ($keyProblem !== null) {
+    $_SESSION['alertMsg'] = $keyProblem;
     header("Location:/global-config/edit-global-config.php?e=1");
     return;
 }
@@ -336,6 +393,14 @@ unset($_POST['reportFormat']);
 unset($_SESSION['menuItems']);
 foreach ($formSettings as $fieldName => $fieldValue) {
     $saveSetting((string) $fieldName, $fieldValue);
+}
+
+if ($newSmartConnectKey !== '') {
+    if ($isNewSmartConnectKey) {
+        $formRules->saveSmartConnectKey($newSmartConnectKey, $currentDateTime, $_SESSION['userId'] ?? null);
+    }
+    ContainerRegistry::get(SmartConnectService::class)->saveToken($_SESSION['smartConnectKey']['token']);
+    unset($_SESSION['smartConnectKey']);
 }
 
 // The label format of the chosen barcode printer. It goes into a JavaScript file between backticks,

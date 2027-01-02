@@ -49198,6 +49198,48 @@ msgstr "Synchronisation avec les laboratoires"
 msgid "Sync with the STS"
 msgstr "Synchronisation avec le STS"
 
+msgid "Connects this server to the National Dashboard. Ask the administrator of the dashboard for the key."
+msgstr "Connecte ce serveur au tableau de bord national. Demandez la clé à l'administrateur du tableau de bord."
+
+msgid "Add Key"
+msgstr "Ajouter une clé"
+
+msgid "Replace Key"
+msgstr "Remplacer la clé"
+
+msgid "New Smart Connect Key"
+msgstr "Nouvelle clé Smart Connect"
+
+msgid "Paste the new key"
+msgstr "Collez la nouvelle clé"
+
+msgid "Checking the key with the National Dashboard..."
+msgstr "Vérification de la clé auprès du tableau de bord national..."
+
+msgid "The National Dashboard accepts this key. Select Save to keep it."
+msgstr "Le tableau de bord national accepte cette clé. Sélectionnez Enregistrer pour la conserver."
+
+msgid "The key could not be checked. It is checked again when you save."
+msgstr "La clé n'a pas pu être vérifiée. Elle sera vérifiée à nouveau lors de l'enregistrement."
+
+msgid "Nothing was saved."
+msgstr "Rien n'a été enregistré."
+
+msgid "Enter the National Dashboard URL first."
+msgstr "Saisissez d'abord l'URL du tableau de bord national."
+
+msgid "The National Dashboard does not accept this key. Check that you copied all of it."
+msgstr "Le tableau de bord national n'accepte pas cette clé. Vérifiez que vous l'avez copiée en entier."
+
+msgid "The National Dashboard has no key yet. Ask its administrator to create one."
+msgstr "Le tableau de bord national n'a pas encore de clé. Demandez à son administrateur d'en créer une."
+
+msgid "No National Dashboard that uses keys was found at this URL. Check the National Dashboard URL."
+msgstr "Aucun tableau de bord national utilisant des clés n'a été trouvé à cette URL. Vérifiez l'URL du tableau de bord national."
+
+msgid "The key could not be checked, because the National Dashboard did not answer as expected. Check the National Dashboard URL and the internet connection, then try again."
+msgstr "La clé n'a pas pu être vérifiée, car le tableau de bord national n'a pas répondu comme prévu. Vérifiez l'URL du tableau de bord national et la connexion Internet, puis réessayez."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

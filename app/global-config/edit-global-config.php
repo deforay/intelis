@@ -140,6 +140,39 @@ $showKey = static function (string $label, ?string $text, string $help = '') use
 		</p>
 	<?php });
 };
+// The Smart Connect key. Only its end is shown. A lab gets it from its STS, and any other server can
+// add or replace it. The field is empty until then, and an empty field changes nothing.
+$showSmartConnectKey = static function (?string $key) use ($general, $showSetting): void {
+	$shown = GlobalConfigFormService::maskedKey($key);
+	$isLab = $general->isLISInstance();
+	$help = $isLab
+		? _translate("The key comes from the STS with a sync.")
+		: _translate("Connects this server to the National Dashboard. Ask the administrator of the dashboard for the key.");
+	$showSetting('', _translate("Smart Connect Key"), $help, static function () use ($shown, $isLab): void { ?>
+		<p class="form-control-static config-key">
+			<?php if ($shown === '') {
+				echo _translate("No key yet");
+			} else { ?>
+				<em class="fa-solid fa-circle-check" aria-hidden="true"></em>
+				<?= _translate("Key saved"); ?> <span class="config-unit"><?= htmlspecialchars($shown); ?></span>
+			<?php } ?>
+			<?php if (!$isLab) { ?>
+				<button type="button" class="btn btn-default btn-sm hideFooter" id="changeSmartConnectKey"
+					aria-expanded="false" aria-controls="newSmartConnectKeyBox"><?= $shown === ''
+						? _translate("Add Key") : _translate("Replace Key"); ?></button>
+			<?php } ?>
+		</p>
+		<?php if (!$isLab) { ?>
+			<div id="newSmartConnectKeyBox" hidden>
+				<input type="text" id="newSmartConnectKey" name="newSmartConnectKey" class="form-control readPage"
+					maxlength="255" autocomplete="off" autocapitalize="off" spellcheck="false"
+					aria-label="<?= _htmlTranslate("New Smart Connect Key"); ?>" aria-describedby="smartConnectKeyResult"
+					placeholder="<?= _htmlTranslate("Paste the new key"); ?>" />
+				<p class="help-block" id="smartConnectKeyResult" aria-live="polite"></p>
+			</div>
+		<?php } ?>
+	<?php });
+};
 // Whether this lab can sync, and what to do when it cannot. No part of its token is shown.
 $showStsConnection = static function () use ($general, $showSetting): void {
 	$lab = ContainerRegistry::get(LabConnectService::class)->connectedLab();
@@ -213,6 +246,9 @@ $formRules = ContainerRegistry::get(GlobalConfigFormService::class);
 $isSts = $general->isSTSInstance();
 $isLis = $general->isLISInstance();
 $sharedNames = $isSts || $isLis ? array_keys($formRules->sharedSettings()) : [];
+if ($formRules->isSmartConnectKeySent()) {
+	$sharedNames[] = 'smart_connect_enrollment_key';
+}
 
 // Only this form prints a code on these reports.
 $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
@@ -690,6 +726,22 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 	}
 
 	.config-key .config-problem {
+		color: #c4320a;
+	}
+
+	#changeSmartConnectKey {
+		margin-left: 10px;
+	}
+
+	#newSmartConnectKeyBox {
+		margin-top: 8px;
+	}
+
+	.config-modern #smartConnectKeyResult.is-accepted {
+		color: #00804a;
+	}
+
+	.config-modern #smartConnectKeyResult.is-refused {
 		color: #c4320a;
 	}
 
@@ -1225,11 +1277,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 											<?php
 											$showText('vldashboard_url', _translate("National Dashboard URL"), '', 'https://dashboard.example.org', '');
 											if (!$general->isCloudLisNonAdmin()) {
-												$smartConnectKey = (string) ($arr['smart_connect_enrollment_key'] ?? '');
-												$showKey(
-													_translate("Smart Connect Key"),
-													$smartConnectKey === '' ? null : '••••••••' . GlobalConfigFormService::keyEnd($smartConnectKey)
-												);
+												$showSmartConnectKey($arr['smart_connect_enrollment_key'] ?? null);
 											}
 											?>
 										</div>
@@ -1472,6 +1520,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		updateAddButtonVisibility();
 
 		bindSettings();
+		bindSmartConnectKey();
 		markSharedSettings();
 		bindAllLabsDialog();
 		markSettingsOfThisServer();
@@ -1810,7 +1859,12 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 
 		if (flag) {
 			$.blockUI();
-			<?= $isSts ? 'askAboutAllLabs();' : 'saveSettings();'; ?>
+			// The server also checks a new key here, so a wrong one does not lose the other changes.
+			if (<?= $isSts ? 'true' : 'false'; ?> || $('#newSmartConnectKey').val()) {
+				askAboutAllLabs();
+			} else {
+				saveSettings();
+			}
 
 		}
 	}
@@ -1839,7 +1893,7 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 		if (name === 'report_format') {
 			return document.getElementById('testTypeTemplatesTitle');
 		}
-		const field = document.getElementsByName(name)[0];
+		const field = document.getElementsByName(name === 'smart_connect_enrollment_key' ? 'newSmartConnectKey' : name)[0];
 		const group = field ? field.closest('.form-group') : null;
 		return group ? group.querySelector('label') : null;
 	}
@@ -2049,6 +2103,67 @@ $qrCodeOnReports = (int) ($arr['vl_form'] ?? 0) === COUNTRY\RWANDA;
 			});
 		});
 		showTrainingText();
+	}
+
+	// Checks a new key with the National Dashboard as soon as the user leaves its field. A key that
+	// the dashboard accepts connects this server at once. The save checks the key too.
+	function bindSmartConnectKey() {
+		const button = document.getElementById('changeSmartConnectKey');
+		if (!button) {
+			return;
+		}
+		const box = document.getElementById('newSmartConnectKeyBox');
+		const field = document.getElementById('newSmartConnectKey');
+		const result = document.getElementById('smartConnectKeyResult');
+		const firstWords = button.textContent;
+		// Only the answer about what is in the field now may show.
+		let last = 0;
+
+		const say = function (text, type = '') {
+			result.textContent = text;
+			result.className = 'help-block ' + type;
+		};
+		const check = function () {
+			const number = ++last;
+			if (!field.value.trim()) {
+				say('');
+				return;
+			}
+			say(<?= _jsEscape(_translate("Checking the key with the National Dashboard...")); ?>);
+			$.ajax({
+				url: 'global-config-helper.php',
+				type: 'POST',
+				dataType: 'json',
+				data: {
+					checkSmartConnectKey: 1,
+					newSmartConnectKey: field.value,
+					vldashboard_url: document.getElementById('vldashboard_url').value,
+					csrf_token: document.getElementById('csrf_token').value
+				}
+			}).done(function (answer) {
+				if (number === last) {
+					say(answer.problem || <?= _jsEscape(_translate("The National Dashboard accepts this key. Select Save to keep it.")); ?>,
+						answer.problem ? 'is-refused' : 'is-accepted');
+				}
+			}).fail(function () {
+				if (number === last) {
+					say(<?= _jsEscape(_translate("The key could not be checked. It is checked again when you save.")); ?>, 'is-refused');
+				}
+			});
+		};
+
+		button.addEventListener('click', function () {
+			box.hidden = !box.hidden;
+			button.setAttribute('aria-expanded', String(!box.hidden));
+			button.textContent = box.hidden ? firstWords : <?= _jsEscape(_translate("Cancel")); ?>;
+			field.value = '';
+			check();
+			if (!box.hidden) {
+				field.focus();
+			}
+		});
+		field.addEventListener('change', check);
+		document.getElementById('vldashboard_url').addEventListener('change', check);
 	}
 
 	function switchWord(isOn) {
