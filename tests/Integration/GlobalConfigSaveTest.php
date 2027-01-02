@@ -240,6 +240,7 @@ final class GlobalConfigSaveTest extends TestCase
 
         self::assertEqualsCanonicalizing([
             'configSearch', 'confirmAllLabs', 'confirmedChanges', 'contentFormat', 'csrf_token', 'removedLogoImage',
+            'newSmartConnectKey',
             // Shown only on a server that has them.
             'generic_sample_expiry_after_days', 'vl_suppression_target',
         ], array_values(array_diff(array_unique($fields[1]), $known)));

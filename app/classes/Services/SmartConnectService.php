@@ -162,25 +162,14 @@ class SmartConnectService
             return null;
         }
 
-        $payload = [
-            'enrollment_key' => $this->general->getGlobalConfig('smart_connect_enrollment_key') ?: null,
-            'instance_uuid' => $this->general->getInstanceId(),
-            'lab_id' => $this->ownLabId(),
-            'facility_code' => $this->db->getValue('s_vlsm_instance', 'instance_facility_code'),
-            'label' => $this->db->getValue('s_vlsm_instance', 'instance_facility_name'),
-        ];
-
-        // Fourth argument returns httpStatusCode alongside the body.
-        $result = $this->apiService->post($this->baseUrl() . '/api/v2/enroll', $payload, false, true);
-
-        $status = $result['httpStatusCode'] ?? null;
-        $token = $status === 201 ? (json_decode((string) $result['body'], true)['data']['token'] ?? null) : null;
+        ['status' => $status, 'message' => $message, 'token' => $token] = $this->requestToken(
+            $this->baseUrl(),
+            $this->general->getGlobalConfig('smart_connect_enrollment_key') ?: null
+        );
 
         if (empty($token)) {
             // The one place this failure is logged: nothing can be uploaded until it is fixed.
             $this->enrollmentRefused = true;
-            $message = is_array($decoded = json_decode((string) ($result['body'] ?? ''), true))
-                ? ($decoded['message'] ?? null) : null;
             LoggerUtility::logError(sprintf(
                 'Smart Connect enrollment failed (HTTP %s%s). %s',
                 $status ?? 'no answer',
@@ -190,15 +179,75 @@ class SmartConnectService
             return null;
         }
 
-        $this->db->update('s_vlsm_instance', ['sc_api_token' => $token]);
+        $this->saveToken($token);
 
         return $token;
+    }
+
+    /**
+     * Whether a dashboard accepts a key that is not saved yet.
+     *
+     * The dashboard has no request that only checks a key, so this connects with it. A key that it
+     * refuses changes nothing there. A key that it accepts replaces the token of this server, so
+     * the caller must save the new token, or uploads to that dashboard stop.
+     *
+     * @return array{problem: ?string, token: ?string} the problem is a text for the user
+     */
+    public function tryKey(string $dashboardUrl, string $key): array
+    {
+        $dashboardUrl = rtrim(trim($dashboardUrl), '/');
+        $scheme = strtolower((string) parse_url($dashboardUrl, PHP_URL_SCHEME));
+        if (!in_array($scheme, ['http', 'https'], true) || !parse_url($dashboardUrl, PHP_URL_HOST)) {
+            return ['problem' => _translate('Enter the National Dashboard URL first.'), 'token' => null];
+        }
+        // Not text that a key can be, and a header or a log could read it in another way.
+        $isText = preg_match('/^[\x21-\x7E]{1,255}$/D', $key) === 1;
+        ['status' => $status, 'token' => $token] = $isText
+            ? $this->requestToken($dashboardUrl, $key)
+            : ['status' => 401, 'token' => null];
+
+        return ['token' => $token ?: null, 'problem' => !empty($token) ? null : match ($status) {
+            401 => _translate('The National Dashboard does not accept this key. Check that you copied all of it.'),
+            403 => _translate('The National Dashboard has no key yet. Ask its administrator to create one.'),
+            404 => _translate('No National Dashboard that uses keys was found at this URL. Check the National Dashboard URL.'),
+            default => _translate('The key could not be checked, because the National Dashboard did not answer as expected. Check the National Dashboard URL and the internet connection, then try again.'),
+        }];
+    }
+
+    public function saveToken(string $token): void
+    {
+        $this->db->update('s_vlsm_instance', ['sc_api_token' => $token]);
+    }
+
+    /** @return array{status: ?int, message: ?string, token: ?string} */
+    private function requestToken(string $baseUrl, ?string $key): array
+    {
+        $payload = [
+            'enrollment_key' => $key,
+            'instance_uuid' => $this->general->getInstanceId(),
+            'lab_id' => $this->ownLabId(),
+            'facility_code' => $this->db->getValue('s_vlsm_instance', 'instance_facility_code'),
+            'label' => $this->db->getValue('s_vlsm_instance', 'instance_facility_name'),
+        ];
+
+        // Fourth argument returns httpStatusCode alongside the body.
+        $result = $this->apiService->post("$baseUrl/api/v2/enroll", $payload, false, true);
+
+        $status = $result['httpStatusCode'] ?? null;
+        $answer = json_decode((string) ($result['body'] ?? ''), true);
+        $answer = is_array($answer) ? $answer : [];
+
+        return [
+            'status' => $status,
+            'message' => $answer['message'] ?? null,
+            'token' => $status === 201 ? ($answer['data']['token'] ?? null) : null,
+        ];
     }
 
     private static function enrollmentHint(?int $status): string
     {
         return match ($status) {
-            401 => 'Check the Smart Connect enrollment key in System Configuration.',
+            401 => 'Check the Smart Connect Key in General Configuration > Connections. A lab gets it from its STS.',
             403 => 'The Smart Connect dashboard has no enrollment key set.',
             422 => 'This instance has no instance ID.',
             201 => 'The dashboard accepted the enrollment but sent no token.',

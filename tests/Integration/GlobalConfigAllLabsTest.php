@@ -9,6 +9,14 @@ use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\GlobalConfigFormService;
+use ArrayObject;
+use App\Services\ApiService;
+use App\Services\SmartConnectService;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -634,6 +642,7 @@ final class GlobalConfigAllLabsTest extends TestCase
             self::assertStringNotContainsString($value, $body);
             self::assertStringNotContainsString("name=\"$name\"", $body);
         }
+        self::assertSame($instance === 'vluser' ? 0 : 1, substr_count($body, 'name="newSmartConnectKey"'));
         self::assertStringContainsString((string) GlobalConfigFormService::keyId($keys['key']), $body);
         self::assertStringContainsString('••••••••QZ', $body);
         foreach (['Sent to all labs', 'The STS can replace this value'] as $text) {
@@ -659,7 +668,138 @@ final class GlobalConfigAllLabsTest extends TestCase
         foreach (['test_type', 'report_template', 'header_margin'] as $field) {
             self::assertStringContainsString("name=\"reportFormat[$field][0]\"", $body);
         }
-        self::assertSame($isSts, preg_match('/\$\.blockUI\(\);\s+askAboutAllLabs\(\);/', $body) === 1);
+        self::assertSame($isSts, str_contains($body, "if (true || $('#newSmartConnectKey').val()) {"));
+    }
+
+    private const string NEW_KEY = 'efa3b006d6f58580e5d4305e81843ba7&<x';
+
+    /** @return iterable<string, array{string, list<array{int, string}>, ?string, ?string}> server, answers, key, token */
+    public static function keyAnswers(): iterable
+    {
+        $accepted = [201, '{"data":{"token":"new-token"}}'];
+        yield 'an accepted key' => ['standalone', [$accepted], self::NEW_KEY, 'new-token'];
+        yield 'a wrong key' => ['standalone', [[401, '{}']], 'old-key', 'old-token'];
+        yield 'a dashboard without a key' => ['standalone', [[403, '{}']], 'old-key', 'old-token'];
+        yield 'an older dashboard' => ['standalone', [[404, '']], 'old-key', 'old-token'];
+        yield 'a broken dashboard' => ['standalone', [[502, '']], 'old-key', 'old-token'];
+        yield 'no token in the answer' => ['standalone', [[201, '{}']], 'old-key', 'old-token'];
+        // No answer is prepared, so a request would fail the test.
+        yield 'a lab gets its key from the STS' => ['vluser', [], 'old-key', 'old-token'];
+    }
+
+    /** @param list<array{int, string}> $answers */
+    #[DataProvider('keyAnswers')]
+    #[RunInSeparateProcess]
+    public function testOnlyAKeyThatTheDashboardAcceptsIsSaved(
+        string $server,
+        array $answers,
+        string $key,
+        string $token
+    ): void {
+        $this->actAs($server);
+        $requests = $this->dashboard($answers);
+
+        $this->save(['newSmartConnectKey' => self::NEW_KEY, 'sample_type' => 'changed']);
+
+        self::assertSame($key, $this->setting('smart_connect_enrollment_key')[0]);
+        self::assertSame($token, LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+        self::assertCount(count($answers), $requests);
+        $isSaved = $key === self::NEW_KEY || $server === 'vluser';
+        self::assertSame($isSaved, $_SESSION['alertMsg'] === 'Configuration updated successfully');
+        self::assertSame($isSaved, !str_ends_with((string) $_SESSION['alertMsg'], 'Nothing was saved.'));
+        if ($answers !== []) {
+            $sent = json_decode((string) $requests[0]['request']->getBody(), true);
+            self::assertSame([self::NEW_KEY, 'here'], [$sent['enrollment_key'], $sent['instance_uuid']]);
+            self::assertSame('https://sc.example/api/v2/enroll', (string) $requests[0]['request']->getUri());
+        }
+        $log = json_encode(LegacyAppHarness::db()->rawQuery('SELECT * FROM activity_log'));
+        self::assertStringNotContainsString(substr(self::NEW_KEY, 0, 32), (string) $log);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheCheckOfTheFieldConnectsAndSavesNoSetting(): void
+    {
+        $this->actAs('remoteuser');
+        $requests = $this->dashboard([[201, '{"data":{"token":"new-token"}}']]);
+
+        $answer = json_decode($this->save([
+            'checkSmartConnectKey' => '1', 'newSmartConnectKey' => self::NEW_KEY,
+            'vldashboard_url' => 'https://sc.example/',
+        ]), true);
+
+        self::assertSame(['problem' => null], $answer);
+        self::assertSame('old-key', $this->setting('smart_connect_enrollment_key')[0]);
+        // The dashboard has replaced the old token by now.
+        self::assertSame('new-token', LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+        self::assertCount(1, $requests);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAKeyForAnotherDashboardLeavesTheTokenOfThisOneUntilTheSave(): void
+    {
+        $this->actAs('standalone');
+        $this->dashboard([[201, '{"data":{"token":"new-token"}}']]);
+
+        $this->save([
+            'checkSmartConnectKey' => '1', 'newSmartConnectKey' => self::NEW_KEY,
+            'vldashboard_url' => 'https://other.example',
+        ]);
+
+        self::assertSame('old-token', LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sc_api_token'));
+    }
+
+    /** The save after the preview does not connect again, and needs the confirmation for this key. */
+    #[TestWith([self::NEW_KEY, true])]
+    #[TestWith(['another-key-that-also-ends-with-x<x', false])]
+    #[RunInSeparateProcess]
+    public function testAnStsSendsTheLabsOnlyTheKeyThatWasConfirmed(string $confirmedKey, bool $saves): void
+    {
+        $this->actAs('remoteuser');
+        $requests = $this->dashboard([]);
+        $changes = ['smart_connect_enrollment_key' => ['old' => '••••••••', 'new' => '••••••••<x']];
+        $checked = hash('sha256', json_encode(['https://sc.example', self::NEW_KEY]));
+
+        $this->save([
+            'newSmartConnectKey' => self::NEW_KEY, 'confirmAllLabs' => 'ALL LABS',
+            'confirmedChanges' => GlobalConfigFormService::changesId($changes, [], [hash('sha256', $confirmedKey)]),
+        ], ['smartConnectKey' => ['checked' => $checked, 'token' => 'new-token']]);
+
+        self::assertSame(
+            $saves ? [self::NEW_KEY, 'saver'] : ['old-key', 'nobody'],
+            $this->setting('smart_connect_enrollment_key')
+        );
+        self::assertCount(0, $requests);
+    }
+
+    /**
+     * @param list<array{int, string}> $answers
+     * @return ArrayObject<int, array<string, mixed>> the requests that the dashboard gets
+     */
+    private function dashboard(array $answers): ArrayObject
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('DELETE FROM s_vlsm_instance');
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'here', 'sc_api_token' => 'old-token']);
+        $saved = ['vldashboard_url' => 'https://sc.example', 'smart_connect_enrollment_key' => 'old-key'];
+        foreach ($saved as $name => $value) {
+            $db->rawQuery(
+                "UPDATE global_config SET value = ?, remote_sync_needed = 'yes' WHERE name = ?",
+                [$value, $name]
+            );
+        }
+        $requests = new ArrayObject();
+        $stack = HandlerStack::create(new MockHandler(array_map(
+            static fn(array $answer): Response => new Response($answer[0], [], $answer[1]),
+            $answers
+        )));
+        $stack->push(Middleware::history($requests));
+        $general = ContainerRegistry::get(CommonService::class);
+        $api = new ApiService($general, new Client(['handler' => $stack]), maxRetries: 0);
+        ContainerRegistry::getContainer()->set(
+            SmartConnectService::class,
+            new SmartConnectService($db, $general, $api)
+        );
+        return $requests;
     }
 
     public function testTheShortIdOfAKeyTellsNothingAboutIt(): void

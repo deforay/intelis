@@ -134,7 +134,22 @@ a route that must not carry patient names.
 | Allow Interface Tool Connections | Whether the Interface Tool API is open, and whether the **Interface Tool Connections** panel appears on testing labs. **No** by default |
 | Show Tablets Page | Whether the menu shows **Admin → Monitoring → Tablets**. **Automatic: once a tablet has connected** is the default. **Yes** always shows it. **No** always hides it |
 | National Dashboard URL | The dashboard this installation links to |
-| Smart Connect Key | Read-only. Shows **Key saved** with the last characters of the key, or **No key yet** |
+| Smart Connect Key | The key that connects this server to the National Dashboard. Shows **Key saved** with the last characters of the key, or **No key yet**. On a lab it is read-only, because the key comes from the STS. See [Add or replace the Smart Connect Key](#add-or-replace-the-smart-connect-key) |
+
+## Add or replace the Smart Connect Key
+
+Do this on the STS. A server without an STS has its own key.
+
+1. Ask the administrator of the National Dashboard for the key.
+2. Select **Edit General Configuration** and go to **Connections**.
+3. Check that **National Dashboard URL** is correct.
+4. Select **Add Key** or **Replace Key**, and paste the key.
+5. Leave the field. InteLIS checks the key with the dashboard and shows the
+   result under the field. A correct key connects this server at once.
+6. Select **Save**. On the STS, confirm the change for all labs.
+
+InteLIS saves only a key that the dashboard accepts. Labs that are already
+connected to the dashboard stay connected.
 
 ## Test panels
 
